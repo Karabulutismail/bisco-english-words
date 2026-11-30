@@ -13,25 +13,30 @@ window.BiscoRehber = (function () {
   const ayar = () => { const k = oku(); return { mod: k.rehber || 'oto', yazi: k.rehberYazi !== false }; };
   const dil = () => (oku().anaDil === 'tr' ? 'tr' : 'en');
   const bekle = ms => new Promise(r => setTimeout(r, ms));
-  const EL = '<svg viewBox="0 0 64 64"><path d="M16 4c3 0 5 2 5 5v18l2-.6c3-.8 6 1 6 4v1.2l2-.5c3-.7 6 1.2 6 4.1v.9l2-.4c3-.5 5 1.6 5 4.4v12.5C44 62 37 63 28 63h-3c-6 0-10-2-13-7L4.5 43c-1.8-3 .3-6.5 3.6-6.3 1.6.1 3 1 3.9 2.4L13 41V9c0-3 0-5 3-5z" fill="#FFE3C9" stroke="#5B2F1C" stroke-width="3" stroke-linejoin="round"/><path d="M21 27v12M29 31v9M37 35v7" stroke="#5B2F1C" stroke-width="2.4" stroke-linecap="round" opacity=".45"/></svg>';
+  // 30 Kasım 2026, kullanıcı: "kılavuz parmak işaretini değiştirelim, beyaz hafif saydam bir eldiven olsun" → "Flow'da gerçek eldiven resmi üret".
+  // Eldiven: Flow, Nano Banana 2.1, yeşil zeminde üretildi, zemin saydam yapıldı (gorseller/rehber/eldiven.png, 118×192; asıl eldiven-asil-yesil.jpg).
+  // Yol bu dosyanın yerinden bulunur (ortak/rehber.js → gorseller/rehber/eldiven.png); yerelde ve yayında aynı çalışır.
+  const KOK = ((document.currentScript && document.currentScript.src) || '').replace(/ortak\/rehber\.js.*$/, '');
+  const EL = `<img class="rehber-eldiven" src="${KOK}gorseller/rehber/eldiven.png" alt="" draggable="false">`;
+  const UC = { x: 17, y: 3 };                                                     // parmak ucunun eldiven resmindeki yeri (59×96 gösterimde, piksel)
   function stil() {
     if (document.getElementById('rehber-stil')) return;
     const s = document.createElement('style'); s.id = 'rehber-stil';
     s.textContent = `
 #rehber-kok{position:fixed;inset:0;pointer-events:none;z-index:39000}
-#rehber-el{position:absolute;width:64px;height:64px;left:0;top:0;opacity:0;transition:transform .65s cubic-bezier(.4,0,.2,1),opacity .25s;filter:drop-shadow(0 5px 4px rgba(0,0,0,.35))}
-#rehber-el svg{width:100%;height:100%;transform-origin:16px 6px;transition:transform .15s}
-#rehber-el.bas svg{transform:scale(.86)}
+#rehber-el{position:absolute;width:59px;height:96px;left:0;top:0;opacity:0;transition:transform .65s cubic-bezier(.4,0,.2,1),opacity .25s;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35))}
+#rehber-el img{display:block;width:100%;height:100%;transform-origin:17px 3px;transition:transform .15s;pointer-events:none;-webkit-user-drag:none}
+#rehber-el.bas img{transform:scale(.88)}
 .rehber-halka{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:4px solid #FFD23F;animation:rehberHalka .7s ease-out forwards}
 @keyframes rehberHalka{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
 #rehber-yazi{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(92vw,440px);padding:8px 14px 8px 10px;border-radius:16px;background:rgba(255,253,246,.96);border:2px solid #F2C14E;box-shadow:0 4px 12px rgba(0,0,0,.18);color:#5B2F1C;font:600 15px/1.3 "Arial Rounded MT Bold","Nunito","Segoe UI",system-ui,sans-serif;display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .3s}
 #rehber-yazi.var{opacity:1}
 #rehber-yazi.ustte{bottom:auto;top:max(76px,calc(env(safe-area-inset-top) + 70px))}
-#rehber-yazi svg{width:26px;height:26px;flex:none}
+#rehber-yazi img{height:30px;width:auto;flex:none}
 .rehber-parla{animation:rehberParla 1.1s ease-in-out 2!important}
 @keyframes rehberParla{0%,100%{box-shadow:0 0 0 0 rgba(255,210,63,0)}50%{box-shadow:0 0 0 8px rgba(255,210,63,.75)}}
-.rehber-dugme{display:grid;place-items:center}
-.rehber-dugme svg{width:60%;height:60%}
+.rehber-dugme{display:flex!important;align-items:center;justify-content:center;overflow:hidden}
+.rehber-dugme img{height:80%;width:auto;max-width:90%;object-fit:contain;flex:none;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#rehber-el{transition:opacity .25s}.rehber-halka{animation:none;display:none}}`;
     document.head.appendChild(s);
   }
@@ -51,7 +56,7 @@ window.BiscoRehber = (function () {
     yaziEl.innerHTML = EL + '<span></span>'; const sp = yaziEl.querySelector('span'); const d = dil(); sp.textContent = y[d] || y.en; sp.lang = d;
     yaziEl.classList.add('var');
   }
-  function elKoy(x, y) { el.style.transform = `translate(${x - 16}px,${y - 6}px)`; }
+  function elKoy(x, y) { el.style.transform = `translate(${x - UC.x}px,${y - UC.y}px)`; }
   // adimlar: [{hedef: () => Element, yazi: {tr, en}}]; ses: () => Promise (isteğe bağlı, ilk adımda çalar)
   // 30 Kasım 2026, kullanıcı: "kılavuz el işareti çocuk ekrana dokunana kadar kalsın. Eğer ilk birkaç saniyeyi kaçırırsa sorun yaşayabilir".
   // El adımları gösterdikten sonra kaybolmaz: çocuk ekranın herhangi bir yerine dokunana kadar adımları sırayla yinelemeye devam eder, yazı da kalır.
@@ -64,7 +69,7 @@ window.BiscoRehber = (function () {
     const bitir = () => { document.removeEventListener('pointerdown', dinle, true); if (no === sira) { el.style.opacity = '0'; yaziEl.classList.remove('var'); } };
     const r0 = ilk.getBoundingClientRect();
     el.style.transition = 'none'; elKoy(Math.min(innerWidth - 40, r0.left + r0.width / 2 + 90), Math.min(innerHeight - 70, r0.top + r0.height / 2 + 120)); void el.offsetWidth;
-    el.style.transition = ''; el.style.opacity = '1';
+    el.style.transition = ''; el.style.opacity = '.9';
     if (ses) ses();
     const durmali = () => no !== sira || dokundu;
     for (let tur = 0; tur < 60; tur++) {                                             // en çok ~3 dakika; sonra kendiliğinden kalkar
