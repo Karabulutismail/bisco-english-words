@@ -844,15 +844,15 @@ function secmeliSoru(hedef, sahne, secenekler, cizici, ustKisim) {
           b.classList.add('dogru'); seriArtir(hata === 0); tonDogru(D.seri);
           if (cizici === 'yazi') ceviriEkle(b, hedef);                             // yazılı seçenekte çeviri doğru cevapla görünür
           const [x, y] = merkez(b); kivilcim(x, y);
-          await soyle(hedef); await dogruSozu(hata === 0); await bekle(350); D.kilit = false; bitti({ ilk: hata === 0 });
+          await bekle(250); await dogruSozu(hata === 0); await bekle(350); D.kilit = false; bitti({ ilk: hata === 0 });   // 30 Kasım 2026: cevaptan sonra kelime söylenmez (kullanıcı: "isteyen hoparlöre dokunup dinler")
           return;
         }
         hata++; seriArtir(false); tonYanlis(); b.classList.add('yanlis');
         await bekle(450); b.classList.remove('yanlis'); b.classList.add('soluk');
-        if (hata === 1) { await soyle(w); await bekle(200); await soz('try-again'); await soyle(hedef); }
+        if (hata === 1) { await soz('try-again'); }                              // 30 Kasım 2026: seçilenin ve aranan kelimenin adı söylenmez
         else {
           dugmeler.forEach(d => { if (d.dataset.s === hedef.s) d.classList.add('ipucu'); else d.classList.add('soluk'); });
-          await soz('look-here'); await soyle(hedef);
+          await soz('look-here');
         }
         D.kilit = false; bostaKur(() => ust.soylet());
       });
@@ -912,16 +912,15 @@ function tur4(hedef, sahne) {
       if (D.kilit) return; D.kilit = true; bostaDur();
       dogruDugme.classList.remove('ipucu'); dogruDugme.classList.add('dogru'); seriArtir(hata === 0); tonDogru(D.seri);
       const [x, y] = merkez(dogruDugme); kivilcim(x, y);
-      if (!dogruCevap) { await soyle(goster); await bekle(200); await dogruResmeCevir(); }   // "family" → kart döner (baby resmi) → "baby"
-      await soyle(hedef); await dogruSozu(hata === 0); await bekle(300); D.kilit = false; bitti({ ilk: hata === 0 });
+      if (!dogruCevap) { await bekle(200); await dogruResmeCevir(); }                // kart döner, aranan kelimenin resmi görünür (30 Kasım 2026: seslendirmesiz)
+      await bekle(250); await dogruSozu(hata === 0); await bekle(300); D.kilit = false; bitti({ ilk: hata === 0 });
     });
     yanlisDugme.addEventListener('click', async () => {
       if (D.kilit) return; D.kilit = true; bostaDur();
       hata++; seriArtir(false); tonYanlis(); yanlisDugme.classList.add('yanlis');
       await bekle(450); yanlisDugme.classList.remove('yanlis'); yanlisDugme.classList.add('soluk');
       // yalnızca resmin kendi adı söylenir (aranan kelime bu resmin üstünde söylenmez), sonra doğru düğme parlar
-      await soyle(goster);
-      dogruDugme.classList.add('ipucu'); await soz('look-here'); D.kilit = false;
+      dogruDugme.classList.add('ipucu'); await soz('look-here'); D.kilit = false;   // 30 Kasım 2026: resmin adı söylenmez
     });
     D.kilit = true;
     const ilkKez = !D.dySoylendi; D.dySoylendi = true;                             // derste ilk "doğru mu" sorusunda "Yes or no?"
@@ -965,7 +964,6 @@ function eslestirme(hedef, sahne, sol, sag) {
       }
       hatasiz = false; tonYanlis(); r.classList.add('yanlis'); y.classList.add('yanlis');
       await bekle(450); r.classList.remove('yanlis', 'secili', 'calar'); y.classList.remove('yanlis', 'secili');
-      await soyle(kelime(y.dataset.s));
       solHata[r.dataset.s] = (solHata[r.dataset.s] || 0) + 1;
       if (solHata[r.dataset.s] >= 2) saglar.find(b => b.dataset.s === r.dataset.s).classList.add('ipucu');
       D.kilit = false;
@@ -1016,7 +1014,7 @@ function tur2(hedef, sahne, yakin) {
       if (secili.s === hedef.s) {
         b.classList.remove('ipucu'); b.classList.add('dogru'); onay.classList.remove('var'); seriArtir(hata === 0); tonDogru(D.seri); yakinlik(1);
         const [x, y] = merkez(b); kivilcim(x, y);
-        await soyle(hedef); await dogruSozu(hata === 0); await bekle(300); D.kilit = false; bitti({ ilk: hata === 0 }); return;
+        await bekle(250); await dogruSozu(hata === 0); await bekle(300); D.kilit = false; bitti({ ilk: hata === 0 }); return;
       }
       hata++; seriArtir(false); tonYanlis(); b.classList.add('yanlis');
       await bekle(450); b.classList.remove('yanlis', 'secili'); b.classList.add('soluk'); secili = null; onay.classList.remove('var');
@@ -1065,7 +1063,7 @@ function tur10(hedef, sahne) {
             D.kilit = true; kutular.forEach(x => x.classList.add('tamam')); seriArtir(hata === 0); tonDogru(D.seri);
             { const c = ceviriEl(hedef, 'satir'); if (c) kutular[0].parentNode.after(c); }   // kelime tamamlanınca çevirisi
             const [x, y] = merkez(kutular[0].parentNode); kivilcim(x, y);
-            await soyle(hedef); await dogruSozu(hata === 0); await bekle(300); D.kilit = false; bitti({ ilk: hata === 0 });
+            await bekle(250); await dogruSozu(hata === 0); await bekle(300); D.kilit = false; bitti({ ilk: hata === 0 });
           } else bostaKur(() => ust.soylet());
           return;
         }
@@ -1073,7 +1071,7 @@ function tur10(hedef, sahne) {
         await bekle(450); b.classList.remove('yanlis');
         if (buSiradaHata >= 2) { [...taslar.children].find(x => x.dataset.h === istenen && !x.classList.contains('kullanildi')).classList.add('ipucu'); await soz('look-here'); }
         else await soz('try-again');
-        await soyle(hedef); D.kilit = false; bostaKur(() => ust.soylet());
+        D.kilit = false; bostaKur(() => ust.soylet());
       });
       return b;
     });
@@ -1102,14 +1100,14 @@ function tur11(hedef, sahne) {
         kutular.forEach(x => x.classList.add('tamam')); seriArtir(hata === 0); tonDogru(D.seri);
         { const c = ceviriEl(hedef, 'satir'); if (c) kutular[0].parentNode.after(c); }     // dikte doğruysa çevirisi
         const [x, y] = merkez(kutular[0].parentNode); kivilcim(x, y);
-        await soyle(hedef); await dogruSozu(hata === 0); await bekle(300); D.kilit = false; document.removeEventListener('keydown', tusDinle); bitti({ ilk: hata === 0 });
+        await bekle(250); await dogruSozu(hata === 0); await bekle(300); D.kilit = false; document.removeEventListener('keydown', tusDinle); bitti({ ilk: hata === 0 });
         return;
       }
       hata++; seriArtir(false); tonYanlis(); kutular[0].parentNode.classList.add('yanlis');
       await bekle(450); kutular[0].parentNode.classList.remove('yanlis');
       if (hata === 1) { sabit = 1; yazilan = kelime[0]; await soz('try-again'); }
       else { golge = true; yazilan = kelime.slice(0, sabit); await soz('look-here'); }
-      ciz(); await soyle(hedef); D.kilit = false; bostaKur(() => ust.soylet());
+      ciz(); D.kilit = false; bostaKur(() => ust.soylet());
     }
     const harfBas = h => {
       if (D.kilit || yazilan.length >= kelime.length) return; bostaDur();
