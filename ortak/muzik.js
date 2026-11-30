@@ -1,0 +1,107 @@
+// Bisco English Words · ortak ses (29 Kasım 2026). Açılış ekranı ve 3B dünya haritası kullanır.
+// Fon müziği: Bisco Waltz (bizim bestemiz; eski haritada kullanıcının seçtiği 2. ezgi, 28 Kasım 2026: "2 olsun").
+// Dosya yok: Web Audio ile çalınır (çevrimdışı, 0 KB). İlk dokunuşta başlar (tarayıcılar sesi dokunmadan açmaz).
+// Kelime sesleri: yalnızca Heart; Heart + Puck tekrarı yalnızca sesli sayfada (kelime(s, true); 29 Kasım 2026). speechSynthesis hiç kullanılmaz.
+window.BiscoSes = (function () {
+  'use strict';
+  const SES_KOK = (window.BISCO_KOK || '') + 'arsiv/ses/kelime/';
+  const SOZ_KOK = (window.BISCO_KOK || '') + 'arsiv/ses/soz/';
+  // Bisco Waltz: Fa majör, 3/4, 100 vuruş/dk, müzik kutusu tınısı, vals basi. Akorlar: F F C C F Bb C F | Bb F C F Bb F C F
+  const EZ = { vurus: 0.6, olcu: 3, kok: [41, 41, 48, 48, 41, 46, 48, 41, 46, 41, 48, 41, 46, 41, 48, 41], melodi: [
+    [69, 1], [72, 1], [77, 1], [76, 1], [74, .5], [72, .5], [69, 1], [67, 1], [72, 1], [76, 1], [74, 1], [72, 1], [67, 1],
+    [69, 1], [72, 1], [77, 1], [77, 1], [74, .5], [72, .5], [74, 1], [76, 1], [74, .5], [72, .5], [67, 1], [65, 2], [0, 1],
+    [74, 1], [77, 1], [74, 1], [72, 1], [69, 1], [65, 1], [67, .5], [69, .5], [72, 1], [76, 1], [72, 2], [69, 1],
+    [74, 1], [77, 1], [74, 1], [72, 1], [69, 1], [72, 1], [76, 1], [74, .5], [76, .5], [79, 1], [77, 2], [0, 1]] };
+  const DUZEY = 0.3;
+  const M = { AC: null, ana: null, calisiyor: false, i: 0, tur: 0, basla: 0, kis: false, acik: true, ses: true, OLAY: [], DV: 0 };
+  try { M.acik = localStorage.getItem('bisco-muzik') !== 'kapali'; M.ses = localStorage.getItem('bisco-ses') !== 'kapali'; } catch (e) {}
+  (function () {
+    const o = []; let b = 0;
+    for (const [m, d] of EZ.melodi) { if (m) o.push({ b, m, d, tip: 'mel' }); b += d; }
+    M.DV = EZ.kok.length * EZ.olcu;
+    EZ.kok.forEach((m, i) => { const b0 = i * EZ.olcu;
+      o.push({ b: b0, m, d: 1, tip: 'bas', g: 1 }); o.push({ b: b0 + 1, m: m + 7, d: .5, tip: 'bas', g: .5 }); o.push({ b: b0 + 2, m: m + 12, d: .5, tip: 'bas', g: .5 }); });
+    M.OLAY = o.sort((a, c) => a.b - c.b);
+  })();
+  function ac() {
+    if (!M.AC) { try { M.AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+    if (M.AC.state === 'suspended') M.AC.resume();
+    return M.AC;
+  }
+  function nota(e, t) {
+    const a = M.AC, f = 440 * Math.pow(2, (e.m - 69) / 12);
+    if (e.tip === 'mel') {
+      const son = Math.max(0.9, e.d * EZ.vurus * 1.7);
+      for (const [k, g, s] of [[1, 1, 1], [2, .25, .5], [4, .05, .25]]) {
+        const o = a.createOscillator(), v = a.createGain(); o.type = 'sine'; o.frequency.value = f * k;
+        v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(0.2 * g, t + 0.006); v.gain.exponentialRampToValueAtTime(0.0001, t + son * s);
+        o.connect(v); v.connect(M.ana); o.start(t); o.stop(t + son * s + 0.05);
+      }
+    } else {
+      const o = a.createOscillator(), v = a.createGain(), son = e.d * EZ.vurus; o.type = 'triangle'; o.frequency.value = f;
+      v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(0.13 * (e.g || 1), t + 0.02); v.gain.exponentialRampToValueAtTime(0.0001, t + son * 0.95);
+      o.connect(v); v.connect(M.ana); o.start(t); o.stop(t + son);
+    }
+  }
+  function planla() {
+    const a = M.AC; if (!a || !M.calisiyor) return;
+    const simdi = a.currentTime, ufuk = simdi + 0.4, sessiz = !M.acik || !M.ses || document.hidden || M.video;
+    for (;;) {
+      const e = M.OLAY[M.i], t = M.basla + (M.tur * M.DV + e.b) * EZ.vurus; if (t > ufuk) break;
+      if (!sessiz && t > simdi - 0.02) nota(e, Math.max(t, simdi));
+      if (++M.i >= M.OLAY.length) { M.i = 0; M.tur++; }
+    }
+  }
+  function duzey() {
+    if (!M.ana) return;
+    const sus = !M.acik || !M.ses || document.hidden || M.video, g = sus ? 0 : DUZEY * (M.kis ? 0.3 : 1);
+    M.ana.gain.setTargetAtTime(g, M.AC.currentTime, sus || M.kis ? 0.12 : 0.6);
+  }
+  function muzikBaslat() {
+    const a = ac(); if (!a || M.calisiyor) return;
+    M.ana = a.createGain(); M.ana.gain.value = 0; M.ana.connect(a.destination);
+    M.calisiyor = true; M.i = 0; M.tur = 0; M.basla = a.currentTime + 0.15; setInterval(planla, 100); planla(); duzey();
+  }
+  document.addEventListener('visibilitychange', duzey);
+  // kısa efekt sesleri (tık, bip, parıltı)
+  function ton(f, sure, tip, guc, gec) {
+    const a = ac(); if (!a || !M.ses) return; const t = a.currentTime + (gec || 0);
+    const o = a.createOscillator(), v = a.createGain(); o.type = tip || 'sine'; o.frequency.value = f;
+    v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(guc || 0.12, t + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, t + sure);
+    o.connect(v); v.connect(a.destination); o.start(t); o.stop(t + sure + 0.05);
+  }
+  const tik = () => ton(880, 0.08, 'triangle', 0.1);
+  const bip = () => { ton(220, 0.16, 'square', 0.05); ton(180, 0.2, 'square', 0.05, 0.12); };
+  const parilti = () => [784, 988, 1175, 1568].forEach((f, i) => ton(f, 0.35, 'sine', 0.09, i * 0.08));
+  // dosya sesleri: kelime (Puck → Heart) ve Puck sözleri
+  let calan = null, calSira = 0;   // calSira: her yeni ses bir artar; araya giren ses süren söyleyişi keser
+  function cal(url) {
+    calSira++;
+    return new Promise(res => {
+      if (!url || !M.ses) return res();
+      try {
+        if (calan) { calan.onended = null; calan.pause(); }
+        const a = new Audio(url); calan = a; let oldu = false;
+        const bitti = () => { if (oldu) return; oldu = true; if (calan === a) { M.kis = false; duzey(); } res(); };
+        a.onended = bitti; a.onerror = bitti; setTimeout(bitti, 4000);
+        M.kis = true; duzey(); a.play().catch(bitti);
+      } catch (e) { res(); }
+    });
+  }
+  // 29 Kasım 2026, kullanıcı: "önce heart söylesin, sonra puck tekrar etsin". Puck dosyası yoksa yalnızca Heart.
+  // Aynı gün sonra: "her yerde tekrar olmasın, sadece ilk öğrenme (resimli sesli sayfalarda) puck tekrarı olsun". Açılış ve haritadaki figürler yalnızca Heart; ikili = true ise Heart + Puck.
+  async function kelime(s, ikili) {
+    const P = window.SES_PUCK && SES_PUCK.sesler && SES_PUCK.sesler.Puck, K = window.SES_ARSIV_L4 && SES_ARSIV_L4.sesler;
+    const h = K && K.Heart && K.Heart[s] ? SES_KOK + K.Heart[s] : null, p = P && P[s] ? SES_KOK + P[s] : null;
+    const ilk = cal(h || p), sira = calSira; await ilk;
+    if (!ikili || !h || !p || sira !== calSira) return;
+    await new Promise(r => setTimeout(r, 150)); if (sira !== calSira) return;
+    return cal(p);
+  }
+  function soz(anahtar) { const P = window.SES_SOZ && SES_SOZ.sesler && SES_SOZ.sesler.Puck; return cal(P && P[anahtar] ? SOZ_KOK + P[anahtar] : null); }
+  function sesAc(v) { M.ses = v; try { localStorage.setItem('bisco-ses', v ? 'acik' : 'kapali'); } catch (e) {} if (!v && calan) calan.pause(); duzey(); }
+  addEventListener('pointerdown', muzikBaslat, true);
+  // hikâye videosu oynarken fon müziği susar (ortak/hikaye.js)
+  function videoModu(v) { M.video = !!v; if (v && calan) calan.pause(); duzey(); }
+  return { ac, muzikBaslat, ton, tik, bip, parilti, kelime, soz, sesAc, videoModu, get ses() { return M.ses; } };
+})();

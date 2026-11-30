@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bisco English Words</title>
+<!--
+  Bisco English Words · ders sayfası (29 Kasım 2026). Kullanıcı: "İlk dersi yap".
+  Plan: ../yol-plani/Bisco English Words ders planı.md (ders-plani-veri.js'ten okunur). Adres: ?bolge=1&ders=1 (ders 1–3 öğrenme, 4 bölge dersi, 5 sesli sayfa), &sessiz=1 testte sesi kısar.
+  Durak sırası (29 Kasım 2026): sesli sayfa → Ders 1 → 2 → 3 → bölge dersi; pul bölge dersi bitince verilir.
+  Şimdilik türler 1 (Dinle, resmi seç), 4 (Doğru mu, yanlış mı?), 8 (Kelime–resim eşleştir), 9 (Dinle, kelimeyi seç) yazıldı: düzey 1'in (bölge 1–5) bütün dersleri bunlarla oynanır.
+  Kurallar: yazısız modda çocuğa dönük ekranda yazı yok (rakam ve simge serbest). Tarayıcı sesi yok; yalnızca ses dosyaları (kelimeler Puck, yoksa Heart; yönergeler Heart).
+  3 hata kuralı yok: ipucu merdiveni, yanlış soru dersin sonuna eklenir, aynı kelime iki kez yanlışsa kelime kartı yeniden açılır. Veri toplanmaz, ilerleme cihazda (localStorage).
+  Resimler ve karakterler şimdilik eski uygulamanın klasöründen okunur (BISCOENGLISH APP\gorseller); eski uygulamaya yazılmaz.
+-->
+<style>
+:root{
+  --zemin:#FFF4DF; --zemin2:#FFE8BF; --murekkep:#4A2E14; --soluk:#A88B6A;
+  --kart:#FFFFFF; --kart-golge:#E7CFA6; --yesil:#3DB46D; --yesil-koyu:#2A8A50;
+  --turuncu:#F29B38; --turuncu-koyu:#C9741A; --mor:#9C6ADE; --sari:#FFC93C; --sari-koyu:#E0A400;
+  --dogru:#DDF6E5; --ipucu:#FFF1B8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--zemin);color:var(--murekkep);font-family:"Nunito","Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+img{-webkit-user-drag:none;user-select:none}
+#uygulama{max-width:520px;height:100%;margin:0 auto;display:flex;flex-direction:column;position:relative;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+
+/* üst şerit: ev düğmesi, ilerleme çubuğu, doğru serisi */
+#ust{display:flex;align-items:center;gap:12px;height:64px;flex:none}
+#ust[hidden]{display:none}
+.ikon-dugme{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--kart);box-shadow:0 3px 0 var(--kart-golge)}
+.ikon-dugme svg{width:24px;height:24px}
+#cubuk{flex:1;height:18px;border-radius:9px;background:var(--zemin2);overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.06)}
+#dolgu{height:100%;width:0;border-radius:9px;background:linear-gradient(var(--yesil),var(--yesil-koyu));transition:width .5s cubic-bezier(.3,1.4,.6,1)}
+#seri{min-width:54px;height:36px;display:flex;align-items:center;justify-content:center;gap:2px;font-weight:900;font-size:20px;color:var(--sari-koyu);opacity:0;transition:opacity .3s}
+#seri.var{opacity:1}
+#seri svg{width:24px;height:24px}
+#seri.zipla{animation:zipla .5s}
+
+#sahne{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+
+/* açılış ekranı (veli ya da öğretmen için küçük Türkçe etiketler) */
+.acilis{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
+.acilis .marka{font-weight:900;font-size:26px}
+.acilis .alt{font-size:13px;color:var(--soluk)}
+.acilis .rehber-buyuk{width:150px;height:150px;object-fit:contain;animation:salin 2.4s ease-in-out infinite}
+.mod-secim{display:flex;gap:14px}
+.mod{width:130px;padding:14px 10px 10px;border-radius:22px;background:var(--kart);box-shadow:0 5px 0 var(--kart-golge);display:flex;flex-direction:column;align-items:center;gap:6px;border:3px solid transparent}
+.mod.secili{border-color:var(--yesil)}
+.dil-cip{margin-top:-4px;border:2px solid var(--kart-golge);background:var(--kart);border-radius:999px;padding:6px 14px;font:inherit;font-size:15px;color:inherit;cursor:pointer}
+.dil-cip small{opacity:.65;margin-right:6px}
+.mod .simge{height:54px;display:flex;align-items:center;justify-content:center;gap:4px;font-weight:900;font-size:34px}
+.mod .simge svg{width:40px;height:40px}
+.mod small{font-size:12px;color:var(--soluk)}
+/* bölgenin durakları (açılış ekranında) */
+.duraklar{display:flex;gap:10px;align-items:flex-end}
+.durak{width:52px;height:52px;border-radius:50%;background:var(--kart);box-shadow:0 4px 0 var(--kart-golge);display:grid;place-items:center;position:relative;font-size:22px;font-weight:900;color:var(--soluk);margin-bottom:16px}
+.durak svg{width:28px;height:28px}
+.durak.bitti{background:var(--dogru);box-shadow:0 4px 0 var(--yesil);color:var(--yesil-koyu)}
+.durak.secili{width:64px;height:64px;font-size:28px;color:var(--murekkep);border:4px solid var(--yesil);animation:nabiz 1.6s ease-in-out infinite}
+.durak.kapali{opacity:.4;cursor:default}
+.durak-yildiz{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);display:flex}
+.durak-yildiz svg{width:14px;height:14px}
+.oynat{width:120px;height:120px;border-radius:50%;background:var(--yesil);box-shadow:0 7px 0 var(--yesil-koyu);display:grid;place-items:center}
+.oynat svg{width:56px;height:56px;fill:#fff}
+/* 30 Kasım 2026: bölge dersi durağındaki altın pul hafifçe parlar (haritadakiyle aynı) */
+.pul-altin{overflow:visible;animation:pulParla 2s ease-in-out infinite}
+@keyframes pulParla{0%,100%{filter:drop-shadow(0 0 2px rgba(255,200,40,.5))}50%{filter:drop-shadow(0 0 8px rgba(255,205,40,1)) brightness(1.12)}}
+@media (prefers-reduced-motion:reduce){.pul-altin{animation:none}}
+.oynat:active,.devam:active{transform:translateY(4px);box-shadow:0 3px 0 var(--yesil-koyu)}
+
+/* soru */
+.soru{flex:1;display:flex;flex-direction:column;align-items:center;gap:18px;padding:6px 0 18px;min-height:0;animation:gir .35s ease-out}
+.soylet{display:flex;align-items:center;gap:10px}
+.soylet .rehber{width:84px;height:84px;object-fit:contain}
+.hoparlor{width:76px;height:76px;border-radius:50%;background:var(--mor);box-shadow:0 5px 0 #7449B3;display:grid;place-items:center}
+.hoparlor svg{width:40px;height:40px;fill:#fff}
+.hoparlor.kipir{animation:kipir .6s}
+.hoparlor.calar{animation:nabiz 1s infinite}
+.secenekler{width:100%;flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:center;justify-items:center}
+.secenek{width:100%;max-width:min(190px,29vh);aspect-ratio:1;min-width:0;border-radius:24px;background:var(--kart);box-shadow:0 5px 0 var(--kart-golge);display:grid;place-items:center;padding:8px;transition:transform .15s,opacity .3s,background .2s}
+.secenek img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.secenekler.s3 .secenek:nth-child(3){grid-column:1 / 3}
+.secenekler.s3 .secenek:nth-child(3){max-width:min(170px,26vh)}
+.secenek:active{transform:translateY(3px)}
+.secenek.yanlis{animation:salla .45s}
+/* hızlı tur (30 Kasım 2026): üst çubuk süre çubuğu olur, 30 sn'de boşalır; sağda doğru sayısı */
+#ust.hizli #dolgu{background:linear-gradient(#FFD36A,#F2A41E)}
+.hizli-sonuc{display:flex;align-items:center;gap:10px;font-size:40px;font-weight:900;color:var(--yazi,#4A2E14)}
+.hizli-sonuc svg{width:48px;height:48px}
+.hizli-dugme svg{width:30px;height:30px}
+.secenek.soluk{opacity:.3;pointer-events:none}
+.secenek.dogru{background:var(--dogru);box-shadow:0 5px 0 var(--yesil)}
+.secenek.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0 0 0 6px rgba(255,201,60,.55);animation:ipucu 1s ease-in-out infinite}
+/* yazılı seçenekler */
+.secenekler.yazi{grid-template-columns:1fr;gap:12px;align-content:center}
+.secenekler.yazi .secenek{max-width:340px;aspect-ratio:auto;height:74px;font-size:32px;font-weight:900;grid-column:auto}
+/* doğru mu, yanlış mı */
+.dy-resim{width:min(78vw,280px);aspect-ratio:1;border-radius:28px;background:var(--kart);box-shadow:0 6px 0 var(--kart-golge);padding:10px;display:grid;place-items:center}
+.dy-resim img{width:100%;height:100%;object-fit:contain}
+.dy-dugmeler{display:flex;gap:28px;margin-top:auto}
+.dy{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;transition:transform .15s,opacity .3s}
+.dy svg{width:58px;height:58px;stroke:#fff;stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dy.evet{background:var(--yesil);box-shadow:0 6px 0 var(--yesil-koyu)}
+.dy.hayir{background:var(--turuncu);box-shadow:0 6px 0 var(--turuncu-koyu)}
+.dy.yanlis{animation:salla .45s}
+.dy.soluk{opacity:.3;pointer-events:none}
+.dy.ipucu{box-shadow:0 6px 0 var(--sari-koyu),0 0 0 8px rgba(255,201,60,.6);animation:ipucu 1s ease-in-out infinite}
+.dy.dogru{transform:scale(1.08)}
+/* eşleştirme */
+.eslestir{width:100%;flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:center}
+.eslestir .sutun{display:flex;flex-direction:column;gap:12px}
+.es{height:min(18vh,128px);border-radius:20px;background:var(--kart);box-shadow:0 4px 0 var(--kart-golge);display:grid;place-items:center;padding:6px;border:3px solid transparent;transition:opacity .3s,background .2s}
+.es img{height:100%;width:100%;object-fit:contain;pointer-events:none}
+.es.kelime{font-size:26px;font-weight:900}
+/* ana dil çevirisi (29 Kasım 2026): yazılı etkinliklerde cevap verilince, sesli sayfada etiketin altında küçük ve soluk */
+.ceviri-alt{display:block;font-size:15px;font-weight:700;line-height:1.15;color:var(--soluk);margin-top:3px;animation:ceviriGel .35s ease-out}
+@keyframes ceviriGel{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.secenekler.yazi .secenek,.es.kelime{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ceviri-satir{text-align:center;font-size:20px;font-weight:700;color:var(--soluk);margin-top:2px;animation:ceviriGel .35s ease-out}
+.nokta-yazi .ceviri-alt{font-size:11px;margin-top:0}
+.es.secili{border-color:var(--mor);background:#F2EAFE}
+.es.yanlis{animation:salla .45s}
+.es.tamam{background:var(--dogru);opacity:.45;pointer-events:none}
+.es.ipucu{background:var(--ipucu);animation:ipucu 1s ease-in-out infinite}
+
+/* yeni kelime kartı: hediye kutusu */
+#ortu{position:fixed;inset:0;background:rgba(40,22,6,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;z-index:20}
+#ortu[hidden]{display:none}
+.kutu{position:relative;width:150px;height:130px;animation:kutuGel .5s cubic-bezier(.3,1.5,.6,1)}
+.kutu .govde{position:absolute;left:10px;right:10px;bottom:0;height:92px;border-radius:12px;background:var(--kutu,#E8557A);box-shadow:inset 0 -8px 0 rgba(0,0,0,.15)}
+.kutu .kapak{position:absolute;left:0;right:0;top:12px;height:34px;border-radius:10px;background:var(--kutu,#E8557A);filter:brightness(1.08);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
+.kutu .serit-d{position:absolute;left:calc(50% - 13px);width:26px;top:12px;bottom:0;background:var(--sari);border-radius:4px}
+.kutu .fiyonk{position:absolute;left:calc(50% - 34px);top:-10px;width:68px;height:30px}
+.kutu .fiyonk::before,.kutu .fiyonk::after{content:"";position:absolute;top:0;width:32px;height:26px;border:7px solid var(--sari);border-radius:50% 50% 40% 40%}
+.kutu .fiyonk::before{left:0;transform:rotate(-18deg)}.kutu .fiyonk::after{right:0;transform:rotate(18deg)}
+.kutu.salla{animation:kutuSalla .7s ease-in-out}
+.kutu.acik .kapak,.kutu.acik .fiyonk,.kutu.acik .serit-k{animation:kapakUc .6s ease-in forwards}
+.isik{position:absolute;width:420px;height:420px;border-radius:50%;background:repeating-conic-gradient(rgba(255,230,150,.32) 0 12deg,transparent 12deg 30deg);animation:don 9s linear infinite;pointer-events:none;opacity:0;transition:opacity .4s}
+.isik.var{opacity:1}
+.yeni-kart{width:min(80vw,300px);border-radius:30px;background:var(--kart);box-shadow:0 8px 0 var(--kart-golge);padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px;animation:kartAc .55s cubic-bezier(.3,1.5,.6,1);position:relative}
+.yeni-kart img{width:100%;aspect-ratio:1;object-fit:contain}
+.yeni-kart .yazi{font-size:40px;font-weight:900;line-height:1.1;padding-bottom:4px}
+.yeni-kart .ceviri{margin-top:-6px;padding:4px 14px 6px;border-radius:999px;background:rgba(255,255,255,.7);color:var(--soluk);font-size:20px;font-weight:700;line-height:1.2;text-align:center}
+.yeni-kart.kapan{animation:kartKapan .35s ease-in forwards}
+.devam{width:92px;height:92px;border-radius:50%;background:var(--yesil);box-shadow:0 6px 0 var(--yesil-koyu);display:grid;place-items:center;animation:gir .3s ease-out}
+.devam svg{width:46px;height:46px;fill:#fff}
+.kivilcim{position:fixed;width:12px;height:12px;border-radius:3px;pointer-events:none;z-index:30;animation:kivil 1s ease-out forwards}
+
+/* tür 2: resme bak, sesi seç */
+.dy-resim{max-width:40vh}
+.dy-resim.kipir{animation:kipir .6s}
+.ses-secenekler{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.ses-secenek{width:84px;height:84px;border-radius:50%;background:var(--renk);box-shadow:0 5px 0 rgba(0,0,0,.22);display:grid;place-items:center;transition:transform .15s,opacity .3s}
+.ses-secenek svg{width:42px;height:42px;fill:#fff}
+.ses-secenek.secili{box-shadow:0 5px 0 rgba(0,0,0,.22),0 0 0 6px #fff,0 0 0 10px var(--renk);transform:translateY(-3px)}
+.ses-secenek.calar{animation:nabiz .8s infinite}
+.ses-secenek.yanlis{animation:salla .45s}
+.ses-secenek.soluk{opacity:.3;pointer-events:none}
+.ses-secenek.dogru{box-shadow:0 5px 0 var(--yesil-koyu),0 0 0 6px #fff,0 0 0 10px var(--yesil)}
+.ses-secenek.ipucu{box-shadow:0 5px 0 rgba(0,0,0,.22),0 0 0 8px rgba(255,201,60,.7);animation:ipucu 1s ease-in-out infinite}
+.onay{width:88px;height:88px;border-radius:50%;background:var(--yesil);box-shadow:0 6px 0 var(--yesil-koyu);display:grid;place-items:center;margin-top:auto;visibility:hidden;opacity:0;transition:opacity .2s}
+.onay.var{visibility:visible;opacity:1}
+.onay svg{width:48px;height:48px;stroke:#fff;stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* eşleştirmede hoparlör */
+.es.ses{background:var(--renk);box-shadow:0 4px 0 rgba(0,0,0,.22)}
+.es.ses svg{width:46px;height:46px;fill:#fff}
+.es.ses.secili{border-color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.22),0 0 0 4px var(--renk)}
+.es.ses.calar{animation:nabiz .8s infinite}
+/* bölge seçici */
+.bolge-sec{display:flex;align-items:center;gap:10px}
+.bolge-ad{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:150px;font-weight:900;font-size:17px;text-align:center}
+.bolge-ad img{width:64px;height:64px;object-fit:contain}
+.ok.kapali{opacity:.35;cursor:default}
+.ok svg{width:22px;height:22px}
+.acilis .rehber-buyuk{width:120px;height:120px}
+
+/* doğru mu sorusunda kart aranan kelimenin resmine döner */
+.dy-resim.cevir{animation:kartCevir .5s ease-in-out}
+@keyframes kartCevir{0%{transform:rotateY(0)}45%{transform:rotateY(90deg)}55%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+/* yakın çekim */
+.dy-resim.yakin{overflow:hidden}
+.dy-resim img{transition:transform .6s ease}
+/* harfli türler (10, 11) */
+.soru.harfli{gap:12px}
+.harf-resim{width:min(44vw,170px);aspect-ratio:1;border-radius:22px;background:var(--kart);box-shadow:0 4px 0 var(--kart-golge);padding:6px;display:grid;place-items:center}
+.harf-resim img{width:100%;height:100%;object-fit:contain}
+.harf-satir{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.harf-satir.yanlis{animation:salla .45s}
+.harf-kutu{width:40px;height:52px;border-radius:10px;background:var(--kart);box-shadow:0 3px 0 var(--kart-golge);display:grid;place-items:center;font-size:30px;font-weight:900}
+.harf-kutu.bos{background:var(--zemin2);box-shadow:inset 0 -3px 0 var(--kart-golge)}
+.harf-kutu.dolu{background:#F2EAFE;color:#6A3FB0}
+.harf-kutu.sabit{background:var(--ipucu)}
+.harf-kutu.golge{color:#C9B596}
+.harf-kutu.tamam{background:var(--dogru);color:var(--yesil-koyu)}
+.harf-taslar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;max-width:360px}
+.harf-tas{width:56px;height:60px;border-radius:14px;background:var(--kart);box-shadow:0 4px 0 var(--kart-golge);font-size:30px;font-weight:900;transition:opacity .2s}
+.harf-tas.kullanildi{opacity:0;pointer-events:none}
+.harf-tas.yanlis{animation:salla .45s}
+.harf-tas.ipucu{background:var(--ipucu);box-shadow:0 4px 0 var(--sari-koyu),0 0 0 5px rgba(255,201,60,.6);animation:ipucu 1s ease-in-out infinite}
+.klavye{margin-top:auto;display:flex;flex-direction:column;gap:6px;width:100%;max-width:440px}
+.klavye-satir{display:flex;gap:4px;justify-content:center}
+.tus{flex:1;max-width:38px;height:46px;border-radius:9px;background:var(--kart);box-shadow:0 3px 0 var(--kart-golge);font-size:20px;font-weight:800}
+.tus.sil{max-width:56px;flex:1.5}
+.tus:active{transform:translateY(2px)}
+.tus.ipucu{background:var(--ipucu);box-shadow:0 3px 0 var(--sari-koyu),0 0 0 3px rgba(255,201,60,.7)}
+/* veli kapısı ve tam sürüm (veli için Türkçe) */
+.alt-satir{display:flex;align-items:center;gap:10px}
+.veli-dugme{font-size:12px;font-weight:700;color:var(--soluk);padding:4px 10px;border-radius:12px;border:1px solid var(--kart-golge)}
+.veli-kutu{width:min(88vw,360px);background:var(--kart);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.45;animation:kartAc .35s ease-out}
+.veli-kutu p{margin:0}
+.veli-baslik{font-weight:900;font-size:19px}
+.veli-not{color:var(--soluk);font-size:13px}
+.veli-secenekler{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.veli-sec{height:52px;border-radius:14px;background:var(--zemin);box-shadow:0 3px 0 var(--kart-golge);font-size:22px;font-weight:900}
+.veli-ana{height:50px;border-radius:14px;background:var(--yesil);color:#fff;font-weight:800;box-shadow:0 4px 0 var(--yesil-koyu)}
+.veli-vazgec{height:40px;color:var(--soluk);font-weight:700}
+
+/* Kitabım düğmesi ve rozeti */
+.acilis{position:relative;overflow-y:auto;justify-content:safe center;gap:16px;padding-bottom:12px}
+.kitap-dugme,.kitap-rozet{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:22px;background:var(--kart);box-shadow:0 3px 0 var(--kart-golge);font-weight:900;font-size:18px}
+.kitap-dugme{position:absolute;top:10px;right:0}
+.harita-dugme{position:absolute;top:10px;left:0}
+.kitap-dugme svg,.kitap-rozet svg{width:30px;height:30px}
+.kitap-rozet{position:fixed;top:16px;right:16px;z-index:25}
+.kitap-rozet.sabit{position:static;margin-left:auto}
+.kitap-rozet.zipla{animation:zipla .6s}
+/* ödül */
+.kutu.buyuk{transform-origin:50% 100%;scale:1.25}
+.kutu.salla2{animation:kutuSalla .6s ease-in-out}
+.odul-sayfa{width:min(66vw,240px);aspect-ratio:3/4;border-radius:18px;background:var(--kart);box-shadow:0 8px 0 var(--kart-golge),inset 10px 0 0 #EAD9BC;padding:18px 14px 14px 24px;display:grid;place-items:center;animation:kartAc .55s cubic-bezier(.3,1.5,.6,1);position:relative;z-index:22}
+.sayfa-kucuk{width:100%;height:100%;display:grid;place-items:center}
+.sayfa-kucuk img{width:100%;height:100%;object-fit:contain}
+.sayfa-kucuk.silik img{filter:grayscale(1);opacity:.28}
+/* sesli sayfa */
+.sayfa-ekran{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;padding-bottom:14px;animation:gir .35s ease-out}
+.sayfa-ust{display:flex;align-items:center;gap:10px;height:64px;flex:none}
+.sayfa-baslik{flex:1;display:flex;align-items:center;gap:8px;font-weight:900;font-size:20px;min-width:0}
+.sayfa-baslik img{width:52px;height:52px;object-fit:contain}
+.hoparlor.kucuk{width:56px;height:56px;box-shadow:0 4px 0 #7449B3}
+.hoparlor.kucuk svg{width:28px;height:28px}
+.sayfa{flex:1;min-height:0;overflow-y:auto;border-radius:26px;padding:16px 14px;background:radial-gradient(circle at 20% 10%,#fff 0,transparent 60%),color-mix(in srgb,var(--tema) 18%,#FFF8EC);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--tema) 35%,#fff)}
+.sayfa-izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.etiket{background:#fff;border-radius:18px;padding:6px 6px 4px;box-shadow:0 4px 0 rgba(0,0,0,.08);transform:rotate(var(--r));display:flex;flex-direction:column;align-items:center;animation:kartAc .45s cubic-bezier(.3,1.5,.6,1) both;transition:transform .2s,box-shadow .2s}
+.etiket img{width:100%;aspect-ratio:1;object-fit:contain;pointer-events:none}
+.etiket span{font-weight:900;font-size:22px;padding:2px 0 4px}
+.etiket.caliyor{transform:rotate(0) scale(1.06);box-shadow:0 4px 0 rgba(0,0,0,.08),0 0 0 5px var(--sari)}
+/* sahneli sesli sayfa */
+.sayfa.sahneli{flex:0 1 auto;padding:0;overflow-y:auto;background:transparent;box-shadow:0 4px 0 var(--kart-golge);scrollbar-width:none}
+.sahne-cerceve{position:relative;width:100%}
+.sahne-cerceve img{width:100%;display:block}
+.nokta{position:absolute;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:transparent;display:flex;justify-content:center}
+.nokta::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,255,255,.0);transition:border-color .2s,transform .2s}
+.nokta.caliyor::after{border-color:#FFC93C;box-shadow:0 0 0 4px rgba(255,201,60,.45),0 0 18px rgba(255,201,60,.8);animation:nabiz .8s infinite}
+.nokta-yazi{display:none;z-index:2;position:absolute;top:92%;white-space:nowrap;background:rgba(255,255,255,.92);color:var(--murekkep);font-weight:900;font-size:13px;padding:1px 7px;border-radius:9px;box-shadow:0 2px 0 rgba(0,0,0,.15);pointer-events:none}
+.nokta.caliyor .nokta-yazi{display:block;background:#FFC93C}
+.nokta.caliyor{z-index:2}
+/* 29 Kasım 2026 (kullanıcı: "noktalar olsun görülür derecede büyük, başta tıklanmayan noktalar silik kalsın, tıklandıkça canlı renkli olsun"):
+   her nesnenin üst köşesinde büyük bir işaret; dokunulmamışken yarı saydam beyaz ve hafifçe nefes alır, dokununca kelimenin renginde parlar */
+.nokta .isaret{position:absolute;left:80%;top:20%;width:clamp(26px,8vw,36px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.5);border:3px solid rgba(255,255,255,.95);box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none;animation:isaretNefes 1.8s ease-in-out infinite}
+.nokta .isaret::after{content:"";position:absolute;inset:30%;border-radius:50%;background:rgba(255,255,255,.95)}
+.nokta.dinlendi .isaret{background:var(--renk);animation:isaretPat .4s cubic-bezier(.3,1.6,.6,1);box-shadow:0 0 0 3px color-mix(in srgb,var(--renk) 40%,transparent),0 3px 7px rgba(0,0,0,.4)}
+.nokta.dinlendi .isaret::after{inset:18% 46% 50% 20%;background:rgba(255,255,255,.75)}
+@keyframes isaretNefes{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.13)}}
+@keyframes isaretPat{0%{transform:translate(-50%,-50%) scale(.5)}100%{transform:translate(-50%,-50%) scale(1)}}
+.etiket:not(.dinlendi) img{opacity:.55;filter:saturate(.4)}
+.sayfa-devam{align-self:center;flex:none;width:76px;height:76px}
+.sayfa-devam[hidden]{display:none}
+.sayfa-devam svg{width:38px;height:38px}
+.sayfa-devam.parla{animation:gir .3s ease-out,nabiz 1s .3s infinite}
+
+/* pul ve pul albümü */
+.pul-yuva{position:relative;width:100%;filter:drop-shadow(0 2px 1.5px rgba(74,46,20,.25));transform:rotate(var(--a,0deg))}
+.pul{--r:3.5px;--s:10px;position:relative;background:#fff;padding:8px;aspect-ratio:3/4;display:grid;grid-template-rows:minmax(0,1fr);
+  -webkit-mask:radial-gradient(circle,#0000 var(--r),#000 calc(var(--r) + .5px)) calc(var(--s)/-2) calc(var(--s)/-2)/var(--s) var(--s) round,linear-gradient(#000 0 0) 50% 50%/calc(100% - 2*var(--r) - 2px) calc(100% - 2*var(--r) - 2px) no-repeat;
+  mask:radial-gradient(circle,#0000 var(--r),#000 calc(var(--r) + .5px)) calc(var(--s)/-2) calc(var(--s)/-2)/var(--s) var(--s) round,linear-gradient(#000 0 0) 50% 50%/calc(100% - 2*var(--r) - 2px) calc(100% - 2*var(--r) - 2px) no-repeat}
+.pul-ic{position:relative;border:3px solid var(--renk);background:color-mix(in srgb,var(--renk) 14%,#fff);display:grid;place-items:center;padding:4px;overflow:hidden;min-height:0}
+.pul-ic img{width:100%;height:100%;object-fit:contain;min-height:0}
+.pul .damga{position:absolute;right:-12%;bottom:6%;width:80%;color:rgba(40,62,140,.5);transform:rotate(-14deg);pointer-events:none}
+.pul .damga svg{width:100%;height:auto;display:block}
+.pul .damga.yeni{animation:damgaGel .25s ease-out}
+/* altın kenarlı pul: bölge dersi 3 yıldızla bitince (kullanıcı, 29 Kasım 2026: "3 yıldıza altın kenarlı pul da ekle"); tırtıklı kenar altın, üstünden ışık geçer */
+.pul.altin{background:linear-gradient(135deg,#FFE7A0 0%,#F2BE3A 30%,#FFF4C8 48%,#E3A21A 68%,#FFE28A 100%)}
+.pul.altin::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) -150% 0/250% 100% no-repeat;animation:altinIsik 3.2s ease-in-out infinite;pointer-events:none}
+.pul.altin .pul-ic{box-shadow:0 0 0 2px #B87D0A}
+@keyframes altinIsik{0%,55%{background-position:-150% 0}100%{background-position:150% 0}}
+.pul.silik{background:#F4E7CF}
+.pul.silik .pul-ic{border-color:#E2CFAE;background:#FBF3E2}
+.pul.silik .pul-ic img{filter:grayscale(1);opacity:.22}
+.pul-yuva.buyuk{width:min(56vw,210px);animation:kartAc .55s cubic-bezier(.3,1.5,.6,1);z-index:22}
+.pul-yuva.buyuk .pul{--r:6px;--s:16px;padding:14px}
+.pul-yuva.buyuk.basildi{animation:zipla .35s}
+.damgaci{position:absolute;left:50%;top:-10%;width:46%;transform:translateX(-50%);animation:damgaBas .9s ease-in-out forwards;z-index:3}
+.damgaci svg{width:100%;display:block}
+.album{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:14px;padding:4px 2px 12px}
+.album-yaprak{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 9px;padding:14px 12px 16px 18px;border-radius:14px;background:repeating-linear-gradient(#FBF4E4 0 23px,#F1E4C8 23px 24px);box-shadow:0 3px 0 var(--kart-golge),inset 8px 0 0 var(--renk)}
+.pul-dugme{position:relative;padding:0;display:block}
+.pul-dugme .raf-no{bottom:-13px;left:50%;transform:translateX(-50%)}
+.pul-dugme .kilit{position:absolute;top:-4px;right:-4px;width:16px;height:16px}
+.pul-dugme .kilit svg{width:16px;height:16px}
+.pul-dugme.yanlis{animation:salla .45s}
+.pul-dugme:not(.kazanildi) .pul-yuva{transform:none;filter:none}
+@keyframes damgaBas{0%{transform:translate(-50%,-120px);opacity:0}35%{opacity:1}50%{transform:translate(-50%,40%)}62%{transform:translate(-50%,46%) scaleY(.92)}100%{transform:translate(-50%,-140px);opacity:0}}
+@keyframes damgaGel{from{opacity:0;transform:rotate(-14deg) scale(1.3)}to{opacity:1;transform:rotate(-14deg) scale(1)}}
+
+/* raf */
+.raf{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-content:start;padding:4px 2px 10px}
+.raf-sayfa{aspect-ratio:3/4;border-radius:10px;background:var(--zemin2);border:2px dashed #E2C79A;position:relative;padding:4px;display:grid;place-items:center}
+.raf-sayfa.kazanildi{background:var(--kart);border:2px solid var(--yesil);box-shadow:0 3px 0 var(--kart-golge)}
+.raf-no{position:absolute;bottom:1px;left:4px;font-style:normal;font-size:10px;font-weight:900;color:var(--soluk)}
+.raf-sayfa .kilit{position:absolute;top:2px;right:2px;width:16px;height:16px}
+.raf-sayfa .kilit svg{width:16px;height:16px}
+.raf-sayfa.yanlis{animation:salla .45s}
+
+/* bitiş */
+.bitis{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.bitis .kid{width:170px;height:170px;object-fit:contain;animation:zipla 1s ease-in-out infinite}
+.yildizlar{display:flex;gap:10px}
+.yildizlar svg{width:76px;height:76px;transform:scale(0)}
+.yildizlar svg.gel{animation:yildizGel .5s cubic-bezier(.3,1.6,.6,1) forwards}
+.bitis .dugmeler{display:flex;gap:22px;align-items:center}
+
+@keyframes gir{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes salla{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes ipucu{0%,100%{transform:scale(1)}50%{transform:scale(1.06) translateY(-4px)}}
+@keyframes kipir{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@keyframes nabiz{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes zipla{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}
+@keyframes salin{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes kutuGel{from{transform:translateY(-60vh) scale(.6)}to{transform:none}}
+@keyframes kutuSalla{0%,100%{transform:rotate(0)}15%{transform:rotate(-9deg)}30%{transform:rotate(8deg)}45%{transform:rotate(-7deg)}60%{transform:rotate(6deg)}75%{transform:rotate(-3deg)}}
+@keyframes kapakUc{to{transform:translate(70px,-160px) rotate(40deg);opacity:0}}
+@keyframes don{to{transform:rotate(360deg)}}
+@keyframes kartAc{from{transform:scale(.2) translateY(60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes kartKapan{to{transform:scale(.3) translateY(-40vh);opacity:0}}
+@keyframes kivil{to{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
+@keyframes yildizGel{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div id="uygulama">
+  <header id="ust" hidden>
+    <button class="ikon-dugme" id="evDugme" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="#4A2E14"/></svg></button>
+    <div id="cubuk"><div id="dolgu"></div></div>
+    <div id="seri" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="#FFC93C" stroke="#E0A400" stroke-width="1.5"/></svg><span id="seriSayi"></span></div>
+  </header>
+  <main id="sahne"></main>
+</div>
+<div id="ortu" hidden></div>
+
+<script>window.BISCO_KOK = '../';</script>
+<script src="../arsiv/ses/kelime/manifest.js"></script>
+<script src="../arsiv/ses/kelime/Puck/manifest.js"></script>
+<script src="../arsiv/ses/yonerge/manifest.js"></script>
+<script src="../arsiv/ses/soz/manifest.js"></script>
+<script src="../app/kelime/liste.js"></script>
+<script src="../yol-plani/ders-plani-veri.js"></script>
+<script src="../ortak/dil.js"></script>
+<script src="../ortak/gelistirme.js"></script>
+<script src="../gorseller/sayfalar/sahneler.js"></script>
+<script>
+'use strict';
+// ---------- ayarlar ----------
+const ADRES = new URLSearchParams(location.search);
+const SESSIZ = ADRES.has('sessiz');
+const HIZLI = ADRES.has('hizli');
+// haritadan açıldıysa (../harita/, &harita=1): ders, sesli sayfa ve pul albümü bitince haritaya dönülür; açılışta bölge seçici ve duraklar gizli
+const HARITA = ADRES.has('harita');
+// 29 Kasım 2026: 3B dünya haritasından (&harita=dunya) açılan ders oraya döner; eski harita (&harita=1) ../harita/ olarak kalır
+const haritayaDon = () => { sesDur(); location.href = ADRES.get('harita') === 'dunya' ? '../dunya/' : '../harita/'; };     // yalnızca otomatik sınama için: ses çalınmaz, beklemeler 20 kat kısalır
+const SOZ_KOK = '../arsiv/ses/soz/';
+const SES_RENK = ['#9C6ADE', '#4FA3E8', '#F29B38', '#E8557A', '#3DB46D'];
+const SES_KOK = '../arsiv/ses/kelime/';
+const YON_KOK = '../arsiv/ses/yonerge/';
+const RESIM_KOK = '../app/kelime/';
+const KAR_KOK = '../app/karakter/';
+const KAYIT = 'bisco-words-ilerleme';
+const KUTU_RENK = ['#E8557A', '#4FA3E8', '#F29B38', '#3DB46D', '#9C6ADE', '#E8C33A'];
+const ESLESTIRME = [3, 7, 8];
+const YAZILI_TUR = [7, 8, 9, 10, 11];
+// düzey 1–2 için kolay yanlış seçenek havuzu: resmi oksuz, tek nesneli somut temalar (başka bölgelerin First 100 kelimeleri)
+// (5 My Pets çıkarıldı: dog ve cat resimlerinde yavru ve ok var, yanlış seçenek olarak kafa karıştırır)
+const KOLAY_BOLGE = [7, 8, 10, 16, 20, 26, 30];
+
+const VERI = window.DERS_VERI || [];
+const RESIM = window.KELIME_3B || {};
+// Ders 1 → 2 → 3 → bölge dersi sayfa yenilenmeden birbirine bağlanır (kullanıcı, 29 Kasım 2026: "Ders 2 ve 3'ü bağla")
+let BOLGE_NO = 1, DERS_NO = 1, BOLGE = null, DERS = null;
+// tema adı numarasıyla gösterilir (kullanıcı, 29 Kasım 2026: "tema isimlerinin başına sayı da ekleyelim: '1-Me and My Family' gibi")
+const temaAdi = v => `${v.no}-${v.baslik}`;
+function dersAyarla(b, d) {
+  BOLGE_NO = Math.min(Math.max(b || 1, 1), VERI.length || 1); DERS_NO = Math.min(Math.max(d || 1, 1), 5);  // 5 = sesli sayfa (ödül)
+  BOLGE = VERI.find(x => x.no === BOLGE_NO); DERS = BOLGE && BOLGE.dersler[DERS_NO - 1];
+  try { history.replaceState(null, '', `?bolge=${BOLGE_NO}&ders=${DERS_NO}` + (ADRES.get('mod') ? '&mod=' + ADRES.get('mod') : '') + (SESSIZ ? '&sessiz=1' : '') + (HARITA ? '&harita=' + ADRES.get('harita') : '')); } catch (e) { }
+}
+// 29 Kasım 2026 (kullanıcı: "sesli sayfayı temanın başına taşıyalım bence öğretmek amacıyla"): bölgenin durak sırası
+// sesli sayfa (5) → Ders 1 → 2 → 3 → bölge dersi (4). Pul, bölge dersi bitince kazanılır (ayrı durağı yok).
+// Ders numaraları değişmedi (5 = sesli sayfa); yalnızca sıra değişti.
+const DURAK_SIRA = [5, 1, 2, 3, 4];
+const durakYeri = d => DURAK_SIRA.indexOf(d);
+// sesli sayfa görüldü = 10 noktanın hepsine dokunuldu (sayfaGor). Eski kayıtlarda pulu ya da bir dersi olan bölgede görülmüş sayılır.
+const sayfaGoruldu = b => { const k = kayitOku(); return !!((k.sayfaGor || {})[b] || (k.sayfalar || {})[b] || [1, 2, 3, 4].some(d => (k.dersler || {})[b + '-' + d])); };
+// sıradaki durak: sesli sayfa görülmediyse o; sonra bitirilmemiş ilk ders; hepsi bittiyse yine sesli sayfa
+// bölge dersi ancak pul kazanılınca biter (pul için en az PUL_ESIK yıldız)
+const PUL_ESIK = 2;
+function siradakiDers(b) { const k = kayitOku().dersler || {}; if (!sayfaGoruldu(b)) return 5; for (let d = 1; d <= 3; d++) if (!k[b + '-' + d]) return d; return sayfaVar(b) ? 5 : 4; }
+// sesli sayfa (ödül): bölge dersi bitince kazanılır, Kitabım rafına girer (kullanıcı: "her tema sonunda 1 sesli sayfa … 1/50 … henüz ulaşılmayan sayfalar silik görünür")
+// 30 Kasım 2026, kullanıcı: "ilk 1000 kelimenin 200ü ücretsiz olacak (ilk 20 tema), ödeme yapınca kalan 800 de açılacak (kalan 80 tema). ödeme yapmayan maksimum 20 pul toplayabilecek."
+const UCRETSIZ_SAYFA = 20;
+// tam sürüm: satın alma Google Play sürümünde gelecek; şimdilik veli bölümünden açılan "deneme" (yalnızca bu cihazda)
+// geliştirme: ortak/gelistirme.js (BISCO_KILITSIZ) bütün kilitleri açar; yayından önce kapatılır
+const KILITSIZ = !!window.BISCO_KILITSIZ;
+const tamSurum = () => !!kayitOku().tamSurum || ADRES.has('hepsi') || KILITSIZ;
+const acikSinir = () => tamSurum() ? VERI.length : Math.min(UCRETSIZ_SAYFA, VERI.length);
+const sayfaVar = b => !!((kayitOku().sayfalar || {})[b]);
+const sayfaSayisi = () => Object.keys(kayitOku().sayfalar || {}).length;
+const bolgeKelimeleri = b => { const x = VERI.find(v => v.no === b); return x ? x.dersler.slice(0, 3).flatMap(d => d.yeni) : []; };
+const simgeKelime = b => { const x = VERI.find(v => v.no === b); const k = bolgeKelimeleri(b); return (x && k.find(w => w.en === x.simge)) || k[0]; };
+
+// ---------- küçük yardımcılar ----------
+const $ = s => document.querySelector(s);
+const bekle = ms => new Promise(r => setTimeout(r, HIZLI ? ms * .05 : ms));
+const karistir = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sec = a => a[Math.random() * a.length | 0];
+function el(etiket, sinif, ic) { const e = document.createElement(etiket); if (sinif) e.className = sinif; if (ic != null) e.innerHTML = ic; return e; }
+const resimYolu = w => RESIM[w.s] ? encodeURI(RESIM_KOK + RESIM[w.s]) : '';
+function resimEl(w) { const i = new Image(); i.alt = ''; i.draggable = false; i.src = resimYolu(w); return i; }
+// bölge simgesi (başlık, pul, sesli sayfa başlığı). 30 Kasım 2026: Colors (3) kırmızı leke yerine aynı şeklin haritada olmayan turkuaz hali; liste dunya/index.html ile aynı.
+const SIMGE_RESIM = { 3: '../gorseller/simge/renk-lekesi-turkuaz.png' };
+function simgeEl(b) {
+  if (SIMGE_RESIM[b]) { const i = new Image(); i.alt = ''; i.draggable = false; i.src = SIMGE_RESIM[b]; return i; }
+  const w = simgeKelime(b); return w ? resimEl(w) : null;
+}
+const SVG = {
+  hoparlor: '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  evet: '<svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg>',
+  hayir: '<svg viewBox="0 0 24 24"><path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/></svg>',
+  ileri: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+  yeniden: '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 5a7 7 0 1 1-6.6 4.7" stroke="#4A2E14" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M4 4v6h6" stroke="#4A2E14" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  resim: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="#FFC93C"/><circle cx="9" cy="10" r="2" fill="#fff"/><path d="m5 18 5-5 3 3 2-2 4 4z" fill="#3DB46D"/></svg>',
+  ses: '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9z" fill="#9C6ADE"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="#9C6ADE" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  kupa: '<svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z" fill="#FFC93C" stroke="#E0A400" stroke-width="1.3"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" stroke="#E0A400" stroke-width="1.6" fill="none"/><path d="M10 13h4v3h-4zM8 17h8v3H8z" fill="#E0A400"/></svg>',
+  saat: '<svg viewBox="0 0 32 32"><circle cx="16" cy="18" r="11" fill="#FFF3D6" stroke="#4A2E14" stroke-width="2.6"/><path d="M13 4h6M16 4v3M24.5 9.5l2-2" stroke="#4A2E14" stroke-width="2.6" stroke-linecap="round"/><path d="M16 18V12M16 18l4 3" stroke="#E0392B" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  pul: '<svg class="pul-altin" viewBox="4 3 56 58"><path d="M10 8h44v48H10z" fill="#FFD64A" stroke="#A86F00" stroke-width="2.8" stroke-dasharray="4 3"/><rect x="15" y="13" width="34" height="38" rx="2" fill="#FFF1B8" stroke="#A86F00" stroke-width="2.4"/><circle cx="32" cy="27" r="7" fill="#FFB300" stroke="#8A5A00" stroke-width="2"/><path d="M15 44l10-9 7 6 6-5 11 8v7H15z" fill="#F2B705" stroke="#8A5A00" stroke-width="2"/><path d="M18 16l8 0-9 14z" fill="#fff" opacity=".55"/></svg>',
+  kitap: '<svg viewBox="0 0 24 24"><path d="M3 5c3-1 6-1 9 1v14c-3-2-6-2-9-1z" fill="#4FA3E8"/><path d="M21 5c-3-1-6-1-9 1v14c3-2 6-2 9-1z" fill="#3D8BD0"/><path d="M14 9h4M14 12h4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  sol: '<svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" stroke="#4A2E14" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  sag: '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" stroke="#4A2E14" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  album: '<svg viewBox="0 0 24 24"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z" fill="#4FA3E8"/><path d="M5 19a2 2 0 0 1 2-2h12v4H7a2 2 0 0 1-2-2z" fill="#3D8BD0"/><rect x="8.5" y="6" width="7" height="8" rx=".6" fill="#fff" stroke="#E8557A" stroke-width="1.2" stroke-dasharray="1.2 .8"/><circle cx="12" cy="10" r="1.8" fill="#FFC93C"/></svg>',
+  damgaci: '<svg viewBox="0 0 60 72"><rect x="22" y="2" width="16" height="30" rx="8" fill="#C9741A"/><rect x="10" y="30" width="40" height="13" rx="3" fill="#8B5A2B"/><rect x="6" y="43" width="48" height="10" rx="2" fill="#3D5AA8"/></svg>',
+  harita: '<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#9FD27A" stroke="#4A2E14" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="#4A2E14" stroke-width="1.2"/><path d="M5 13c2-2 3 1 5-1s3-3 5-1 3 0 4-1" fill="none" stroke="#C47A32" stroke-width="1.6" stroke-dasharray="2 1.5" stroke-linecap="round"/></svg>',
+  kilit: '<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="#A88B6A"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#A88B6A" stroke-width="2.6" fill="none"/></svg>',
+  yildiz: d => `<svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="${d ? '#FFC93C' : '#EAD9BC'}" stroke="${d ? '#E0A400' : '#D8C3A0'}" stroke-width="1.3" stroke-linejoin="round"/></svg>`
+};
+function kayitOku() { try { return JSON.parse(localStorage.getItem(KAYIT)) || {}; } catch (e) { return {}; } }
+function kayitYaz(k) { try { localStorage.setItem(KAYIT, JSON.stringify(k)); } catch (e) { } }
+
+// ---------- ses (tarayıcı sesi yok; yalnızca dosya) ----------
+let calan = null, calanBitir = null, calSira = 0;   // calSira: her yeni ses bir artar (araya giren ses, süren söyleyişi keser)
+function sesDur() { if (calan) { calan.onended = calan.onerror = null; calan.pause(); calan = null; } const b = calanBitir; calanBitir = null; if (b) b(); }
+// söz bitince ya da çalınamazsa çözülür; 1,5 sn'de başlamazsa beklenmez, en çok 4 sn beklenir; yeni ses eskisini keser ve eskisinin beklenmesini de bitirir
+function cal(url) {
+  return new Promise(res => {
+    sesDur(); calSira++; if (!url || HIZLI) { res(); return; }
+    const a = new Audio(encodeURI(url)); if (SESSIZ) a.volume = 0; calan = a; let bitti = false, t1, t2;
+    const bit = () => { if (bitti) return; bitti = true; clearTimeout(t1); clearTimeout(t2); if (calan === a) { calan = null; calanBitir = null; } res(); };
+    calanBitir = bit; a.onended = bit; a.onerror = bit;
+    t1 = setTimeout(() => { if (a.currentTime === 0) bit(); }, 1500); t2 = setTimeout(bit, 4000);
+    const p = a.play(); if (p && p.catch) p.catch(bit);
+  });
+}
+function kelimeSesi(w, kim) {
+  const P = window.SES_PUCK && SES_PUCK.sesler && SES_PUCK.sesler.Puck, K = window.SES_ARSIV_L4 && SES_ARSIV_L4.sesler;
+  if ((kim || 'Puck') === 'Puck' && P && P[w.s]) return SES_KOK + P[w.s];
+  const S = K && K[kim && kim !== 'Puck' ? kim : 'Heart']; return S && S[w.s] ? SES_KOK + S[w.s] : null;
+}
+// 29 Kasım 2026, kullanıcı: "seslerde de şöyle yapalım, önce heart söylesin, sonra puck tekrar etsin".
+// Kelime önce Heart (yetişkin, net telaffuz), ardından Puck (çocuk sesi, tekrar) ile söylenir. Puck dosyası yoksa (46–50. bölgeler) yalnızca Heart.
+// Araya başka bir ses girerse (çocuk başka karta dokunur, söz çalar) Puck tekrarı yapılmaz.
+// 29 Kasım 2026, kullanıcı: "her yerde tekrar olmasın, sadece ilk öğrenme (resimli sesli sayfalarda) puck tekrarı olsun, diğer yerlerde can sıkıcı olabiliyor".
+// Varsayılan: yalnızca Heart. Heart + Puck yalnızca sesli sayfada (kim = 'ikili').
+async function soyle(w, kim) {
+  if (kim !== 'ikili') return cal(kelimeSesi(w, kim || 'Heart') || kelimeSesi(w, 'Puck'));
+  const h = kelimeSesi(w, 'Heart'), p = kelimeSesi(w, 'Puck');
+  const ilk = cal(h || p), sira = calSira; await ilk;
+  if (!h || !p || p === h || sira !== calSira) return;
+  await bekle(150); if (sira !== calSira) return;
+  return cal(p);
+}
+// övgü ve yönerge sözleri: yalnızca Puck (ARŞİVLER\SES ARŞİVİ\Bisco English Words sözleri); dosyası yoksa sessiz geçer (Heart'a düşmez: anlatım çocuk sesiyle)
+function soz(anahtar) { const P = window.SES_SOZ && SES_SOZ.sesler && SES_SOZ.sesler.Puck; return cal(P && P[anahtar] ? SOZ_KOK + P[anahtar] : null); }
+const OVGU = ['great-job', 'well-done', 'you-got-it', 'super', 'awesome'];
+let ovguSira = 0;
+// doğru cevaptan sonra: seri 3, 6, 9… olunca "Keep going!", yoksa her ikinci ilk-denemede-doğruda sıradaki övgü (her soruda konuşup dersi uzatmasın)
+function dogruSozu(ilk) {
+  if (!ilk) return Promise.resolve();
+  D.ovguSay = (D.ovguSay || 0) + 1;
+  if (D.seri >= 3 && D.seri % 3 === 0) return soz('keep-going');
+  if (D.ovguSay % 2 === 0) return soz(OVGU[ovguSira++ % OVGU.length]);
+  return Promise.resolve();
+}
+// kısa tınılar (Web Audio; konuşma değil)
+let AC = null;
+function ton(notalar) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    const t0 = AC.currentTime + .02;
+    for (const [f, bas, sure, tip, ses] of notalar) {
+      const o = AC.createOscillator(), g = AC.createGain(); o.type = tip || 'triangle'; o.frequency.value = f;
+      const v = SESSIZ ? 0.00001 : (ses || .16);
+      g.gain.setValueAtTime(0.00001, t0 + bas); g.gain.exponentialRampToValueAtTime(v, t0 + bas + .015); g.gain.exponentialRampToValueAtTime(0.00001, t0 + bas + sure);
+      o.connect(g); g.connect(AC.destination); o.start(t0 + bas); o.stop(t0 + bas + sure + .05);
+    }
+  } catch (e) { }
+}
+const tonDogru = seri => { const k = Math.pow(2, Math.min(seri, 6) / 12); ton([[659 * k, 0, .16], [988 * k, .08, .3]]); };
+const tonYanlis = () => ton([[300, 0, .16, 'sine', .12], [240, .1, .26, 'sine', .1]]);
+const tonKart = () => ton([[523, 0, .14], [659, .1, .14], [784, .2, .14], [1047, .3, .4]]);
+const tonBitis = () => ton([[523, 0, .2], [659, .15, .2], [784, .3, .2], [1047, .45, .5], [784, .62, .14], [1047, .72, .6]]);
+const tonEs = () => ton([[880, 0, .12], [1175, .06, .18]]);
+
+// ---------- ders durumu ----------
+const D = {
+  mod: 'yazisiz', kuyruk: [], toplam: 0, yapilan: 0, ilkDogru: 0, ilkToplam: 0, seri: 0, enIyiSeri: 0,
+  tanitilan: [], yanlisSay: {}, dogruSay: {}, kartTekrar: new Set(), sonHedef: null, kilit: false, bosta: null, gosterilenIlerleme: 0
+};
+let yeniKelimeler = [], oncekiler = [], tekrarHavuzu = [], kolayHavuz = [], secenekSayisi = 3;
+
+function veriyiHazirla() {
+  yeniKelimeler = DERS.yeni || [];
+  oncekiler = BOLGE.dersler.slice(0, Math.min(DERS_NO - 1, 3)).flatMap(d => d.yeni);
+  tekrarHavuzu = VERI.filter(b => b.no < BOLGE_NO).flatMap(b => b.dersler.slice(0, 3).flatMap(d => d.yeni)).filter(w => RESIM[w.s]);
+  kolayHavuz = VERI.filter(b => KOLAY_BOLGE.includes(b.no) && b.no !== BOLGE_NO).flatMap(b => b.dersler[0].yeni).filter(w => RESIM[w.s]);
+  const s = String(BOLGE.secenek || '3');
+  secenekSayisi = (DERS_NO === 4 && s.includes('bölge dersinde 4')) ? 4 : (parseInt(s, 10) || 3);
+}
+const bilinenler = () => oncekiler.concat(D.tanitilan);
+
+function dersiKur() {
+  const dizi = (D.mod === 'yazili' ? DERS.yazili : DERS.yazisiz).slice();
+  const n = yeniKelimeler.length, Q = dizi.length;
+  const tanitimYeri = yeniKelimeler.map((_, k) => Math.floor(k * (Q - 2) / n));
+  // eşleştirme en az 3 bilinen kelime ister; yetmiyorsa sonraki eşleştirme olmayan soruyla yer değiştirir
+  for (let i = 0; i < Q; i++) {
+    if (!ESLESTIRME.includes(dizi[i])) continue;
+    const bilinen = oncekiler.length + tanitimYeri.filter(x => x <= i).length;
+    if (bilinen >= 3) continue;
+    const j = dizi.findIndex((t, k) => k > i && !ESLESTIRME.includes(t));
+    if (j > 0) { [dizi[i], dizi[j]] = [dizi[j], dizi[i]]; i--; } else break;
+  }
+  const tekrarSira = (DERS.tekrar || []).filter(() => tekrarHavuzu.length);
+  // 30 Kasım 2026, kullanıcı: "ders 2 ve 3e de birer tekrar sorusu ekle". Ders verisinde yalnızca bölge dersinin tekrar yeri var (2, 5, 8);
+  // Ders 2 ve 3'te bir yer burada seçilir: yeni kelimenin tanıtılmadığı, tanıma türünde (1, 2, 4, 6, 9) ve dersin yaklaşık %60'ındaki soru.
+  if ((DERS_NO === 2 || DERS_NO === 3) && !tekrarSira.length && tekrarHavuzu.length) {
+    const TANIMA = [1, 2, 4, 6, 9], hedefYer = Math.round(Q * .6);
+    const adaylar = dizi.map((t, i) => i).filter(i => i >= 2 && tanitimYeri.indexOf(i) < 0 && TANIMA.includes(dizi[i]));
+    if (adaylar.length) tekrarSira.push(adaylar.sort((a, b) => Math.abs(a - hedefYer) - Math.abs(b - hedefYer))[0] + 1);
+  }
+  D.kuyruk = dizi.map((tur, i) => ({ tur, yeni: tanitimYeri.indexOf(i) >= 0 ? tanitimYeri.indexOf(i) : null, tekrar: tekrarSira.includes(i + 1), donus: 0 }));
+  D.toplam = D.kuyruk.length; D.yapilan = 0; D.ilkDogru = 0; D.ilkToplam = D.kuyruk.length; D.seri = 0; D.enIyiSeri = 0;
+  D.tanitilan = []; D.yanlisSay = {}; D.dogruSay = {}; D.kartTekrar = new Set(); D.sonHedef = null; D.gosterilenIlerleme = 0;
+  D.ovguSay = 0; D.dySoylendi = false; D.esSoylendi = false; D.tekrarKullanilan = [];
+  ilerlemeCiz(); seriCiz();
+}
+
+function hedefSec(yuva) {
+  if (yuva.sabit) return yuva.sabit;
+  if (yuva.yeni != null) return yeniKelimeler[yuva.yeni];
+  if (yuva.tekrar) return tekrarSec();
+  const aday = bilinenler().filter(w => w.s !== D.sonHedef);
+  const havuz = aday.length ? aday : bilinenler();
+  return karistir(havuz).sort((a, b) => (D.dogruSay[a.s] || 0) - (D.dogruSay[b.s] || 0))[0];
+}
+// yanlış seçenekler: önce bu bölgenin bilinen kelimeleri (asıl ayırt etme), eksik kalırsa kolay havuzdan
+// Görünmez tekrar: önceki bölgelerden "zamanı gelmiş" kelime. Aynı derste bir kelime iki kez tekrar sorusu olmaz. Kuyruk ve sayaç yok, çocuğa gösterilmez.
+// 30 Kasım 2026 (kullanıcı: "görünmez tekrar uygulamaya koyalım"): seçim artık zamana bakıyor. Her kelimenin bir kutusu (k: 0–6) ve son görüldüğü
+// ders sırası (son) var; aralık 2^k ders (1, 2, 4 … 64). Takvim günü sayılmaz, ders sayılır: çocuk günlerce oynamasa da tekrar birikmez.
+// Aralığı dolan kelime ağır basar; dolmamış kelime nadiren gelir (havuzda yalnızca onlar kalırsa yine seçilir). Kaydı olmayan kelime zamanı gelmiş sayılır.
+function tekrarSec() {
+  const kay = kayitOku(), k = kay.kelimeler || {}, simdi = kay.dersSayac || 0; D.tekrarKullanilan = D.tekrarKullanilan || [];
+  const aday = tekrarHavuzu.filter(w => !D.tekrarKullanilan.includes(w.s)); let havuz = aday.length ? aday : tekrarHavuzu;
+  // 30 Kasım 2026, kullanıcı: "bu tekrar soruları yanlış yapılanlardan çıksın". Ders 2 ve 3'teki tekrar sorusu önce yanlış yapılmış ve henüz
+  // pekişmemiş (kutusu 0–2) kelimelerden seçilir; yoksa zamanı gelmiş kelimelerden. Kayıt cihazda, internet gerekmez; kelime başına birkaç sayı tutulur.
+  if (DERS_NO === 2 || DERS_NO === 3) { const yanlislar = havuz.filter(w => { const e = k[w.s]; return e && e.y > 0 && (e.k || 0) <= 2; }); if (yanlislar.length) havuz = yanlislar; }
+  const agirlik = w => { const e = k[w.s]; if (!e || e.son == null) return 1 + (e && e.y ? 1 : 0);
+    const ara = 2 ** (e.k || 0), gecen = simdi - e.son; if (gecen < ara) return .08;
+    return 1 + Math.min(gecen / ara, 4) + 2 / (1 + (e.k || 0)); };
+  let r = Math.random() * havuz.reduce((t, w) => t + agirlik(w), 0);
+  for (const w of havuz) { r -= agirlik(w); if (r <= 0) { D.tekrarKullanilan.push(w.s); return w; } }
+  D.tekrarKullanilan.push(havuz[0].s); return havuz[0];
+}
+// Aynı yazılışlı kelime (orange rengi / orange meyvesi) asla yanlış seçenek olmaz.
+// Düzey 4'te (bölge 31–50) yanlış seçeneklerin hepsi aynı temadan gelir (plan).
+// Renk ve şekil gibi niteliği resimde taşıyan temalarda dışarıdan seçenek gelmez (kırmızı elma "red" sorusunda ikinci doğru olur): eksik kalan, bölgenin henüz görülmemiş kelimelerinden tamamlanır.
+const AYNI_TEMADAN_TAMAMLA = [3, 19];   // Colors, Shapes
+function celdiriciler(hedef, kac) {
+  const uygun = w => w.s !== hedef.s && w.en.toLowerCase() !== hedef.en.toLowerCase() && RESIM[w.s];
+  const ayni = karistir(bilinenler().filter(uygun)).slice(0, kac);
+  const havuz = (AYNI_TEMADAN_TAMAMLA.includes(BOLGE_NO) || BOLGE.duzey >= 4) ? bolgeKelimeleri(BOLGE_NO) : kolayHavuz;
+  const dis = karistir(havuz.filter(w => uygun(w) && !ayni.some(a => a.s === w.s))).slice(0, kac - ayni.length);
+  return ayni.concat(dis);
+}
+
+// ---------- ilerleme ve seri ----------
+function ilerlemeCiz() {
+  const oran = D.toplam ? D.yapilan / (D.yapilan + D.kuyruk.length) : 0;
+  D.gosterilenIlerleme = Math.max(D.gosterilenIlerleme, oran);
+  $('#dolgu').style.width = (D.gosterilenIlerleme * 100).toFixed(1) + '%';
+}
+function seriCiz() {
+  const s = $('#seri'); $('#seriSayi').textContent = D.seri;
+  s.classList.toggle('var', D.seri >= 2);
+  if (D.seri >= 2) { s.classList.remove('zipla'); void s.offsetWidth; s.classList.add('zipla'); }
+}
+function kivilcim(x, y, adet) {
+  const renk = ['#FFC93C', '#3DB46D', '#E8557A', '#4FA3E8', '#9C6ADE'];
+  for (let i = 0; i < (adet || 14); i++) {
+    const k = el('i', 'kivilcim'); k.style.left = x + 'px'; k.style.top = y + 'px'; k.style.background = sec(renk);
+    const a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 110;
+    k.style.setProperty('--dx', Math.cos(a) * r + 'px'); k.style.setProperty('--dy', Math.sin(a) * r + 'px');
+    document.body.appendChild(k); setTimeout(() => k.remove(), 1100);
+  }
+}
+function merkez(e) { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+
+// ---------- bekleme ipucu: dokunulmazsa kelime yeniden söylenir (en çok 3 kez) ----------
+// 29 Kasım 2026, kullanıcı: "cevap vermeyince tekrar saniye aralığını 3 saniye değil 5 saniye yapalım". Önceden ilk bekleme 6 sn, sonrakiler 8 sn idi;
+// artık hepsi 5 sn. Süre, kelime söylenip bittikten sonra başlar.
+const BOSTA_SN = 5;
+function bostaKur(fn) {
+  bostaDur(); let kez = 0;
+  const kur = () => { D.bosta = setTimeout(async () => { if (!D.kilit && kez < 3) { kez++; await fn(); kur(); } }, BOSTA_SN * 1000); };
+  kur();
+}
+function bostaDur() { clearTimeout(D.bosta); D.bosta = null; }
+
+// ---------- ana dil çevirisi (ortak/dil.js) ----------
+// 29 Kasım 2026, kullanıcı: "çevirileri kart dışındaki yazılı etkinliklere de ekle". Yalnızca yazılı modda.
+// Soru türlerinde çeviri cevap verilince görünür (önceden görünürse çocuk İngilizceyi okumadan ana dilden eşleştirir).
+function ceviriEl(w, sinif) {
+  if (D.mod !== 'yazili' || !window.BiscoDil) return null;
+  const kod = kayitOku().anaDil, c = BiscoDil.ceviri(w, kod); if (!c) return null;
+  const e = el(sinif === 'satir' ? 'div' : 'span', sinif === 'satir' ? 'ceviri-satir' : 'ceviri-alt'); e.textContent = c; e.lang = kod;
+  if (BiscoDil.sagSol(kod)) e.dir = 'rtl'; return e;
+}
+const ceviriEkle = (kap, w, sinif) => { const e = ceviriEl(w, sinif); if (e && kap && !kap.querySelector('.ceviri-alt,.ceviri-satir')) kap.appendChild(e); };
+
+// ---------- yeni kelime kartı (hediye kutusu) ----------
+function kartGoster(w, tekrarMi) {
+  return new Promise(async bitti => {
+    const ortu = $('#ortu'); ortu.innerHTML = ''; ortu.hidden = false;
+    const isik = el('div', 'isik'); ortu.appendChild(isik);
+    let kutu = null;
+    if (!tekrarMi) {
+      kutu = el('div', 'kutu', '<div class="govde"></div><div class="serit-d"></div><div class="kapak"></div><div class="fiyonk"></div>');
+      kutu.style.setProperty('--kutu', KUTU_RENK[(BOLGE_NO + D.tanitilan.length) % KUTU_RENK.length]);
+      ortu.appendChild(kutu);
+      await bekle(520); kutu.classList.add('salla'); soz('a-new-word'); await bekle(720); kutu.classList.add('acik'); tonKart();
+      const [x, y] = merkez(kutu); kivilcim(x, y - 30, 18); await bekle(380); kutu.remove();
+    }
+    isik.classList.add('var');
+    const kart = el('div', 'yeni-kart'); kart.appendChild(resimEl(w));
+    if (D.mod === 'yazili') kart.appendChild(el('div', 'yazi', w.en));
+    // 29 Kasım 2026, kullanıcı: "çevirileri kelime kartına ekle". Yazılı modda İngilizce kelimenin altında ana dildeki karşılığı (ortak/dil.js).
+    // Çevirisi olmayan dilde ya da ana dil İngilizceyse gösterilmez.
+    if (D.mod === 'yazili' && window.BiscoDil) {
+      const kod = kayitOku().anaDil, c = BiscoDil.ceviri(w, kod);
+      if (c) { const ce = el('div', 'ceviri'); ce.textContent = c; ce.lang = kod; if (BiscoDil.sagSol(kod)) ce.dir = 'rtl'; kart.appendChild(ce); }
+    }
+    ortu.appendChild(kart);
+    let soyluyor = true;
+    kart.addEventListener('click', async () => { if (soyluyor) return; soyluyor = true; await soyle(w); soyluyor = false; });
+    await bekle(450); await soyle(w); soyluyor = false;   // yalnızca Heart (Puck tekrarı 29 Kasım 2026'dan beri yalnızca sesli sayfada)
+    const devam = el('button', 'devam', SVG.ileri); devam.setAttribute('aria-label', 'Next'); ortu.appendChild(devam);
+    devam.addEventListener('click', async () => {
+      sesDur(); devam.remove(); kart.classList.add('kapan'); isik.classList.remove('var');
+      await bekle(330); ortu.hidden = true; ortu.innerHTML = ''; bitti();
+    }, { once: true });
+  });
+}
+
+// ---------- akış ----------
+async function sonrakiSoru() {
+  bostaDur(); sesDur();
+  if (!D.kuyruk.length) return bitis();
+  const yuva = D.kuyruk[0];
+  const hedef = hedefSec(yuva); yuva.sabit = hedef;
+  if (yuva.yeni != null && !D.tanitilan.some(w => w.s === hedef.s)) { await kartGoster(hedef, false); D.tanitilan.push(hedef); }
+  else if (D.kartTekrar.has(hedef.s)) { D.kartTekrar.delete(hedef.s); await kartGoster(hedef, true); }
+  D.sonHedef = hedef.s;
+  const sahne = $('#sahne'); sahne.innerHTML = '';
+  let tur = yuva.tur;
+  if (D.mod !== 'yazili' && YAZILI_TUR.includes(tur)) tur = 1;              // güvenlik: yazısız modda yazılı tür olmaz
+  // eksik harf ve dikte yalnızca uygun kelimede (tek sözcük; eksik harf 3–9, dikte 3–6 harf); değilse 11 → 10 → 9
+  if (tur === 11 && !DIKTE_UYGUN(hedef)) tur = 10;
+  if (tur === 10 && !EKSIK_UYGUN(hedef)) tur = 9;
+  const SORULAR = { 1: tur1, 2: tur2, 3: (h, s) => eslestirme(h, s, 'ses', 'resim'), 4: tur4, 6: (h, s) => tur2(h, s, true),
+    7: (h, s) => eslestirme(h, s, 'ses', 'yazi'), 8: (h, s) => eslestirme(h, s, 'resim', 'yazi'), 9: tur9, 10: tur10, 11: tur11 };
+  if (!SORULAR[tur]) { console.warn('Tür yok, 1 oynanıyor:', tur); tur = 1; }
+  const soru = SORULAR[tur];
+  const sonuc = await soru(hedef, sahne);                                    // {ilk: ilk denemede doğru mu, yanlislar: [kelime]}
+  // sonuç
+  D.kuyruk.shift(); D.yapilan++;
+  // yıldız: ilk denemede doğru oranı; önceki bölgelerden gelen tekrar sorusundaki hata yıldızı düşürmez (eski kelime hatası cezalandırılmaz)
+  if (!yuva.donus) { if (sonuc.ilk || yuva.tekrar) D.ilkDogru++; }
+  if (sonuc.ilk) { D.dogruSay[hedef.s] = (D.dogruSay[hedef.s] || 0) + 1; }
+  else if (!ESLESTIRME.includes(tur)) {
+    D.yanlisSay[hedef.s] = (D.yanlisSay[hedef.s] || 0) + 1;
+    if (D.yanlisSay[hedef.s] === 2) D.kartTekrar.add(hedef.s);              // aynı kelime iki kez yanlış: kart yeniden açılır
+    if (yuva.donus < 2) D.kuyruk.push({ tur: yuva.tur, sabit: hedef, tekrar: yuva.tekrar, donus: yuva.donus + 1, yeni: null }); // dersin sonuna
+  }
+  ilerlemeCiz();
+  await bekle(250);
+  sonrakiSoru();
+}
+
+function seriArtir(dogruIlk) {
+  if (dogruIlk) { D.seri++; D.enIyiSeri = Math.max(D.enIyiSeri, D.seri); } else D.seri = 0;
+  seriCiz();
+}
+
+// ortak: dokunulan seçenek doğruysa ilerler, yanlışsa ipucu merdiveni
+// 1. yanlış: seçilen sallanır ve solar, seçilenin adı ve hedef kelime söylenir. 2. yanlış: doğru seçenek parlar, çocuk ona dokunarak geçer.
+function secmeliSoru(hedef, sahne, secenekler, cizici, ustKisim) {
+  return new Promise(bitti => {
+    const kok = el('div', 'soru'); sahne.appendChild(kok);
+    const ust = ustKisim(kok);
+    const kap = el('div', 'secenekler' + (cizici === 'yazi' ? ' yazi' : ' s' + secenekler.length)); kok.appendChild(kap);
+    let hata = 0;
+    const dugmeler = secenekler.map(w => {
+      const b = el('button', 'secenek'); b.dataset.s = w.s;
+      if (cizici === 'yazi') b.textContent = w.en; else b.appendChild(resimEl(w));
+      b.setAttribute('aria-label', 'option'); kap.appendChild(b);
+      b.addEventListener('click', async () => {
+        if (D.kilit) return; D.kilit = true; bostaDur();
+        if (w.s === hedef.s) {
+          b.classList.add('dogru'); seriArtir(hata === 0); tonDogru(D.seri);
+          if (cizici === 'yazi') ceviriEkle(b, hedef);                             // yazılı seçenekte çeviri doğru cevapla görünür
+          const [x, y] = merkez(b); kivilcim(x, y);
+          await soyle(hedef); await dogruSozu(hata === 0); await bekle(350); D.kilit = false; bitti({ ilk: hata === 0 });
+          return;
+        }
+        hata++; seriArtir(false); tonYanlis(); b.classList.add('yanlis');
+        await bekle(450); b.classList.remove('yanlis'); b.classList.add('soluk');
+        if (hata === 1) { await soyle(w); await bekle(200); await soz('try-again'); await soyle(hedef); }
+        else {
+          dugmeler.forEach(d => { if (d.dataset.s === hedef.s) d.classList.add('ipucu'); else d.classList.add('soluk'); });
+          await soz('look-here'); await soyle(hedef);
+        }
+        D.kilit = false; bostaKur(() => ust.soylet());
+      });
+      return b;
+    });
+    D.kilit = true;
+    ust.soylet().then(() => { D.kilit = false; bostaKur(() => ust.soylet()); });
+  });
+}
+// üstte rehber karakter ve hoparlör; ikisine dokununca kelime yeniden söylenir
+function soyletUst(hedef) {
+  return kok => {
+    const kap = el('div', 'soylet');
+    const reh = new Image(); reh.className = 'rehber'; reh.alt = ''; reh.src = encodeURI(KAR_KOK + (BOLGE.rehber || 'biscomom') + '.png');
+    const hop = el('button', 'hoparlor', SVG.hoparlor); hop.setAttribute('aria-label', 'Listen again');
+    kap.append(reh, hop); kok.appendChild(kap);
+    const soylet = async () => { hop.classList.remove('kipir'); void hop.offsetWidth; hop.classList.add('kipir', 'calar'); await soyle(hedef); hop.classList.remove('calar'); };
+    const tekrarDinle = () => { if (!D.kilit) soylet(); };
+    hop.addEventListener('click', tekrarDinle); reh.addEventListener('click', tekrarDinle);
+    return { soylet };
+  };
+}
+
+// Tür 1: Dinle, resmi seç
+function tur1(hedef, sahne) {
+  const secenekler = karistir([hedef].concat(celdiriciler(hedef, secenekSayisi - 1)));
+  return secmeliSoru(hedef, sahne, secenekler, 'resim', soyletUst(hedef));
+}
+// Tür 9: Dinle, kelimeyi seç (yazılı)
+function tur9(hedef, sahne) {
+  const secenekler = karistir([hedef].concat(celdiriciler(hedef, secenekSayisi - 1)));
+  return secmeliSoru(hedef, sahne, secenekler, 'yazi', soyletUst(hedef));
+}
+
+// Tür 4: Doğru mu, yanlış mı? Resim + ses; ✓ / ✗
+function tur4(hedef, sahne) {
+  return new Promise(bitti => {
+    const eslesir = Math.random() < .5;
+    const goster = eslesir ? hedef : (celdiriciler(hedef, 1)[0] || hedef);
+    const dogruCevap = goster.s === hedef.s;
+    const kok = el('div', 'soru'); sahne.appendChild(kok);
+    const ust = soyletUst(hedef)(kok);
+    const kart = el('div', 'dy-resim'); const rsm = resimEl(goster); kart.appendChild(rsm); kok.appendChild(kart);
+    const sira = el('div', 'dy-dugmeler'); kok.appendChild(sira);
+    const evet = el('button', 'dy evet', SVG.evet), hayir = el('button', 'dy hayir', SVG.hayir);
+    evet.setAttribute('aria-label', 'Yes'); hayir.setAttribute('aria-label', 'No'); sira.append(evet, hayir);
+    const dogruDugme = dogruCevap ? evet : hayir, yanlisDugme = dogruCevap ? hayir : evet;
+    let hata = 0;
+    // Düzeltme (29 Kasım 2026, kullanıcı: "family gösterip baby sesi geldi … çarpıya bastım … sonra baby kelimesini tekrarladı"):
+    // resim başka kelimeyse aranan kelime ASLA o resmin üstünde söylenmez. Önce resim kendi adını söyler,
+    // sonra kart dönüp aranan kelimenin resmine geçer ve kelime ancak o zaman söylenir. Böylece ses hep doğru resimle eşleşir.
+    async function dogruResmeCevir() {
+      kart.classList.remove('cevir'); void kart.offsetWidth; kart.classList.add('cevir');
+      await bekle(220); rsm.src = resimYolu(hedef); await bekle(260);
+    }
+    dogruDugme.addEventListener('click', async () => {
+      if (D.kilit) return; D.kilit = true; bostaDur();
+      dogruDugme.classList.remove('ipucu'); dogruDugme.classList.add('dogru'); seriArtir(hata === 0); tonDogru(D.seri);
+      const [x, y] = merkez(dogruDugme); kivilcim(x, y);
+      if (!dogruCevap) { await soyle(goster); await bekle(200); await dogruResmeCevir(); }   // "family" → kart döner (baby resmi) → "baby"
+      await soyle(hedef); await dogruSozu(hata === 0); await bekle(300); D.kilit = false; bitti({ ilk: hata === 0 });
+    });
+    yanlisDugme.addEventListener('click', async () => {
+      if (D.kilit) return; D.kilit = true; bostaDur();
+      hata++; seriArtir(false); tonYanlis(); yanlisDugme.classList.add('yanlis');
+      await bekle(450); yanlisDugme.classList.remove('yanlis'); yanlisDugme.classList.add('soluk');
+      // yalnızca resmin kendi adı söylenir (aranan kelime bu resmin üstünde söylenmez), sonra doğru düğme parlar
+      await soyle(goster);
+      dogruDugme.classList.add('ipucu'); await soz('look-here'); D.kilit = false;
+    });
+    D.kilit = true;
+    const ilkKez = !D.dySoylendi; D.dySoylendi = true;                             // derste ilk "doğru mu" sorusunda "Yes or no?"
+    (ilkKez ? soz('yes-or-no') : Promise.resolve()).then(() => ust.soylet()).then(() => { D.kilit = false; bostaKur(() => ust.soylet()); });
+  });
+}
+
+// Eşleştirme türleri (3, 7, 8): sol sütun çocuğun duyduğu taraf, sağ sütun tanıması gereken taraf.
+//   3 Ses–resim eşleştir: sol hoparlörler (dokununca kelimesini söyler), sağ resimler (sessiz)
+//   7 Kelime–ses eşleştir (yazılı): sol hoparlörler, sağ yazılar (sessiz; okuma burada)
+//   8 Kelime–resim eşleştir (yazılı): sol resimler (dokununca adını söyler), sağ yazılar (sessiz)
+// Yanlış eşleşmede ikisi sallanır, sağdaki kendi kelimesini söyler (öğretici); aynı sol öğe iki kez yanlışsa eşi parlar. Hoparlörler renkleriyle ayrılır.
+function eslestirme(hedef, sahne, sol, sag) {
+  return new Promise(bitti => {
+    const digerleri = karistir(bilinenler().filter(w => w.s !== hedef.s && w.en.toLowerCase() !== hedef.en.toLowerCase() && RESIM[w.s]));
+    const ciftler = [hedef].concat(digerleri).slice(0, 4);
+    const kok = el('div', 'soru'); sahne.appendChild(kok);
+    const alan = el('div', 'eslestir'); kok.appendChild(alan);
+    const solS = el('div', 'sutun'), sagS = el('div', 'sutun'); alan.append(solS, sagS);
+    let seciliSol = null, seciliSag = null, kalan = ciftler.length, hatasiz = true; const solHata = {};
+    const solar = karistir(ciftler).map((w, i) => {
+      const b = sol === 'ses' ? el('button', 'es ses', SVG.hoparlor) : el('button', 'es');
+      if (sol === 'ses') b.style.setProperty('--renk', SES_RENK[i % SES_RENK.length]); else b.appendChild(resimEl(w));
+      b.dataset.s = w.s; b.setAttribute('aria-label', sol === 'ses' ? 'sound' : 'picture'); solS.appendChild(b); return b;
+    });
+    const saglar = karistir(ciftler).map(w => {
+      const b = sag === 'yazi' ? el('button', 'es kelime') : el('button', 'es');
+      if (sag === 'yazi') b.textContent = w.en; else b.appendChild(resimEl(w));
+      b.dataset.s = w.s; b.setAttribute('aria-label', 'answer'); sagS.appendChild(b); return b;
+    });
+    const kelime = s => ciftler.find(w => w.s === s);
+    async function dene() {
+      if (!seciliSol || !seciliSag) return;
+      const r = seciliSol, y = seciliSag; seciliSol = seciliSag = null; D.kilit = true;
+      if (r.dataset.s === y.dataset.s) {
+        r.classList.remove('secili', 'ipucu', 'calar'); y.classList.remove('secili', 'ipucu'); r.classList.add('tamam'); y.classList.add('tamam'); tonEs();
+        if (sag === 'yazi') ceviriEkle(y, kelime(y.dataset.s));                     // eşleşen yazının altında çevirisi
+        kalan--; D.kilit = false;
+        if (!kalan) { seriArtir(hatasiz); tonDogru(D.seri); await dogruSozu(hatasiz); await bekle(500); bitti({ ilk: hatasiz }); }
+        return;
+      }
+      hatasiz = false; tonYanlis(); r.classList.add('yanlis'); y.classList.add('yanlis');
+      await bekle(450); r.classList.remove('yanlis', 'secili', 'calar'); y.classList.remove('yanlis', 'secili');
+      await soyle(kelime(y.dataset.s));
+      solHata[r.dataset.s] = (solHata[r.dataset.s] || 0) + 1;
+      if (solHata[r.dataset.s] >= 2) saglar.find(b => b.dataset.s === r.dataset.s).classList.add('ipucu');
+      D.kilit = false;
+    }
+    solar.forEach(b => b.addEventListener('click', async () => {
+      if (D.kilit) return; solar.forEach(x => x.classList.remove('secili')); b.classList.add('secili'); seciliSol = b;
+      if (sol === 'ses') { b.classList.add('calar'); soyle(kelime(b.dataset.s)).then(() => b.classList.remove('calar')); } else soyle(kelime(b.dataset.s));
+      dene();
+    }));
+    saglar.forEach(b => b.addEventListener('click', () => {
+      if (D.kilit) return; saglar.forEach(x => x.classList.remove('secili')); b.classList.add('secili'); seciliSag = b; dene();
+    }));
+    if (!D.esSoylendi) { D.esSoylendi = true; D.kilit = true; soz('find-the-pairs').then(() => { D.kilit = false; }); } else D.kilit = false;
+  });
+}
+
+// Tür 2: Resme bak, sesi seç. Büyük resim; altında renkli hoparlörler (dokununca kendi kelimesini söyler ve seçilir); yeşil onay düğmesiyle cevaplanır.
+// 1. yanlış: seçilen hoparlör solar, "Try again!". 2. yanlış: doğru hoparlör parlar; ona dokununca kelimeyi söyler ve kendiliğinden cevaplanır.
+// Bekleme ipucu: resim kıpırdar (hedef kelime söylenmez; söylenirse cevap verilmiş olur).
+// Tür 6 (yakın çekimden tanı) aynı işlevle: resim büyütülmüş, yalnızca bir parçası görünür; her yanlışta biraz uzaklaşır, doğru cevapta tamamı görünür.
+function tur2(hedef, sahne, yakin) {
+  return new Promise(bitti => {
+    const secenekler = karistir([hedef].concat(celdiriciler(hedef, secenekSayisi - 1)));
+    const kok = el('div', 'soru'); sahne.appendChild(kok);
+    const kart = el('div', 'dy-resim' + (yakin ? ' yakin' : '')); const rsm = resimEl(hedef); kart.appendChild(rsm); kok.appendChild(kart);
+    const yakinlik = o => { if (yakin) rsm.style.transform = `scale(${o})`; };
+    // 2,2 kat: 3 katta parça başka bir şeye benzeyebiliyordu (book resmindeki kedi); odak merkeze yakın
+    if (yakin) { rsm.style.transformOrigin = `${40 + Math.random() * 20}% ${40 + Math.random() * 20}%`; yakinlik(2.2); }
+    const sira = el('div', 'ses-secenekler'); kok.appendChild(sira);
+    const onay = el('button', 'onay', SVG.evet); onay.setAttribute('aria-label', 'Check');
+    let secili = null, hata = 0;
+    const dugmeler = secenekler.map((w, i) => {
+      const b = el('button', 'ses-secenek', SVG.hoparlor); b.style.setProperty('--renk', SES_RENK[i % SES_RENK.length]);
+      b.dataset.s = w.s; b.setAttribute('aria-label', 'sound'); sira.appendChild(b);
+      b.addEventListener('click', async () => {
+        if (D.kilit) return; bostaDur();
+        dugmeler.forEach(x => x.classList.remove('secili')); b.classList.add('secili', 'calar'); secili = w; onay.classList.add('var');
+        if (hata >= 2 && w.s === hedef.s) { D.kilit = true; await soyle(w); b.classList.remove('calar'); D.kilit = false; return cevapla(); }
+        await soyle(w); b.classList.remove('calar'); bostaKur(resimKipir);
+      });
+      return b;
+    });
+    kok.appendChild(onay);
+    onay.addEventListener('click', () => { if (!D.kilit && secili) cevapla(); });
+    const resimKipir = async () => { kart.classList.remove('kipir'); void kart.offsetWidth; kart.classList.add('kipir'); };
+    async function cevapla() {
+      D.kilit = true; bostaDur(); const b = dugmeler.find(x => x.dataset.s === secili.s);
+      if (secili.s === hedef.s) {
+        b.classList.remove('ipucu'); b.classList.add('dogru'); onay.classList.remove('var'); seriArtir(hata === 0); tonDogru(D.seri); yakinlik(1);
+        const [x, y] = merkez(b); kivilcim(x, y);
+        await soyle(hedef); await dogruSozu(hata === 0); await bekle(300); D.kilit = false; bitti({ ilk: hata === 0 }); return;
+      }
+      hata++; seriArtir(false); tonYanlis(); b.classList.add('yanlis');
+      await bekle(450); b.classList.remove('yanlis', 'secili'); b.classList.add('soluk'); secili = null; onay.classList.remove('var');
+      yakinlik(hata === 1 ? 1.5 : 1);                                                // yakın çekimde her yanlışta resim biraz uzaklaşır
+      if (hata === 1) await soz('try-again');
+      else { dugmeler.forEach(d => { if (d.dataset.s === hedef.s) d.classList.add('ipucu'); else d.classList.add('soluk'); }); await soz('look-here'); }
+      D.kilit = false; bostaKur(resimKipir);
+    }
+    D.kilit = true; soz('look').then(() => { D.kilit = false; bostaKur(resimKipir); });
+  });
+}
+
+// ---------- yazılı türler: harfler ----------
+const EKSIK_UYGUN = w => /^[a-z]{3,9}$/i.test(w.en);
+const DIKTE_UYGUN = w => /^[a-z]{3,6}$/i.test(w.en);
+// harf kutuları satırı: sabit harfler görünür, boşlar sırayla doldurulur
+function harfSatiri(kok, kelime, bos) {
+  const satir = el('div', 'harf-satir'); kok.appendChild(satir);
+  return [...kelime].map((h, i) => { const k = el('div', 'harf-kutu' + (bos.includes(i) ? ' bos' : ''), bos.includes(i) ? '' : h); satir.appendChild(k); return k; });
+}
+// Tür 10: Eksik harf (düzey 3: kısa kelimede 1, uzunda 2 boşluk) / Harfleri diz (düzey 4, en çok 6 harf: bütün harfler karışık).
+// Harf taşına dokununca sıradaki boşluğa denenir: doğruysa yerleşir; yanlışsa taş sallanır ("Try again!", kelime yeniden söylenir); 2. yanlıştan sonra doğru taş parlar.
+function tur10(hedef, sahne) {
+  return new Promise(bitti => {
+    const kelime = hedef.en.toLowerCase();
+    const diz = BOLGE.duzey >= 4 && kelime.length <= 6;
+    const bos = diz ? [...kelime].map((_, i) => i) : karistir([...kelime].map((_, i) => i)).slice(0, kelime.length <= 4 ? 1 : 2).sort((a, b) => a - b);
+    const gereken = bos.map(i => kelime[i]);
+    const fazla = karistir('abcdefghiklmnoprstuwy'.split('').filter(h => !gereken.includes(h))).slice(0, diz ? 2 : 3);
+    const kok = el('div', 'soru harfli'); sahne.appendChild(kok);
+    const ust = soyletUst(hedef)(kok);
+    const kart = el('div', 'harf-resim'); kart.appendChild(resimEl(hedef)); kok.appendChild(kart);
+    const kutular = harfSatiri(kok, kelime, bos);
+    const taslar = el('div', 'harf-taslar'); kok.appendChild(taslar);
+    let sira = 0, hata = 0, buSiradaHata = 0;
+    const tasEl = karistir(gereken.concat(fazla)).map(h => {
+      const b = el('button', 'harf-tas', h); b.dataset.h = h; taslar.appendChild(b);
+      b.addEventListener('click', async () => {
+        if (D.kilit || b.classList.contains('kullanildi')) return; bostaDur();
+        const istenen = kelime[bos[sira]];
+        if (h === istenen) {
+          b.classList.add('kullanildi'); taslar.querySelectorAll('.ipucu').forEach(x => x.classList.remove('ipucu'));
+          const k = kutular[bos[sira]]; k.textContent = h; k.classList.add('dolu'); ton([[880 + sira * 60, 0, .1]]);
+          sira++; buSiradaHata = 0;
+          if (sira === bos.length) {
+            D.kilit = true; kutular.forEach(x => x.classList.add('tamam')); seriArtir(hata === 0); tonDogru(D.seri);
+            { const c = ceviriEl(hedef, 'satir'); if (c) kutular[0].parentNode.after(c); }   // kelime tamamlanınca çevirisi
+            const [x, y] = merkez(kutular[0].parentNode); kivilcim(x, y);
+            await soyle(hedef); await dogruSozu(hata === 0); await bekle(300); D.kilit = false; bitti({ ilk: hata === 0 });
+          } else bostaKur(() => ust.soylet());
+          return;
+        }
+        D.kilit = true; hata++; buSiradaHata++; seriArtir(false); tonYanlis(); b.classList.add('yanlis');
+        await bekle(450); b.classList.remove('yanlis');
+        if (buSiradaHata >= 2) { [...taslar.children].find(x => x.dataset.h === istenen && !x.classList.contains('kullanildi')).classList.add('ipucu'); await soz('look-here'); }
+        else await soz('try-again');
+        await soyle(hedef); D.kilit = false; bostaKur(() => ust.soylet());
+      });
+      return b;
+    });
+    D.kilit = true; ust.soylet().then(() => { D.kilit = false; bostaKur(() => ust.soylet()); });
+  });
+}
+// Tür 11: Dinle ve yaz (dikte). Resim yok; kelime söylenir, ekran klavyesiyle (ve bilgisayar klavyesiyle) yazılır; kutular dolunca denetlenir.
+// 1. yanlış: ilk harf sabitlenir, gerisi silinir ("Try again!"). 2. yanlış: kelime kutularda soluk görünür, sıradaki harfin tuşu parlar.
+function tur11(hedef, sahne) {
+  return new Promise(bitti => {
+    const kelime = hedef.en.toLowerCase();
+    const kok = el('div', 'soru harfli'); sahne.appendChild(kok);
+    const ust = soyletUst(hedef)(kok);
+    const kutular = harfSatiri(kok, kelime, [...kelime].map((_, i) => i));
+    const klavye = el('div', 'klavye'); kok.appendChild(klavye);
+    let yazilan = '', sabit = 0, hata = 0, golge = false;
+    const tuslar = {};
+    const ciz = () => {
+      kutular.forEach((k, i) => { k.textContent = yazilan[i] || (golge ? kelime[i] : ''); k.classList.toggle('dolu', i < yazilan.length); k.classList.toggle('golge', golge && i >= yazilan.length); k.classList.toggle('sabit', i < sabit); });
+      Object.values(tuslar).forEach(t => t.classList.remove('ipucu'));
+      if (golge && yazilan.length < kelime.length) tuslar[kelime[yazilan.length]].classList.add('ipucu');
+    };
+    async function denetle() {
+      D.kilit = true; bostaDur();
+      if (yazilan === kelime) {
+        kutular.forEach(x => x.classList.add('tamam')); seriArtir(hata === 0); tonDogru(D.seri);
+        { const c = ceviriEl(hedef, 'satir'); if (c) kutular[0].parentNode.after(c); }     // dikte doğruysa çevirisi
+        const [x, y] = merkez(kutular[0].parentNode); kivilcim(x, y);
+        await soyle(hedef); await dogruSozu(hata === 0); await bekle(300); D.kilit = false; document.removeEventListener('keydown', tusDinle); bitti({ ilk: hata === 0 });
+        return;
+      }
+      hata++; seriArtir(false); tonYanlis(); kutular[0].parentNode.classList.add('yanlis');
+      await bekle(450); kutular[0].parentNode.classList.remove('yanlis');
+      if (hata === 1) { sabit = 1; yazilan = kelime[0]; await soz('try-again'); }
+      else { golge = true; yazilan = kelime.slice(0, sabit); await soz('look-here'); }
+      ciz(); await soyle(hedef); D.kilit = false; bostaKur(() => ust.soylet());
+    }
+    const harfBas = h => {
+      if (D.kilit || yazilan.length >= kelime.length) return; bostaDur();
+      yazilan += h; ton([[700, 0, .06, 'sine', .08]]); ciz();
+      if (yazilan.length === kelime.length) denetle(); else bostaKur(() => ust.soylet());
+    };
+    const sil = () => { if (D.kilit || yazilan.length <= sabit) return; yazilan = yazilan.slice(0, -1); ciz(); };
+    for (const satir of ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']) {
+      const s = el('div', 'klavye-satir'); klavye.appendChild(s);
+      for (const h of satir) { const t = el('button', 'tus', h); t.addEventListener('click', () => harfBas(h)); tuslar[h] = t; s.appendChild(t); }
+      if (satir === 'zxcvbnm') { const t = el('button', 'tus sil', '⌫'); t.setAttribute('aria-label', 'Delete'); t.addEventListener('click', sil); s.appendChild(t); }
+    }
+    function tusDinle(e) { if (!document.body.contains(klavye)) { document.removeEventListener('keydown', tusDinle); return; } if (/^[a-z]$/i.test(e.key)) harfBas(e.key.toLowerCase()); else if (e.key === 'Backspace') sil(); }
+    document.addEventListener('keydown', tusDinle);
+    ciz();
+    D.kilit = true; ust.soylet().then(() => { D.kilit = false; bostaKur(() => ust.soylet()); });
+  });
+}
+
+// ---------- bitiş: yıldızı sistem verir (ilk denemede doğru oranı), en az 1 ----------
+async function bitis() {
+  bostaDur(); $('#ust').hidden = true;
+  const oran = D.ilkToplam ? D.ilkDogru / D.ilkToplam : 1;
+  const yildiz = oran >= .9 ? 3 : oran >= .6 ? 2 : 1;
+  const k = kayitOku(); const anahtar = BOLGE_NO + '-' + DERS_NO;
+  k.dersler = k.dersler || {}; k.kelimeler = k.kelimeler || {};
+  const oncekiYildiz = (k.dersler[anahtar] || {}).yildiz || 0;
+  k.dersler[anahtar] = { yildiz: Math.max(yildiz, (k.dersler[anahtar] || {}).yildiz || 0), son: new Date().toLocaleDateString('sv') };  // yerel tarih (YYYY-AA-GG)
+  // bölge dersi bitince pul hemen kaydedilir (çocuk ödül ekranından önce çıksa da pul kaybolmaz); ödül gösterisi "ileri" ile oynar
+  // 29 Kasım 2026 (kullanıcı: "En az 2 yıldız"): pul için bölge dersinde en az PUL_ESIK yıldız (ilk denemede yaklaşık %60 doğru) gerekir.
+  // Altında ceza yok: Kid "Try again!" der, büyük düğme bölge dersini yeniden başlatır; çıkmak serbest, bölge dersi durağı açık kalır.
+  const pulYok = DERS_NO === 4 && !(k.sayfalar || {})[BOLGE_NO];
+  D.yeniPul = pulYok && yildiz >= PUL_ESIK;
+  const yetersiz = pulYok && yildiz < PUL_ESIK;
+  // pulu olan bölgede bölge dersi ilk kez 3 yıldızla biterse pul altın kenarlıya döner (ödül gösterisi yeniden oynar)
+  D.altinYukselt = DERS_NO === 4 && !pulYok && yildiz === 3 && oncekiYildiz < 3;
+  if (D.yeniPul) { k.sayfalar = k.sayfalar || {}; k.sayfalar[BOLGE_NO] = new Date().toLocaleDateString('sv'); }
+  // derste sorulan bütün kelimelerin (tekrar soruları dahil) doğru/yanlış sayıları cihazda tutulur; görünmez tekrar buna bakar
+  // 30 Kasım 2026: görünmez tekrarın zamanlaması. dersSayac biten her derste bir artar; kelimenin kutusu bu derste hiç yanlış yoksa bir büyür (en çok 6),
+  // yanlış varsa iki küçülür (en az 0); son = bu dersin sırası. Çocuğa gösterilmez.
+  k.dersSayac = (k.dersSayac || 0) + 1;
+  for (const s of new Set(Object.keys(D.dogruSay).concat(Object.keys(D.yanlisSay)))) { const e = k.kelimeler[s] || { d: 0, y: 0 }; const dy = D.dogruSay[s] || 0, yy = D.yanlisSay[s] || 0;
+    e.d += dy; e.y += yy; e.k = yy ? Math.max(0, (e.k || 0) - 2) : Math.min(6, (e.k || 0) + 1); e.son = k.dersSayac; k.kelimeler[s] = e; }
+  kayitYaz(k);
+  const sahne = $('#sahne'); sahne.innerHTML = '';
+  const kok = el('div', 'bitis'); sahne.appendChild(kok);
+  const kid = new Image(); kid.className = 'kid'; kid.alt = ''; kid.src = encodeURI(KAR_KOK + (yetersiz ? 'biscokid-think.png' : 'biscokid-jump.png')); kok.appendChild(kid);
+  const yk = el('div', 'yildizlar'); kok.appendChild(yk);
+  const yildizlar = [0, 1, 2].map(i => { const s = el('span', '', SVG.yildiz(i < yildiz)); yk.appendChild(s); return s.firstChild; });
+  const dug = el('div', 'dugmeler'); kok.appendChild(dug);
+  if (!yetersiz) tonBitis();
+  for (const s of yildizlar) { await bekle(320); s.classList.add('gel'); }
+  const [x, y] = merkez(yk);
+  if (yetersiz) soz('try-again'); else { kivilcim(x, y, 30); soz('you-did-it'); }
+  // yetersizse büyük yeşil düğme "yeniden", küçük düğme çıkış; değilse küçük "yeniden", büyük "ileri"
+  const yeniden = el('button', yetersiz ? 'devam yeniden-buyuk' : 'ikon-dugme', yetersiz ? SVG.yeniden.replaceAll('#4A2E14', '#fff') : SVG.yeniden); yeniden.setAttribute('aria-label', 'Play again');
+  const ileri = el('button', yetersiz ? 'ikon-dugme' : 'devam', SVG.ileri); ileri.setAttribute('aria-label', 'Next');
+  if (yetersiz) dug.append(ileri, yeniden); else dug.append(yeniden, ileri);
+  yeniden.addEventListener('click', () => basla());
+  // ileri: sıradaki ders hemen başlar (dokunuş sürdüğü için ses de çalar); bölge dersinden sonra bölgenin durak ekranı
+  const ileriGit = () => {
+    if (D.yeniPul) { D.yeniPul = false; odul(); return; }                       // bölge dersinden sonra ödül: pul (sonra haritaya ya da sıradaki bölgeye)
+    if (D.altinYukselt) { D.altinYukselt = false; odul(true); return; }        // var olan pul altın kenarlı oldu
+    if (HARITA) { haritayaDon(); return; }                                      // haritada Kid sıradaki durağa kendisi yürür
+    if (DERS_NO < 4) { dersAyarla(BOLGE_NO, DERS_NO + 1); basla(); }
+    else if (yetersiz) { dersAyarla(BOLGE_NO, 4); acilis(); }                    // pul kazanılmadı: bölgenin durak ekranı, bölge dersi sıradaki
+    else { const s = BOLGE_NO < acikSinir() ? BOLGE_NO + 1 : BOLGE_NO; dersAyarla(s, siradakiDers(s)); acilis(); }
+  };
+  ileri.addEventListener('click', ileriGit);
+  // 30 Kasım 2026, kullanıcı: "evet hızlı tur ekle". Bölge dersi geçilince isteğe bağlı hızlı tur düğmesi (kronometre); bitince "ileri" aynı yere gider (pul ödülü dahil).
+  if (DERS_NO === 4 && !yetersiz) {
+    const hz = el('button', 'ikon-dugme hizli-dugme', SVG.saat); hz.setAttribute('aria-label', 'Quick round');
+    dug.insertBefore(hz, ileri); hz.addEventListener('click', () => hizliTur(ileriGit));
+  }
+}
+
+// ---------- hızlı tur (tür 5): bölge dersinden sonra isteğe bağlı, 30 sn, yalnızca yıldız verir ----------
+// Bölgenin kelimeleri art arda "dinle, resmi seç" olarak gelir; ipucu merdiveni yok, yanlış cezasızdır (doğru seçenek kısa yanar, sıradakine geçilir).
+// Yıldız ilk denemede doğru sayısına göre (8+ = 3, 5+ = 2, en az 1); kayıt anahtarı "bölge-h", en iyisi saklanır. Pul, kutu ve tekrar kaydına dokunmaz.
+const HIZLI_SN = 30;
+function hizliTur(sonra) {
+  bostaDur(); sesDur(); ton([[1, 0, .01]]);
+  const tur = {}; D.hizli = tur; D.kuyruk = []; let dogru = 0, son = null;
+  const kelimeler = bolgeKelimeleri(BOLGE_NO).filter(w => RESIM[w.s]);
+  oncekiler = kelimeler; D.tanitilan = [];                                      // çeldiriciler bölgenin kelimelerinden
+  const ust = $('#ust'); ust.hidden = false; ust.classList.add('hizli');
+  D.seri = 0; seriCiz();
+  const dolgu = $('#dolgu'); dolgu.style.transition = 'none'; dolgu.style.width = '100%'; void dolgu.offsetWidth;
+  dolgu.style.transition = `width ${HIZLI_SN}s linear`; dolgu.style.width = '0%';
+  const bitir = () => { if (D.hizli !== tur) return; D.hizli = null; ust.classList.remove('hizli'); dolgu.style.transition = ''; hizliBitis(dogru, sonra); };
+  setTimeout(bitir, HIZLI_SN * 1000 * (HIZLI ? .05 : 1));
+  const soru = () => {
+    if (D.hizli !== tur) return;
+    const aday = kelimeler.filter(w => w.s !== son), hedef = sec(aday.length ? aday : kelimeler); son = hedef.s; D.sonHedef = hedef.s;   // sınama sürücüsü de okur
+    const sahne = $('#sahne'); sahne.innerHTML = '';
+    const kok = el('div', 'soru'); sahne.appendChild(kok);
+    const u = soyletUst(hedef)(kok);
+    const secenekler = karistir([hedef].concat(celdiriciler(hedef, secenekSayisi - 1)));
+    const kap = el('div', 'secenekler s' + secenekler.length); kok.appendChild(kap);
+    let bitti = false;
+    secenekler.forEach(w => {
+      const b = el('button', 'secenek'); b.dataset.s = w.s; b.appendChild(resimEl(w)); b.setAttribute('aria-label', 'option'); kap.appendChild(b);
+      b.addEventListener('click', async () => {
+        if (bitti || D.hizli !== tur) return; bitti = true; sesDur();
+        if (w.s === hedef.s) { dogru++; D.seri = dogru; seriCiz(); b.classList.add('dogru'); tonDogru(Math.min(dogru, 6)); const [x, y] = merkez(b); kivilcim(x, y, 10); await bekle(380); }
+        else { tonYanlis(); b.classList.add('yanlis'); kap.querySelector(`[data-s="${CSS.escape(hedef.s)}"]`).classList.add('dogru'); await bekle(750); }
+        soru();
+      });
+    });
+    D.kilit = false; u.soylet();
+  };
+  soz('lets-go').then(soru);
+}
+function hizliBitis(dogru, sonra) {
+  bostaDur(); sesDur(); $('#ust').hidden = true;
+  const yildiz = dogru >= 8 ? 3 : dogru >= 5 ? 2 : 1;
+  const k = kayitOku(); k.dersler = k.dersler || {}; const an = BOLGE_NO + '-h';
+  k.dersler[an] = { yildiz: Math.max(yildiz, (k.dersler[an] || {}).yildiz || 0), son: new Date().toLocaleDateString('sv') }; kayitYaz(k);
+  const sahne = $('#sahne'); sahne.innerHTML = '';
+  const kok = el('div', 'bitis'); sahne.appendChild(kok);
+  const kid = new Image(); kid.className = 'kid'; kid.alt = ''; kid.src = encodeURI(KAR_KOK + 'biscokid-jump.png'); kok.appendChild(kid);
+  kok.appendChild(el('div', 'hizli-sonuc', SVG.saat + `<span>${dogru}</span>`));   // rakam serbest
+  const yk = el('div', 'yildizlar'); kok.appendChild(yk);
+  const ys = [0, 1, 2].map(i => { const s = el('span', '', SVG.yildiz(i < yildiz)); yk.appendChild(s); return s.firstChild; });
+  const dug = el('div', 'dugmeler'); kok.appendChild(dug);
+  tonBitis(); (async () => { for (const s of ys) { await bekle(320); s.classList.add('gel'); } const [x, y] = merkez(yk); kivilcim(x, y, 24); soz('you-did-it'); })();
+  const yeniden = el('button', 'ikon-dugme', SVG.yeniden); yeniden.setAttribute('aria-label', 'Play again');
+  const ileri = el('button', 'devam', SVG.ileri); ileri.setAttribute('aria-label', 'Next');
+  dug.append(yeniden, ileri);
+  yeniden.addEventListener('click', () => hizliTur(sonra));
+  ileri.addEventListener('click', () => { veriyiHazirla(); sonra(); });
+}
+
+// ---------- açılış: mod seçimi (veli için küçük Türkçe etiketler) ----------
+function acilis() {
+  bostaDur(); sesDur(); $('#ust').hidden = true; $('#ortu').hidden = true;
+  const sahne = $('#sahne'); sahne.innerHTML = '';
+  if (!BOLGE || (!DERS && DERS_NO !== 5)) { sahne.innerHTML = '<div class="acilis"><p>Ders verisi bulunamadı (../yol-plani/ders-plani-veri.js).</p></div>'; return; }
+  const kok = el('div', 'acilis'); sahne.appendChild(kok);
+  // Kitabım: kazanılan sesli sayfalar (sağ üstte; rakam serbest)
+  const kitapDugme = el('button', 'kitap-dugme', SVG.album + `<span>${sayfaSayisi()}/${VERI.length}</span>`);
+  kitapDugme.setAttribute('aria-label', 'My stamps'); kitapDugme.addEventListener('click', () => rafAc()); kok.appendChild(kitapDugme);
+  const k = kayitOku(); const kayitliMod = (k.mod === 'yazili' || k.mod === 'yazisiz') ? k.mod : 'yazisiz';
+  const ADR_MOD = ADRES.get('mod'); D.mod = ADR_MOD === 'yazili' || ADR_MOD === 'yazisiz' ? ADR_MOD : kayitliMod;
+  // bölge seçici: ◀ simge (yazılı modda kapı başlığı) ▶. Bir bölge, öncekinin sesli sayfası kazanılınca açılır; ücretsiz sürümde 10 bölge.
+  const bolgeAcik = r => r >= 1 && r <= acikSinir() && (r === 1 || sayfaVar(r - 1) || ADRES.has('hepsi') || KILITSIZ);
+  const bSatir = el('div', 'bolge-sec'); kok.appendChild(bSatir);
+  const okSol = el('button', 'ikon-dugme ok', SVG.sol), okSag = el('button', 'ikon-dugme ok', SVG.sag);
+  okSol.setAttribute('aria-label', 'Previous region'); okSag.setAttribute('aria-label', 'Next region');
+  const bAd = el('div', 'bolge-ad'); { const s = simgeEl(BOLGE_NO); if (s) bAd.appendChild(s); }
+  const bBaslik = el('span', 'bolge-baslik', temaAdi(BOLGE)); bAd.appendChild(bBaslik);
+  bSatir.append(okSol, bAd, okSag);
+  if (HARITA) {                                                                  // haritadan gelindi: bölge seçici yerine haritaya dönüş düğmesi
+    okSol.remove(); okSag.remove();
+    const hd = el('button', 'ikon-dugme harita-dugme', SVG.harita); hd.setAttribute('aria-label', 'Map'); hd.addEventListener('click', haritayaDon); kok.appendChild(hd);
+  }
+  for (const [ok, r] of [[okSol, BOLGE_NO - 1], [okSag, BOLGE_NO + 1]]) {
+    if (bolgeAcik(r)) ok.addEventListener('click', () => { dersAyarla(r, siradakiDers(r)); acilis(); });
+    else {
+      ok.classList.add('kapali');
+      // ücretsiz sınırın ötesi: kilit; dokununca önce veli kapısı, sonra tam sürüm ekranı
+      if (r > acikSinir() && r <= VERI.length) { ok.innerHTML = SVG.kilit; ok.addEventListener('click', () => veliIcin(tamSurumEkrani)); }
+    }
+  }
+  const reh = new Image(); reh.className = 'rehber-buyuk'; reh.alt = ''; reh.src = encodeURI(KAR_KOK + (BOLGE.rehber || 'biscomom') + '.png'); kok.appendChild(reh);
+  // 30 Kasım 2026, kullanıcı: "her etkinlik başında okuyor okumuyor diye sormasın". Seçim ilk açılışta haritada bir kez sorulur,
+  // sonra haritadaki ve açılış ekranındaki kitap düğmesiyle değişir. Düğmeler kurulmaya devam eder ama ekrana eklenmez (modCiz başlığı yönetir).
+  const secim = el('div', 'mod-secim');
+  const m1 = el('button', 'mod', `<span class="simge">${SVG.resim}${SVG.ses}</span><small>Okumuyor</small>`);
+  const m2 = el('button', 'mod', `<span class="simge">Abc</span><small>Okuyor</small>`);
+  m1.setAttribute('aria-label', 'Pictures and sounds'); m2.setAttribute('aria-label', 'Reading');
+  secim.append(m1, m2);
+  // yazısız modda çocuğa dönük ekranda yazı yok: kapı başlığı yalnızca yazılı modda görünür
+  // 29 Kasım 2026: okuyan çocuk için ana dil (ortak/dil.js). Yazılı modda seçili dil gösterilir, dokununca değişir; dil seçilmemişse Okuyor'a basınca sorulur.
+  const dilCip = el('button', 'dil-cip');   // 30 Kasım 2026: ekrana eklenmiyor (ana dil kitap düğmesinden)
+  dilCip.addEventListener('click', () => window.BiscoDil && BiscoDil.dilSec(() => { modCiz(); BiscoDil.ceviriYukle(); }, true));
+  const modCiz = () => { m1.classList.toggle('secili', D.mod === 'yazisiz'); m2.classList.toggle('secili', D.mod === 'yazili'); bBaslik.hidden = D.mod !== 'yazili';
+    const d = kayitOku().anaDil; dilCip.hidden = D.mod !== 'yazili' || !window.BiscoDil; dilCip.innerHTML = `<small>Ana dil</small>${d && window.BiscoDil ? BiscoDil.ad(d) : 'seç / choose'}`; };
+  const modSec = m => { D.mod = m; const kk = kayitOku(); kk.mod = m; kayitYaz(kk); modCiz();
+    if (m === 'yazili' && !kk.anaDil && window.BiscoDil) BiscoDil.dilSec(() => { modCiz(); BiscoDil.ceviriYukle(); }, true); };
+  m1.addEventListener('click', () => modSec('yazisiz')); m2.addEventListener('click', () => modSec('yazili')); modCiz();
+  // bölgenin 5 durağı: sesli sayfa, Ders 1–3, bölge dersi. Bitenler yıldızlı, sıradaki büyük ve parlak; ilerideki dersler soluk ve kapalı.
+  const dk = kayitOku().dersler || {}; const sira = siradakiDers(BOLGE_NO);
+  const duraklar = el('div', 'duraklar'); kok.appendChild(duraklar); if (HARITA) duraklar.style.display = 'none';   // haritada duraklar yolda
+  for (const d of DURAK_SIRA) {
+    const kayit = d <= 4 ? dk[BOLGE_NO + '-' + d] : (sayfaGoruldu(BOLGE_NO) ? { yildiz: 0, sayfa: true } : null);
+    const acik = kayit || durakYeri(d) <= durakYeri(sira) || KILITSIZ;
+    const bitti = kayit && (d !== 4 || sayfaVar(BOLGE_NO));                       // bölge dersi pulla biter (yıldızı az olsa da yıldızları görünür)
+    const b = el('button', 'durak' + (d === DERS_NO ? ' secili' : '') + (bitti ? ' bitti' : '') + (acik ? '' : ' kapali') + (d === 4 ? ' bolge' : '') + (d === 5 ? ' sayfa' : ''));
+    b.innerHTML = d <= 3 ? `<b>${d}</b>` : d === 4 ? SVG.pul : SVG.resim;   // 30 Kasım 2026: kupa yerine pul (bölge dersinin ödülü pul)   // ilk durak: sesli sayfa (resim simgesi)
+    if (kayit && !kayit.sayfa) b.appendChild(el('span', 'durak-yildiz', [0, 1, 2].map(i => SVG.yildiz(i < kayit.yildiz)).join('')));
+    b.setAttribute('aria-label', d <= 3 ? 'Lesson ' + d : d === 4 ? 'Region lesson' : 'Picture page');
+    if (acik) b.addEventListener('click', () => { dersAyarla(BOLGE_NO, d); acilis(); });
+    duraklar.appendChild(b);
+  }
+  const oyna = el('button', 'oynat', SVG.ileri); oyna.setAttribute('aria-label', 'Play'); kok.appendChild(oyna);
+  const altSatir = el('div', 'alt-satir'); kok.appendChild(altSatir);
+  altSatir.appendChild(el('div', 'alt', `${temaAdi(BOLGE)} · ${DERS ? DERS.ad : 'Sesli sayfa'} (deneme)`));
+  const veli = el('button', 'veli-dugme', 'Veli'); veli.setAttribute('aria-label', 'Parents'); veli.addEventListener('click', () => veliIcin(tamSurumEkrani)); altSatir.appendChild(veli);
+  oyna.addEventListener('click', () => { if (DERS_NO === 5) sayfaAc(BOLGE_NO); else basla(); });
+}
+
+// ---------- ödül: hediye kutusu açılır, sesli sayfa kitaba uçar, sayaç ilerler, sayfa açılır ----------
+// Sözler (great-job, new-page) Puck dosyası varsa çalar; yoksa yalnızca tınılar.
+// Pul koleksiyonu (kullanıcı, 29 Kasım 2026: "bir de pul koleksiyonu toplar gibi yapalım sayfaları"): her sesli sayfa bir pul.
+// Pul: tırtıklı kenar, bölge renginde çerçeve, içinde bölgenin simge resmi; kazanılınca üstüne yazısız bir posta damgası basılır.
+const DAMGA_SVG = '<svg viewBox="0 0 64 40"><circle cx="19" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="19" cy="20" r="10.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m19 13 2 4.3 4.6.5-3.4 3.1.9 4.6-4.1-2.4-4.1 2.4.9-4.6-3.4-3.1 4.6-.5z" fill="currentColor"/><path d="M37 11q4.5-4 9 0t9 0 9 0M37 20q4.5-4 9 0t9 0 9 0M37 29q4.5-4 9 0t9 0 9 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const pulRenk = b => KUTU_RENK[b % KUTU_RENK.length];
+// altın kenarlı pul: pul kazanılmış ve bölge dersinin en iyi sonucu 3 yıldız
+const altinPul = b => sayfaVar(b) && ((kayitOku().dersler || {})[b + '-4'] || {}).yildiz === 3;
+function pulEl(b, kazanildi, sinif) {
+  const yuva = el('div', 'pul-yuva' + (sinif ? ' ' + sinif : ''));
+  yuva.style.setProperty('--renk', pulRenk(b)); yuva.style.setProperty('--a', (((b * 37) % 7) - 3) + 'deg');
+  const pul = el('div', 'pul' + (kazanildi ? '' : ' silik') + (kazanildi && altinPul(b) ? ' altin' : '')); yuva.appendChild(pul);
+  const ic = el('div', 'pul-ic'); pul.appendChild(ic);
+  { const s = simgeEl(b); if (s) ic.appendChild(s); }
+  if (kazanildi) pul.appendChild(el('span', 'damga', DAMGA_SVG));
+  return yuva;
+}
+async function odul(yukselt) {                                                   // yukselt: var olan pul altın kenarlı oldu (sayaç artmaz)
+  bostaDur(); sesDur(); $('#ust').hidden = true; ton([[1, 0, .01]]);
+  const sahne = $('#sahne'); sahne.innerHTML = '';
+  const ortu = $('#ortu'); ortu.innerHTML = ''; ortu.hidden = false;
+  const once = sayfaSayisi() - (sayfaVar(BOLGE_NO) && !yukselt ? 1 : 0);          // pul bitişte kaydedildi; sayaç bir önceki sayıdan başlar
+  const rozet = el('div', 'kitap-rozet', SVG.album + `<span>${once}/${VERI.length}</span>`); ortu.appendChild(rozet);
+  const isik = el('div', 'isik'); ortu.appendChild(isik);
+  const kutu = el('div', 'kutu buyuk', '<div class="govde"></div><div class="serit-d"></div><div class="kapak"></div><div class="fiyonk"></div>');
+  kutu.style.setProperty('--kutu', KUTU_RENK[BOLGE_NO % KUTU_RENK.length]); ortu.appendChild(kutu);
+  await bekle(520); kutu.classList.add('salla'); await bekle(720); kutu.classList.add('salla2'); await bekle(600);
+  kutu.classList.add('acik'); tonBitis(); { const [x, y] = merkez(kutu); kivilcim(x, y - 30, 34); }
+  await bekle(380); kutu.remove(); isik.classList.add('var');
+  // pul çıkar, damga aleti iner ve posta damgasını basar, sonra pul albüme uçar
+  const kart = pulEl(BOLGE_NO, false, 'buyuk'); kart.querySelector('.pul').classList.remove('silik'); ortu.appendChild(kart);
+  if (altinPul(BOLGE_NO)) kart.querySelector('.pul').classList.add('altin');      // 3 yıldız: altın kenarlı pul
+  await bekle(800);
+  const damgaci = el('div', 'damgaci', SVG.damgaci); kart.appendChild(damgaci);
+  await bekle(420); ton([[140, 0, .12, 'sine', .3], [90, .02, .16, 'sine', .25]]);
+  kart.querySelector('.pul').appendChild(el('span', 'damga yeni', DAMGA_SVG)); kart.classList.add('basildi');
+  await bekle(700); damgaci.remove();
+  // pul albüme uçar
+  const [kx, ky] = merkez(kart), [rx, ry] = merkez(rozet);
+  kart.style.transition = 'transform .8s cubic-bezier(.5,-0.2,.7,1), opacity .8s';
+  kart.style.transform = `translate(${rx - kx}px,${ry - ky}px) scale(.12) rotate(-20deg)`; kart.style.opacity = '.2';
+  await bekle(800); kart.remove(); isik.classList.remove('var');
+  const k = kayitOku(); k.sayfalar = k.sayfalar || {}; k.sayfalar[BOLGE_NO] = new Date().toLocaleDateString('sv'); kayitYaz(k);
+  rozet.querySelector('span').textContent = `${sayfaSayisi()}/${VERI.length}`; rozet.classList.add('zipla'); tonEs();
+  { const [x, y] = merkez(rozet); kivilcim(x, y, 16); }
+  await soz('great-job'); if (!yukselt) await soz('new-page');                    // "Great job! A new page for your book!" (altına dönüşte yalnızca "Great job!")
+  await bekle(700);
+  ortu.hidden = true; ortu.innerHTML = '';
+  // 29 Kasım 2026: sesli sayfa artık bölgenin başında; pulun ardından haritaya (Kid sıradaki bölgeye yürür) ya da sıradaki bölgeye geçilir
+  if (HARITA) { haritayaDon(); return; }
+  const s = BOLGE_NO < acikSinir() ? BOLGE_NO + 1 : BOLGE_NO; dersAyarla(s, siradakiDers(s)); acilis();
+}
+
+// ---------- sesli sayfa: bölgenin 10 kelimesi; dokununca söylenir, oynat düğmesi hepsini sırayla söyler ----------
+// Sahne resmi varsa (temanın 10 kelimesi tek sahnede; Flow, Nano Banana 2.1, 768×1376) sahne gösterilir; yoksa kelime resimleri çıkartma gibi dizilir.
+// Noktalar resmin yüzdesi olarak [x, y]; resimlere bakılarak elle yerleştirildi (29 Kasım 2026, 3 örnek sayfa).
+const SAHNE_KOK = '../gorseller/sayfalar/';
+// 29 Kasım 2026: sahne ve dokunma noktaları ../gorseller/sayfalar/sahneler.js içinde (50 bölgenin hepsi)
+const SAHNE = window.SAHNE_VERI || {};
+let sayfaCaliyor = 0;
+function sayfaAc(b, yeni) {
+  bostaDur(); sesDur(); $('#ust').hidden = true; sayfaCaliyor++;
+  const x = VERI.find(v => v.no === b); const kelimeler = bolgeKelimeleri(b);
+  const sahne = $('#sahne'); sahne.innerHTML = '';
+  const kok = el('div', 'sayfa-ekran'); sahne.appendChild(kok);
+  const ust = el('div', 'sayfa-ust'); kok.appendChild(ust);
+  const geri = el('button', 'ikon-dugme', '<svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" stroke="#4A2E14" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+  geri.setAttribute('aria-label', 'Back'); ust.appendChild(geri);
+  const baslik = el('div', 'sayfa-baslik'); { const s = simgeEl(b); if (s) baslik.appendChild(s); }
+  if (D.mod === 'yazili') baslik.appendChild(el('span', '', temaAdi(x)));          // yazısız modda başlık yazısı yok
+  ust.appendChild(baslik);
+  const hepsi = el('button', 'hoparlor kucuk', SVG.ileri); hepsi.setAttribute('aria-label', 'Play all'); ust.appendChild(hepsi);
+  const kagit = el('div', 'sayfa'); kagit.style.setProperty('--tema', KUTU_RENK[b % KUTU_RENK.length]); kok.appendChild(kagit);
+  const sh = SAHNE[b];
+  let etiketler;
+  // dinlenen noktalar canlı renge döner; 10'unun hepsi dinlenince sayfa "görüldü" olur ve ileri düğmesi parlar (Ders 1'e ya da haritaya)
+  const dinlenen = new Set();
+  const devam = el('button', 'devam sayfa-devam', SVG.ileri); devam.setAttribute('aria-label', 'Next');
+  const ilkKez = !sayfaGoruldu(b); devam.hidden = ilkKez && !KILITSIZ;
+  const dinlendi = i => {
+    if (dinlenen.has(i)) return; dinlenen.add(i); etiketler[i].classList.add('dinlendi');
+    if (dinlenen.size === kelimeler.length && ilkKez) {
+      const k = kayitOku(); k.sayfaGor = k.sayfaGor || {}; k.sayfaGor[b] = new Date().toLocaleDateString('sv'); kayitYaz(k);
+      devam.hidden = false; devam.classList.add('parla'); tonBitis();
+      setTimeout(() => { const [x, y] = merkez(devam); kivilcim(x, y, 24); }, 60);
+    }
+  };
+  if (sh) {
+    // sahne resmi: temanın 10 kelimesi tek resimde; her kelimenin noktasına dokununca kelime söylenir ve halka parlar; yazılı modda küçük etiketler
+    kagit.classList.add('sahneli');
+    const cerceve = el('div', 'sahne-cerceve'); kagit.appendChild(cerceve);
+    const rsm = new Image(); rsm.alt = ''; rsm.draggable = false; rsm.src = encodeURI(SAHNE_KOK + sh.resim); cerceve.appendChild(rsm);
+    etiketler = kelimeler.map((w, i) => {
+      const n = sh.noktalar[w.s] || [50, 50];
+      const e = el('button', 'nokta'); e.style.left = n[0] + '%'; e.style.top = n[1] + '%'; e.setAttribute('aria-label', 'word');
+      if (sh.boyut) e.style.width = sh.boyut + '%';                                  // küçük ve sık nesneli sahnede dokunma alanı küçük
+      e.style.setProperty('--renk', SES_RENK[i % SES_RENK.length]); e.appendChild(el('span', 'isaret'));
+      // yazılı modda kelime, yalnızca dokunulan ya da okunan noktada görünür (hepsi birden üst üste biniyordu)
+      if (D.mod === 'yazili') { const ny = el('span', 'nokta-yazi', w.en); ceviriEkle(ny, w); e.appendChild(ny); }   // sesli sayfada çeviri hep görünür (soru değil)
+      cerceve.appendChild(e);
+      e.addEventListener('click', async () => { sayfaCaliyor++; etiketler.forEach(t => t.classList.remove('caliyor')); e.classList.add('caliyor'); dinlendi(i); await soyle(w, 'ikili'); e.classList.remove('caliyor'); });
+      return e;
+    });
+  } else {
+    const izgara = el('div', 'sayfa-izgara'); kagit.appendChild(izgara);
+    etiketler = kelimeler.map((w, i) => {
+      const e = el('button', 'etiket'); e.style.setProperty('--r', (((i * 37) % 9) - 4) + 'deg'); e.style.animationDelay = (i * 60) + 'ms';
+      e.appendChild(resimEl(w)); if (D.mod === 'yazili') { const sy = el('span', '', w.en); ceviriEkle(sy, w); e.appendChild(sy); }
+      e.setAttribute('aria-label', 'word'); izgara.appendChild(e);
+      e.addEventListener('click', async () => { sayfaCaliyor++; etiketler.forEach(t => t.classList.remove('caliyor')); e.classList.add('caliyor'); dinlendi(i); await soyle(w, 'ikili'); e.classList.remove('caliyor'); });
+      return e;
+    });
+  }
+  kok.appendChild(devam);
+  hepsi.addEventListener('click', async () => {
+    const no = ++sayfaCaliyor; hepsi.classList.add('calar');
+    for (let i = 0; i < kelimeler.length; i++) {
+      if (no !== sayfaCaliyor) break;
+      etiketler.forEach(t => t.classList.remove('caliyor')); etiketler[i].classList.add('caliyor'); dinlendi(i);
+      etiketler[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      await soyle(kelimeler[i], 'ikili'); await bekle(350);                     // sesli sayfa: Heart + Puck
+    }
+    etiketler.forEach(t => t.classList.remove('caliyor')); hepsi.classList.remove('calar');
+  });
+  // geri: bölgenin durak ekranı (haritadan gelindiyse harita); albümden açıldıysa da aynı
+  const cik = () => { sayfaCaliyor++; if (HARITA) { haritayaDon(); return; } dersAyarla(b, siradakiDers(b)); acilis(); };
+  geri.addEventListener('click', cik);
+  // ileri: sıradaki durak (ilk kez görülen sayfadan sonra Ders 1); haritada Kid sıradaki durağa yürür
+  devam.addEventListener('click', () => { sayfaCaliyor++; if (HARITA) { haritayaDon(); return; } dersAyarla(b, siradakiDers(b)); if (DERS_NO === 5) acilis(); else basla(); });
+  soz('tap-and-listen');
+}
+
+// ---------- Kitabım: 50 sayfalık raf; kazanılan renkli, ulaşılmayan silik, ücretsiz sürümde 11–50 kilitli ----------
+function rafAc() {
+  bostaDur(); sesDur(); $('#ust').hidden = true; sayfaCaliyor++;
+  const k = kayitOku().sayfalar || {};
+  const sahne = $('#sahne'); sahne.innerHTML = '';
+  const kok = el('div', 'sayfa-ekran'); sahne.appendChild(kok);
+  const ust = el('div', 'sayfa-ust'); kok.appendChild(ust);
+  const geri = el('button', 'ikon-dugme', '<svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" stroke="#4A2E14" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+  geri.setAttribute('aria-label', 'Back'); ust.appendChild(geri);
+  ust.appendChild(el('div', 'kitap-rozet sabit', SVG.album + `<span>${Object.keys(k).length}/${VERI.length}</span>`));
+  // pul albümü: 10'ar pulluk yapraklar (5 × 2); kazanılan pul damgalı ve hafif eğik yapışık, ulaşılmayan yuvada silik pul, ücretsiz sürümde 11–50 kilitli
+  const raf = el('div', 'album'); kok.appendChild(raf);
+  let yaprak = null;
+  for (const v of VERI) {
+    if ((v.no - 1) % 10 === 0) { yaprak = el('div', 'album-yaprak'); yaprak.style.setProperty('--renk', pulRenk(Math.ceil(v.no / 10))); raf.appendChild(yaprak); }
+    const kazanildi = !!k[v.no], kilitli = !kazanildi && v.no > acikSinir();
+    const b = el('button', 'pul-dugme' + (kazanildi ? ' kazanildi' : '') + (kilitli ? ' kilitli' : ''));
+    b.appendChild(pulEl(v.no, kazanildi)); b.appendChild(el('i', 'raf-no', String(v.no)));
+    if (kilitli) b.appendChild(el('span', 'kilit', SVG.kilit));
+    b.setAttribute('aria-label', 'Stamp ' + v.no);
+    // kazanılan sayfa açılır; kilitli sayfada önce veli kapısı, sonra tam sürüm ekranı; henüz kazanılmamış açık sayfa sallanır
+    b.addEventListener('click', () => {
+      if (kazanildi || KILITSIZ) { sayfaAc(v.no); return; }
+      if (kilitli) { veliIcin(tamSurumEkrani); return; }
+      b.classList.remove('yanlis'); void b.offsetWidth; b.classList.add('yanlis'); tonYanlis();
+    });
+    yaprak.appendChild(b);
+  }
+  geri.addEventListener('click', () => { if (HARITA) haritayaDon(); else acilis(); });
+}
+
+// ---------- veli kapısı: satın alma ve ayarlar çocuktan önce bir yetişkin sorusuyla korunur ----------
+// Soru Türkçe ve yazıyla ("yedi kere altı kaç eder?"), cevaplar rakamla: okuma öncesi çocuk geçemez. Yanlışta kapı kapanır. Veri toplanmaz.
+const SAYI_YAZI = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
+function veliKapisi() {
+  return new Promise(son => {
+    sesDur(); bostaDur();
+    const a = 3 + (Math.random() * 7 | 0), b = 3 + (Math.random() * 7 | 0), dogru = a * b;
+    const yanlislar = new Set(); while (yanlislar.size < 3) { const y = dogru + [-a, a, -b, b, -1, 1, 10, -10][Math.random() * 8 | 0]; if (y > 0 && y !== dogru) yanlislar.add(y); }
+    const ortu = $('#ortu'); ortu.innerHTML = ''; ortu.hidden = false;
+    const kutu = el('div', 'veli-kutu'); ortu.appendChild(kutu);
+    kutu.appendChild(el('div', 'veli-baslik', 'Ebeveyn kontrolü'));
+    kutu.appendChild(el('p', '', `Devam etmek için: <b>${SAYI_YAZI[a]} kere ${SAYI_YAZI[b]}</b> kaç eder?`));
+    const secenekler = el('div', 'veli-secenekler'); kutu.appendChild(secenekler);
+    const kapat = sonuc => { ortu.hidden = true; ortu.innerHTML = ''; son(sonuc); };
+    for (const s of karistir([dogru, ...yanlislar])) {
+      const d = el('button', 'veli-sec', String(s)); secenekler.appendChild(d);
+      d.addEventListener('click', () => kapat(s === dogru));
+    }
+    const vazgec = el('button', 'veli-vazgec', 'Vazgeç'); kutu.appendChild(vazgec); vazgec.addEventListener('click', () => kapat(false));
+  });
+}
+const veliIcin = fn => veliKapisi().then(ok => { if (ok) fn(); });
+// Tam sürüm ekranı (veli için, Türkçe). Satın alma Google Play sürümünde (Capacitor, freemium) gelecek; burada yalnızca cihazda açılan deneme var.
+function tamSurumEkrani() {
+  const ortu = $('#ortu'); ortu.innerHTML = ''; ortu.hidden = false;
+  const kutu = el('div', 'veli-kutu'); ortu.appendChild(kutu);
+  kutu.appendChild(el('div', 'veli-baslik', 'Tam sürüm'));
+  kutu.appendChild(el('p', '', `Ücretsiz sürümde ilk ${UCRETSIZ_SAYFA} bölge ve ${UCRETSIZ_SAYFA} sesli sayfa açıktır. Tam sürümde ${VERI.length} bölgenin ve ${VERI.length} sesli sayfanın hepsi açılır.`));
+  kutu.appendChild(el('p', 'veli-not', 'Satın alma, uygulama Google Play\'e çıkınca eklenecek. Şimdilik deneme için bütün bölgeler bu cihazda açılabilir.'));
+  const acik = !!kayitOku().tamSurum;
+  const dugme = el('button', 'veli-ana', acik ? 'Denemeyi kapat' : 'Deneme: bütün bölgeleri aç'); kutu.appendChild(dugme);
+  dugme.addEventListener('click', () => { const k = kayitOku(); k.tamSurum = !acik; kayitYaz(k); ortu.hidden = true; ortu.innerHTML = ''; acilis(); });
+  const kapat = el('button', 'veli-vazgec', 'Kapat'); kutu.appendChild(kapat); kapat.addEventListener('click', () => { ortu.hidden = true; ortu.innerHTML = ''; });
+}
+
+function basla() {
+  ton([[1, 0, .01]]);                                                        // ilk dokunuşta ses bağlamını aç
+  $('#sahne').innerHTML = ''; $('#ust').hidden = false; veriyiHazirla(); dersiKur();
+  // resimleri önceden yükle
+  for (const w of bilinenler().concat(yeniKelimeler, kolayHavuz.slice(0, 12))) { const i = new Image(); i.src = resimYolu(w); }
+  soz('lets-go').then(() => sonrakiSoru());                                  // "Let's go!" (dosyası yoksa hemen başlar)
+}
+$('#evDugme').addEventListener('click', () => { D.kuyruk = []; D.hizli = null; $('#ust').classList.remove('hizli'); $('#dolgu').style.transition = ''; if (HARITA) haritayaDon(); else acilis(); });
+{ const b = +ADRES.get('bolge') || 1; dersAyarla(b, ADRES.has('ders') ? +ADRES.get('ders') : siradakiDers(b)); }
+if (window.BiscoDil) BiscoDil.ceviriYukle();   // ana dilin çeviri dosyası (Türkçe veride hazır; başka dil eklenince yüklenir)
+if (ADRES.has('album')) rafAc(); else acilis();
+</script>
+</body>
+</html>
