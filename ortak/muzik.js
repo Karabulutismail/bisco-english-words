@@ -1,26 +1,80 @@
 // Bisco English Words · ortak ses (29 Kasım 2026). Açılış ekranı ve 3B dünya haritası kullanır.
-// Fon müziği: Bisco Waltz (bizim bestemiz; eski haritada kullanıcının seçtiği 2. ezgi, 28 Kasım 2026: "2 olsun").
+// Fon müziği: 30 Kasım 2026'dan beri Bisco Bounce (bizim bestemiz, davullu; kullanıcı: "daha canlı bir müzik olsun"). Önceki: Bisco Waltz (28 Kasım: "2 olsun").
 // Dosya yok: Web Audio ile çalınır (çevrimdışı, 0 KB). İlk dokunuşta başlar (tarayıcılar sesi dokunmadan açmaz).
 // Kelime sesleri: yalnızca Heart; Heart + Puck tekrarı yalnızca sesli sayfada (kelime(s, true); 29 Kasım 2026). speechSynthesis hiç kullanılmaz.
 window.BiscoSes = (function () {
   'use strict';
   const SES_KOK = (window.BISCO_KOK || '') + 'arsiv/ses/kelime/';
   const SOZ_KOK = (window.BISCO_KOK || '') + 'arsiv/ses/soz/';
-  // Bisco Waltz: Fa majör, 3/4, 100 vuruş/dk, müzik kutusu tınısı, vals basi. Akorlar: F F C C F Bb C F | Bb F C F Bb F C F
-  const EZ = { vurus: 0.6, olcu: 3, kok: [41, 41, 48, 48, 41, 46, 48, 41, 46, 41, 48, 41, 46, 41, 48, 41], melodi: [
-    [69, 1], [72, 1], [77, 1], [76, 1], [74, .5], [72, .5], [69, 1], [67, 1], [72, 1], [76, 1], [74, 1], [72, 1], [67, 1],
-    [69, 1], [72, 1], [77, 1], [77, 1], [74, .5], [72, .5], [74, 1], [76, 1], [74, .5], [72, .5], [67, 1], [65, 2], [0, 1],
-    [74, 1], [77, 1], [74, 1], [72, 1], [69, 1], [65, 1], [67, .5], [69, .5], [72, 1], [76, 1], [72, 2], [69, 1],
-    [74, 1], [77, 1], [74, 1], [72, 1], [69, 1], [72, 1], [76, 1], [74, .5], [76, .5], [79, 1], [77, 2], [0, 1]] };
+  // Fon ezgileri (hepsi bizim bestemiz, Web Audio). 30 Kasım 2026, kullanıcı: "müziği de değiştireceğiz, daha canlı bir müzik olsun".
+  // Denemek için adrese ?ezgi=1–4 eklenir; seçim bu cihazda hatırlanır (bisco-ezgi). Varsayılan: VARSAYILAN_EZGI.
+  const EZGILER = [
+    // 1 Bisco Hop (28 Kasım): Sol majör, 116 vuruş/dk, marimba, zıplayan bas. Akorlar: G C D D | G C D G
+    { ad: 'Bisco Hop', vurus: 60 / 116, olcu: 4, tini: 'marimba', bas: 'ziplayan', kok: [43, 48, 50, 50, 43, 48, 50, 43], melodi: [
+      [74, .5], [71, .5], [74, .5], [71, .5], [67, 1], [69, 1], [71, .5], [72, .5], [74, 1], [76, .5], [74, .5], [71, 1],
+      [69, .5], [71, .5], [72, .5], [69, .5], [74, 1], [0, 1], [74, .5], [69, .5], [66, .5], [69, .5], [74, 2],
+      [74, .5], [71, .5], [74, .5], [71, .5], [67, 1], [69, 1], [71, .5], [72, .5], [76, 1], [79, .5], [76, .5], [72, 1],
+      [74, .5], [76, .5], [74, .5], [72, .5], [71, 1], [69, 1], [67, 1], [71, .5], [74, .5], [67, 1], [0, 1]] },
+    // 2 Bisco Waltz (28 Kasım, 30 Kasım'a kadar varsayılan): Fa majör, 3/4, 100 vuruş/dk, müzik kutusu, vals basi
+    { ad: 'Bisco Waltz', vurus: 0.6, olcu: 3, tini: 'kutu', bas: 'vals', kok: [41, 41, 48, 48, 41, 46, 48, 41, 46, 41, 48, 41, 46, 41, 48, 41], melodi: [
+      [69, 1], [72, 1], [77, 1], [76, 1], [74, .5], [72, .5], [69, 1], [67, 1], [72, 1], [76, 1], [74, 1], [72, 1], [67, 1],
+      [69, 1], [72, 1], [77, 1], [77, 1], [74, .5], [72, .5], [74, 1], [76, 1], [74, .5], [72, .5], [67, 1], [65, 2], [0, 1],
+      [74, 1], [77, 1], [74, 1], [72, 1], [69, 1], [65, 1], [67, .5], [69, .5], [72, 1], [76, 1], [72, 2], [69, 1],
+      [74, 1], [77, 1], [74, 1], [72, 1], [69, 1], [72, 1], [76, 1], [74, .5], [76, .5], [79, 1], [77, 2], [0, 1]] },
+    // 3 Bisco Parade (28 Kasım): Do majör, 120 vuruş/dk, ksilofon, yürüyüş basi, hafif davul. Akorlar: C G C G F C G C
+    { ad: 'Bisco Parade', vurus: 0.5, olcu: 4, tini: 'ksilofon', bas: 'ziplayan', davul: true, kok: [48, 43, 48, 43, 41, 48, 43, 48], melodi: [
+      [76, .5], [79, .5], [76, .5], [72, .5], [74, 1], [76, 1], [74, .5], [71, .5], [67, 1], [71, .5], [74, .5], [79, 1],
+      [76, .5], [79, .5], [76, .5], [72, .5], [69, 1], [72, 1], [74, .5], [72, .5], [71, .5], [69, .5], [67, 2],
+      [69, .5], [72, .5], [77, 1], [76, .5], [74, .5], [72, 1], [67, .5], [72, .5], [76, 1], [74, .5], [72, .5], [76, 1],
+      [74, .5], [74, .5], [71, .5], [71, .5], [67, .5], [69, .5], [71, 1], [72, 1], [67, .5], [64, .5], [60, 1], [0, 1]] },
+    // 4 Bisco Bounce (30 Kasım, yeni): Do majör, 132 vuruş/dk, marimba, sekizlik zıplayan bas, davul (tok vuruş, el çırpma, zil). 16 ölçü.
+    // Akorlar: C F G C | Am F G C | F G Em Am | F G C C
+    { ad: 'Bisco Bounce', vurus: 60 / 132, olcu: 4, tini: 'marimba', bas: 'sekizlik', davul: true, kok: [48, 41, 43, 48, 45, 41, 43, 48, 41, 43, 40, 45, 41, 43, 48, 48], melodi: [
+      [72, .5], [76, .5], [79, .5], [76, .5], [77, .5], [76, .5], [74, 1],
+      [72, .5], [74, .5], [77, 1], [81, .5], [79, .5], [77, 1],
+      [79, .5], [77, .5], [74, .5], [71, .5], [74, 1], [79, 1],
+      [76, .5], [74, .5], [72, 1], [0, .5], [67, .5], [72, 1],
+      [69, .5], [72, .5], [76, .5], [72, .5], [81, 1], [79, 1],
+      [77, .5], [76, .5], [74, .5], [72, .5], [69, 1], [72, 1],
+      [74, .5], [76, .5], [77, .5], [79, .5], [83, .5], [81, .5], [79, 1],
+      [84, 1], [79, .5], [76, .5], [72, 1], [0, 1],
+      [81, 1], [79, .5], [77, .5], [76, .5], [77, .5], [81, 1],
+      [79, 1], [74, .5], [76, .5], [77, 1], [74, 1],
+      [76, .5], [79, .5], [83, .5], [79, .5], [76, 1], [71, 1],
+      [72, .5], [76, .5], [81, 1], [79, .5], [76, .5], [72, 1],
+      [77, .5], [81, .5], [84, 1], [81, .5], [77, .5], [72, 1],
+      [74, .5], [79, .5], [83, 1], [81, .5], [79, .5], [77, .5], [74, .5],
+      [76, .5], [79, .5], [84, .5], [79, .5], [76, 1], [74, .5], [76, .5],
+      [72, 2], [0, 2]] }];
+  const VARSAYILAN_EZGI = 4;
+  const EZ = EZGILER[(function () {
+    let n = parseInt(new URLSearchParams(location.search).get('ezgi'));
+    try { if (n >= 1 && n <= EZGILER.length) localStorage.setItem('bisco-ezgi', n); else n = parseInt(localStorage.getItem('bisco-ezgi')); } catch (e) {}
+    return n >= 1 && n <= EZGILER.length ? n : VARSAYILAN_EZGI;
+  })() - 1];
+  // Tınılar: [kısmi, güç, sönüm çarpanı]. Müzik kutusu uzun ve parlak; marimba yumuşak ve kısa; ksilofon parlak ve çok kısa.
+  const TINI = { kutu: { k: [[1, 1, 1], [2, .25, .5], [4, .05, .25]], son: d => Math.max(0.9, d * 1.7) },
+    marimba: { k: [[1, 1, 1], [4, .12, .15], [10, .03, .06]], son: () => 0.55 },
+    ksilofon: { k: [[1, 1, 1], [3, .3, .3], [6, .08, .15]], son: () => 0.38 } };
   const DUZEY = 0.3;
-  const M = { AC: null, ana: null, calisiyor: false, i: 0, tur: 0, basla: 0, kis: false, acik: true, ses: true, OLAY: [], DV: 0 };
+  const M = { AC: null, ana: null, calisiyor: false, i: 0, tur: 0, basla: 0, kis: false, acik: true, ses: true, OLAY: [], DV: 0, gurultu: null };
   try { M.acik = localStorage.getItem('bisco-muzik') !== 'kapali'; M.ses = localStorage.getItem('bisco-ses') !== 'kapali'; } catch (e) {}
   (function () {
     const o = []; let b = 0;
     for (const [m, d] of EZ.melodi) { if (m) o.push({ b, m, d, tip: 'mel' }); b += d; }
     M.DV = EZ.kok.length * EZ.olcu;
+    if (Math.abs(b - M.DV) > 1e-6) console.warn('Ezgi ölçüleri tutmuyor:', EZ.ad, b, M.DV);
     EZ.kok.forEach((m, i) => { const b0 = i * EZ.olcu;
-      o.push({ b: b0, m, d: 1, tip: 'bas', g: 1 }); o.push({ b: b0 + 1, m: m + 7, d: .5, tip: 'bas', g: .5 }); o.push({ b: b0 + 2, m: m + 12, d: .5, tip: 'bas', g: .5 }); });
+      if (EZ.bas === 'vals') { o.push({ b: b0, m, d: 1, tip: 'bas', g: 1 }); o.push({ b: b0 + 1, m: m + 7, d: .5, tip: 'bas', g: .5 }); o.push({ b: b0 + 2, m: m + 12, d: .5, tip: 'bas', g: .5 }); }
+      if (EZ.bas === 'ziplayan') for (let j = 0; j < EZ.olcu; j++) o.push({ b: b0 + j, m: j % 2 ? m + 7 : m, d: .5, tip: 'bas', g: j % 2 ? .7 : 1 });
+      if (EZ.bas === 'sekizlik') for (let j = 0; j < EZ.olcu * 2; j++) o.push({ b: b0 + j / 2, m: [m, m + 12, m + 7, m + 12][j % 4], d: .4, tip: 'bas', g: j % 2 ? .55 : 1 });
+      if (EZ.davul) for (let j = 0; j < EZ.olcu * 2; j++) {
+        const v = j / 2;
+        o.push({ b: b0 + v, tip: 'zil', g: j % 2 ? .6 : 1 });
+        if (j % 4 === 0) o.push({ b: b0 + v, tip: 'tok' });
+        if (j % 4 === 2) o.push({ b: b0 + v, tip: 'cirp' });
+      }
+    });
     M.OLAY = o.sort((a, c) => a.b - c.b);
   })();
   function ac() {
@@ -30,9 +84,10 @@ window.BiscoSes = (function () {
   }
   function nota(e, t) {
     const a = M.AC, f = 440 * Math.pow(2, (e.m - 69) / 12);
+    if (e.tip === 'tok' || e.tip === 'cirp' || e.tip === 'zil') return davul(e, t);
     if (e.tip === 'mel') {
-      const son = Math.max(0.9, e.d * EZ.vurus * 1.7);
-      for (const [k, g, s] of [[1, 1, 1], [2, .25, .5], [4, .05, .25]]) {
+      const T = TINI[EZ.tini], son = T.son(e.d * EZ.vurus);
+      for (const [k, g, s] of T.k) {
         const o = a.createOscillator(), v = a.createGain(); o.type = 'sine'; o.frequency.value = f * k;
         v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(0.2 * g, t + 0.006); v.gain.exponentialRampToValueAtTime(0.0001, t + son * s);
         o.connect(v); v.connect(M.ana); o.start(t); o.stop(t + son * s + 0.05);
@@ -42,6 +97,22 @@ window.BiscoSes = (function () {
       v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(0.13 * (e.g || 1), t + 0.02); v.gain.exponentialRampToValueAtTime(0.0001, t + son * 0.95);
       o.connect(v); v.connect(M.ana); o.start(t); o.stop(t + son);
     }
+  }
+  // hafif davul: tok vuruş (inen sinüs), el çırpma (bant süzgeçli gürültü), zil (tiz gürültü). Çocuk kulağı için kısık.
+  function davul(e, t) {
+    const a = M.AC;
+    if (e.tip === 'tok') {
+      const o = a.createOscillator(), v = a.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.12);
+      v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(0.32, t + 0.004); v.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(v); v.connect(M.ana); o.start(t); o.stop(t + 0.2); return;
+    }
+    if (!M.gurultu) { const n = a.sampleRate * 0.3, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; M.gurultu = b; }
+    const s = a.createBufferSource(), sz = a.createBiquadFilter(), v = a.createGain(); s.buffer = M.gurultu;
+    const cirp = e.tip === 'cirp', son = cirp ? 0.12 : 0.035, guc = cirp ? 0.1 : 0.035 * (e.g || 1);
+    sz.type = cirp ? 'bandpass' : 'highpass'; sz.frequency.value = cirp ? 1600 : 7500; if (cirp) sz.Q.value = 0.8;
+    v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(guc, t + 0.002); v.gain.exponentialRampToValueAtTime(0.0001, t + son);
+    s.connect(sz); sz.connect(v); v.connect(M.ana); s.start(t); s.stop(t + son + 0.02);
   }
   function planla() {
     const a = M.AC; if (!a || !M.calisiyor) return;
