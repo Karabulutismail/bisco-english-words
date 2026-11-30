@@ -1,0 +1,105 @@
+// Bisco English Words · rehber (yardım) modu (30 Kasım 2026).
+// Kullanıcı: "4 yaşındaki çocuk bile ne yapması gerektiğini anlamalı. yönergeler çok çok önemli", "parmak işareti ilk basamağı göstersin ve sonra da
+// kelime sayfasında da noktaları göstersin", "ilk 3 temada ne yapılacağını göstersin; ilkinde tümünde, ikincide daha az, 3.de daha az, her yeni
+// etkinlikte mutlaka nasıl yapılacağını göster", "ekranda sürekli yardım/guide mode butonu olabilir. guide mode açık olunca el ve yazı ne yapılacağını gösterir".
+// Ne yapar: ekranda bir el belirir, dokunulacak yere gider ve dokunur; hedef parlar; altta veli için kısa bir yazı çıkar (ana dil Türkçeyse Türkçe, değilse
+// İngilizce; doğrulanmamış çeviri kullanılmaz). Gösterim yalnızca görseldir: hiçbir şeye tıklamaz, çocuk her an dokunabilir (katman dokunmayı geçirir).
+// Ayarlar ders kaydında (bisco-words-ilerleme): rehber 'oto' | 'acik' | 'kapali' (varsayılan oto), rehberYazi true/false, rehberTur {tür: true} (görülen türler).
+window.BiscoRehber = (function () {
+  'use strict';
+  const KAYIT = 'bisco-words-ilerleme';
+  const oku = () => { try { return JSON.parse(localStorage.getItem(KAYIT)) || {}; } catch (e) { return {}; } };
+  const yaz = k => { try { localStorage.setItem(KAYIT, JSON.stringify(k)); } catch (e) {} };
+  const ayar = () => { const k = oku(); return { mod: k.rehber || 'oto', yazi: k.rehberYazi !== false }; };
+  const dil = () => (oku().anaDil === 'tr' ? 'tr' : 'en');
+  const bekle = ms => new Promise(r => setTimeout(r, ms));
+  const EL = '<svg viewBox="0 0 64 64"><path d="M16 4c3 0 5 2 5 5v18l2-.6c3-.8 6 1 6 4v1.2l2-.5c3-.7 6 1.2 6 4.1v.9l2-.4c3-.5 5 1.6 5 4.4v12.5C44 62 37 63 28 63h-3c-6 0-10-2-13-7L4.5 43c-1.8-3 .3-6.5 3.6-6.3 1.6.1 3 1 3.9 2.4L13 41V9c0-3 0-5 3-5z" fill="#FFE3C9" stroke="#5B2F1C" stroke-width="3" stroke-linejoin="round"/><path d="M21 27v12M29 31v9M37 35v7" stroke="#5B2F1C" stroke-width="2.4" stroke-linecap="round" opacity=".45"/></svg>';
+  function stil() {
+    if (document.getElementById('rehber-stil')) return;
+    const s = document.createElement('style'); s.id = 'rehber-stil';
+    s.textContent = `
+#rehber-kok{position:fixed;inset:0;pointer-events:none;z-index:39000}
+#rehber-el{position:absolute;width:64px;height:64px;left:0;top:0;opacity:0;transition:transform .65s cubic-bezier(.4,0,.2,1),opacity .25s;filter:drop-shadow(0 5px 4px rgba(0,0,0,.35))}
+#rehber-el svg{width:100%;height:100%;transform-origin:16px 6px;transition:transform .15s}
+#rehber-el.bas svg{transform:scale(.86)}
+.rehber-halka{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:4px solid #FFD23F;animation:rehberHalka .7s ease-out forwards}
+@keyframes rehberHalka{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+#rehber-yazi{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(92vw,440px);padding:8px 14px 8px 10px;border-radius:16px;background:rgba(255,253,246,.96);border:2px solid #F2C14E;box-shadow:0 4px 12px rgba(0,0,0,.18);color:#5B2F1C;font:600 15px/1.3 "Arial Rounded MT Bold","Nunito","Segoe UI",system-ui,sans-serif;display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .3s}
+#rehber-yazi.var{opacity:1}
+#rehber-yazi.ustte{bottom:auto;top:max(76px,calc(env(safe-area-inset-top) + 70px))}
+#rehber-yazi svg{width:26px;height:26px;flex:none}
+.rehber-parla{animation:rehberParla 1.1s ease-in-out 2!important}
+@keyframes rehberParla{0%,100%{box-shadow:0 0 0 0 rgba(255,210,63,0)}50%{box-shadow:0 0 0 8px rgba(255,210,63,.75)}}
+.rehber-dugme{display:grid;place-items:center}
+.rehber-dugme svg{width:60%;height:60%}
+@media (prefers-reduced-motion:reduce){#rehber-el{transition:opacity .25s}.rehber-halka{animation:none;display:none}}`;
+    document.head.appendChild(s);
+  }
+  let kok = null, el = null, yaziEl = null, sira = 0;
+  function kur() {
+    stil(); if (kok && document.body.contains(kok)) return;
+    kok = document.createElement('div'); kok.id = 'rehber-kok';
+    el = document.createElement('div'); el.id = 'rehber-el'; el.innerHTML = EL; kok.appendChild(el);
+    yaziEl = document.createElement('div'); yaziEl.id = 'rehber-yazi'; kok.appendChild(yaziEl);
+    document.body.appendChild(kok);
+  }
+  const gorunur = e => { if (!e || !e.isConnected) return false; const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight)) return false;
+    const c = getComputedStyle(e); return c.visibility !== 'hidden' && +c.opacity > .05; };
+  function yaziGoster(y, hedefY) {
+    if (!y || !ayar().yazi) { yaziEl.classList.remove('var'); return; }
+    yaziEl.classList.toggle('ustte', hedefY > innerHeight * .55);                 // hedef aşağıdaysa yazı üstte durur, hedefi örtmez
+    yaziEl.innerHTML = EL + '<span></span>'; const sp = yaziEl.querySelector('span'); const d = dil(); sp.textContent = y[d] || y.en; sp.lang = d;
+    yaziEl.classList.add('var');
+  }
+  function elKoy(x, y) { el.style.transform = `translate(${x - 16}px,${y - 6}px)`; }
+  // adimlar: [{hedef: () => Element, yazi: {tr, en}}]; ses: () => Promise (isteğe bağlı, ilk adımda çalar)
+  async function goster(adimlar, ses) {
+    kur(); const no = ++sira;
+    const ilk = adimlar.map(a => a.hedef()).find(gorunur); if (!ilk) return false;
+    const r0 = ilk.getBoundingClientRect();
+    el.style.transition = 'none'; elKoy(Math.min(innerWidth - 40, r0.left + r0.width / 2 + 90), Math.min(innerHeight - 70, r0.top + r0.height / 2 + 120)); void el.offsetWidth;
+    el.style.transition = ''; el.style.opacity = '1';
+    if (ses) ses();
+    for (const a of adimlar) {
+      if (no !== sira) return false;
+      const h = a.hedef(); if (!gorunur(h)) continue;
+      const r = h.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      yaziGoster(a.yazi, y);
+      elKoy(x, y); await bekle(700); if (no !== sira) return false;
+      el.classList.add('bas'); const hl = document.createElement('div'); hl.className = 'rehber-halka'; hl.style.left = x + 'px'; hl.style.top = y + 'px'; kok.appendChild(hl); setTimeout(() => hl.remove(), 800);
+      h.classList.remove('rehber-parla'); void h.offsetWidth; h.classList.add('rehber-parla'); setTimeout(() => h.classList.remove('rehber-parla'), 2300);
+      await bekle(220); el.classList.remove('bas'); await bekle(650);
+    }
+    if (no !== sira) return false;
+    await bekle(500); if (no === sira) { el.style.opacity = '0'; setTimeout(() => { if (no === sira) yaziEl.classList.remove('var'); }, 1800); }
+    return true;
+  }
+  function iptal() { sira++; if (el) el.style.opacity = '0'; if (yaziEl) yaziEl.classList.remove('var'); bostaDur(); }
+  // dokunulmazsa sn saniye sonra gösterim (bir kez); ekrana dokunulunca sayaç yeniden başlar
+  let bostaZ = null, bostaDinle = null;
+  function bosta(adimlar, sn) {
+    bostaDur(); if (ayar().mod === 'kapali') return;
+    const kurZ = () => { clearTimeout(bostaZ); bostaZ = setTimeout(async () => { bostaDur(); await goster(adimlar); }, sn * 1000); };
+    bostaDinle = () => kurZ(); document.addEventListener('pointerdown', bostaDinle, true); kurZ();
+  }
+  function bostaDur() { clearTimeout(bostaZ); bostaZ = null; if (bostaDinle) document.removeEventListener('pointerdown', bostaDinle, true); bostaDinle = null; }
+  // Azalan yardım. bolge: oynanan bölge no; anahtar: ekran ya da soru türü; ilkMi: bu derste bu türün ilk sorusu mu.
+  // Dönüş: 'goster' (baştan gösterim + bekleyince el), 'bosta' (yalnızca bekleyince el, sn saniye), null (yok)
+  function karar(bolge, anahtar, ilkMi) {
+    const a = ayar(); if (a.mod === 'kapali') return null;
+    const k = oku(); const gorulmus = !!(k.rehberTur || {})[anahtar];
+    if (a.mod === 'acik') return { tur: ilkMi ? 'goster' : 'bosta', sn: 4 };
+    if (!gorulmus) return { tur: 'goster', sn: 4 };                               // her yeni etkinlikte mutlaka
+    if (bolge <= 1) return { tur: ilkMi ? 'goster' : 'bosta', sn: 4 };            // 1. tema: türün her dersteki ilk sorusunda gösterim, hepsinde bekleyince el
+    if (bolge === 2) return ilkMi ? { tur: 'goster', sn: 5 } : null;              // 2. tema: yalnızca türün ilk sorusunda
+    if (bolge === 3) return ilkMi ? { tur: 'bosta', sn: 6 } : null;               // 3. tema: yalnızca bekleyince
+    return null;
+  }
+  function gordu(anahtar) { const k = oku(); k.rehberTur = k.rehberTur || {}; if (!k.rehberTur[anahtar]) { k.rehberTur[anahtar] = new Date().toLocaleDateString('sv'); yaz(k); } }
+  // yardım düğmesi (her ekranda aynı simge): basınca o ekranın gösterimi
+  function dugme(sinif, fn) {
+    stil(); const b = document.createElement('button'); b.className = (sinif || '') + ' rehber-dugme'; b.setAttribute('aria-label', 'Show me how'); b.type = 'button';
+    b.innerHTML = EL; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b;
+  }
+  return { goster, iptal, bosta, bostaDur, karar, gordu, dugme, ayar, EL };
+})();

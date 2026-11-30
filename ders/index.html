@@ -114,6 +114,10 @@ img{-webkit-user-drag:none;user-select:none}
 .eslestir .sutun{display:flex;flex-direction:column;gap:12px}
 .es{height:min(18vh,128px);border-radius:20px;background:var(--kart);box-shadow:0 4px 0 var(--kart-golge);display:grid;place-items:center;padding:6px;border:3px solid transparent;transition:opacity .3s,background .2s}
 .es img{height:100%;width:100%;object-fit:contain;pointer-events:none}
+/* 30 Kasım 2026 düzeltme (kullanıcının ekran görüntüsü: eşleştirmede resimler kartın dışına taşıyordu). Grid hücresinin satırı içeriğe göre
+   boyutlanınca img'nin %100 yüksekliği belirsiz kalıyor ve resim kendi boyuyla taşıyor. Hücre kutunun tamamına sabitlenir, taşma kesilir. */
+.es,.secenek,.dy-resim,.harf-resim,.sayfa-kucuk{grid-template:100% / 100%;overflow:hidden}
+.es img,.secenek img,.dy-resim img,.harf-resim img,.sayfa-kucuk img{min-width:0;min-height:0;max-width:100%;max-height:100%}
 .es.kelime{font-size:26px;font-weight:900}
 /* ana dil çevirisi (29 Kasım 2026): yazılı etkinliklerde cevap verilince, sesli sayfada etiketin altında küçük ve soluk */
 .ceviri-alt{display:block;font-size:15px;font-weight:700;line-height:1.15;color:var(--soluk);margin-top:3px;animation:ceviriGel .35s ease-out}
@@ -208,6 +212,7 @@ img{-webkit-user-drag:none;user-select:none}
 .tus.ipucu{background:var(--ipucu);box-shadow:0 3px 0 var(--sari-koyu),0 0 0 3px rgba(255,201,60,.7)}
 /* veli kapısı ve tam sürüm (veli için Türkçe) */
 .alt-satir{display:flex;align-items:center;gap:10px}
+.kucuk-rehber{width:34px;height:34px}
 .veli-dugme{font-size:12px;font-weight:700;color:var(--soluk);padding:4px 10px;border-radius:12px;border:1px solid var(--kart-golge)}
 .veli-kutu{width:min(88vw,360px);background:var(--kart);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.45;animation:kartAc .35s ease-out}
 .veli-kutu p{margin:0}
@@ -216,6 +221,10 @@ img{-webkit-user-drag:none;user-select:none}
 .veli-secenekler{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .veli-sec{height:52px;border-radius:14px;background:var(--zemin);box-shadow:0 3px 0 var(--kart-golge);font-size:22px;font-weight:900}
 .veli-ana{height:50px;border-radius:14px;background:var(--yesil);color:#fff;font-weight:800;box-shadow:0 4px 0 var(--yesil-koyu)}
+.rehber-sec{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.rehber-sec .veli-ana{height:42px;font-size:14px;padding:0 4px}
+.rehber-sec .veli-ana:last-child{grid-column:1 / -1}
+.veli-ana.soluk-sec{background:var(--zemin2);color:var(--soluk);box-shadow:0 3px 0 var(--kart-golge)}
 .veli-vazgec{height:40px;color:var(--soluk);font-weight:700}
 
 /* Kitabım düğmesi ve rozeti */
@@ -237,6 +246,10 @@ img{-webkit-user-drag:none;user-select:none}
 /* sesli sayfa */
 .sayfa-ekran{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;padding-bottom:14px;animation:gir .35s ease-out}
 .sayfa-ust{display:flex;align-items:center;gap:10px;height:64px;flex:none}
+/* 30 Kasım 2026: kalan nokta göstergesi (10 küçük nokta; dinlenen altın rengi dolar) */
+.sayfa-sayac{display:flex;justify-content:center;gap:6px;flex:none;margin-top:-4px}
+.sayfa-sayac i{width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px #E2C79A;transition:background .25s,transform .25s}
+.sayfa-sayac i.dolu{background:#FFC93C;box-shadow:inset 0 0 0 2px #E0A400;transform:scale(1.15)}
 .sayfa-baslik{flex:1;display:flex;align-items:center;gap:8px;font-weight:900;font-size:20px;min-width:0}
 .sayfa-baslik img{width:52px;height:52px;object-fit:contain}
 .hoparlor.kucuk{width:56px;height:56px;box-shadow:0 4px 0 #7449B3}
@@ -360,6 +373,7 @@ img{-webkit-user-drag:none;user-select:none}
 <script src="../yol-plani/ders-plani-veri.js"></script>
 <script src="../ortak/dil.js"></script>
 <script src="../ortak/gelistirme.js"></script>
+<script src="../ortak/rehber.js"></script>
 <script src="../gorseller/sayfalar/sahneler.js"></script>
 <script>
 'use strict';
@@ -481,12 +495,16 @@ function kelimeSesi(w, kim) {
 // Araya başka bir ses girerse (çocuk başka karta dokunur, söz çalar) Puck tekrarı yapılmaz.
 // 29 Kasım 2026, kullanıcı: "her yerde tekrar olmasın, sadece ilk öğrenme (resimli sesli sayfalarda) puck tekrarı olsun, diğer yerlerde can sıkıcı olabiliyor".
 // Varsayılan: yalnızca Heart. Heart + Puck yalnızca sesli sayfada (kim = 'ikili').
+// 30 Kasım 2026, kullanıcı: "sesleri 0.5 saniye bir gecikmeyle söyleyebilirsin, kelimeleri sanki cümle içinden kesip almış gibi geldi bana".
+// Soru ekrana gelir gelmez söylenen ilk kelime yarım saniye bekler (D.soruBasi, sonrakiSoru'da konur); dokunarak yeniden dinlemede bekleme yok.
+// Sesli sayfada Heart'tan sonra Puck tekrarı 0,15 sn yerine 0,5 sn sonra gelir.
 async function soyle(w, kim) {
+  if (D.soruBasi && Date.now() - D.soruBasi < 400) { D.soruBasi = 0; await bekle(500); }
   if (kim !== 'ikili') return cal(kelimeSesi(w, kim || 'Heart') || kelimeSesi(w, 'Puck'));
   const h = kelimeSesi(w, 'Heart'), p = kelimeSesi(w, 'Puck');
   const ilk = cal(h || p), sira = calSira; await ilk;
   if (!h || !p || p === h || sira !== calSira) return;
-  await bekle(150); if (sira !== calSira) return;
+  await bekle(500); if (sira !== calSira) return;
   return cal(p);
 }
 // övgü ve yönerge sözleri: yalnızca Puck (ARŞİVLER\SES ARŞİVİ\Bisco English Words sözleri); dosyası yoksa sessiz geçer (Heart'a düşmez: anlatım çocuk sesiyle)
@@ -561,7 +579,7 @@ function dersiKur() {
   D.kuyruk = dizi.map((tur, i) => ({ tur, yeni: tanitimYeri.indexOf(i) >= 0 ? tanitimYeri.indexOf(i) : null, tekrar: tekrarSira.includes(i + 1), donus: 0 }));
   D.toplam = D.kuyruk.length; D.yapilan = 0; D.ilkDogru = 0; D.ilkToplam = D.kuyruk.length; D.seri = 0; D.enIyiSeri = 0;
   D.tanitilan = []; D.yanlisSay = {}; D.dogruSay = {}; D.kartTekrar = new Set(); D.sonHedef = null; D.gosterilenIlerleme = 0;
-  D.ovguSay = 0; D.dySoylendi = false; D.esSoylendi = false; D.tekrarKullanilan = [];
+  D.ovguSay = 0; D.dySoylendi = false; D.esSoylendi = false; D.tekrarKullanilan = []; D.rehberGorulen = new Set();
   ilerlemeCiz(); seriCiz();
 }
 
@@ -681,6 +699,54 @@ function kartGoster(w, tekrarMi) {
   });
 }
 
+// ---------- rehber: el gösterimi (ortak/rehber.js; 30 Kasım 2026) ----------
+// Her soru türü için el hangi düğmelere dokunur ve veli için hangi kısa yazı çıkar. Gösterim doğru cevabı da gösterir (önce göster, sonra yaptır).
+// Ne zaman: BiscoRehber.karar (1. tema her türün ilk sorusunda ve bekleyince, 2. tema ilk soruda, 3. tema yalnızca bekleyince, sonra yalnızca yeni türde).
+// Yardım düğmesi (üst çubukta el simgesi) o anki ekranın gösterimini her zaman yeniden oynatır.
+const REHBER_YAZI = {
+  1: { tr: 'Dinle, doğru resme dokun.', en: 'Listen and tap the right picture.' },
+  9: { tr: 'Dinle, doğru kelimeye dokun.', en: 'Listen and tap the right word.' },
+  2: { tr: 'Renkli seslere dokunup dinle, doğrusunu seç, sonra ✓.', en: 'Tap the sounds, pick the right one, then ✓.' },
+  6: { tr: 'Yakın çekime bak, sesleri dinle, doğrusunu seç, sonra ✓.', en: 'Look closely, pick the right sound, then ✓.' },
+  onay: { tr: 'Sonra ✓ düğmesine dokun.', en: 'Then tap ✓.' },
+  3: { tr: 'Önce bir sese, sonra onun resmine dokun.', en: 'Tap a sound, then its picture.' },
+  7: { tr: 'Önce bir sese, sonra onun kelimesine dokun.', en: 'Tap a sound, then its word.' },
+  8: { tr: 'Önce bir resme, sonra onun kelimesine dokun.', en: 'Tap a picture, then its word.' },
+  4: { tr: 'Dinle: resim doğruysa ✓, yanlışsa ✗.', en: 'Listen: ✓ if the picture is right, ✗ if not.' },
+  10: { tr: 'Harfleri sırayla boşluklara diz.', en: 'Put the letters in order.' },
+  11: { tr: 'Dinle ve kelimeyi yaz.', en: 'Listen and type the word.' },
+  hizli: { tr: 'Süre bitmeden doğru resimlere dokun.', en: 'Tap the right pictures before time runs out.' },
+  sayfa: { tr: 'Noktalara dokun, kelimeleri dinle.', en: 'Tap the dots and listen.' },
+  sayfaKalan: { tr: 'Bütün noktaları dinleyince ileri düğmesi çıkar.', en: 'Listen to all the dots to go on.' },
+  oyna: { tr: 'Başlamak için dokun.', en: 'Tap to start.' }
+};
+let rehberSimdi = () => {};                                                    // yardım düğmesinin oynatacağı gösterim
+function rehberAdimlari(tur, hedef) {
+  const q = s => document.querySelector('.soru ' + s), ds = `[data-s="${CSS.escape(hedef.s)}"]`, y = REHBER_YAZI[tur];
+  if (tur === 1 || tur === 9) return [{ hedef: () => q('.secenek' + ds), yazi: y }];
+  if (tur === 2 || tur === 6) return [{ hedef: () => q('.ses-secenek' + ds), yazi: y }, { hedef: () => q('.onay'), yazi: REHBER_YAZI.onay }];
+  if (tur === 3 || tur === 7 || tur === 8) return [{ hedef: () => q('.sutun:first-child .es' + ds + ':not(.tamam)') || q('.sutun:first-child .es:not(.tamam)'), yazi: y },
+    { hedef: () => { const s = q('.sutun:first-child .es' + ds + ':not(.tamam)') || q('.sutun:first-child .es:not(.tamam)'); return s && q('.sutun:last-child .es[data-s="' + CSS.escape(s.dataset.s) + '"]'); }, yazi: y }];
+  if (tur === 4) return [{ hedef: () => { const im = q('.dy-resim img'); const ad = (RESIM[hedef.s] || '').split('/').pop(); return im && ad && decodeURI(im.src).endsWith('/' + ad) ? q('.dy.evet') : q('.dy.hayir'); }, yazi: y }];
+  if (tur === 10) return [{ hedef: () => { const kut = [...document.querySelectorAll('.soru .harf-kutu')]; const i = kut.findIndex(k => k.classList.contains('bos') && !k.classList.contains('dolu')); const h = hedef.en.toLowerCase()[i]; return [...document.querySelectorAll('.soru .harf-tas:not(.kullanildi)')].find(t => t.dataset.h === h); }, yazi: y }];
+  if (tur === 11) return [{ hedef: () => { const n = document.querySelectorAll('.soru .harf-kutu.dolu').length; const h = hedef.en.toLowerCase()[n]; return [...document.querySelectorAll('.soru .tus')].find(t => t.textContent === h); }, yazi: y }];
+  return [];
+}
+// soru ekrana gelip kelime söylendikten sonra (D.kilit kalkınca) gösterim; ekran değişmişse vazgeçer
+async function rehberSoru(tur, hedef, zorla) {
+  if (!window.BiscoRehber) return;
+  const anahtar = 'tur' + tur, ilkMi = !D.rehberGorulen.has(anahtar); D.rehberGorulen.add(anahtar);
+  const soruEl = document.querySelector('.soru'); rehberSimdi = () => rehberSoru(tur, hedef, true);
+  const k = zorla ? { tur: 'goster', sn: 4 } : BiscoRehber.karar(BOLGE_NO, anahtar, ilkMi); if (!k) return;
+  const adim = rehberAdimlari(tur, hedef);
+  if (k.tur === 'goster') {
+    const t = Date.now(); while (D.kilit && Date.now() - t < 7000) await bekle(100);
+    if (document.querySelector('.soru') !== soruEl) return;
+    await BiscoRehber.goster(adim); BiscoRehber.gordu(anahtar);
+  }
+  if (document.querySelector('.soru') === soruEl) BiscoRehber.bosta(adim, k.sn);
+}
+
 // ---------- akış ----------
 async function sonrakiSoru() {
   bostaDur(); sesDur();
@@ -700,7 +766,10 @@ async function sonrakiSoru() {
     7: (h, s) => eslestirme(h, s, 'ses', 'yazi'), 8: (h, s) => eslestirme(h, s, 'resim', 'yazi'), 9: tur9, 10: tur10, 11: tur11 };
   if (!SORULAR[tur]) { console.warn('Tür yok, 1 oynanıyor:', tur); tur = 1; }
   const soru = SORULAR[tur];
-  const sonuc = await soru(hedef, sahne);                                    // {ilk: ilk denemede doğru mu, yanlislar: [kelime]}
+  D.soruBasi = Date.now();                                                    // ilk söyleyiş yarım saniye bekler (soyle)
+  window.BiscoRehber && BiscoRehber.iptal();
+  const soruSozu = soru(hedef, sahne); rehberSoru(tur, hedef);                 // rehber: el gösterimi (ortak/rehber.js)
+  const sonuc = await soruSozu; window.BiscoRehber && BiscoRehber.iptal();                                  // {ilk: ilk denemede doğru mu, yanlislar: [kelime]}
   // sonuç
   D.kuyruk.shift(); D.yapilan++;
   // yıldız: ilk denemede doğru oranı; önceki bölgelerden gelen tekrar sorusundaki hata yıldızı düşürmez (eski kelime hatası cezalandırılmaz)
@@ -1026,7 +1095,7 @@ function tur11(hedef, sahne) {
 
 // ---------- bitiş: yıldızı sistem verir (ilk denemede doğru oranı), en az 1 ----------
 async function bitis() {
-  bostaDur(); $('#ust').hidden = true;
+  bostaDur(); $('#ust').hidden = true; window.BiscoRehber && BiscoRehber.iptal();
   const oran = D.ilkToplam ? D.ilkDogru / D.ilkToplam : 1;
   const yildiz = oran >= .9 ? 3 : oran >= .6 ? 2 : 1;
   const k = kayitOku(); const anahtar = BOLGE_NO + '-' + DERS_NO;
@@ -1094,7 +1163,7 @@ function hizliTur(sonra) {
   D.seri = 0; seriCiz();
   const dolgu = $('#dolgu'); dolgu.style.transition = 'none'; dolgu.style.width = '100%'; void dolgu.offsetWidth;
   dolgu.style.transition = `width ${HIZLI_SN}s linear`; dolgu.style.width = '0%';
-  const bitir = () => { if (D.hizli !== tur) return; D.hizli = null; ust.classList.remove('hizli'); dolgu.style.transition = ''; hizliBitis(dogru, sonra); };
+  const bitir = () => { if (D.hizli !== tur) return; D.hizli = null; window.BiscoRehber && BiscoRehber.iptal(); ust.classList.remove('hizli'); dolgu.style.transition = ''; hizliBitis(dogru, sonra); };
   setTimeout(bitir, HIZLI_SN * 1000 * (HIZLI ? .05 : 1));
   const soru = () => {
     if (D.hizli !== tur) return;
@@ -1115,7 +1184,12 @@ function hizliTur(sonra) {
       });
     });
     D.kilit = false; u.soylet();
+    // rehber: ilk soruda (kararına göre) el doğru resme dokunur; yardım düğmesi o anki soruyu gösterir
+    const adim = [{ hedef: () => kap.querySelector(`[data-s="${CSS.escape(hedef.s)}"]`), yazi: REHBER_YAZI.hizli }];
+    rehberSimdi = () => window.BiscoRehber && BiscoRehber.goster(adim);
+    if (ilkSoru && window.BiscoRehber) { ilkSoru = false; const k = BiscoRehber.karar(BOLGE_NO, 'hizli', true); if (k && k.tur === 'goster') BiscoRehber.goster(adim).then(() => BiscoRehber.gordu('hizli')); }
   };
+  let ilkSoru = true;
   soz('lets-go').then(soru);
 }
 function hizliBitis(dogru, sonra) {
@@ -1140,7 +1214,7 @@ function hizliBitis(dogru, sonra) {
 
 // ---------- açılış: mod seçimi (veli için küçük Türkçe etiketler) ----------
 function acilis() {
-  bostaDur(); sesDur(); $('#ust').hidden = true; $('#ortu').hidden = true;
+  bostaDur(); sesDur(); $('#ust').hidden = true; $('#ortu').hidden = true; window.BiscoRehber && BiscoRehber.iptal();
   const sahne = $('#sahne'); sahne.innerHTML = '';
   if (!BOLGE || (!DERS && DERS_NO !== 5)) { sahne.innerHTML = '<div class="acilis"><p>Ders verisi bulunamadı (../yol-plani/ders-plani-veri.js).</p></div>'; return; }
   const kok = el('div', 'acilis'); sahne.appendChild(kok);
@@ -1202,9 +1276,17 @@ function acilis() {
   }
   const oyna = el('button', 'oynat', SVG.ileri); oyna.setAttribute('aria-label', 'Play'); kok.appendChild(oyna);
   const altSatir = el('div', 'alt-satir'); kok.appendChild(altSatir);
-  altSatir.appendChild(el('div', 'alt', `${temaAdi(BOLGE)} · ${DERS ? DERS.ad : 'Sesli sayfa'} (deneme)`));
+  altSatir.appendChild(el('div', 'alt', `${temaAdi(BOLGE)} · ${DERS ? DERS.ad : 'Sesli sayfa'}`));   // 30 Kasım 2026: "(deneme)" kaldırıldı
   const veli = el('button', 'veli-dugme', 'Veli'); veli.setAttribute('aria-label', 'Parents'); veli.addEventListener('click', () => veliIcin(tamSurumEkrani)); altSatir.appendChild(veli);
-  oyna.addEventListener('click', () => { if (DERS_NO === 5) sayfaAc(BOLGE_NO); else basla(); });
+  oyna.addEventListener('click', () => { window.BiscoRehber && BiscoRehber.iptal(); if (DERS_NO === 5) sayfaAc(BOLGE_NO); else basla(); });
+  // rehber: el büyük Oyna düğmesine dokunur (ilk temalarda ve bekleyince); alt satırdaki el düğmesi gösterimi yineler
+  if (window.BiscoRehber) {
+    const adim = [{ hedef: () => oyna, yazi: REHBER_YAZI.oyna }];
+    rehberSimdi = () => BiscoRehber.goster(adim);
+    altSatir.insertBefore(BiscoRehber.dugme('ikon-dugme kucuk-rehber', () => rehberSimdi()), veli);
+    const k = BiscoRehber.karar(BOLGE_NO, 'oyna', true);
+    if (k) (async () => { await bekle(1200); if (!kok.isConnected) return; if (k.tur === 'goster') { await BiscoRehber.goster(adim); BiscoRehber.gordu('oyna'); } if (kok.isConnected) BiscoRehber.bosta(adim, k.sn); })();
+  }
 }
 
 // ---------- ödül: hediye kutusu açılır, sesli sayfa kitaba uçar, sayaç ilerler, sayfa açılır ----------
@@ -1225,7 +1307,7 @@ function pulEl(b, kazanildi, sinif) {
   return yuva;
 }
 async function odul(yukselt) {                                                   // yukselt: var olan pul altın kenarlı oldu (sayaç artmaz)
-  bostaDur(); sesDur(); $('#ust').hidden = true; ton([[1, 0, .01]]);
+  bostaDur(); sesDur(); $('#ust').hidden = true; ton([[1, 0, .01]]); window.BiscoRehber && BiscoRehber.iptal();
   const sahne = $('#sahne'); sahne.innerHTML = '';
   const ortu = $('#ortu'); ortu.innerHTML = ''; ortu.hidden = false;
   const once = sayfaSayisi() - (sayfaVar(BOLGE_NO) && !yukselt ? 1 : 0);          // pul bitişte kaydedildi; sayaç bir önceki sayıdan başlar
@@ -1268,7 +1350,7 @@ const SAHNE_KOK = '../gorseller/sayfalar/';
 const SAHNE = window.SAHNE_VERI || {};
 let sayfaCaliyor = 0;
 function sayfaAc(b, yeni) {
-  bostaDur(); sesDur(); $('#ust').hidden = true; sayfaCaliyor++;
+  bostaDur(); sesDur(); $('#ust').hidden = true; sayfaCaliyor++; window.BiscoRehber && BiscoRehber.iptal();
   const x = VERI.find(v => v.no === b); const kelimeler = bolgeKelimeleri(b);
   const sahne = $('#sahne'); sahne.innerHTML = '';
   const kok = el('div', 'sayfa-ekran'); sahne.appendChild(kok);
@@ -1286,8 +1368,11 @@ function sayfaAc(b, yeni) {
   const dinlenen = new Set();
   const devam = el('button', 'devam sayfa-devam', SVG.ileri); devam.setAttribute('aria-label', 'Next');
   const ilkKez = !sayfaGoruldu(b); devam.hidden = ilkKez && !KILITSIZ;
+  // 30 Kasım 2026: kaç noktanın kaldığı görünsün (çocuk ileri düğmesinin neden çıkmadığını bilemiyordu): 10 küçük nokta, dinlenen dolar
+  const sayac = el('div', 'sayfa-sayac'); kelimeler.forEach(() => sayac.appendChild(el('i'))); kok.insertBefore(sayac, kagit);
   const dinlendi = i => {
     if (dinlenen.has(i)) return; dinlenen.add(i); etiketler[i].classList.add('dinlendi');
+    const bos = sayac.querySelector('i:not(.dolu)'); if (bos) bos.classList.add('dolu');
     if (dinlenen.size === kelimeler.length && ilkKez) {
       const k = kayitOku(); k.sayfaGor = k.sayfaGor || {}; k.sayfaGor[b] = new Date().toLocaleDateString('sv'); kayitYaz(k);
       devam.hidden = false; devam.classList.add('parla'); tonBitis();
@@ -1335,8 +1420,23 @@ function sayfaAc(b, yeni) {
   const cik = () => { sayfaCaliyor++; if (HARITA) { haritayaDon(); return; } dersAyarla(b, siradakiDers(b)); acilis(); };
   geri.addEventListener('click', cik);
   // ileri: sıradaki durak (ilk kez görülen sayfadan sonra Ders 1); haritada Kid sıradaki durağa yürür
-  devam.addEventListener('click', () => { sayfaCaliyor++; if (HARITA) { haritayaDon(); return; } dersAyarla(b, siradakiDers(b)); if (DERS_NO === 5) acilis(); else basla(); });
+  devam.addEventListener('click', () => { sayfaCaliyor++; window.BiscoRehber && BiscoRehber.iptal(); if (HARITA) { haritayaDon(); return; } dersAyarla(b, siradakiDers(b)); if (DERS_NO === 5) acilis(); else basla(); });
+  geri.addEventListener('click', () => window.BiscoRehber && BiscoRehber.iptal());
   soz('tap-and-listen');
+  // rehber: el ilk iki noktaya dokunur; bekleyince dinlenmemiş ilk noktayı gösterir; yardım düğmesi (başlığın yanında) gösterimi yineler
+  if (window.BiscoRehber) {
+    const ilkDinlenmemis = () => etiketler.find(e => !e.classList.contains('dinlendi'));
+    const adim = [{ hedef: () => ilkDinlenmemis() || etiketler[0], yazi: REHBER_YAZI.sayfa }, { hedef: () => etiketler.filter(e => !e.classList.contains('dinlendi'))[1] || etiketler[1], yazi: REHBER_YAZI.sayfa }];
+    const kalanAdim = [{ hedef: () => ilkDinlenmemis() || (devam.hidden ? null : devam), yazi: ilkKez && !KILITSIZ ? REHBER_YAZI.sayfaKalan : REHBER_YAZI.sayfa }];
+    rehberSimdi = () => BiscoRehber.goster(dinlenen.size ? kalanAdim : adim);
+    ust.insertBefore(BiscoRehber.dugme('ikon-dugme', () => rehberSimdi()), hepsi);
+    const k = BiscoRehber.karar(b, 'sayfa', true);
+    if (k) (async () => {
+      await bekle(1800); if (!kok.isConnected) return;
+      if (k.tur === 'goster' && !dinlenen.size) { await BiscoRehber.goster(adim); BiscoRehber.gordu('sayfa'); }
+      if (kok.isConnected) BiscoRehber.bosta(kalanAdim, k.sn + 2);
+    })();
+  }
 }
 
 // ---------- Kitabım: 50 sayfalık raf; kazanılan renkli, ulaşılmayan silik, ücretsiz sürümde 11–50 kilitli ----------
@@ -1402,6 +1502,21 @@ function tamSurumEkrani() {
   const acik = !!kayitOku().tamSurum;
   const dugme = el('button', 'veli-ana', acik ? 'Denemeyi kapat' : 'Deneme: bütün bölgeleri aç'); kutu.appendChild(dugme);
   dugme.addEventListener('click', () => { const k = kayitOku(); k.tamSurum = !acik; kayitYaz(k); ortu.hidden = true; ortu.innerHTML = ''; acilis(); });
+  // 30 Kasım 2026: rehber (yardım eli) ayarları. Otomatik: ilk temalarda ve her yeni etkinlikte gösterir, sonra azalır. Hep açık: her türün ilk sorusunda
+  // gösterir, bekleyince el çıkar. Kapalı: yalnızca el düğmesine basınca. Yazılar veli içindir (ana dil Türkçeyse Türkçe, değilse İngilizce).
+  if (window.BiscoRehber) {
+    kutu.appendChild(el('div', 'veli-baslik', 'Rehber (yardım eli)'));
+    const satir = el('div', 'rehber-sec'); kutu.appendChild(satir);
+    const ciz = () => { const a = BiscoRehber.ayar(); satir.innerHTML = '';
+      for (const [m, ad] of [['oto', 'Otomatik'], ['acik', 'Hep açık'], ['kapali', 'Kapalı']]) {
+        const b = el('button', 'veli-ana' + (a.mod === m ? '' : ' soluk-sec'), ad); satir.appendChild(b);
+        b.addEventListener('click', () => { const k = kayitOku(); k.rehber = m; kayitYaz(k); ciz(); });
+      }
+      const y = el('button', 'veli-ana' + (a.yazi ? '' : ' soluk-sec'), a.yazi ? 'Yazılar: açık' : 'Yazılar: kapalı'); satir.appendChild(y);
+      y.addEventListener('click', () => { const k = kayitOku(); k.rehberYazi = !a.yazi; kayitYaz(k); ciz(); });
+    };
+    ciz();
+  }
   const kapat = el('button', 'veli-vazgec', 'Kapat'); kutu.appendChild(kapat); kapat.addEventListener('click', () => { ortu.hidden = true; ortu.innerHTML = ''; });
 }
 
@@ -1412,7 +1527,9 @@ function basla() {
   for (const w of bilinenler().concat(yeniKelimeler, kolayHavuz.slice(0, 12))) { const i = new Image(); i.src = resimYolu(w); }
   soz('lets-go').then(() => sonrakiSoru());                                  // "Let's go!" (dosyası yoksa hemen başlar)
 }
-$('#evDugme').addEventListener('click', () => { D.kuyruk = []; D.hizli = null; $('#ust').classList.remove('hizli'); $('#dolgu').style.transition = ''; if (HARITA) haritayaDon(); else acilis(); });
+// yardım düğmesi: üst çubuğun sağında el simgesi; o anki sorunun (ya da hızlı turun) gösterimini oynatır
+if (window.BiscoRehber) $('#ust').appendChild(BiscoRehber.dugme('ikon-dugme', () => rehberSimdi()));
+$('#evDugme').addEventListener('click', () => { window.BiscoRehber && BiscoRehber.iptal(); D.kuyruk = []; D.hizli = null; $('#ust').classList.remove('hizli'); $('#dolgu').style.transition = ''; if (HARITA) haritayaDon(); else acilis(); });
 { const b = +ADRES.get('bolge') || 1; dersAyarla(b, ADRES.has('ders') ? +ADRES.get('ders') : siradakiDers(b)); }
 if (window.BiscoDil) BiscoDil.ceviriYukle();   // ana dilin çeviri dosyası (Türkçe veride hazır; başka dil eklenince yüklenir)
 if (ADRES.has('album')) rafAc(); else acilis();

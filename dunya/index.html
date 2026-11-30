@@ -51,6 +51,8 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 @keyframes okZipla{0%,100%{margin-top:0}50%{margin-top:-14px}}
 /* 3B kelime figürleri ve BiscoKid: ayak noktasından yerleştirilir, altında gölge */
 .fig{position:absolute;transform:translate(-50%,-100%);cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* 30 Kasım 2026: çok uzun resim (ör. nine) üstteki bölgeye taşıyıp oradaki figürün dokunuşunu kapıyordu; boy en çok enin 1,25 katı */
+.fig img{max-height:calc(var(--fw) * 1.25);object-fit:contain;object-position:50% 100%}
 .fig img{display:block;width:100%;height:auto;transform-origin:50% 100%;animation:nefes 3.2s ease-in-out infinite;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
 .fig::after{content:'';position:absolute;left:12%;right:12%;bottom:-3%;height:9%;border-radius:50%;background:radial-gradient(rgba(20,40,0,.45),rgba(20,40,0,0) 70%);z-index:-1}
 .fig.zipla img{animation:figZipla .6s ease-out}
@@ -94,6 +96,8 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .ust-d:active{transform:translateY(4px);box-shadow:0 1px 0 #B8730C}
 .ust-d svg{width:60%;height:60%}
 #kidD{overflow:hidden}
+/* rehber (yardım) düğmesi: haritanın sağ alt köşesinde sabit */
+#rehberD{position:fixed;right:max(12px,calc(50vw - 260px + 12px));bottom:max(16px,env(safe-area-inset-bottom));z-index:20000;--b:50px}
 #kidD img{height:calc(var(--b) * .78);width:auto;max-width:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
 #kid.bul{animation:kidBul .5s cubic-bezier(.3,1.5,.5,1) 2}   /* margin ile zıplar: img'nin ayna dönüşü bozulmasın */
 @keyframes kidBul{0%,100%{margin-top:0}45%{margin-top:-28px}}
@@ -150,6 +154,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 <script src="../ortak/gelistirme.js"></script>
 <script src="../ortak/hikaye.js"></script>
 <script src="../ortak/dil.js"></script>
+<script src="../ortak/rehber.js"></script>
 <script>
 'use strict';
 // =====================================================================
@@ -183,7 +188,7 @@ const FIGUR = {
     { s: 'well-done', x: .8, y: .9, w: .21 },
     { s: 'goodbye', x: .34, y: .735, w: .22 },
     { s: 'good-morning', x: .2, y: .125, w: .2 },
-    { s: 'please', x: .79, y: .125, w: .26 }],
+    { s: 'please', x: .79, y: .2, w: .26 }],   // 30 Kasım 2026: .125'teydi; 3. bölgenin yeşil lekesinin üstüne biniyordu (kullanıcı: "green tıklayınca please sesi geldi")
   6: [ // su bahçesi (B): figürler adacıklarda ve kum geçidin altında, suyun üstünde değil
     { s: 'eye', x: .14, y: .325, w: .15 }, { s: 'ear', x: .86, y: .29, w: .15 }, { s: 'nose', x: .2, y: .6, w: .15 },
     { s: 'face', x: .87, y: .75, w: .15 }, { s: 'teeth', x: .36, y: .955, w: .14 }, { s: 'tongue', x: .65, y: .955, w: .14 }],
@@ -193,7 +198,7 @@ const FIGUR = {
     { s: 'green', x: .7, y: .935, w: .14 },
     { s: 'pink', x: .89, y: .875, w: .13 },
     { s: 'purple', x: .14, y: .105, w: .14 },
-    { s: 'white', x: .33, y: .07, w: .12 },
+    { s: 'white', x: .27, y: .23, w: .12 },   // 30 Kasım 2026: .33/.07'deydi; 4. bölgenin kapı tabelasının altında kalıyordu
     { s: 'black', x: .83, y: .1, w: .13 }]
 };
 // FIGUR tablosunda olmayan bölgede figür yerleri. Flow alanlarında eşyalar kenar şeritlerinde (y .12–.78) durur;
@@ -347,7 +352,8 @@ function figurlerKur() {
   figEl.forEach(e => e.remove()); figEl = [];
   BOLGELER.forEach((b, k) => {
     let liste = FIGUR[b.no];
-    if (!liste) { const durakta = new Set(DURAK_KELIME.map(i => b.kelimeler[i].s)); liste = b.kelimeler.filter(w => !durakta.has(w.s)).slice(0, GENEL_YER.length).map((w, i) => ({ s: w.s, x: GENEL_YER[i][0], y: GENEL_YER[i][1], w: .15 })); }
+    // 30 Kasım 2026: yemek bölgesinde figür masanın üstünde durduğu için daha uzun; üst kenardaki iki yer (.11) aşağı iner, yoksa üstteki bölgenin figürünü örtüyordu (85 thermos ↔ 86 tag)
+    if (!liste) { const durakta = new Set(DURAK_KELIME.map(i => b.kelimeler[i].s)); liste = b.kelimeler.filter(w => !durakta.has(w.s)).slice(0, GENEL_YER.length).map((w, i) => ({ s: w.s, x: GENEL_YER[i][0], y: GENEL_YER[i][1] + (YEMEK_BOLGE.has(b.no) && GENEL_YER[i][1] < .2 ? .07 : 0), w: .15 })); }
     liste.forEach((f, i) => {
       const src = f.k ? KAR_KOK + f.k + '.png' : resimYolu(f.s); if (!src) return;
       const pt = nokta(k, f.x, f.y), masada = YEMEK_BOLGE.has(b.no), e = el('div', 'fig' + (masada ? ' masada' : ''));
@@ -435,6 +441,7 @@ function odakla(y, yumusak) { const hedef = y - kaydir.clientHeight * 0.6; if (y
 // =====================================================================
 async function durakTik(d) {
   if (S.yuruyor) return;
+  window.BiscoRehber && BiscoRehber.iptal();
   const e = durakEl[d.g], b = BOLGELER[d.k];
   if (!KILITSIZ && (d.g > S.n || b.no > acikSinir())) {
     BiscoSes.bip(); e.classList.remove('salla'); void e.offsetWidth; e.classList.add('salla');
@@ -643,7 +650,19 @@ sesIkonu();
   kaydet();
   // ilk açılış: video bitip harita göründükten sonra "okuyabiliyor mu?" bir kez sorulur (okuyorsa ana dil de seçilir). Sonra yalnızca kitap düğmesiyle değişir.
   if (window.BiscoDil && !BiscoDil.secildi()) { await bekle(600); BiscoDil.okumaSor(null); }
+  // rehber (30 Kasım 2026, kullanıcı: "ilk başta oyunu tarif etmek için parmak işareti ilk basamağı göstersin"): okuma sorusu kapanınca
+  // el sıradaki parlayan durağa dokunur (ilk temalarda); bekleyince yeniden; sağ alttaki el düğmesi gösterimi her zaman yineler
+  if (window.BiscoRehber && S.n < DUGUM.length) {
+    while (document.querySelector('.bd-ortu')) await bekle(400);
+    const adim = [{ hedef: () => { const e = durakEl[S.n]; if (e) { const r = e.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 20) odakla(kidYeri(S.kidG).y, false); } return e; },
+      yazi: { tr: 'Parlayan durağa dokun.', en: 'Tap the glowing stop.' } }];
+    const b = BOLGELER[DUGUM[S.n].k].no, k = BiscoRehber.karar(b, 'harita', true);
+    if (k) { await bekle(500); if (k.tur === 'goster') { await BiscoRehber.goster(adim); BiscoRehber.gordu('harita'); } BiscoRehber.bosta(adim, k.sn + 2); }
+    window.__rehberHarita = () => BiscoRehber.goster(adim);
+  }
 })();
+// sağ altta sabit yardım düğmesi (her ekranda aynı el simgesi)
+if (window.BiscoRehber) { const rd = BiscoRehber.dugme('ust-d', () => { if (window.__rehberHarita) window.__rehberHarita(); }); rd.id = 'rehberD'; document.body.appendChild(rd); }
 </script>
 </body>
 </html>

@@ -14,7 +14,7 @@
 .bh-ortu{position:fixed;inset:0;z-index:50000;background:#000;display:flex;align-items:center;justify-content:center;animation:bhGir .3s ease-out}
 @keyframes bhGir{from{opacity:0}to{opacity:1}}
 .bh-ortu video{width:100%;height:100%;object-fit:contain;background:#000}
-.bh-gec{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:rgba(0,0,0,.35);display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .4s;padding:0}
+.bh-gec{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:rgba(40,25,10,.62);box-shadow:0 3px 10px rgba(0,0,0,.45);display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .4s;padding:0}
 .bh-gec.var{opacity:1}
 .bh-gec svg{width:30px;height:30px}
 .bh-cik{animation:bhCik .45s ease-in forwards}
