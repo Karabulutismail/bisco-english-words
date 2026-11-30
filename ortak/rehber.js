@@ -53,26 +53,36 @@ window.BiscoRehber = (function () {
   }
   function elKoy(x, y) { el.style.transform = `translate(${x - 16}px,${y - 6}px)`; }
   // adimlar: [{hedef: () => Element, yazi: {tr, en}}]; ses: () => Promise (isteğe bağlı, ilk adımda çalar)
+  // 30 Kasım 2026, kullanıcı: "kılavuz el işareti çocuk ekrana dokunana kadar kalsın. Eğer ilk birkaç saniyeyi kaçırırsa sorun yaşayabilir".
+  // El adımları gösterdikten sonra kaybolmaz: çocuk ekranın herhangi bir yerine dokunana kadar adımları sırayla yinelemeye devam eder, yazı da kalır.
+  // Dokununca el ve yazı kalkar (dokunuş yine işler: katman dokunmayı geçirir). Ekran değişirse (iptal) de kalkar. Söz yalnızca baştaki dokunuşta çalar.
   async function goster(adimlar, ses) {
     kur(); const no = ++sira;
     const ilk = adimlar.map(a => a.hedef()).find(gorunur); if (!ilk) return false;
+    let dokundu = false; const dinle = () => { dokundu = true; };
+    document.addEventListener('pointerdown', dinle, true);
+    const bitir = () => { document.removeEventListener('pointerdown', dinle, true); if (no === sira) { el.style.opacity = '0'; yaziEl.classList.remove('var'); } };
     const r0 = ilk.getBoundingClientRect();
     el.style.transition = 'none'; elKoy(Math.min(innerWidth - 40, r0.left + r0.width / 2 + 90), Math.min(innerHeight - 70, r0.top + r0.height / 2 + 120)); void el.offsetWidth;
     el.style.transition = ''; el.style.opacity = '1';
     if (ses) ses();
-    for (const a of adimlar) {
-      if (no !== sira) return false;
-      const h = a.hedef(); if (!gorunur(h)) continue;
-      const r = h.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-      yaziGoster(a.yazi, y);
-      elKoy(x, y); await bekle(700); if (no !== sira) return false;
-      el.classList.add('bas'); const hl = document.createElement('div'); hl.className = 'rehber-halka'; hl.style.left = x + 'px'; hl.style.top = y + 'px'; kok.appendChild(hl); setTimeout(() => hl.remove(), 800);
-      h.classList.remove('rehber-parla'); void h.offsetWidth; h.classList.add('rehber-parla'); setTimeout(() => h.classList.remove('rehber-parla'), 2300);
-      await bekle(220); el.classList.remove('bas'); await bekle(650);
+    const durmali = () => no !== sira || dokundu;
+    for (let tur = 0; tur < 60; tur++) {                                             // en çok ~3 dakika; sonra kendiliğinden kalkar
+      let gosterildi = false;
+      for (const a of adimlar) {
+        if (durmali()) { bitir(); return no === sira; }
+        const h = a.hedef(); if (!gorunur(h)) continue; gosterildi = true;
+        const r = h.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+        yaziGoster(a.yazi, y);
+        elKoy(x, y); await bekle(700); if (durmali()) { bitir(); return no === sira; }
+        el.classList.add('bas'); const hl = document.createElement('div'); hl.className = 'rehber-halka'; hl.style.left = x + 'px'; hl.style.top = y + 'px'; kok.appendChild(hl); setTimeout(() => hl.remove(), 800);
+        h.classList.remove('rehber-parla'); void h.offsetWidth; h.classList.add('rehber-parla'); setTimeout(() => h.classList.remove('rehber-parla'), 2300);
+        await bekle(220); el.classList.remove('bas'); await bekle(650);
+      }
+      if (!gosterildi) break;                                                        // hedefler ekrandan gittiyse
+      for (let i = 0; i < 8; i++) { if (durmali()) { bitir(); return no === sira; } await bekle(100); }   // turlar arasında kısa ara
     }
-    if (no !== sira) return false;
-    await bekle(500); if (no === sira) { el.style.opacity = '0'; setTimeout(() => { if (no === sira) yaziEl.classList.remove('var'); }, 1800); }
-    return true;
+    bitir(); return no === sira;
   }
   function iptal() { sira++; if (el) el.style.opacity = '0'; if (yaziEl) yaziEl.classList.remove('var'); bostaDur(); }
   // dokunulmazsa sn saniye sonra gösterim (bir kez); ekrana dokunulunca sayaç yeniden başlar
