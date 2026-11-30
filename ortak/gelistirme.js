@@ -4,4 +4,4 @@
 // true iken: haritada ve ders sayfasında bütün duraklar ve 50 bölge açık, ücretsiz sürüm sınırı yok, sesli sayfanın ileri düğmesi baştan görünür,
 // albümdeki bütün sesli sayfalar açılır. İlerleme yine kaydedilir (yıldız, pul, görülen sayfa).
 // !!! YAYINDAN, PAKETTEN (paketle.ps1) VE GIT COMMIT'İNDEN ÖNCE false YAPILACAK !!!
-window.BISCO_KILITSIZ = false;
+window.BISCO_KILITSIZ = true;
