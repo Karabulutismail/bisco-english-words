@@ -212,6 +212,10 @@ img{-webkit-user-drag:none;user-select:none}
 .tus.ipucu{background:var(--ipucu);box-shadow:0 3px 0 var(--sari-koyu),0 0 0 3px rgba(255,201,60,.7)}
 /* veli kapısı ve tam sürüm (veli için Türkçe) */
 .alt-satir{display:flex;align-items:center;gap:10px}
+/* tekrar oyna: turuncu yuvarlak, beyaz dairesel ok ve ortasında oynat üçgeni (30 Kasım 2026) */
+.tekrar-dugme{width:66px;height:66px;border-radius:50%;background:#F29B38;box-shadow:0 5px 0 #C46F12;display:grid;place-items:center}
+.tekrar-dugme svg{width:40px;height:40px}
+.tekrar-dugme:active{transform:translateY(3px);box-shadow:0 2px 0 #C46F12}
 .kucuk-rehber{width:34px;height:34px}
 .veli-dugme{font-size:12px;font-weight:700;color:var(--soluk);padding:4px 10px;border-radius:12px;border:1px solid var(--kart-golge)}
 .veli-kutu{width:min(88vw,360px);background:var(--kart);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.45;animation:kartAc .35s ease-out}
@@ -367,7 +371,6 @@ img{-webkit-user-drag:none;user-select:none}
 <script>window.BISCO_KOK = '../';</script>
 <script src="../arsiv/ses/kelime/manifest.js"></script>
 <script src="../arsiv/ses/kelime/Puck/manifest.js"></script>
-<script src="../arsiv/ses/yonerge/manifest.js"></script>
 <script src="../arsiv/ses/soz/manifest.js"></script>
 <script src="../app/kelime/liste.js"></script>
 <script src="../yol-plani/ders-plani-veri.js"></script>
@@ -388,7 +391,6 @@ const haritayaDon = () => { sesDur(); location.href = ADRES.get('harita') === 'd
 const SOZ_KOK = '../arsiv/ses/soz/';
 const SES_RENK = ['#9C6ADE', '#4FA3E8', '#F29B38', '#E8557A', '#3DB46D'];
 const SES_KOK = '../arsiv/ses/kelime/';
-const YON_KOK = '../arsiv/ses/yonerge/';
 const RESIM_KOK = '../app/kelime/';
 const KAR_KOK = '../app/karakter/';
 const KAYIT = 'bisco-words-ilerleme';
@@ -453,7 +455,8 @@ const SVG = {
   evet: '<svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg>',
   hayir: '<svg viewBox="0 0 24 24"><path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/></svg>',
   ileri: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
-  yeniden: '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 5a7 7 0 1 1-6.6 4.7" stroke="#4A2E14" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M4 4v6h6" stroke="#4A2E14" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  // 30 Kasım 2026, kullanıcı: "'tekrar oyna' işareti anlaşılmıyor". Dairesel okun ortasına oynat üçgeni kondu (bu oyunu bir daha oynat); renk currentColor.
+  yeniden: '<svg viewBox="0 0 32 32" width="24" height="24"><path d="M16 4.5a11.5 11.5 0 1 1-10.9 7.8" stroke="#4A2E14" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M3.5 5v7.5H11" stroke="#4A2E14" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 10.5v11l9-5.5z" fill="#4A2E14" stroke="#4A2E14" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   resim: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="#FFC93C"/><circle cx="9" cy="10" r="2" fill="#fff"/><path d="m5 18 5-5 3 3 2-2 4 4z" fill="#3DB46D"/></svg>',
   ses: '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9z" fill="#9C6ADE"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="#9C6ADE" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
   kupa: '<svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z" fill="#FFC93C" stroke="#E0A400" stroke-width="1.3"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" stroke="#E0A400" stroke-width="1.6" fill="none"/><path d="M10 13h4v3h-4zM8 17h8v3H8z" fill="#E0A400"/></svg>',
@@ -718,7 +721,10 @@ const REHBER_YAZI = {
   hizli: { tr: 'Süre bitmeden doğru resimlere dokun.', en: 'Tap the right pictures before time runs out.' },
   sayfa: { tr: 'Noktalara dokun, kelimeleri dinle.', en: 'Tap the dots and listen.' },
   sayfaKalan: { tr: 'Bütün noktaları dinleyince ileri düğmesi çıkar.', en: 'Listen to all the dots to go on.' },
-  oyna: { tr: 'Başlamak için dokun.', en: 'Tap to start.' }
+  oyna: { tr: 'Başlamak için dokun.', en: 'Tap to start.' },
+  devam: { tr: 'Yeşil düğme: devam et.', en: 'Green button: go on.' },
+  tekrar: { tr: 'Turuncu düğme: bu oyunu bir daha oyna.', en: 'Orange button: play this game again.' },
+  cikis: { tr: 'Küçük düğme: şimdilik çık.', en: 'Small button: stop for now.' }
 };
 let rehberSimdi = () => {};                                                    // yardım düğmesinin oynatacağı gösterim
 function rehberAdimlari(tur, hedef) {
@@ -1129,7 +1135,7 @@ async function bitis() {
   const [x, y] = merkez(yk);
   if (yetersiz) soz('try-again'); else { kivilcim(x, y, 30); soz('you-did-it'); }
   // yetersizse büyük yeşil düğme "yeniden", küçük düğme çıkış; değilse küçük "yeniden", büyük "ileri"
-  const yeniden = el('button', yetersiz ? 'devam yeniden-buyuk' : 'ikon-dugme', yetersiz ? SVG.yeniden.replaceAll('#4A2E14', '#fff') : SVG.yeniden); yeniden.setAttribute('aria-label', 'Play again');
+  const yeniden = el('button', yetersiz ? 'devam yeniden-buyuk' : 'tekrar-dugme', SVG.yeniden.replaceAll('#4A2E14', '#fff')); yeniden.setAttribute('aria-label', 'Play again');
   const ileri = el('button', yetersiz ? 'ikon-dugme' : 'devam', SVG.ileri); ileri.setAttribute('aria-label', 'Next');
   if (yetersiz) dug.append(ileri, yeniden); else dug.append(yeniden, ileri);
   yeniden.addEventListener('click', () => basla());
@@ -1147,6 +1153,14 @@ async function bitis() {
   if (DERS_NO === 4 && !yetersiz) {
     const hz = el('button', 'ikon-dugme hizli-dugme', SVG.saat); hz.setAttribute('aria-label', 'Quick round');
     dug.insertBefore(hz, ileri); hz.addEventListener('click', () => hizliTur(ileriGit));
+  }
+  // rehber: bitiş ekranındaki düğmeler (yeşil = devam, turuncu = bir daha oyna); ilk temalarda ve yeni olduğunda
+  if (window.BiscoRehber) {
+    const adim = yetersiz ? [{ hedef: () => yeniden, yazi: REHBER_YAZI.tekrar }, { hedef: () => ileri, yazi: REHBER_YAZI.cikis }]
+                          : [{ hedef: () => ileri, yazi: REHBER_YAZI.devam }, { hedef: () => yeniden, yazi: REHBER_YAZI.tekrar }];
+    rehberSimdi = () => BiscoRehber.goster(adim);
+    const k = BiscoRehber.karar(BOLGE_NO, 'bitis', true);
+    if (k) (async () => { await bekle(1600); if (!kok.isConnected) return; if (k.tur === 'goster') { await BiscoRehber.goster(adim); BiscoRehber.gordu('bitis'); } if (kok.isConnected) BiscoRehber.bosta(adim.slice(0, 1), k.sn + 2); })();
   }
 }
 
@@ -1205,7 +1219,7 @@ function hizliBitis(dogru, sonra) {
   const ys = [0, 1, 2].map(i => { const s = el('span', '', SVG.yildiz(i < yildiz)); yk.appendChild(s); return s.firstChild; });
   const dug = el('div', 'dugmeler'); kok.appendChild(dug);
   tonBitis(); (async () => { for (const s of ys) { await bekle(320); s.classList.add('gel'); } const [x, y] = merkez(yk); kivilcim(x, y, 24); soz('you-did-it'); })();
-  const yeniden = el('button', 'ikon-dugme', SVG.yeniden); yeniden.setAttribute('aria-label', 'Play again');
+  const yeniden = el('button', 'tekrar-dugme', SVG.yeniden.replaceAll('#4A2E14', '#fff')); yeniden.setAttribute('aria-label', 'Play again');
   const ileri = el('button', 'devam', SVG.ileri); ileri.setAttribute('aria-label', 'Next');
   dug.append(yeniden, ileri);
   yeniden.addEventListener('click', () => hizliTur(sonra));
