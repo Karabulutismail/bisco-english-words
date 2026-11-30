@@ -97,6 +97,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .ust-d svg{width:60%;height:60%}
 #kidD{overflow:hidden}
 /* rehber (yardım) düğmesi: haritanın sağ alt köşesinde sabit */
+#veliD{position:fixed;left:max(12px,calc(50vw - 260px + 12px));bottom:max(20px,env(safe-area-inset-bottom));z-index:20000;padding:6px 14px;border-radius:14px;border:2px solid rgba(255,255,255,.8);background:rgba(40,25,10,.5);color:#fff;font:700 13px "Arial Rounded MT Bold","Nunito","Segoe UI",system-ui,sans-serif;cursor:pointer}
 #rehberD{position:fixed;right:max(12px,calc(50vw - 260px + 12px));bottom:max(16px,env(safe-area-inset-bottom));z-index:20000;--b:50px}
 #kidD img{height:calc(var(--b) * .78);width:auto;max-width:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
 #kid.bul{animation:kidBul .5s cubic-bezier(.3,1.5,.5,1) 2}   /* margin ile zıplar: img'nin ayna dönüşü bozulmasın */
@@ -663,6 +664,11 @@ sesIkonu();
 })();
 // sağ altta sabit yardım düğmesi (her ekranda aynı el simgesi)
 if (window.BiscoRehber) { const rd = BiscoRehber.dugme('ust-d', () => { if (window.__rehberHarita) window.__rehberHarita(); }); rd.id = 'rehberD'; document.body.appendChild(rd); }
+// sol altta küçük Veli düğmesi (30 Kasım 2026): ara Oyna ekranı kalkınca rehber ayarlarına buradan ulaşılır; önce veli kapısı
+if (window.BiscoRehber && window.BiscoVeli) {
+  const vd = document.createElement('button'); vd.id = 'veliD'; vd.type = 'button'; vd.textContent = 'Veli'; vd.setAttribute('aria-label', 'Parents');
+  vd.addEventListener('click', async () => { BiscoSes.tik(); if (await BiscoVeli.kapi()) BiscoRehber.ayarAc(); }); document.body.appendChild(vd);
+}
 </script>
 </body>
 </html>

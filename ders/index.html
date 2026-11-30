@@ -212,6 +212,12 @@ img{-webkit-user-drag:none;user-select:none}
 .tus.ipucu{background:var(--ipucu);box-shadow:0 3px 0 var(--sari-koyu),0 0 0 3px rgba(255,201,60,.7)}
 /* veli kapısı ve tam sürüm (veli için Türkçe) */
 .alt-satir{display:flex;align-items:center;gap:10px}
+/* ses kilidi (30 Kasım 2026): tarayıcı sesi engellediğinde tek büyük düğme */
+.ses-kilit{position:fixed;inset:0;z-index:45000;display:grid;place-items:center;background:rgba(255,248,236,.82);backdrop-filter:blur(2px);animation:gir .25s ease-out}
+.ses-kilit-dugme{position:relative;width:150px;height:150px;border-radius:50%;background:var(--mor);box-shadow:0 8px 0 #7449B3,0 0 0 12px rgba(156,106,222,.25);display:grid;place-items:center;animation:nabiz 1.2s ease-in-out infinite}
+.ses-kilit-dugme>svg:first-child{width:76px;height:76px;fill:#fff}
+.ses-kilit-dugme>svg:last-child:not(:first-child){position:absolute;width:64px;height:64px;right:-18px;bottom:-22px;transform-origin:16px 6px;animation:sesKilitEl 1.2s ease-in-out infinite}
+@keyframes sesKilitEl{0%,100%{transform:translate(0,0)}50%{transform:translate(-8px,-8px)}}
 /* tekrar oyna: turuncu yuvarlak, beyaz dairesel ok ve ortasında oynat üçgeni (30 Kasım 2026) */
 .tekrar-dugme{width:66px;height:66px;border-radius:50%;background:#F29B38;box-shadow:0 5px 0 #C46F12;display:grid;place-items:center}
 .tekrar-dugme svg{width:40px;height:40px}
@@ -485,8 +491,27 @@ function cal(url) {
     const bit = () => { if (bitti) return; bitti = true; clearTimeout(t1); clearTimeout(t2); if (calan === a) { calan = null; calanBitir = null; } res(); };
     calanBitir = bit; a.onended = bit; a.onerror = bit;
     t1 = setTimeout(() => { if (a.currentTime === 0) bit(); }, 1500); t2 = setTimeout(bit, 4000);
-    const p = a.play(); if (p && p.catch) p.catch(bit);
+    // 30 Kasım 2026: tarayıcı sesi dokunuş olmadan çalmaya izin vermezse (haritadan doğrudan açılan derste olabilir) akış bekler,
+    // ekranda "dokun ve dinle" düğmesi çıkar; dokununca aynı ses kaldığı yerden çalar
+    const p = a.play(); if (p && p.catch) p.catch(async err => {
+      if (bitti || !err || err.name !== 'NotAllowedError' || SESSIZ || sesKilidiAcildi) return bit();   // bir kez açıldıysa yine engellenirse sessiz geçer (düğme tekrar çıkmaz)
+      clearTimeout(t1); clearTimeout(t2);
+      await sesKilidiniAc();
+      if (bitti || calan !== a) return bit();
+      try { await a.play(); t2 = setTimeout(bit, 4000); } catch (e) { bit(); }
+    });
   });
+}
+// ses kilidi: tek bir büyük düğme (yazısız: hoparlör ve el); dokununca Web Audio da açılır
+let sesKilidi = null, sesKilidiAcildi = false;
+function sesKilidiniAc() {
+  if (sesKilidi) return sesKilidi;
+  sesKilidi = new Promise(res => {
+    const o = el('div', 'ses-kilit'); const b = el('button', 'ses-kilit-dugme', SVG.hoparlor + (window.BiscoRehber ? BiscoRehber.EL : ''));
+    b.setAttribute('aria-label', 'Tap to listen'); o.appendChild(b); document.body.appendChild(o);
+    b.addEventListener('click', () => { ton([[1, 0, .01]]); o.remove(); sesKilidi = null; sesKilidiAcildi = true; res(); }, { once: true });
+  });
+  return sesKilidi;
 }
 function kelimeSesi(w, kim) {
   const P = window.SES_PUCK && SES_PUCK.sesler && SES_PUCK.sesler.Puck, K = window.SES_ARSIV_L4 && SES_ARSIV_L4.sesler;
@@ -694,6 +719,8 @@ function kartGoster(w, tekrarMi) {
     let soyluyor = true;
     kart.addEventListener('click', async () => { if (soyluyor) return; soyluyor = true; await soyle(w); soyluyor = false; });
     await bekle(450); await soyle(w); soyluyor = false;   // yalnızca Heart (Puck tekrarı 29 Kasım 2026'dan beri yalnızca sesli sayfada)
+    // 30 Kasım 2026: düzeltme kartı dokunuş beklemez; kelime söylendikten kısa süre sonra kendiliğinden kapanır
+    if (tekrarMi) { await bekle(1100); kart.classList.add('kapan'); isik.classList.remove('var'); await bekle(330); ortu.hidden = true; ortu.innerHTML = ''; bitti(); return; }
     const devam = el('button', 'devam', SVG.ileri); devam.setAttribute('aria-label', 'Next'); ortu.appendChild(devam);
     devam.addEventListener('click', async () => {
       sesDur(); devam.remove(); kart.classList.add('kapan'); isik.classList.remove('var');
@@ -759,7 +786,10 @@ async function sonrakiSoru() {
   if (!D.kuyruk.length) return bitis();
   const yuva = D.kuyruk[0];
   const hedef = hedefSec(yuva); yuva.sabit = hedef;
-  if (yuva.yeni != null && !D.tanitilan.some(w => w.s === hedef.s)) { await kartGoster(hedef, false); D.tanitilan.push(hedef); }
+  // 30 Kasım 2026, kullanıcı: "açılan hediye kutusu ve içinden çıkan yeni kelimeyi de kaldıralım mı … süreci hantal hale getiriyor" → orta yol.
+  // Yeni kelime artık kutu ve kartla tanıtılmaz (sesli sayfa bölgenin başında tanıtıyor); soruda söylenir, ilk temalarda rehber eli gösterir.
+  // Kart yalnızca düzeltme için kalır: aynı kelime iki kez yanlışsa kutusuz, dokunuş beklemeden kısa gösterim (kartGoster).
+  if (yuva.yeni != null && !D.tanitilan.some(w => w.s === hedef.s)) D.tanitilan.push(hedef);
   else if (D.kartTekrar.has(hedef.s)) { D.kartTekrar.delete(hedef.s); await kartGoster(hedef, true); }
   D.sonHedef = hedef.s;
   const sahne = $('#sahne'); sahne.innerHTML = '';
@@ -1235,8 +1265,7 @@ function acilis() {
   // Kitabım: kazanılan sesli sayfalar (sağ üstte; rakam serbest)
   const kitapDugme = el('button', 'kitap-dugme', SVG.album + `<span>${sayfaSayisi()}/${VERI.length}</span>`);
   kitapDugme.setAttribute('aria-label', 'My stamps'); kitapDugme.addEventListener('click', () => rafAc()); kok.appendChild(kitapDugme);
-  const k = kayitOku(); const kayitliMod = (k.mod === 'yazili' || k.mod === 'yazisiz') ? k.mod : 'yazisiz';
-  const ADR_MOD = ADRES.get('mod'); D.mod = ADR_MOD === 'yazili' || ADR_MOD === 'yazisiz' ? ADR_MOD : kayitliMod;
+  modAyarla();
   // bölge seçici: ◀ simge (yazılı modda kapı başlığı) ▶. Bir bölge, öncekinin sesli sayfası kazanılınca açılır; ücretsiz sürümde 10 bölge.
   const bolgeAcik = r => r >= 1 && r <= acikSinir() && (r === 1 || sayfaVar(r - 1) || ADRES.has('hepsi') || KILITSIZ);
   const bSatir = el('div', 'bolge-sec'); kok.appendChild(bSatir);
@@ -1546,7 +1575,17 @@ if (window.BiscoRehber) $('#ust').appendChild(BiscoRehber.dugme('ikon-dugme', ()
 $('#evDugme').addEventListener('click', () => { window.BiscoRehber && BiscoRehber.iptal(); D.kuyruk = []; D.hizli = null; $('#ust').classList.remove('hizli'); $('#dolgu').style.transition = ''; if (HARITA) haritayaDon(); else acilis(); });
 { const b = +ADRES.get('bolge') || 1; dersAyarla(b, ADRES.has('ders') ? +ADRES.get('ders') : siradakiDers(b)); }
 if (window.BiscoDil) BiscoDil.ceviriYukle();   // ana dilin çeviri dosyası (Türkçe veride hazır; başka dil eklenince yüklenir)
-if (ADRES.has('album')) rafAc(); else acilis();
+// okuma modu: adresteki mod, yoksa kayıttaki (ilk açılışta haritada sorulur)
+function modAyarla() {
+  const k = kayitOku(); const kayitliMod = (k.mod === 'yazili' || k.mod === 'yazisiz') ? k.mod : 'yazisiz';
+  const ADR_MOD = ADRES.get('mod'); D.mod = ADR_MOD === 'yazili' || ADR_MOD === 'yazisiz' ? ADR_MOD : kayitliMod;
+}
+// 30 Kasım 2026, kullanıcı: "herhangi bir basamağa gelip tıklayınca ve o adıma girince tekrar adımı başlatmak için play tuşuna basmak gerekli mi" → "Evet, kaldır".
+// Haritadan gelindiyse ara Oyna ekranı atlanır, etkinlik doğrudan başlar. Tarayıcı sesi engellerse cal() "dokun ve dinle" düğmesiyle bekler.
+// Haritasız açılışta (ders/ adresi) bölge ve ders seçen açılış ekranı yerinde kalır.
+if (ADRES.has('album')) rafAc();
+else if (HARITA && BOLGE && (DERS || DERS_NO === 5)) { modAyarla(); if (DERS_NO === 5) sayfaAc(BOLGE_NO); else basla(); }
+else acilis();
 </script>
 </body>
 </html>

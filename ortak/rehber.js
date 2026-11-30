@@ -101,5 +101,26 @@ window.BiscoRehber = (function () {
     stil(); const b = document.createElement('button'); b.className = (sinif || '') + ' rehber-dugme'; b.setAttribute('aria-label', 'Show me how'); b.type = 'button';
     b.innerHTML = EL; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b;
   }
-  return { goster, iptal, bosta, bostaDur, karar, gordu, dugme, ayar, EL };
+  // veli ayarı penceresi (haritadaki Veli düğmesi; veli kapısından sonra açılır): Otomatik / Hep açık / Kapalı, yazılar açık / kapalı
+  function ayarAc() {
+    stil();
+    if (!document.getElementById('rehber-ayar-stil')) { const s = document.createElement('style'); s.id = 'rehber-ayar-stil'; s.textContent = `
+.ra-ortu{position:fixed;inset:0;z-index:40500;display:grid;place-items:center;padding:16px;background:rgba(20,40,70,.55)}
+.ra-kutu{width:min(100%,380px);background:#FFF8EA;border:4px solid #fff;border-radius:24px;box-shadow:0 10px 0 #E2B871,0 18px 40px rgba(0,0,0,.35);padding:18px 16px;color:#5B2F1C;font:15px/1.4 "Arial Rounded MT Bold","Nunito","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;gap:10px}
+.ra-kutu b{font-size:19px}.ra-kutu p{margin:0;font-size:13px;opacity:.8}
+.ra-sec{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.ra-sec button{height:44px;border:0;border-radius:14px;font:inherit;font-weight:800;cursor:pointer;background:#EFE2C8;color:#8A6A44;box-shadow:0 3px 0 #D9C39A}
+.ra-sec button.secili{background:#3DB46D;color:#fff;box-shadow:0 4px 0 #2A8A50}
+.ra-sec button.genis{grid-column:1 / -1}
+.ra-kapat{border:0;background:none;font:inherit;color:#5B2F1C;opacity:.7;cursor:pointer;padding:6px}`; document.head.appendChild(s); }
+    const o = document.createElement('div'); o.className = 'ra-ortu';
+    o.innerHTML = '<div class="ra-kutu"><b>Rehber (yardım eli)</b><p>Otomatik: ilk temalarda ve her yeni etkinlikte gösterir, sonra azalır. Hep açık: her etkinlikte gösterir. Kapalı: yalnızca el düğmesine basınca. Yazılar veli içindir.</p><div class="ra-sec"></div><button class="ra-kapat">Kapat</button></div>';
+    const sec = o.querySelector('.ra-sec');
+    const ciz = () => { const a = ayar(); sec.innerHTML = '';
+      for (const [m, ad] of [['oto', 'Otomatik'], ['acik', 'Hep açık'], ['kapali', 'Kapalı']]) { const b = document.createElement('button'); b.textContent = ad; if (a.mod === m) b.className = 'secili'; b.onclick = () => { const k = oku(); k.rehber = m; yaz(k); ciz(); }; sec.appendChild(b); }
+      const y = document.createElement('button'); y.className = 'genis' + (a.yazi ? ' secili' : ''); y.textContent = a.yazi ? 'Yazılar: açık' : 'Yazılar: kapalı'; y.onclick = () => { const k = oku(); k.rehberYazi = !a.yazi; yaz(k); ciz(); }; sec.appendChild(y);
+    };
+    ciz(); o.querySelector('.ra-kapat').onclick = () => o.remove(); document.body.appendChild(o);
+  }
+  return { goster, iptal, bosta, bostaDur, karar, gordu, dugme, ayar, ayarAc, EL };
 })();
