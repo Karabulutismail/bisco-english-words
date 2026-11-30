@@ -487,6 +487,8 @@ if ('serviceWorker' in navigator) {
       .then(r => { const w = navigator.serviceWorker.controller || r.active; if (w) w.postMessage('durum'); })
       .catch(e => console.warn('Çevrimdışı kayıt olmadı:', e));
   });
+  // ilk kurulumda ya da yeni sürümde worker sayfanın denetimini alınca durum yeniden sorulur (eksikler o zaman iner)
+  navigator.serviceWorker.addEventListener('controllerchange', () => { const w = navigator.serviceWorker.controller; if (w) w.postMessage('durum'); });
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA.istem = e; pwaCiz(); });
 addEventListener('appinstalled', () => { PWA.istem = null; pwaCiz(); });

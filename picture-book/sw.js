@@ -1,7 +1,7 @@
 // Bisco Picture Book · service worker (30 Kasım 2026). Kullanıcı: "PWA yap, kurulabilir ve çevrimdışı çalışsın".
 // BISCOENGLISH APP\paket-kaynak\sw.js'in yöntemi: kopyala.ps1 icerik/dosyalar.js'i yazar (self.SURUM, self.DOSYA = {yol: içerik özeti}, self.KABUK = [önce inenler]).
 // Önbellek anahtarı = yol + "?h=" + özet. Değişmeyen dosya yeni sürümde yeniden inmez; değişenin özeti değişir, yenisi iner, eskisi silinir.
-// Kurulumda kabuk iner (sayfa, betikler, veri, küçük resimler); etkinleşince sahneler, sesler ve çeviriler arka planda iner, sayfaya ilerleme iletilir.
+// Kurulumda kabuk iner (sayfa, betikler, veri, küçük resimler); sayfa açılınca ('durum' mesajı) sahneler, sesler ve çeviriler arka planda iner, sayfaya ilerleme iletilir.
 // Ses (Range isteği): önbellekteki tam dosyadan istenen parça 206 olarak verilir (Safari sesi ancak böyle çalar).
 // dosyalar.js değişince tarayıcı bu worker'ı yeniler (kayıtta updateViaCache: 'none').
 importScripts('icerik/dosyalar.js');
@@ -10,17 +10,32 @@ const KOK = new URL('./', self.registration.scope);
 const anahtar = yol => new URL(yol, KOK).href + '?h=' + self.DOSYA[yol];
 const dosyaUrl = yol => new URL(yol.split('/').map(encodeURIComponent).join('/'), KOK).href;
 
+// 30 Kasım 2026 (GitHub'da denendi): toplu indirmede birkaç dosya ağdan gelmeyebiliyor. İnmeyenler 3 tura kadar yeniden denenir;
+// ilerleme yalnızca gerçekten önbelleğe girenleri sayar (önceden denenenleri sayıyordu ve eksikken "hazır" görünüyordu).
 async function indir(yollar, bildir) {
   const c = await caches.open(ONBELLEK);
-  let n = 0;
-  for (let i = 0; i < yollar.length; i += 8) {
-    await Promise.all(yollar.slice(i, i + 8).map(async yol => {
-      const k = anahtar(yol);
-      try { if (!(await c.match(k))) { const r = await fetch(dosyaUrl(yol), { cache: 'no-store' }); if (r.ok && r.status === 200) await c.put(k, r); } } catch (e) { }
-      n++;
-    }));
-    if (bildir && (n % 64 < 8 || n === yollar.length)) bildir(n, yollar.length);
+  const var_ = new Set((await c.keys()).map(r => r.url));
+  let eksik = yollar.filter(y => !var_.has(anahtar(y))), tamam = yollar.length - eksik.length;
+  if (bildir) bildir(tamam, yollar.length);
+  for (let tur = 0; tur < 3 && eksik.length; tur++) {
+    if (tur) await new Promise(r => setTimeout(r, 3000 * tur));
+    const kalan = [];
+    for (let i = 0; i < eksik.length; i += 8) {
+      await Promise.all(eksik.slice(i, i + 8).map(async yol => {
+        try { const r = await fetch(dosyaUrl(yol), { cache: 'no-store' }); if (r.ok && r.status === 200) { await c.put(anahtar(yol), r); tamam++; return; } } catch (e) { }
+        kalan.push(yol);
+      }));
+      if (bildir && (i % 64 === 0 || i + 8 >= eksik.length)) bildir(tamam, yollar.length);
+    }
+    eksik = kalan;
   }
+  return eksik.length;
+}
+// tam indirme (sahneler, sesler, çeviriler) aynı anda bir kez çalışır
+let tumIndirme = null;
+function tumunuIndir() {
+  if (!tumIndirme) tumIndirme = indir(Object.keys(self.DOSYA), (n, t) => yay({ tur: 'indirme', n, t })).finally(() => { tumIndirme = null; });
+  return tumIndirme;
 }
 async function yay(m) { for (const c of await self.clients.matchAll({ includeUncontrolled: true })) c.postMessage(m); }
 async function sayim() {
@@ -30,16 +45,22 @@ async function sayim() {
 }
 
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(indir(self.KABUK)); });
+// Etkinleşme kısa tutulur: worker etkinleşmeden sayfanın istekleri bekler. Tam indirme etkinleşmede değil, sayfanın 'durum' mesajında başlar.
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const gecerli = new Set(Object.keys(self.DOSYA).map(anahtar)), c = await caches.open(ONBELLEK);
     for (const r of await c.keys()) if (!gecerli.has(r.url)) await c.delete(r);
     await self.clients.claim();
-    await indir(Object.keys(self.DOSYA), (n, t) => yay({ tur: 'indirme', n, t }));
-    yay(await sayim());
   })());
 });
-self.addEventListener('message', e => { if (e.data === 'durum' && e.source) e.waitUntil(sayim().then(m => e.source.postMessage(m))); });
+// sayfa her açılışta 'durum' sorar: sayım gönderilir; eksik dosya varsa (ilk kurulum, yeni sürüm, yarım kalan indirme) arka planda indirilir
+self.addEventListener('message', e => {
+  if (e.data !== 'durum') return;
+  e.waitUntil((async () => {
+    const m = await sayim(); if (e.source) e.source.postMessage(m);
+    if (m.n < m.t) { await tumunuIndir(); yay(await sayim()); }
+  })());
+});
 
 // Range isteği: tam yanıttan parça (206)
 async function parca(istek, yanit) {
