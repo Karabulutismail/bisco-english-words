@@ -18,14 +18,15 @@ window.BiscoRehber = (function () {
   // Yol bu dosyanın yerinden bulunur (ortak/rehber.js → gorseller/rehber/eldiven.png); yerelde ve yayında aynı çalışır.
   const KOK = ((document.currentScript && document.currentScript.src) || '').replace(/ortak\/rehber\.js.*$/, '');
   const EL = `<img class="rehber-eldiven" src="${KOK}gorseller/rehber/eldiven.png" alt="" draggable="false">`;
-  const UC = { x: 17, y: 3 };                                                     // parmak ucunun eldiven resmindeki yeri (59×96 gösterimde, piksel)
+  // 1 Aralık 2026, kullanıcı: "elin diğer tarafı görünsün ve sağ el olmasına dikkat edelim" → sağ el, elin sırtı (Flow, Nano Banana; eski: eldiven-ilk-sol-avuc.png)
+  const UC = { x: 20, y: 3 };                                                     // parmak ucunun eldiven resmindeki yeri (64×96 gösterimde, piksel)
   function stil() {
     if (document.getElementById('rehber-stil')) return;
     const s = document.createElement('style'); s.id = 'rehber-stil';
     s.textContent = `
 #rehber-kok{position:fixed;inset:0;pointer-events:none;z-index:39000}
-#rehber-el{position:absolute;width:59px;height:96px;left:0;top:0;opacity:0;transition:transform .65s cubic-bezier(.4,0,.2,1),opacity .25s;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35))}
-#rehber-el img{display:block;width:100%;height:100%;transform-origin:17px 3px;transition:transform .15s;pointer-events:none;-webkit-user-drag:none}
+#rehber-el{position:absolute;width:64px;height:96px;left:0;top:0;opacity:0;transition:transform .65s cubic-bezier(.4,0,.2,1),opacity .25s;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35))}
+#rehber-el img{display:block;width:100%;height:100%;transform-origin:20px 3px;transition:transform .15s;pointer-events:none;-webkit-user-drag:none}
 #rehber-el.bas img{transform:scale(.88)}
 .rehber-halka{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:4px solid #FFD23F;animation:rehberHalka .7s ease-out forwards}
 @keyframes rehberHalka{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
