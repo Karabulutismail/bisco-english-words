@@ -264,6 +264,34 @@ img{-webkit-user-drag:none;user-select:none}
 .sayfa-baslik img{width:52px;height:52px;object-fit:contain}
 .hoparlor.kucuk{width:56px;height:56px;box-shadow:0 4px 0 #7449B3}
 .hoparlor.kucuk svg{width:28px;height:28px}
+/* cümle bölümü (1 Aralık 2026): resimli şerit = cümle; Kid = I, kalp = love, gülen yüz = like, kelime resimleri */
+.serit{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:22px;background:var(--kart);box-shadow:0 5px 0 var(--kart-golge);max-width:100%;transition:transform .15s,opacity .3s,background .2s}
+.serit .parca{width:min(92px,23vw);aspect-ratio:1;display:grid;place-items:center;grid-template:100%/100%;border-radius:16px;overflow:hidden;transition:transform .2s,box-shadow .2s,background .2s}
+.serit .parca img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.serit .parca.simge{width:min(58px,15vw)}
+.serit .parca.simge svg{width:86%;height:86%}
+.serit .parca.bos{background:#FFF7E0;box-shadow:inset 0 0 0 3px var(--sari-koyu)}
+.serit .parca.bos b{font-size:40px;font-weight:900;color:var(--sari-koyu)}
+.serit .parca.yan{transform:scale(1.12);background:#FFF1B8;box-shadow:0 0 0 4px rgba(255,201,60,.8)}
+.serit.buyuk .parca{width:min(112px,26vw)}
+.serit.buyuk .parca.simge{width:min(70px,17vw)}
+.cumle-yazi{font-size:28px;font-weight:900;text-align:center;line-height:1.25;padding:0 10px}
+.cumle-tanit{justify-content:center}
+.serit-secenekler{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:14px;justify-content:center;align-items:center}
+.serit-secenekler .serit .parca{width:min(100px,25vw,13vh)}
+.serit-secenekler .serit .parca.simge{width:min(56px,14vw,8vh)}
+button.serit:active{transform:translateY(3px)}
+button.serit.dogru{background:var(--dogru);box-shadow:0 5px 0 var(--yesil)}
+button.serit.yanlis{animation:salla .45s}
+button.serit.soluk{opacity:.3;pointer-events:none}
+button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0 0 0 6px rgba(255,201,60,.55);animation:ipucu 1s ease-in-out infinite}
+.diz-yuva{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:58px;padding:0 10px}
+.diz-yuva span{min-width:58px;height:54px;border-bottom:4px solid var(--kart-golge);font-size:28px;font-weight:900;line-height:54px;padding:0 6px;text-align:center}
+.diz-taslar{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:0 10px}
+.diz-tas{height:58px;padding:0 18px;border-radius:16px;background:var(--kart);box-shadow:0 4px 0 var(--kart-golge);font-size:28px;font-weight:900;color:var(--murekkep)}
+.diz-tas.kullanildi{visibility:hidden}
+.diz-tas.yanlis{animation:salla .45s}
+.diz-tas.ipucu{background:var(--ipucu);box-shadow:0 4px 0 var(--sari-koyu),0 0 0 5px rgba(255,201,60,.55)}
 .sayfa{flex:1;min-height:0;overflow-y:auto;border-radius:26px;padding:16px 14px;background:radial-gradient(circle at 20% 10%,#fff 0,transparent 60%),color-mix(in srgb,var(--tema) 18%,#FFF8EC);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--tema) 35%,#fff)}
 .sayfa-izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .etiket{background:#fff;border-radius:18px;padding:6px 6px 4px;box-shadow:0 4px 0 rgba(0,0,0,.08);transform:rotate(var(--r));display:flex;flex-direction:column;align-items:center;animation:kartAc .45s cubic-bezier(.3,1.5,.6,1) both;transition:transform .2s,box-shadow .2s}
@@ -384,6 +412,7 @@ img{-webkit-user-drag:none;user-select:none}
 <script src="../ortak/gelistirme.js"></script>
 <script src="../ortak/rehber.js"></script>
 <script src="../gorseller/sayfalar/sahneler.js"></script>
+<script src="../cumleler/cumleler.js"></script>
 <script>
 'use strict';
 // ---------- ayarlar ----------
@@ -474,6 +503,8 @@ const SVG = {
   album: '<svg viewBox="0 0 24 24"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z" fill="#4FA3E8"/><path d="M5 19a2 2 0 0 1 2-2h12v4H7a2 2 0 0 1-2-2z" fill="#3D8BD0"/><rect x="8.5" y="6" width="7" height="8" rx=".6" fill="#fff" stroke="#E8557A" stroke-width="1.2" stroke-dasharray="1.2 .8"/><circle cx="12" cy="10" r="1.8" fill="#FFC93C"/></svg>',
   damgaci: '<svg viewBox="0 0 60 72"><rect x="22" y="2" width="16" height="30" rx="8" fill="#C9741A"/><rect x="10" y="30" width="40" height="13" rx="3" fill="#8B5A2B"/><rect x="6" y="43" width="48" height="10" rx="2" fill="#3D5AA8"/></svg>',
   harita: '<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#9FD27A" stroke="#4A2E14" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="#4A2E14" stroke-width="1.2"/><path d="M5 13c2-2 3 1 5-1s3-3 5-1 3 0 4-1" fill="none" stroke="#C47A32" stroke-width="1.6" stroke-dasharray="2 1.5" stroke-linecap="round"/></svg>',
+  cumleKalp: '<svg viewBox="0 0 48 48"><path d="M24 41S6 30 6 17.5A9.5 9.5 0 0 1 24 12a9.5 9.5 0 0 1 18 5.5C42 30 24 41 24 41z" fill="#E8557A" stroke="#B8325A" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+  cumleGulen: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#FFC93C" stroke="#E0A400" stroke-width="2.5"/><circle cx="18" cy="20" r="2.6" fill="#4A2E14"/><circle cx="30" cy="20" r="2.6" fill="#4A2E14"/><path d="M15.5 28c4.5 6 12.5 6 17 0" stroke="#4A2E14" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
   kilit: '<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="#A88B6A"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#A88B6A" stroke-width="2.6" fill="none"/></svg>',
   yildiz: d => `<svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="${d ? '#FFC93C' : '#EAD9BC'}" stroke="${d ? '#E0A400' : '#D8C3A0'}" stroke-width="1.3" stroke-linejoin="round"/></svg>`
 };
@@ -608,6 +639,7 @@ function dersiKur() {
   D.toplam = D.kuyruk.length; D.yapilan = 0; D.ilkDogru = 0; D.ilkToplam = D.kuyruk.length; D.seri = 0; D.enIyiSeri = 0;
   D.tanitilan = []; D.yanlisSay = {}; D.dogruSay = {}; D.kartTekrar = new Set(); D.sonHedef = null; D.gosterilenIlerleme = 0;
   D.ovguSay = 0; D.dySoylendi = false; D.esSoylendi = false; D.tekrarKullanilan = []; D.rehberGorulen = new Set();
+  D.cumleBitti = false; D.cumleYapilan = 0; D.cumleEk = (DERS_NO === 4 && cumleAdaylari().length >= CUMLE_SAYI) ? CUMLE_SAYI * 2 : 0;   // cümle bölümü: 3 tanıtım + 3 soru
   ilerlemeCiz(); seriCiz();
 }
 
@@ -651,7 +683,8 @@ function celdiriciler(hedef, kac) {
 
 // ---------- ilerleme ve seri ----------
 function ilerlemeCiz() {
-  const oran = D.toplam ? D.yapilan / (D.yapilan + D.kuyruk.length) : 0;
+  const biten = D.yapilan + (D.cumleYapilan || 0), kalan = D.kuyruk.length + (D.cumleEk || 0) - (D.cumleYapilan || 0);
+  const oran = D.toplam ? biten / (biten + kalan) : 0;
   D.gosterilenIlerleme = Math.max(D.gosterilenIlerleme, oran);
   $('#dolgu').style.width = (D.gosterilenIlerleme * 100).toFixed(1) + '%';
 }
@@ -751,7 +784,11 @@ const REHBER_YAZI = {
   oyna: { tr: 'Başlamak için dokun.', en: 'Tap to start.' },
   devam: { tr: 'Yeşil düğme: devam et.', en: 'Green button: go on.' },
   tekrar: { tr: 'Turuncu düğme: bu oyunu bir daha oyna.', en: 'Orange button: play this game again.' },
-  cikis: { tr: 'Küçük düğme: şimdilik çık.', en: 'Small button: stop for now.' }
+  cikis: { tr: 'Küçük düğme: şimdilik çık.', en: 'Small button: stop for now.' },
+  cumleGor: { tr: 'Cümleyi dinle, sonra yeşil düğmeye dokun.', en: 'Listen to the sentence, then tap the green button.' },
+  cumleSec: { tr: 'Dinle, doğru cümleye dokun.', en: 'Listen and tap the right sentence.' },
+  cumleBosluk: { tr: 'Dinle, eksik resmi bul.', en: 'Listen and find the missing picture.' },
+  cumleDiz: { tr: 'Kelimelere sırayla dokun, cümleyi kur.', en: 'Tap the words in order to make the sentence.' }
 };
 let rehberSimdi = () => {};                                                    // yardım düğmesinin oynatacağı gösterim
 function rehberAdimlari(tur, hedef) {
@@ -783,7 +820,7 @@ async function rehberSoru(tur, hedef, zorla) {
 // ---------- akış ----------
 async function sonrakiSoru() {
   bostaDur(); sesDur();
-  if (!D.kuyruk.length) return bitis();
+  if (!D.kuyruk.length) return (D.cumleEk && !D.cumleBitti) ? cumleBolumu() : bitis();   // bölge dersinde kelime sorularından sonra cümleler, sonra bitiş ve pul
   const yuva = D.kuyruk[0];
   const hedef = hedefSec(yuva); yuva.sabit = hedef;
   // 30 Kasım 2026, kullanıcı: "açılan hediye kutusu ve içinden çıkan yeni kelimeyi de kaldıralım mı … süreci hantal hale getiriyor" → orta yol.
@@ -1190,6 +1227,185 @@ async function bitis() {
     const k = BiscoRehber.karar(BOLGE_NO, 'bitis', true);
     if (k) (async () => { await bekle(1600); if (!kok.isConnected) return; if (k.tur === 'goster') { await BiscoRehber.goster(adim); BiscoRehber.gordu('bitis'); } if (kok.isConnected) BiscoRehber.bosta(adim.slice(0, 1), k.sn + 2); })();
   }
+}
+
+// ---------- cümle bölümü (1 Aralık 2026; pilot: bölge 1–5, veri cumleler/cumleler.js) ----------
+// Kullanıcı: "kelimeyi bağlam içinde verelim … önceki temanın üstüne bina ederek gidelim ve gizli tekrar ile her tema sonunda cümleler verelim
+// pul ödülünden önceki adım olarak". Bölge dersinin kelime sorularından sonra, bitiş ve pul ekranından önce 3 cümle:
+// önce üçü resimli şeritle dinlenir (tanıtım), sonra her biri için bir soru: doğru şeridi seç, boşluğu tamamla; yazılı modda üçüncüsü kelime dizme.
+// Yıldızı etkilemez (pul eşiği kelime sorularına bakar); sorulan kelimenin doğru/yanlış sayısı görünmez tekrar kaydına girer.
+// Ses: Heart (ARŞİVLER\SES ARŞİVİ\Bisco English Words cümleleri\Heart\<id>.m4a).
+const CUMLE_KOK = '../arsiv/ses/cumle/';
+const CUMLE_SAYI = 3;
+const CUMLE_SIMGE = { kalp: 'cumleKalp', gulen: 'cumleGulen' };
+const cumleSesi = c => cal(CUMLE_KOK + 'Heart/' + c.id + '.m4a');
+const kelimeBolgesi = s => { const b = VERI.find(v => v.dersler.slice(0, 3).some(d => d.yeni.some(w => w.s === s))); return b ? b.no : null; };
+const kelimeNesne = s => bolgeKelimeleri(kelimeBolgesi(s)).find(w => w.s === s) || { s, en: s };
+function cumleAdaylari() {
+  return ((window.BISCO_CUMLE || {})[BOLGE_NO] || []).filter(c => c.serit.every(t => t === 'ben' || CUMLE_SIMGE[t] || RESIM[t]));
+}
+// seçim: 1 çekirdek kalıp cümlesi + ağırlıklı 2 cümle. Önceki bölgelerin kelimesi zamanı gelmişse ya da yanlış yapılıp pekişmemişse cümle ağır basar (gizli tekrar).
+function cumleSec() {
+  const L = cumleAdaylari(); if (L.length < CUMLE_SAYI) return [];
+  const kay = kayitOku(), k = kay.kelimeler || {}, simdi = kay.dersSayac || 0, bu = new Set(bolgeKelimeleri(BOLGE_NO).map(w => w.s));
+  const agir = s => { const e = k[s]; if (!e || e.son == null) return e && e.y ? 2 : 1; if (e.y && (e.k || 0) <= 2) return 4;
+    const ara = 2 ** (e.k || 0), gecen = simdi - e.son; return gecen < ara ? .3 : 1 + Math.min(gecen / ara, 4); };
+  const puan = c => 1 + c.serit.filter(t => RESIM[t] && !bu.has(t)).reduce((t, s) => t + agir(s), 0);
+  const secilen = [], cek = karistir(L.filter(c => c.c)); if (cek.length) secilen.push(cek[0]);
+  while (secilen.length < CUMLE_SAYI) {
+    const kalan = L.filter(c => !secilen.includes(c)); let r = Math.random() * kalan.reduce((t, c) => t + puan(c), 0), sec = kalan[0];
+    for (const c of kalan) { r -= puan(c); if (r <= 0) { sec = c; break; } }
+    secilen.push(sec);
+  }
+  return secilen;
+}
+// şerit: bos = boş bırakılan yer (soru işareti), degis = {i, s}: o yere başka kelime (yanlış seçenek)
+function seritEl(c, etiket, bos, degis) {
+  const kap = el(etiket || 'div', 'serit');
+  c.serit.forEach((t, i) => {
+    const s = degis && degis.i === i ? degis.s : t, p = el('div', 'parca');
+    if (bos === i) { p.classList.add('bos'); p.innerHTML = '<b>?</b>'; }
+    else if (s === 'ben') { const im = new Image(); im.alt = ''; im.draggable = false; im.src = encodeURI(KAR_KOK + 'biscokid.png'); p.appendChild(im); }
+    else if (CUMLE_SIMGE[s]) { p.classList.add('simge'); p.innerHTML = SVG[CUMLE_SIMGE[s]]; }
+    else p.appendChild(resimEl({ s }));
+    kap.appendChild(p);
+  });
+  return kap;
+}
+// cümle söylenirken şeridin parçaları sırayla parlar (yaklaşık; kelime zamanları bilinmiyor)
+async function cumleSoylet(c, serit, hop) {
+  if (D.soruBasi && Date.now() - D.soruBasi < 400) { D.soruBasi = 0; await bekle(500); }
+  if (hop) { hop.classList.remove('kipir'); void hop.offsetWidth; hop.classList.add('kipir', 'calar'); }
+  const parcalar = serit ? [...serit.querySelectorAll('.parca')] : [], sira = calSira + 1;
+  const ses = cumleSesi(c);
+  for (const p of parcalar) { if (calSira !== sira) break; p.classList.add('yan'); await bekle(420); p.classList.remove('yan'); }
+  await ses; if (hop) hop.classList.remove('calar');
+}
+function cumleUst(kok, c, serit) {
+  const kap = el('div', 'soylet');
+  const reh = new Image(); reh.className = 'rehber'; reh.alt = ''; reh.src = encodeURI(KAR_KOK + (BOLGE.rehber || 'biscomom') + '.png');
+  const hop = el('button', 'hoparlor', SVG.hoparlor); hop.setAttribute('aria-label', 'Listen again');
+  kap.append(reh, hop); kok.appendChild(kap);
+  const soylet = () => cumleSoylet(c, serit, hop);
+  const tekrarDinle = () => { if (!D.kilit) soylet(); };
+  hop.addEventListener('click', tekrarDinle); reh.addEventListener('click', tekrarDinle);
+  return { soylet };
+}
+async function cumleRehber(tip, adimlar, kok) {
+  if (!window.BiscoRehber) return;
+  const anahtar = 'cumle-' + tip, ilkMi = !D.rehberGorulen.has(anahtar); D.rehberGorulen.add(anahtar);
+  rehberSimdi = () => BiscoRehber.goster(adimlar);
+  const k = BiscoRehber.karar(BOLGE_NO, anahtar, ilkMi); if (!k) return;
+  if (k.tur === 'goster') {
+    const t = Date.now(); while (D.kilit && Date.now() - t < 7000) await bekle(100);
+    if (!kok.isConnected) return; await BiscoRehber.goster(adimlar); BiscoRehber.gordu(anahtar);
+  }
+  if (kok.isConnected) BiscoRehber.bosta(adimlar, k.sn);
+}
+// tanıtım: büyük şerit, cümle söylenir (yazılı modda metni de görünür), yeşil düğmeyle sıradakine
+function cumleTanit(c) {
+  return new Promise(bitti => {
+    const sahne = $('#sahne'); sahne.innerHTML = '';
+    const kok = el('div', 'soru cumle-tanit'); sahne.appendChild(kok);
+    const serit = seritEl(c); serit.classList.add('buyuk');
+    const ust = cumleUst(kok, c, serit); kok.appendChild(serit);
+    if (D.mod === 'yazili') { const y = el('div', 'cumle-yazi'); y.textContent = c.en; kok.appendChild(y); }
+    const ileri = el('button', 'devam', SVG.ileri); ileri.setAttribute('aria-label', 'Next'); ileri.style.visibility = 'hidden'; kok.appendChild(ileri);
+    ileri.addEventListener('click', () => { if (D.kilit) return; bostaDur(); sesDur(); bitti({ ilk: true }); });
+    D.kilit = true; D.soruBasi = Date.now();
+    ust.soylet().then(() => { D.kilit = false; ileri.style.visibility = ''; bostaKur(() => ust.soylet()); });
+    cumleRehber('gor', [{ hedef: () => ileri, yazi: REHBER_YAZI.cumleGor }], kok);
+  });
+}
+// ortak seçme: secenekler = [{dugme, dogru}]; ipucu merdiveni kelime sorularıyla aynı (1. yanlış: try again, 2. yanlış: doğrusu parlar)
+function cumleSecme(kok, ust, secenekler) {
+  return new Promise(bitti => {
+    let hata = 0;
+    secenekler.forEach(({ dugme, dogru }) => dugme.addEventListener('click', async () => {
+      if (D.kilit) return; D.kilit = true; bostaDur();
+      if (dogru) {
+        dugme.classList.add('dogru'); seriArtir(hata === 0); tonDogru(D.seri); const [x, y] = merkez(dugme); kivilcim(x, y);
+        await bekle(250); await dogruSozu(hata === 0); await bekle(350); D.kilit = false; bitti({ ilk: hata === 0 }); return;
+      }
+      hata++; seriArtir(false); tonYanlis(); dugme.classList.add('yanlis'); await bekle(450); dugme.classList.remove('yanlis'); dugme.classList.add('soluk');
+      if (hata === 1) await soz('try-again');
+      else { secenekler.forEach(s => s.dugme.classList.add(s.dogru ? 'ipucu' : 'soluk')); await soz('look-here'); }
+      D.kilit = false; bostaKur(() => ust.soylet());
+    }));
+    D.kilit = true; D.soruBasi = Date.now();
+    ust.soylet().then(() => { D.kilit = false; bostaKur(() => ust.soylet()); });
+  });
+}
+// yanlış seçenek kelimeleri: sorulan kelimenin kendi bölgesinden (öğrenilmiş), aynı yazılışlı olmayan
+function cumleCeldirici(s, kac) {
+  const w = kelimeNesne(s);
+  return karistir(bolgeKelimeleri(kelimeBolgesi(s)).filter(x => x.s !== s && x.en.toLowerCase() !== w.en.toLowerCase() && RESIM[x.s])).slice(0, kac).map(x => x.s);
+}
+// soru A: cümleyi dinle, doğru şeridi seç (yanlışlarda sorulan yer başka kelime)
+function cumleSeritSec(c) {
+  const sahne = $('#sahne'); sahne.innerHTML = '';
+  const kok = el('div', 'soru'); sahne.appendChild(kok);
+  const ust = cumleUst(kok, c, null);
+  const kap = el('div', 'serit-secenekler'); kok.appendChild(kap);
+  const dogru = seritEl(c, 'button'); dogru.dataset.dogru = '1';
+  const yanlis = cumleCeldirici(c.serit[c.h], CUMLE_SAYI - 1).map(s => seritEl(c, 'button', null, { i: c.h, s }));
+  const hepsi = karistir([dogru].concat(yanlis)); hepsi.forEach(b => { b.setAttribute('aria-label', 'option'); kap.appendChild(b); });
+  const sonuc = cumleSecme(kok, ust, hepsi.map(b => ({ dugme: b, dogru: b === dogru })));
+  cumleRehber('sec', [{ hedef: () => dogru, yazi: REHBER_YAZI.cumleSec }], kok);
+  return sonuc;
+}
+// soru B: şeritte bir yer boş; cümleyi dinle, eksik resmi seç
+function cumleBosluk(c) {
+  const sahne = $('#sahne'); sahne.innerHTML = '';
+  const kok = el('div', 'soru'); sahne.appendChild(kok); kok.dataset.dogru = c.serit[c.h];   // dataset: otomatik oyuncu (test-surucu.js) için
+  const serit = seritEl(c, 'div', c.h);
+  const ust = cumleUst(kok, c, serit); kok.appendChild(serit);
+  const s = c.serit[c.h], secenekler = karistir([s].concat(cumleCeldirici(s, secenekSayisi - 1)));
+  const kap = el('div', 'secenekler s' + secenekler.length); kok.appendChild(kap);
+  const dugmeler = secenekler.map(x => { const b = el('button', 'secenek'); b.dataset.s = x; b.setAttribute('aria-label', 'option'); b.appendChild(resimEl({ s: x })); kap.appendChild(b); return { dugme: b, dogru: x === s }; });
+  const sonuc = cumleSecme(kok, ust, dugmeler).then(r => {
+    const p = serit.querySelectorAll('.parca')[c.h]; p.classList.remove('bos'); p.innerHTML = ''; p.appendChild(resimEl({ s })); return r; });
+  cumleRehber('bosluk', [{ hedef: () => dugmeler.find(d => d.dogru).dugme, yazi: REHBER_YAZI.cumleBosluk }], kok);
+  return sonuc;
+}
+// soru C (yazılı): kelimelere sırayla dokunarak cümleyi kur; yanlış taş sallanır, iki yanlıştan sonra sıradaki taş parlar
+function cumleDiz(c) {
+  return new Promise(bitti => {
+    const sahne = $('#sahne'); sahne.innerHTML = '';
+    const kok = el('div', 'soru'); sahne.appendChild(kok); kok.dataset.cumle = c.en;
+    const serit = seritEl(c); const ust = cumleUst(kok, c, serit); kok.appendChild(serit);
+    const kelimeler = c.en.replace(/[.,!?]/g, '').split(/\s+/), yuva = el('div', 'diz-yuva'), taslar = el('div', 'diz-taslar');
+    const yerler = kelimeler.map(() => { const y = el('span'); yuva.appendChild(y); return y; });
+    kok.append(yuva, taslar);
+    let n = 0, hata = 0, ustUste = 0;
+    const tasEl = karistir(kelimeler.map((k, i) => ({ k, i }))).map(({ k }) => { const t = el('button', 'diz-tas'); t.textContent = k; t.dataset.k = k; taslar.appendChild(t); return t; });
+    const siradaki = () => tasEl.find(t => !t.classList.contains('kullanildi') && t.dataset.k === kelimeler[n]);
+    tasEl.forEach(t => t.addEventListener('click', async () => {
+      if (D.kilit || t.classList.contains('kullanildi')) return; bostaDur();
+      if (t.dataset.k !== kelimeler[n]) { hata++; ustUste++; tonYanlis(); t.classList.add('yanlis'); await bekle(450); t.classList.remove('yanlis'); if (ustUste >= 2) { const s = siradaki(); s && s.classList.add('ipucu'); } return; }
+      ustUste = 0; tasEl.forEach(x => x.classList.remove('ipucu')); t.classList.add('kullanildi'); yerler[n].textContent = t.dataset.k; n++; tonEs();
+      if (n < kelimeler.length) return;
+      D.kilit = true; yerler[yerler.length - 1].textContent += c.en.match(/[.!?]$/) ? c.en.slice(-1) : '';
+      seriArtir(hata === 0); tonDogru(D.seri); const [x, y] = merkez(yuva); kivilcim(x, y);
+      await bekle(300); await cumleSoylet(c, serit, null); await bekle(300); D.kilit = false; bitti({ ilk: hata === 0 });
+    }));
+    D.kilit = true; D.soruBasi = Date.now();
+    ust.soylet().then(() => { D.kilit = false; bostaKur(() => ust.soylet()); });
+    cumleRehber('diz', [{ hedef: () => siradaki(), yazi: REHBER_YAZI.cumleDiz }], kok);
+  });
+}
+async function cumleBolumu() {
+  D.cumleBitti = true; bostaDur(); sesDur(); window.BiscoRehber && BiscoRehber.iptal();
+  const L = cumleSec(); if (!L.length) { D.cumleEk = 0; return bitis(); }
+  const adim = async is => { const r = await is; window.BiscoRehber && BiscoRehber.iptal(); bostaDur(); D.cumleYapilan++; ilerlemeCiz(); await bekle(250); return r; };
+  for (const c of L) await adim(cumleTanit(c));
+  for (let i = 0; i < L.length; i++) {
+    const c = L[i], s = c.serit[c.h];
+    const tip = D.mod === 'yazili' && i === L.length - 1 ? cumleDiz : (i % 2 ? cumleBosluk : cumleSeritSec);
+    const sonuc = await adim(tip(c));
+    if (sonuc.ilk) D.dogruSay[s] = (D.dogruSay[s] || 0) + 1; else D.yanlisSay[s] = (D.yanlisSay[s] || 0) + 1;
+  }
+  bitis();
 }
 
 // ---------- hızlı tur (tür 5): bölge dersinden sonra isteğe bağlı, 30 sn, yalnızca yıldız verir ----------
