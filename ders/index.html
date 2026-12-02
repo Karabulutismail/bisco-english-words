@@ -422,6 +422,7 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 <script>window.BISCO_KOK = '../';</script>
 <script src="../arsiv/ses/kelime/manifest.js"></script>
 <script src="../arsiv/ses/kelime/Puck/manifest.js"></script>
+<script src="../arsiv/ses/kelime/Frankie/manifest.js"></script>
 <script src="../arsiv/ses/soz/manifest.js"></script>
 <script src="../app/kelime/liste.js"></script>
 <script src="../yol-plani/ders-plani-veri.js"></script>
@@ -562,10 +563,15 @@ function sesKilidiniAc() {
   });
   return sesKilidi;
 }
+// 2 Aralık 2026, kullanıcı: "Frankie'ye geçir". Yetişkin kelime sesi (adı kodda 'Heart' olarak kaldı) artık ElevenLabs Frankie;
+// Frankie dosyası yoksa Kokoro Heart çalar. Frankie: ARŞİVLER\SES ARŞİVİ\My First 500 Words\Frankie (Starter planı, ticari lisanslı).
 function kelimeSesi(w, kim) {
   const P = window.SES_PUCK && SES_PUCK.sesler && SES_PUCK.sesler.Puck, K = window.SES_ARSIV_L4 && SES_ARSIV_L4.sesler;
+  const F = window.SES_FRANKIE && SES_FRANKIE.sesler && SES_FRANKIE.sesler.Frankie;
   if ((kim || 'Puck') === 'Puck' && P && P[w.s]) return SES_KOK + P[w.s];
-  const S = K && K[kim && kim !== 'Puck' ? kim : 'Heart']; return S && S[w.s] ? SES_KOK + S[w.s] : null;
+  const ad = kim && kim !== 'Puck' ? kim : 'Heart';
+  if (ad === 'Heart' && F && F[w.s]) return SES_KOK + F[w.s];
+  const S = K && K[ad]; return S && S[w.s] ? SES_KOK + S[w.s] : null;
 }
 // 29 Kasım 2026, kullanıcı: "seslerde de şöyle yapalım, önce heart söylesin, sonra puck tekrar etsin".
 // Kelime önce Heart (yetişkin, net telaffuz), ardından Puck (çocuk sesi, tekrar) ile söylenir. Puck dosyası yoksa (46–50. bölgeler) yalnızca Heart.

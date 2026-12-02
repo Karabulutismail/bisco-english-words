@@ -1,7 +1,7 @@
 // Bisco English Words · ortak ses (29 Kasım 2026). Açılış ekranı ve 3B dünya haritası kullanır.
 // Fon müziği: 30 Kasım 2026'dan beri Bisco Bounce (bizim bestemiz, davullu; kullanıcı: "daha canlı bir müzik olsun"). Önceki: Bisco Waltz (28 Kasım: "2 olsun").
 // Dosya yok: Web Audio ile çalınır (çevrimdışı, 0 KB). İlk dokunuşta başlar (tarayıcılar sesi dokunmadan açmaz).
-// Kelime sesleri: yalnızca Heart; Heart + Puck tekrarı yalnızca sesli sayfada (kelime(s, true); 29 Kasım 2026). speechSynthesis hiç kullanılmaz.
+// Kelime sesleri (2 Aralık 2026'dan beri yetişkin ses Frankie, yoksa Heart; kodda adı Heart): yalnızca Heart; Heart + Puck tekrarı yalnızca sesli sayfada (kelime(s, true); 29 Kasım 2026). speechSynthesis hiç kullanılmaz.
 window.BiscoSes = (function () {
   'use strict';
   const SES_KOK = (window.BISCO_KOK || '') + 'arsiv/ses/kelime/';
@@ -163,7 +163,9 @@ window.BiscoSes = (function () {
   // Aynı gün sonra: "her yerde tekrar olmasın, sadece ilk öğrenme (resimli sesli sayfalarda) puck tekrarı olsun". Açılış ve haritadaki figürler yalnızca Heart; ikili = true ise Heart + Puck.
   async function kelime(s, ikili) {
     const P = window.SES_PUCK && SES_PUCK.sesler && SES_PUCK.sesler.Puck, K = window.SES_ARSIV_L4 && SES_ARSIV_L4.sesler;
-    const h = K && K.Heart && K.Heart[s] ? SES_KOK + K.Heart[s] : null, p = P && P[s] ? SES_KOK + P[s] : null;
+    // 2 Aralık 2026: yetişkin ses Frankie (ElevenLabs); Frankie dosyası yoksa Heart
+    const F = window.SES_FRANKIE && SES_FRANKIE.sesler && SES_FRANKIE.sesler.Frankie;
+    const h = F && F[s] ? SES_KOK + F[s] : K && K.Heart && K.Heart[s] ? SES_KOK + K.Heart[s] : null, p = P && P[s] ? SES_KOK + P[s] : null;
     const ilk = cal(h || p), sira = calSira; await ilk;
     if (!ikili || !h || !p || sira !== calSira) return;
     await new Promise(r => setTimeout(r, 150)); if (sira !== calSira) return;
