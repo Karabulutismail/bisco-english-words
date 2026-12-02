@@ -2,8 +2,8 @@
 // Kullanıcı: "4 yaşındaki çocuk bile ne yapması gerektiğini anlamalı. yönergeler çok çok önemli", "parmak işareti ilk basamağı göstersin ve sonra da
 // kelime sayfasında da noktaları göstersin", "ilk 3 temada ne yapılacağını göstersin; ilkinde tümünde, ikincide daha az, 3.de daha az, her yeni
 // etkinlikte mutlaka nasıl yapılacağını göster", "ekranda sürekli yardım/guide mode butonu olabilir. guide mode açık olunca el ve yazı ne yapılacağını gösterir".
-// Ne yapar: ekranda bir el belirir, dokunulacak yere gider ve dokunur; hedef parlar; altta veli için kısa bir yazı çıkar (ana dil Türkçeyse Türkçe, değilse
-// İngilizce; doğrulanmamış çeviri kullanılmaz). Gösterim yalnızca görseldir: hiçbir şeye tıklamaz, çocuk her an dokunabilir (katman dokunmayı geçirir).
+// Ne yapar: ekranda bir el belirir, dokunulacak yere gider ve dokunur; hedef parlar; altta veli için kısa bir yazı çıkar (ana dilde: Türkçe asıl,
+// öteki 24 dil 2 Aralık 2026'dan beri ortak/veli-yazilari.js taslağından; yoksa İngilizce). Gösterim yalnızca görseldir: hiçbir şeye tıklamaz, çocuk her an dokunabilir (katman dokunmayı geçirir).
 // Ayarlar ders kaydında (bisco-words-ilerleme): rehber 'oto' | 'acik' | 'kapali' (varsayılan oto), rehberYazi true/false, rehberTur {tür: true} (görülen türler).
 window.BiscoRehber = (function () {
   'use strict';
@@ -11,7 +11,15 @@ window.BiscoRehber = (function () {
   const oku = () => { try { return JSON.parse(localStorage.getItem(KAYIT)) || {}; } catch (e) { return {}; } };
   const yaz = k => { try { localStorage.setItem(KAYIT, JSON.stringify(k)); } catch (e) {} };
   const ayar = () => { const k = oku(); return { mod: k.rehber || 'oto', yazi: k.rehberYazi !== false }; };
-  const dil = () => (oku().anaDil === 'tr' ? 'tr' : 'en');
+  // veli yazısının dili (2 Aralık 2026, kullanıcı: "diğer dillerin çevirilerini de hazırla"): Türkçe → REHBER_YAZI.tr; öteki 24 dil → ortak/veli-yazilari.js
+  // (Claude taslağı, denetlenmedi; yönergenin ses anahtarıyla bulunur); bulunamazsa İngilizce.
+  function yaziMetni(y) {
+    const d = oku().anaDil;
+    if (d === 'tr' && y.tr) return [y.tr, 'tr'];
+    const V = window.BISCO_VELI_YAZI;
+    if (d && d !== 'en' && y.ses && V && V[d] && V[d][y.ses]) return [V[d][y.ses], d];
+    return [y.en, 'en'];
+  }
   const bekle = ms => new Promise(r => setTimeout(r, ms));
   // 30 Kasım 2026, kullanıcı: "kılavuz parmak işaretini değiştirelim, beyaz hafif saydam bir eldiven olsun" → "Flow'da gerçek eldiven resmi üret".
   // Eldiven: Flow, Nano Banana 2.1, yeşil zeminde üretildi, zemin saydam yapıldı (gorseller/rehber/eldiven.png, 118×192; asıl eldiven-asil-yesil.jpg).
@@ -54,7 +62,7 @@ window.BiscoRehber = (function () {
   function yaziGoster(y, hedefY) {
     if (!y || !ayar().yazi) { yaziEl.classList.remove('var'); return; }
     yaziEl.classList.toggle('ustte', hedefY > innerHeight * .55);                 // hedef aşağıdaysa yazı üstte durur, hedefi örtmez
-    yaziEl.innerHTML = EL + '<span></span>'; const sp = yaziEl.querySelector('span'); const d = dil(); sp.textContent = y[d] || y.en; sp.lang = d;
+    yaziEl.innerHTML = EL + '<span></span>'; const sp = yaziEl.querySelector('span'); const [m, d] = yaziMetni(y); sp.textContent = m; sp.lang = d; sp.dir = 'auto';
     yaziEl.classList.add('var');
   }
   function elKoy(x, y) { el.style.transform = `translate(${x - UC.x}px,${y - UC.y}px)`; }
