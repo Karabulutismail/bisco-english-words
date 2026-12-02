@@ -430,6 +430,7 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 <script src="../ortak/dil.js"></script>
 <script src="../ortak/gelistirme.js"></script>
 <script src="../ortak/rehber.js"></script>
+<script src="../ortak/kid-animasyon.js"></script>
 <script src="../gorseller/sayfalar/sahneler.js"></script>
 <script src="../cumleler/cumleler.js"></script>
 <script>
@@ -668,7 +669,7 @@ function dersiKur() {
   D.toplam = D.kuyruk.length; D.yapilan = 0; D.ilkDogru = 0; D.ilkToplam = D.kuyruk.length; D.seri = 0; D.enIyiSeri = 0;
   D.tanitilan = []; D.yanlisSay = {}; D.dogruSay = {}; D.kartTekrar = new Set(); D.sonHedef = null; D.gosterilenIlerleme = 0;
   D.ovguSay = 0; D.dySoylendi = false; D.esSoylendi = false; D.tekrarKullanilan = []; D.rehberGorulen = new Set();
-  dersOturum++;
+  dersOturum++; kidDogruSay = 0;
   D.cumleBitti = false; D.cumleYapilan = 0; D.cumleEk = (DERS_NO === 4 && cumleAdaylari().length >= CUMLE_SAYI) ? CUMLE_SAYI * 2 : 0;   // cümle bölümü: 3 tanıtım + 3 soru
   yuvalarKur(D.kuyruk.length + (D.cumleEk ? CUMLE_SAYI : 0));                  // yıldız yuvaları: her soru (ve cümle sorusu) için bir yuva
   ilerlemeCiz(); seriCiz();
@@ -903,7 +904,17 @@ function yuvalarKur(n) {
 function yuvaYak(i, tip) { const y = i != null && $('#yuvalar') && $('#yuvalar').children[i]; if (!y || y.classList.contains('dolu') || y.classList.contains('gec')) return; y.classList.add(tip); }
 function seriArtir(dogruIlk) {
   if (dogruIlk) { D.seri++; D.enIyiSeri = Math.max(D.enIyiSeri, D.seri); } else D.seri = 0;
-  seriCiz();
+  seriCiz(); kidTepki(dogruIlk);
+}
+// 2 Aralık 2026, kullanıcı: "doğru ve yanlış cevapta ya da bir bölüm tamamlandığında ekrana giren ve feedback veren bisco kid animasyonları" → "derse bağla".
+// BiscoKid (ortak/kid-animasyon.js, Flow klibinden): ilk denemede doğru cevapların ikide birinde sağ alt köşede zıplar; seri 3, 6, 9… olunca alkışlar.
+// Akışı beklemez, dokunuşu engellemez. Yanlış cevap klibi henüz yok (yanlışta animasyon yok). Hızlı turda ve otomatik sınamada (hizli) çıkmaz.
+let kidDogruSay = 0;
+function kidTepki(dogruIlk) {
+  if (!window.BiscoKidAnim || HIZLI || !dogruIlk || D.hizli) return;
+  kidDogruSay++;
+  if (D.seri >= 3 && D.seri % 3 === 0) BiscoKidAnim.oynat('alkis', { boy: 130 });
+  else if (kidDogruSay % 2 === 0) BiscoKidAnim.oynat('zipla', { boy: 130 });
 }
 
 // ortak: dokunulan seçenek doğruysa ilerler, yanlışsa ipucu merdiveni
@@ -1234,7 +1245,9 @@ async function bitis() {
   kayitYaz(k);
   const sahne = $('#sahne'); sahne.innerHTML = '';
   const kok = el('div', 'bitis'); sahne.appendChild(kok);
-  const kid = new Image(); kid.className = 'kid'; kid.alt = ''; kid.src = encodeURI(KAR_KOK + (yetersiz ? 'biscokid-think.png' : 'biscokid-jump.png')); kok.appendChild(kid);
+  // ders bitti: BiscoKid hoplar (Flow klibi, bir kez oynar, son karede kalır); yetersizse düşünen poz (resim) yerinde kalır
+  if (!yetersiz && window.BiscoKidAnim && !HIZLI) BiscoKidAnim.yerinde('hopla', kok, 220);   // kare boşluk payı içerir; görünen boy eski resme yakın
+  else { const kid = new Image(); kid.className = 'kid'; kid.alt = ''; kid.src = encodeURI(KAR_KOK + (yetersiz ? 'biscokid-think.png' : 'biscokid-jump.png')); kok.appendChild(kid); }
   const yk = el('div', 'yildizlar'); kok.appendChild(yk);
   const yildizlar = [0, 1, 2].map(i => { const s = el('span', '', SVG.yildiz(i < yildiz)); yk.appendChild(s); return s.firstChild; });
   const dug = el('div', 'dugmeler'); kok.appendChild(dug);
