@@ -1273,7 +1273,8 @@ async function bitis() {
 const CUMLE_KOK = '../arsiv/ses/cumle/';
 const CUMLE_SAYI = 3;
 const CUMLE_SIMGE = { kalp: 'cumleKalp', gulen: 'cumleGulen', degil: 'cumleDegil' };   // degil: ✗ = don't / can't (14. bölgeden)
-const cumleSesi = c => cal(CUMLE_KOK + 'Heart/' + c.id + '.m4a');
+// 2 Aralık 2026, kullanıcı: "önce cümlelerimizi … üret". Cümle sesi Frankie (ElevenLabs, Starter, ticari lisanslı); Heart klasörü yedek olarak duruyor.
+const cumleSesi = c => cal(CUMLE_KOK + 'Frankie/' + c.id + '.m4a');
 const kelimeBolgesi = s => { const b = VERI.find(v => v.dersler.slice(0, 3).some(d => d.yeni.some(w => w.s === s))); return b ? b.no : null; };
 const kelimeNesne = s => bolgeKelimeleri(kelimeBolgesi(s)).find(w => w.s === s) || { s, en: s };
 function cumleAdaylari() {

@@ -2,7 +2,7 @@
 // Kullanıcı: "sadece kelime bilmek yeterli olmaz … bağlamı içinde verelim, I love mom, I love dad'ten başlayarak, I have 1 brother, I have 1 sister.
 // sonra hep önceki temanın üstüne bina ederek gidelim ve gizli tekrar ile her tema sonunda cümleler verelim pul ödülünden önceki adım olarak."
 // Her bölge bir kalıp ekler; cümlelerde yalnızca öğrenilmiş kelimeler ve kalıp sözcükleri (I, my, love, like, have, is, a) olur.
-// Bir cümle: id (ses dosyası: SES ARŞİVİ\Bisco English Words cümleleri\Heart\<id>.m4a), en (söylenen ve yazılı modda görünen metin),
+// Bir cümle: id (ses dosyası: SES ARŞİVİ\Bisco English Words cümleleri\Frankie\<id>.m4a; 2 Aralık 2026'ya kadar Heart\), en (söylenen ve yazılı modda görünen metin),
 // serit (resimli şerit: 'ben' = BiscoKid / I, 'kalp' = love, 'gulen' = like, öteki her şey kelime anahtarı = kelime resmi),
 // h (şeritte sorulan yer: seçme ve boşluk etkinliği burayı değiştirir), c (çekirdek kalıp cümlesi: her derste en az biri gelir).
 // Bölge dersinin sonunda 3 cümle seçilir: 1 çekirdek + 2 cümle; önceki bölgelerden zamanı gelmiş ya da yanlış yapılmış kelime taşıyan cümle ağır basar (gizli tekrar).
