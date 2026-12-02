@@ -1920,8 +1920,11 @@ function mikrofonKapat() {
 }
 addEventListener('pagehide', mikrofonKapat);
 const mikDuzey = () => { const { an, buf } = Mikrofon; if (!an) return 0; an.getFloatTimeDomainData(buf); let t = 0; for (let i = 0; i < buf.length; i++) t += buf[i] * buf[i]; return Math.sqrt(t / buf.length); };
-// dinle: önce 200 ms bekler (kelimenin yankısı söner), sonra 400 ms ortam gürültüsü ölçülür; eşik bunun 3 katı (en az 0,03).
-// Eşiğin üstünde toplam 400 ms ses = söyledi (2 Aralık 2026'ya dek 2,5 kat / 0,02 / 250 ms: kısa tıkırtı ve uğultu da sayılıyordu). Süre dolarsa false.
+// dinle: önce 200 ms bekler (kelimenin yankısı söner), sonra 400 ms ortam gürültüsü ölçülür; eşik bunun 2,2 katı (en az 0,012).
+// Eşiğin üstünde toplam 180 ms ses = söyledi. Süre dolarsa false.
+// Ayar geçmişi (2 Aralık 2026): ilk sürüm 2,5 kat / 0,02 / 250 ms + otomatik kazanç → her şey duyuldu ("tüm cevaplarımı doğru saydı");
+// 3 kat / 0,03 / 400 ms + kazanç kapalı → doğru söylenen kelimeler kaçtı ("6 kelimenin 2sini doğru söyleyebildim"; telefon mikrofonu kazançsız kısık,
+// "red" gibi tek heceli kelime 400 ms'yi doldurmuyor). Şimdiki ayar arada; kazanç kapalı kalır.
 // Yalnızca SES DÜZEYİ: ne söylendiğini anlamaz; yanlış kelime de duyulmuş sayılır.
 function dinle(ms, oturum, gosterge) {
   return new Promise(res => {
@@ -1933,10 +1936,10 @@ function dinle(ms, oturum, gosterge) {
       const now = performance.now(), d = mikDuzey(), gecen = now - t0;
       if (gecen < 200) { son = now; return; }
       if (gecen < 600) { taban += d; n++; son = now; return; }
-      const esik = Math.max(.03, (n ? taban / n : 0) * 3);
+      const esik = Math.max(.012, (n ? taban / n : 0) * 2.2);
       if (gosterge) gosterge(Math.min(1, d / (esik * 2)));
       ustte = d > esik ? ustte + (now - son) : Math.max(0, ustte - (now - son) * .5); son = now;
-      if (ustte >= 400) { clearInterval(id); return res(true); }
+      if (ustte >= 180) { clearInterval(id); return res(true); }
       if (gecen > ms) { clearInterval(id); return res(false); }
     }, 40);
   });
