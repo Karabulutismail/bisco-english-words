@@ -415,6 +415,8 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 .konus-mom.uzat .dalga i{animation:konusDalga 1.5s ease-out infinite}
 .konus-mom.uzat .dalga i:nth-child(2){animation-delay:.5s}.konus-mom.uzat .dalga i:nth-child(3){animation-delay:1s}
 .konus-mom.uzat .dalga b{opacity:1}
+.konus-mom.bekliyor{animation:konusBekle 1.2s ease-in-out infinite} /* tanıma modeli inerken: BiscoMom hafifçe sallanır */
+@keyframes konusBekle{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg) translateY(-3px)}}
 @keyframes konusDalga{from{transform:scale(.6);opacity:.95}to{transform:scale(2.8);opacity:0}}
 .pul-devam{align-self:center;flex:none;margin-bottom:max(8px,env(safe-area-inset-bottom))}
 .pul-devam.parla{animation:gir .3s ease-out,nabiz 1s .3s infinite}
@@ -1887,8 +1889,8 @@ function sayfaAc(b, yeni) {
 // ---------- konuşma durağı (ders 6): 10 kelime kartı sırayla, çocuk söyler (2 Aralık 2026; deneme yalnızca Renkler bölgesinde) ----------
 // Kullanıcı: "pul adımından önce bir bölüm koyalım, orada 10 kelime kartları artarda dursun ve sırayla kullanıcının söylemesi beklensin, yönerge olarak da
 // kısa bir yönerge … simge ve animasyon önemli, biscomum mikrofon uzatarak bir şekilde durumu anlaşılır hale getirir" + "şimdi konuşamam ya da atla diye bir
-// buton da koyalım". Seçimler: mikrofon yalnızca ses DÜZEYİNE bakar (cihazda; ses kaydedilmez, hiçbir yere gönderilmez, kelimenin doğruluğu denetlenmez),
-// ayrı harita durağı, BiscoMom resmi + uygulama animasyonu.
+// buton da koyalım". Seçimler: ayrı harita durağı, BiscoMom resmi + uygulama animasyonu. İlk sürüm yalnızca ses DÜZEYİNE bakıyordu; aynı gün cihazda
+// tanıma (Vosk, aşağıda "Tanima") eklendi: söylenen kelime denetlenir. Ses kaydedilmez, hiçbir yere gönderilmez; model yoksa ses düzeyi yoluna düşer.
 // Akış: kelime söylenir → BiscoMom mikrofonu uzatır, dalgalar çıkar → konuşma duyulunca kart yeşillenir, sıradakine geçilir. 6 sn ses gelmezse kelime bir kez
 // daha söylenir; yine gelmezse sıradakine geçilir (söylenmedi sayılır). Karta dokunmak da geçirir. Mikrofon izni yoksa her kartta 3,5 sn beklenir.
 // "Şimdi konuşamam" düğmesi durağı geçer (kayıtta atla: true); durak bitmiş sayılır, pul durağı açılır. Kayıt: konus[bölge] = {t, n: duyulan, atla}.
@@ -1910,13 +1912,89 @@ async function mikrofonAc(sure) {
     const akis = await Promise.race([istek, bekle(sure || 8000).then(() => null)]);
     if (!akis) { gec = true; istek.then(a => { if (gec) a.getTracks().forEach(t => t.stop()); }).catch(() => { }); return false; }
     const Ctx = window.AudioContext || window.webkitAudioContext, ac = new Ctx();
-    const an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(akis).connect(an);   // yalnızca ölçer: hoparlöre bağlanmaz, kaydedilmez
-    Object.assign(Mikrofon, { akis, ac, an, buf: new Float32Array(an.fftSize) }); return true;
+    const an = ac.createAnalyser(); an.fftSize = 1024; const kaynak = ac.createMediaStreamSource(akis); kaynak.connect(an);   // yalnızca ölçer: hoparlöre bağlanmaz, kaydedilmez
+    Object.assign(Mikrofon, { akis, ac, an, kaynak, buf: new Float32Array(an.fftSize) }); return true;
   } catch (e) { return false; }
 }
 function mikrofonKapat() {
+  tanimaCoz();
   try { if (Mikrofon.akis) Mikrofon.akis.getTracks().forEach(t => t.stop()); if (Mikrofon.ac) Mikrofon.ac.close(); } catch (e) { }
-  Object.assign(Mikrofon, { akis: null, ac: null, an: null, buf: null });
+  Object.assign(Mikrofon, { akis: null, ac: null, an: null, kaynak: null, buf: null });
+}
+
+// ---------- cihazda konuşma tanıma: Vosk (2 Aralık 2026) ----------
+// Kullanıcı: "cihazda tanımayı dene". vosk-browser 0.0.8 (Apache-2.0) + vosk-model-small-en-us-0.15; kaynak ve sağlama: ARŞİVLER\ARAÇ ARŞİVİ\KONUŞMA TANIMA (Vosk).
+// Tanıma telefonun içinde (WebAssembly, ayrı işçi) yapılır: ses kaydedilmez, hiçbir sunucuya gönderilmez. Model (41 MB) yalnızca konuşma durağı açılınca iner.
+// Dilbilgisi: yalnızca durağın 10 kelimesi + [unk]. Model, söyleneni bu 10 kelimeden en yakınına eşler; böylece aksanlı ya da yarım söyleyiş de kabul edilir
+// ("yakın ifadeleri de kabul edelim"), ama başka bir renk söylenirse kabul edilmez. Ayrı bir şey (cat, ball) [unk] olur.
+// Kısmi sonuçlara bakılmaz: denemede gürültü kısmi sonuçta "white" verdi; yalnızca kesin sonuç (cümle sonu sessizliği ya da süre bitimi) sayılır.
+// Denemeler (Frankie sesleri, 16 ve 48 kHz): 10 rengin 10'u doğru; cat, dog, ball, bird → [unk]; bread → red, pen → pink (yakın ses); gürültü → boş.
+// Model yüklenemezse ya da hazır değilse eski yol (ses düzeyi, dinle) kullanılır.
+const Tanima = { model: null, yukle: null, rec: null, dugum: null, sifir: null, dinliyor: false, isle: null };
+const tanimaSoz = w => String(w.en || w.s).toLowerCase().replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+function tanimaYukle() {
+  if (Tanima.yukle) return Tanima.yukle;
+  Tanima.yukle = new Promise(res => {
+    const bit = v => { clearTimeout(zaman); if (!v) Tanima.yukle = null; res(v); };   // başarısızsa sonraki açılışta yeniden denenir
+    const zaman = setTimeout(() => bit(null), 90000);
+    const yap = () => {
+      try { Vosk.createModel(new URL('../konusma/model-en-small.tar.gz', location.href).href).then(m => { Tanima.model = m; bit(m); }, () => bit(null)); }
+      catch (e) { bit(null); }
+    };
+    if (window.Vosk) return yap();
+    const s = document.createElement('script'); s.src = '../konusma/vosk.js'; s.onload = yap; s.onerror = () => bit(null); document.head.appendChild(s);
+  });
+  return Tanima.yukle;
+}
+// mikrofon açık ve model hazırsa tanıyıcıyı mikrofona bağlar; bağlıysa ya da bağlanırsa true
+function tanimaBagla(sozler) {
+  if (Tanima.rec) return true;
+  if (!Tanima.model || !Mikrofon.ac || !Mikrofon.kaynak) return false;
+  try {
+    const ac = Mikrofon.ac, oran = ac.sampleRate;
+    const rec = new Tanima.model.KaldiRecognizer(oran, JSON.stringify([...new Set(sozler), '[unk]']));
+    rec.on('result', m => { if (Tanima.isle) Tanima.isle((m.result && m.result.text) || ''); });
+    const sp = ac.createScriptProcessor(4096, 1, 1), sifir = ac.createGain(); sifir.gain.value = 0;
+    sp.onaudioprocess = e => { if (Tanima.dinliyor) try { rec.acceptWaveformFloat(e.inputBuffer.getChannelData(0).slice(), oran); } catch (x) { } };
+    Mikrofon.kaynak.connect(sp); sp.connect(sifir); sifir.connect(ac.destination);   // işlemcinin çalışması için çıkışa bağlı; kazanç 0, hoparlöre ses gitmez
+    Object.assign(Tanima, { rec, dugum: sp, sifir, sozler: new Set(sozler.join(' ').split(' ')) }); return true;
+  } catch (e) { tanimaCoz(); return false; }
+}
+function tanimaCoz() {
+  Tanima.dinliyor = false; Tanima.isle = null;
+  try { if (Tanima.dugum) { Tanima.dugum.onaudioprocess = null; Tanima.dugum.disconnect(); } if (Tanima.sifir) Tanima.sifir.disconnect(); } catch (e) { }
+  try { if (Tanima.rec) Tanima.rec.remove(); } catch (e) { }
+  Object.assign(Tanima, { rec: null, dugum: null, sifir: null });
+}
+// taniDinle: kelimenin yankısı sönsün diye 250 ms sonra dinlemeye başlar. Kesin sonuçta hedef kelime varsa true; başka bir durak kelimesi
+// söylenirse hemen false (BiscoMom kelimeyi yeniden söyler). [unk] ya da boş sonuçta dinlemeye devam eder. Süre bitince son sonuç 600 ms beklenir.
+function taniDinle(ms, oturum, hedef, gosterge) {
+  return new Promise(res => {
+    if (Mikrofon.ac.state === 'suspended') Mikrofon.ac.resume();
+    const t0 = performance.now(); let bitti = false, sondaBekle = false;
+    const uyar = t => (' ' + t + ' ').includes(' ' + hedef + ' ');
+    const son = v => {
+      if (bitti) return; bitti = true; clearInterval(id); Tanima.dinliyor = false; Tanima.isle = null;
+      if (!sondaBekle) try { Tanima.rec && Tanima.rec.retrieveFinalResult(); } catch (e) { }   // tanıyıcıyı sıfırlar; sonucu dinlenmez
+      res(v);
+    };
+    Tanima.isle = t => {
+      if (uyar(t)) return son(true);
+      if (t && t.split(' ').some(k => k !== '[unk]' && Tanima.sozler && Tanima.sozler.has(k))) return son(false);
+      if (sondaBekle) return son(false);
+    };
+    const id = setInterval(() => {
+      if (oturum !== konusOturum) return son(false);
+      const gecen = performance.now() - t0;
+      if (gecen >= 250 && !Tanima.dinliyor && !sondaBekle) Tanima.dinliyor = true;
+      if (gosterge) gosterge(Math.min(1, mikDuzey() / .05));
+      if (gecen > ms && !sondaBekle) {
+        sondaBekle = true; Tanima.dinliyor = false;
+        try { Tanima.rec.retrieveFinalResult(); } catch (e) { return son(false); }
+        setTimeout(() => son(false), 600);
+      }
+    }, 40);
+  });
 }
 addEventListener('pagehide', mikrofonKapat);
 const mikDuzey = () => { const { an, buf } = Mikrofon; if (!an) return 0; an.getFloatTimeDomainData(buf); let t = 0; for (let i = 0; i < buf.length; i++) t += buf[i] * buf[i]; return Math.sqrt(t / buf.length); };
@@ -1948,6 +2026,7 @@ async function konusmaAc(b) {
   bostaDur(); sesDur(); $('#ust').hidden = true; sayfaCaliyor++; window.BiscoRehber && BiscoRehber.iptal();
   const oturum = ++konusOturum, canli = () => oturum === konusOturum;
   const kelimeler = bolgeKelimeleri(b).filter(w => RESIM[w.s]).slice(0, 10);
+  const sozler = kelimeler.map(tanimaSoz), modelP = tanimaYukle();               // model mikrofon izniyle aynı anda iner
   const sahne = $('#sahne'); sahne.innerHTML = '';
   const kok = el('div', 'konus-ekran'); sahne.appendChild(kok);
   const ust = el('div', 'sayfa-ust'); kok.appendChild(ust);
@@ -1966,7 +2045,8 @@ async function konusmaAc(b) {
   momImg.onerror = () => { momImg.onerror = null; momImg.src = encodeURI(KAR_KOK + 'biscomom.png'); mom.classList.add('svgli'); mom.insertAdjacentHTML('beforeend', MIK_SVG); };
   momImg.src = KONUS_MOM;
   // mik: false ise mikrofon yoktu ya da izin verilmedi; kartlar kendiliğinden aktı, n duyulan değil gösterilen kart sayısıdır
-  const kaydetKonus = (n, atlandi, mik) => { const k = kayitOku(); k.konus = k.konus || {}; k.konus[b] = { t: new Date().toLocaleDateString('sv'), n, atla: !!atlandi, mik: !!mik }; kayitYaz(k); };
+  // tani: kaç kelimenin cihazda tanımayla (söylenen kelime denetlenerek) kabul edildiği; kalanlar ses düzeyiyle
+  const kaydetKonus = (n, atlandi, mik, tn) => { const k = kayitOku(); k.konus = k.konus || {}; k.konus[b] = { t: new Date().toLocaleDateString('sv'), n, atla: !!atlandi, mik: !!mik, tani: tn || 0 }; kayitYaz(k); };
   const cik = () => { konusOturum++; mikrofonKapat(); sesDur(); if (HARITA) haritayaDon(); else acilis(); };
   geri.addEventListener('click', cik);
   atla.addEventListener('click', () => { kaydetKonus(0, true); cik(); });
@@ -1982,7 +2062,9 @@ async function konusmaAc(b) {
   const mikVar = await mikrofonAc(8000);
   if (!canli()) { mikrofonKapat(); return; }
   await yonergeBirKez('rehber-konus');                                           // "Listen and repeat." (cihazda ilk kez)
-  let duyulan = 0;
+  // model ilk açılışta inerken en çok 12 sn beklenir (BiscoMom mikrofonu tutar); hâlâ hazır değilse ilk kelimeler ses düzeyiyle sürer, hazır olunca tanımaya geçilir
+  if (mikVar && !Tanima.model) { mom.classList.add('bekliyor'); await Promise.race([modelP, bekle(12000)]); mom.classList.remove('bekliyor'); if (!canli()) return; }
+  let duyulan = 0, tanindi = 0;
   for (let i = 0; i < kelimeler.length; i++) {
     if (!canli()) return;
     const w = kelimeler[i];
@@ -1992,19 +2074,23 @@ async function konusmaAc(b) {
     await soyle(w); if (!canli()) return;
     let duydu = false, elle = false;
     const elleP = new Promise(r => { kart.onclick = () => { elle = true; r(false); }; });
+    const tani = mikVar && tanimaBagla(sozler);                                  // cihazda tanıma hazırsa söylenen kelime denetlenir
+    const gos = g => mom.style.setProperty('--d', g.toFixed(2));
     for (let deneme = 0; deneme < 2 && !duydu && !elle && canli(); deneme++) {
       mom.classList.add('uzat');                                                 // BiscoMom mikrofonu uzatır: sıra çocukta
-      if (mikVar) duydu = await Promise.race([dinle(6000, oturum, g => mom.style.setProperty('--d', g.toFixed(2))), elleP]);
+      if (tani) duydu = await Promise.race([taniDinle(6000, oturum, tanimaSoz(w), gos), elleP]);
+      else if (mikVar) duydu = await Promise.race([dinle(6000, oturum, gos), elleP]);
       else { await Promise.race([bekle(3500), elleP]); duydu = !elle; break; }
       if (!duydu && !elle && deneme === 0 && canli()) { mom.classList.remove('uzat'); mom.style.setProperty('--d', 0); await soyle(w); }   // ses gelmedi: kelime bir daha
     }
     kart.onclick = null; mom.classList.remove('uzat'); mom.style.setProperty('--d', 0);
     if (!canli()) return;
+    if (duydu && tani) tanindi++;
     if (duydu) { duyulan++; kart.classList.add('tamam'); kucuk[i].classList.add('tamam'); tonEs(); const [x, y] = merkez(kart); kivilcim(x, y, 14); }
     else kucuk[i].classList.add('gecti');
     await bekle(750);
   }
-  mikrofonKapat(); kaydetKonus(duyulan, false, mikVar);
+  mikrofonKapat(); kaydetKonus(duyulan, false, mikVar, tanindi);
   if (!canli()) return;
   // bitiş: BiscoKid hoplar, "Well done!", büyük yeşil ▶ haritaya (pul durağı açıldı)
   orta.innerHTML = ''; kucuk.forEach(k => k.classList.remove('simdi'));
