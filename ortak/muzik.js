@@ -171,7 +171,11 @@ window.BiscoSes = (function () {
     await new Promise(r => setTimeout(r, 150)); if (sira !== calSira) return;
     return cal(p);
   }
-  function soz(anahtar) { const P = window.SES_SOZ && SES_SOZ.sesler && SES_SOZ.sesler.Puck; return cal(P && P[anahtar] ? SOZ_KOK + P[anahtar] : null); }
+  // 2 Aralık 2026: sözler Frankie (ElevenLabs); Frankie dosyası yoksa Puck
+  function soz(anahtar) {
+    const F = window.SES_SOZ_FRANKIE && SES_SOZ_FRANKIE.sesler && SES_SOZ_FRANKIE.sesler.Frankie, P = window.SES_SOZ && SES_SOZ.sesler && SES_SOZ.sesler.Puck;
+    return cal(F && F[anahtar] ? SOZ_KOK + F[anahtar] : P && P[anahtar] ? SOZ_KOK + P[anahtar] : null);
+  }
   function sesAc(v) { M.ses = v; try { localStorage.setItem('bisco-ses', v ? 'acik' : 'kapali'); } catch (e) {} if (!v && calan) calan.pause(); duzey(); }
   addEventListener('pointerdown', muzikBaslat, true);
   // hikâye videosu oynarken fon müziği susar (ortak/hikaye.js)

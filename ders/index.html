@@ -424,6 +424,7 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 <script src="../arsiv/ses/kelime/Puck/manifest.js"></script>
 <script src="../arsiv/ses/kelime/Frankie/manifest.js"></script>
 <script src="../arsiv/ses/soz/manifest.js"></script>
+<script src="../arsiv/ses/soz/Frankie/manifest.js"></script>
 <script src="../app/kelime/liste.js"></script>
 <script src="../yol-plani/ders-plani-veri.js"></script>
 <script src="../ortak/dil.js"></script>
@@ -591,7 +592,11 @@ async function soyle(w, kim) {
   return cal(p);
 }
 // övgü ve yönerge sözleri: yalnızca Puck (ARŞİVLER\SES ARŞİVİ\Bisco English Words sözleri); dosyası yoksa sessiz geçer (Heart'a düşmez: anlatım çocuk sesiyle)
-function soz(anahtar) { const P = window.SES_SOZ && SES_SOZ.sesler && SES_SOZ.sesler.Puck; return cal(P && P[anahtar] ? SOZ_KOK + P[anahtar] : null); }
+// 2 Aralık 2026, kullanıcı: "yönerge ve feedback sözlerini de üret". Sözler artık Frankie (ElevenLabs); Frankie dosyası yoksa Puck.
+function soz(anahtar) {
+  const F = window.SES_SOZ_FRANKIE && SES_SOZ_FRANKIE.sesler && SES_SOZ_FRANKIE.sesler.Frankie, P = window.SES_SOZ && SES_SOZ.sesler && SES_SOZ.sesler.Puck;
+  return cal(F && F[anahtar] ? SOZ_KOK + F[anahtar] : P && P[anahtar] ? SOZ_KOK + P[anahtar] : null);
+}
 const OVGU = ['great-job', 'well-done', 'you-got-it', 'super', 'awesome'];
 let ovguSira = 0;
 // doğru cevaptan sonra: seri 3, 6, 9… olunca "Keep going!", yoksa her ikinci ilk-denemede-doğruda sıradaki övgü (her soruda konuşup dersi uzatmasın)
