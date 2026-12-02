@@ -23,6 +23,8 @@ html,body{margin:0;height:100%;background:#2B2118;color:var(--yazi);font:14px/1.
 .panel h1 small{display:block;font-size:12px;font-weight:400;color:var(--soluk)}
 .kutu{background:#fff;border-radius:12px;box-shadow:0 3px 0 var(--cizgi);padding:10px;display:flex;flex-direction:column;gap:8px}
 .kutu b{font-size:13px}
+.kutu.baslat{position:sticky;top:-14px;z-index:2;box-shadow:0 3px 0 var(--cizgi),0 8px 16px rgba(91,47,28,.12)}   /* panel kaydırılsa da Durdur hep görünür */
+#durdur:not(:disabled){background:#5B2F1C;color:#fff;box-shadow:0 3px 0 #3A1E12}
 .satir{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--soluk);flex:1;min-width:110px}
 input,select{font:inherit;padding:6px 8px;border:2px solid var(--cizgi);border-radius:8px;background:#fff;color:var(--yazi);min-width:0}
@@ -79,13 +81,13 @@ button.yesil{background:var(--yesil);color:#fff;box-shadow:0 3px 0 #2A8A50}
       <button id="klasorSec">Klasör seç…</button>
       <p class="not" id="klasorAd">Klasör seçilmezse her video ayrı ayrı indirilir (tarayıcı bir kez "birden çok dosya indirme" izni sorar).</p>
     </div>
-    <div class="kutu">
+    <div class="kutu baslat">
       <b>3. Başlat</b>
       <div class="satir">
         <button id="onizle">Önizle (kayıtsız)</button>
         <button id="kaydet" class="ana">● Kaydı başlat</button>
       </div>
-      <button id="durdur" disabled>■ Durdur</button>
+      <button id="durdur" disabled>■ Durdur (Esc)</button>
       <p class="not">"Kaydı başlat"ta tarayıcı ne paylaşılacağını sorar: <b>bu sekmeyi</b> seç ve <b>sekme sesini de paylaş</b> kutusunu işaretle. Yalnızca sağdaki sahne kaydedilir.</p>
       <p class="uyari" id="uyari" hidden></p>
       <p class="not"><span class="kayit-isik" id="isik"></span><span id="durum">Hazır.</span></p>
@@ -185,7 +187,15 @@ $('#klasorSec').addEventListener('click', async () => {
 // ---- çalıştırma ----
 let calisiyor = false, durdurIstek = false;
 function dugmeler(c) { calisiyor = c; $('#kaydet').disabled = c; $('#onizle').disabled = c; $('#durdur').disabled = !c; for (const s of ['#ilk', '#son', '#mod', '#dil', '#bicim', '#yanlis']) $(s).disabled = c; }
-$('#durdur').addEventListener('click', () => { durdurIstek = true; durumYaz('Durduruluyor…'); if (bekleyen) { const b = bekleyen; bekleyen = null; b.coz({ durum: 'durdu' }); } });
+// 2 Aralık 2026, kullanıcı: "durduramıyorum … başa alma ya da durdurma gibi bir buton yok". Durdur artık oynayan temayı da kapatır (çerçeve boşalır);
+// kayıt sürüyorsa o ana kadarki video kaydedilir. Esc tuşu da durdurur. Durdurunca ayarlar açılır, "Önizle" ya da "Kaydı başlat" ile baştan başlanır.
+function durdur() {
+  if (!calisiyor) return;
+  durdurIstek = true; ekran.src = 'about:blank'; durumYaz('Durduruldu. Baştan başlamak için Önizle ya da Kaydı başlat.');
+  if (bekleyen) { const b = bekleyen; bekleyen = null; b.coz({ durum: 'durdu' }); }
+}
+$('#durdur').addEventListener('click', durdur);
+addEventListener('keydown', e => { if (e.key === 'Escape') durdur(); });
 const temaListesi = () => { const a = Math.max(1, +$('#ilk').value | 0), b = Math.min(VERI.length, +$('#son').value | 0); const t = []; for (let i = a; i <= b; i++) t.push(i); return t; };
 
 $('#onizle').addEventListener('click', async () => {
@@ -195,7 +205,7 @@ $('#onizle').addEventListener('click', async () => {
   temaAc(t[0]); const t0 = Date.now();
   const m = await iletiBekle(['bitti', 'takildi', 'durdu'], 45 * 60000);
   satir(t[0], m.durum === 'bitti' ? 'tamam' : 'hata', m.durum === 'bitti' ? 'bitti ' + sure((Date.now() - t0) / 1000) : m.durum);
-  durumYaz('Önizleme bitti.'); dugmeler(false);
+  if (!durdurIstek) durumYaz('Önizleme bitti.'); dugmeler(false);
 });
 
 const BICIMLER = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
