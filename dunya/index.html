@@ -658,7 +658,8 @@ sesIkonu();
   if (window.BiscoRehber && S.n < DUGUM.length) {
     while (document.querySelector('.bd-ortu')) await bekle(400);
     const adim = [{ hedef: () => { const e = durakEl[S.n]; if (e) { const r = e.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 20) odakla(kidYeri(S.kidG).y, false); } return e; },
-      yazi: { tr: 'Parlayan durağa dokun.', en: 'Tap the glowing stop.' } }];
+      yazi: { tr: 'Parlayan durağa dokun.', en: 'Tap the glowing stop.', ses: 'rehber-harita' } }];   // ses: Frankie söyler (2 Aralık 2026)
+    if (BiscoRehber.sesAyarla) BiscoRehber.sesAyarla(a => BiscoSes.soz(a));
     const b = BOLGELER[DUGUM[S.n].k].no, k = BiscoRehber.karar(b, 'harita', true);
     if (k) { await bekle(500); if (k.tur === 'goster') { await BiscoRehber.goster(adim); BiscoRehber.gordu('harita'); } BiscoRehber.bosta(adim, k.sn + 2); }
     window.__rehberHarita = () => BiscoRehber.goster(adim);

@@ -62,8 +62,13 @@ window.BiscoRehber = (function () {
   // 30 Kasım 2026, kullanıcı: "kılavuz el işareti çocuk ekrana dokunana kadar kalsın. Eğer ilk birkaç saniyeyi kaçırırsa sorun yaşayabilir".
   // El adımları gösterdikten sonra kaybolmaz: çocuk ekranın herhangi bir yerine dokunana kadar adımları sırayla yinelemeye devam eder, yazı da kalır.
   // Dokununca el ve yazı kalkar (dokunuş yine işler: katman dokunmayı geçirir). Ekran değişirse (iptal) de kalkar. Söz yalnızca baştaki dokunuşta çalar.
+  // 2 Aralık 2026, kullanıcı: "rehber yazılarını da seslendir". Adımın yazısında ses anahtarı varsa (yazi.ses, ör. 'rehber-tur1'), el o adıma ilk geldiğinde
+  // Frankie yönergeyi İngilizce söyler (ARŞİVLER\SES ARŞİVİ\Bisco English Words sözleri\Frankie\rehber-*.m4a). Her gösterimde her yönerge bir kez söylenir;
+  // el turları yinelerken susar. Ses, sayfanın verdiği işlevle çalar (sesAyarla): sayfanın ses açık/kapalı ayarına ve ses kanalına uyar. Veli yazısı kapalı olsa da söylenir.
+  let soyleFn = null;
+  function sesAyarla(fn) { soyleFn = typeof fn === 'function' ? fn : null; }
   async function goster(adimlar, ses) {
-    kur(); const no = ++sira;
+    kur(); const no = ++sira; const soylendi = new Set();
     const ilk = adimlar.map(a => a.hedef()).find(gorunur); if (!ilk) return false;
     let dokundu = false; const dinle = () => { dokundu = true; };
     document.addEventListener('pointerdown', dinle, true);
@@ -81,9 +86,12 @@ window.BiscoRehber = (function () {
         const r = h.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
         yaziGoster(a.yazi, y);
         elKoy(x, y); await bekle(700); if (durmali()) { bitir(); return no === sira; }
+        const sk = a.yazi && a.yazi.ses; let sp = null;
+        if (sk && soyleFn && !soylendi.has(sk)) { soylendi.add(sk); try { sp = Promise.resolve(soyleFn(sk)); } catch (e) { sp = null; } }
         el.classList.add('bas'); const hl = document.createElement('div'); hl.className = 'rehber-halka'; hl.style.left = x + 'px'; hl.style.top = y + 'px'; kok.appendChild(hl); setTimeout(() => hl.remove(), 800);
         h.classList.remove('rehber-parla'); void h.offsetWidth; h.classList.add('rehber-parla'); setTimeout(() => h.classList.remove('rehber-parla'), 2300);
         await bekle(220); el.classList.remove('bas'); await bekle(650);
+        if (sp) { await Promise.race([sp.catch(() => {}), bekle(6000)]); if (durmali()) { bitir(); return no === sira; } }   // yönerge bitmeden sonraki adıma geçilmez
       }
       if (!gosterildi) break;                                                        // hedefler ekrandan gittiyse
       for (let i = 0; i < 8; i++) { if (durmali()) { bitir(); return no === sira; } await bekle(100); }   // turlar arasında kısa ara
@@ -138,5 +146,5 @@ window.BiscoRehber = (function () {
     };
     ciz(); o.querySelector('.ra-kapat').onclick = () => o.remove(); document.body.appendChild(o);
   }
-  return { goster, iptal, bosta, bostaDur, karar, gordu, dugme, ayar, ayarAc, EL };
+  return { goster, iptal, bosta, bostaDur, karar, gordu, dugme, ayar, ayarAc, sesAyarla, EL };
 })();

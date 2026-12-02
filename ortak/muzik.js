@@ -154,7 +154,7 @@ window.BiscoSes = (function () {
         if (calan) { calan.onended = null; calan.pause(); }
         const a = new Audio(url); calan = a; let oldu = false;
         const bitti = () => { if (oldu) return; oldu = true; if (calan === a) { M.kis = false; duzey(); } res(); };
-        a.onended = bitti; a.onerror = bitti; setTimeout(bitti, 4000);
+        a.onended = bitti; a.onerror = bitti; setTimeout(bitti, 6000);   // 2 Aralık 2026: 4 → 6 sn (rehber yönergeleri 4,7 sn'ye kadar)
         M.kis = true; duzey(); a.play().catch(bitti);
       } catch (e) { res(); }
     });

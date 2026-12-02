@@ -540,8 +540,8 @@ function cal(url) {
     sesDur(); calSira++; if (!url || HIZLI) { res(); return; }
     const a = new Audio(encodeURI(url)); if (SESSIZ) a.volume = 0; calan = a; let bitti = false, t1, t2;
     const bit = () => { if (bitti) return; bitti = true; clearTimeout(t1); clearTimeout(t2); if (calan === a) { calan = null; calanBitir = null; } res(); };
-    calanBitir = bit; a.onended = bit; a.onerror = bit;
-    t1 = setTimeout(() => { if (a.currentTime === 0) bit(); }, 1500); t2 = setTimeout(bit, 4000);
+    calanBitir = bit; a.onended = bit; a.onerror = bit;   // t2: en uzun bekleme; 2 Aralık 2026'da 4 → 6 sn (rehber yönergeleri 4,7 sn'ye kadar)
+    t1 = setTimeout(() => { if (a.currentTime === 0) bit(); }, 1500); t2 = setTimeout(bit, 6000);
     // 30 Kasım 2026: tarayıcı sesi dokunuş olmadan çalmaya izin vermezse (haritadan doğrudan açılan derste olabilir) akış bekler,
     // ekranda "dokun ve dinle" düğmesi çıkar; dokununca aynı ses kaldığı yerden çalar
     const p = a.play(); if (p && p.catch) p.catch(async err => {
@@ -549,7 +549,7 @@ function cal(url) {
       clearTimeout(t1); clearTimeout(t2);
       await sesKilidiniAc();
       if (bitti || calan !== a) return bit();
-      try { await a.play(); t2 = setTimeout(bit, 4000); } catch (e) { bit(); }
+      try { await a.play(); t2 = setTimeout(bit, 6000); } catch (e) { bit(); }
     });
   });
 }
@@ -798,30 +798,33 @@ function kartGoster(w, tekrarMi) {
 // Her soru türü için el hangi düğmelere dokunur ve veli için hangi kısa yazı çıkar. Gösterim doğru cevabı da gösterir (önce göster, sonra yaptır).
 // Ne zaman: BiscoRehber.karar (1. tema her türün ilk sorusunda ve bekleyince, 2. tema ilk soruda, 3. tema yalnızca bekleyince, sonra yalnızca yeni türde).
 // Yardım düğmesi (üst çubukta el simgesi) o anki ekranın gösterimini her zaman yeniden oynatır.
+// ses: Frankie'nin söylediği yönerge (2 Aralık 2026; SES ARŞİVİ\Bisco English Words sözleri\Frankie\<ses>.m4a; metinler: Rehber sesleri listesi.csv).
+// Söylenen metin ✓/✗ yerine "tap the check", "tick", "cross" der.
 const REHBER_YAZI = {
-  1: { tr: 'Dinle, doğru resme dokun.', en: 'Listen and tap the right picture.' },
-  9: { tr: 'Dinle, doğru kelimeye dokun.', en: 'Listen and tap the right word.' },
-  2: { tr: 'Renkli seslere dokunup dinle, doğrusunu seç, sonra ✓.', en: 'Tap the sounds, pick the right one, then ✓.' },
-  6: { tr: 'Yakın çekime bak, sesleri dinle, doğrusunu seç, sonra ✓.', en: 'Look closely, pick the right sound, then ✓.' },
-  onay: { tr: 'Sonra ✓ düğmesine dokun.', en: 'Then tap ✓.' },
-  3: { tr: 'Önce bir sese, sonra onun resmine dokun.', en: 'Tap a sound, then its picture.' },
-  7: { tr: 'Önce bir sese, sonra onun kelimesine dokun.', en: 'Tap a sound, then its word.' },
-  8: { tr: 'Önce bir resme, sonra onun kelimesine dokun.', en: 'Tap a picture, then its word.' },
-  4: { tr: 'Dinle: resim doğruysa ✓, yanlışsa ✗.', en: 'Listen: ✓ if the picture is right, ✗ if not.' },
-  10: { tr: 'Harfleri sırayla boşluklara diz.', en: 'Put the letters in order.' },
-  11: { tr: 'Dinle ve kelimeyi yaz.', en: 'Listen and type the word.' },
-  hizli: { tr: 'Süre bitmeden doğru resimlere dokun.', en: 'Tap the right pictures before time runs out.' },
-  sayfa: { tr: 'Noktalara dokun, kelimeleri dinle.', en: 'Tap the dots and listen.' },
-  sayfaKalan: { tr: 'Bütün noktaları dinleyince ileri düğmesi çıkar.', en: 'Listen to all the dots to go on.' },
-  oyna: { tr: 'Başlamak için dokun.', en: 'Tap to start.' },
-  devam: { tr: 'Yeşil düğme: devam et.', en: 'Green button: go on.' },
-  tekrar: { tr: 'Turuncu düğme: bu oyunu bir daha oyna.', en: 'Orange button: play this game again.' },
-  cikis: { tr: 'Küçük düğme: şimdilik çık.', en: 'Small button: stop for now.' },
-  cumleGor: { tr: 'Cümleyi dinle, sonra yeşil düğmeye dokun.', en: 'Listen to the sentence, then tap the green button.' },
-  cumleSec: { tr: 'Dinle, doğru cümleye dokun.', en: 'Listen and tap the right sentence.' },
-  cumleBosluk: { tr: 'Dinle, eksik resmi bul.', en: 'Listen and find the missing picture.' },
-  cumleDiz: { tr: 'Kelimelere sırayla dokun, cümleyi kur.', en: 'Tap the words in order to make the sentence.' }
+  1: { tr: 'Dinle, doğru resme dokun.', en: 'Listen and tap the right picture.', ses: 'rehber-tur1' },
+  9: { tr: 'Dinle, doğru kelimeye dokun.', en: 'Listen and tap the right word.', ses: 'rehber-tur9' },
+  2: { tr: 'Renkli seslere dokunup dinle, doğrusunu seç, sonra ✓.', en: 'Tap the sounds, pick the right one, then ✓.', ses: 'rehber-tur2' },
+  6: { tr: 'Yakın çekime bak, sesleri dinle, doğrusunu seç, sonra ✓.', en: 'Look closely, pick the right sound, then ✓.', ses: 'rehber-tur6' },
+  onay: { tr: 'Sonra ✓ düğmesine dokun.', en: 'Then tap ✓.', ses: 'rehber-onay' },
+  3: { tr: 'Önce bir sese, sonra onun resmine dokun.', en: 'Tap a sound, then its picture.', ses: 'rehber-tur3' },
+  7: { tr: 'Önce bir sese, sonra onun kelimesine dokun.', en: 'Tap a sound, then its word.', ses: 'rehber-tur7' },
+  8: { tr: 'Önce bir resme, sonra onun kelimesine dokun.', en: 'Tap a picture, then its word.', ses: 'rehber-tur8' },
+  4: { tr: 'Dinle: resim doğruysa ✓, yanlışsa ✗.', en: 'Listen: ✓ if the picture is right, ✗ if not.', ses: 'rehber-tur4' },
+  10: { tr: 'Harfleri sırayla boşluklara diz.', en: 'Put the letters in order.', ses: 'rehber-tur10' },
+  11: { tr: 'Dinle ve kelimeyi yaz.', en: 'Listen and type the word.', ses: 'rehber-tur11' },
+  hizli: { tr: 'Süre bitmeden doğru resimlere dokun.', en: 'Tap the right pictures before time runs out.', ses: 'rehber-hizli' },
+  sayfa: { tr: 'Noktalara dokun, kelimeleri dinle.', en: 'Tap the dots and listen.', ses: 'rehber-sayfa' },
+  sayfaKalan: { tr: 'Bütün noktaları dinleyince ileri düğmesi çıkar.', en: 'Listen to all the dots to go on.', ses: 'rehber-sayfa-kalan' },
+  oyna: { tr: 'Başlamak için dokun.', en: 'Tap to start.', ses: 'rehber-oyna' },
+  devam: { tr: 'Yeşil düğme: devam et.', en: 'Green button: go on.', ses: 'rehber-devam' },
+  tekrar: { tr: 'Turuncu düğme: bu oyunu bir daha oyna.', en: 'Orange button: play this game again.', ses: 'rehber-tekrar' },
+  cikis: { tr: 'Küçük düğme: şimdilik çık.', en: 'Small button: stop for now.', ses: 'rehber-cikis' },
+  cumleGor: { tr: 'Cümleyi dinle, sonra yeşil düğmeye dokun.', en: 'Listen to the sentence, then tap the green button.', ses: 'rehber-cumle-gor' },
+  cumleSec: { tr: 'Dinle, doğru cümleye dokun.', en: 'Listen and tap the right sentence.', ses: 'rehber-cumle-sec' },
+  cumleBosluk: { tr: 'Dinle, eksik resmi bul.', en: 'Listen and find the missing picture.', ses: 'rehber-cumle-bosluk' },
+  cumleDiz: { tr: 'Kelimelere sırayla dokun, cümleyi kur.', en: 'Tap the words in order to make the sentence.', ses: 'rehber-cumle-diz' }
 };
+if (window.BiscoRehber && BiscoRehber.sesAyarla) BiscoRehber.sesAyarla(a => soz(a));
 let rehberSimdi = () => {};                                                    // yardım düğmesinin oynatacağı gösterim
 function rehberAdimlari(tur, hedef) {
   const q = s => document.querySelector('.soru ' + s), ds = `[data-s="${CSS.escape(hedef.s)}"]`, y = REHBER_YAZI[tur];
