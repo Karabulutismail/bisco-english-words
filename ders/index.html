@@ -1728,7 +1728,7 @@ function sayfaAc(b, yeni) {
   // ileri: sıradaki durak (ilk kez görülen sayfadan sonra Ders 1); haritada Kid sıradaki durağa yürür
   devam.addEventListener('click', () => { sayfaCaliyor++; window.BiscoRehber && BiscoRehber.iptal(); if (HARITA) { haritayaDon(); return; } dersAyarla(b, siradakiDers(b)); if (DERS_NO === 5) acilis(); else basla(); });
   geri.addEventListener('click', () => window.BiscoRehber && BiscoRehber.iptal());
-  soz('tap-and-listen');
+  // 2 Aralık 2026, kullanıcı: "sesli sayfadaki Tap and listen sözünü kaldır" (rehberin sesli "Tap the dots and listen." yönergesiyle üst üste geliyordu)
   // rehber: el ilk iki noktaya dokunur; bekleyince dinlenmemiş ilk noktayı gösterir; yardım düğmesi (başlığın yanında) gösterimi yineler
   if (window.BiscoRehber) {
     const ilkDinlenmemis = () => etiketler.find(e => !e.classList.contains('dinlendi'));
