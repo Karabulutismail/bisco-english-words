@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gösteri stüdyosu</title>
+<!--
+  Bisco English Words · Gösteri stüdyosu (2 Aralık 2026). Uygulamaya girmez; walkthrough videosu üretmek için.
+  Kullanıcı: "Token harcamadan walkthrough videoları üretebilmemiz için gösteri modunu nasıl yapabilirim? acaba bana 1000 temadan 100 video üretebilmem için bir araç mı tasarlarsın?"
+  Nasıl çalışır: sahnedeki telefon çerçevesinde ders sayfası gösteri modunda açılır (ortak/gosteri.js: uygulama temayı kendi kendine oynar, parmak dokunur).
+  Kayıt tarayıcının kendi sekme kaydıyla yapılır (getDisplayMedia + Region Capture): yalnızca sahne kaydedilir, ayar paneli videoya girmez.
+  Her tema ayrı dosya olur; seçilen klasöre yazılır (yoksa indirilir). Claude ya da internet hizmeti gerekmez; Chrome ya da Edge yeter.
+  Gerçek ilerleme kaydına dokunulmaz (gösteri bellekteki geçici kayıtla oynar).
+-->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='7' width='20' height='18' rx='4' fill='%23E8557A'/%3E%3Cpath d='M23 13l7-4v14l-7-4z' fill='%23E8557A'/%3E%3C/svg%3E">
+<style>
+:root{--zemin:#FFF4DC;--panel:#FFFDF6;--yazi:#5B2F1C;--soluk:#8A6A44;--yesil:#3DB46D;--kirmizi:#E0392B;--cizgi:#EAD7B0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2B2118;color:var(--yazi);font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+.duzen{display:grid;grid-template-columns:320px 1fr;height:100%}
+.panel{background:var(--panel);overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;border-right:4px solid var(--cizgi)}
+.panel h1{font-size:18px;margin:0}
+.panel h1 small{display:block;font-size:12px;font-weight:400;color:var(--soluk)}
+.kutu{background:#fff;border-radius:12px;box-shadow:0 3px 0 var(--cizgi);padding:10px;display:flex;flex-direction:column;gap:8px}
+.kutu b{font-size:13px}
+.satir{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--soluk);flex:1;min-width:110px}
+input,select{font:inherit;padding:6px 8px;border:2px solid var(--cizgi);border-radius:8px;background:#fff;color:var(--yazi);min-width:0}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:9px 12px;cursor:pointer;background:#EFE2C8;color:var(--yazi);box-shadow:0 3px 0 #D9C39A}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+button.ana{background:var(--kirmizi);color:#fff;box-shadow:0 3px 0 #A3261B}
+button.yesil{background:var(--yesil);color:#fff;box-shadow:0 3px 0 #2A8A50}
+.not{font-size:12px;color:var(--soluk);margin:0}
+.uyari{font-size:12px;background:#FFF0E8;border-left:4px solid var(--kirmizi);padding:6px 8px;border-radius:6px;margin:0}
+.uyari[hidden]{display:none}
+.liste{display:flex;flex-direction:column;gap:3px;max-height:260px;overflow-y:auto;font-size:12px}
+.liste div{display:flex;justify-content:space-between;gap:6px;padding:3px 6px;border-radius:6px;background:#FBF6EA}
+.liste .simdi{background:#FFE7A8;font-weight:700}
+.liste .tamam{background:#E2F5E8}
+.liste .hata{background:#FDE2DE}
+.liste span:last-child{white-space:nowrap;color:var(--soluk)}
+.kayit-isik{display:inline-block;width:10px;height:10px;border-radius:50%;background:#bbb;margin-right:6px;vertical-align:middle}
+.kayit-isik.acik{background:var(--kirmizi);animation:yan 1s infinite}
+@keyframes yan{50%{opacity:.25}}
+/* sahne: yalnızca bu alan kaydedilir */
+.alan{display:grid;place-items:center;overflow:hidden;padding:10px}
+#sahne{position:relative;background:var(--zemin);overflow:hidden;display:grid;place-items:center;
+  background-image:radial-gradient(circle at 20% 25%,rgba(255,201,60,.35) 0 9%,transparent 9.5%),radial-gradient(circle at 84% 70%,rgba(79,163,232,.22) 0 12%,transparent 12.5%),radial-gradient(circle at 70% 12%,rgba(232,85,122,.18) 0 6%,transparent 6.5%),radial-gradient(circle at 12% 82%,rgba(61,180,109,.2) 0 8%,transparent 8.5%)}
+#telefon{position:absolute;left:50%;top:50%;width:390px;height:844px;border-radius:46px;background:#1E1B18;padding:12px;box-shadow:0 30px 60px rgba(60,30,10,.35),inset 0 0 0 2px #3A332C;transform-origin:50% 50%}
+#telefon iframe{width:100%;height:100%;border:0;border-radius:36px;background:#fff;display:block}
+#sahne.dikey #telefon{border-radius:0;padding:0;background:none;box-shadow:none}
+#sahne.dikey #telefon iframe{border-radius:0}
+</style>
+</head>
+<body>
+<div class="duzen">
+  <aside class="panel">
+    <h1>Gösteri stüdyosu<small>Bisco English Words · walkthrough videoları</small></h1>
+    <div class="kutu">
+      <b>1. Ne kaydedilsin?</b>
+      <div class="satir">
+        <label>İlk tema<input id="ilk" type="number" min="1" value="1"></label>
+        <label>Son tema<input id="son" type="number" min="1" value="1"></label>
+      </div>
+      <p class="not" id="temaAd"></p>
+      <div class="satir">
+        <label>Kol<select id="mod"><option value="yazisiz">Yazısız (resim ve ses)</option><option value="yazili">Yazılı (yazılışıyla)</option></select></label>
+        <label>Ana dil (yazılı)<select id="dil"></select></label>
+      </div>
+      <div class="satir">
+        <label>Biçim<select id="bicim"><option value="yatay">YouTube 16:9 (telefon ortada)</option><option value="dikey">Shorts / Reels 9:16 (tam ekran)</option></select></label>
+        <label>Ara sıra yanlış<select id="yanlis"><option value="0">Hiç</option><option value="0.08" selected>Az (%8)</option><option value="0.2">Biraz (%20)</option></select></label>
+      </div>
+      <p class="not">Ara sıra yanlış: izleyen, yanlış cevapta ne olduğunu da görür. Çok yanlış yapılırsa pul kazanılmaz (2 yıldız gerekir); "Az" önerilir.</p>
+    </div>
+    <div class="kutu">
+      <b>2. Videolar nereye kaydedilsin?</b>
+      <button id="klasorSec">Klasör seç…</button>
+      <p class="not" id="klasorAd">Klasör seçilmezse her video ayrı ayrı indirilir (tarayıcı bir kez "birden çok dosya indirme" izni sorar).</p>
+    </div>
+    <div class="kutu">
+      <b>3. Başlat</b>
+      <div class="satir">
+        <button id="onizle">Önizle (kayıtsız)</button>
+        <button id="kaydet" class="ana">● Kaydı başlat</button>
+      </div>
+      <button id="durdur" disabled>■ Durdur</button>
+      <p class="not">"Kaydı başlat"ta tarayıcı ne paylaşılacağını sorar: <b>bu sekmeyi</b> seç ve <b>sekme sesini de paylaş</b> kutusunu işaretle. Yalnızca sağdaki sahne kaydedilir.</p>
+      <p class="uyari" id="uyari" hidden></p>
+      <p class="not"><span class="kayit-isik" id="isik"></span><span id="durum">Hazır.</span></p>
+    </div>
+    <div class="kutu">
+      <b>İlerleme</b>
+      <div class="liste" id="liste"></div>
+    </div>
+    <div class="kutu">
+      <b>İpuçları</b>
+      <p class="not">• Kalite için pencereyi büyüt (F11 tam ekran). Video, sahnenin ekrandaki boyunda kaydedilir.</p>
+      <p class="not">• Kayıt sürerken bu sekmeyi önde tut; başka sekmeye geçme, pencereyi küçültme (tarayıcı arka plandaki sekmeyi yavaşlatır).</p>
+      <p class="not">• Bir tema yaklaşık 10–15 dakika sürer. 100 tema için gece boyu çalıştırılabilir; bilgisayarın uykuya geçmemesi gerekir.</p>
+      <p class="not">• WebM çıkarsa MP4'e çevirmek için: gosteri\donustur.ps1 (ffmpeg).</p>
+      <p class="not">• Takılan tema listede kırmızı görünür; o temanın videosu yine kaydedilir, sonra yeniden denenebilir.</p>
+    </div>
+  </aside>
+  <main class="alan" id="alan">
+    <div id="sahne"><div id="telefon"><iframe id="ekran" allow="autoplay" title="Bisco English Words"></iframe></div></div>
+  </main>
+</div>
+<script src="../yol-plani/ders-plani-veri.js"></script>
+<script src="../ortak/dil.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const VERI = window.DERS_VERI || [];
+const ekran = $('#ekran'), sahne = $('#sahne'), telefon = $('#telefon');
+const TEL = { w: 390, h: 844 };
+const bekle = ms => new Promise(r => setTimeout(r, ms));
+const iki = n => String(n).padStart(3, '0');
+const ad = no => (VERI.find(v => v.no === no) || {}).baslik || ('Tema ' + no);
+const dosyaAdi = (no, mod, uzanti) => `${iki(no)}-${ad(no).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${mod}.${uzanti}`;
+
+// ---- ayarlar ----
+$('#ilk').max = $('#son').max = VERI.length;
+const dilSec = $('#dil');
+for (const [k, a] of (window.BiscoDil ? BiscoDil.DILLER : [['en', 'English'], ['tr', 'Türkçe']])) { const o = document.createElement('option'); o.value = k; o.textContent = a; dilSec.appendChild(o); }
+dilSec.value = 'en';
+function temaYaz() {
+  const a = +$('#ilk').value, b = +$('#son').value;
+  $('#temaAd').textContent = a && b ? (a === b ? `${a}. ${ad(a)}` : `${a}. ${ad(a)} … ${b}. ${ad(b)} (${Math.max(0, b - a + 1)} video)`) : '';
+}
+$('#ilk').addEventListener('input', () => { if (+$('#son').value < +$('#ilk').value) $('#son').value = $('#ilk').value; temaYaz(); });
+$('#son').addEventListener('input', temaYaz); temaYaz();
+
+// ---- sahne: 16:9 (telefon ortada) ya da 9:16 (tam ekran) ----
+function sahneKur() {
+  const dikey = $('#bicim').value === 'dikey', alan = $('#alan').getBoundingClientRect();
+  const oran = dikey ? 9 / 16 : 16 / 9;
+  let w = alan.width - 20, h = w / oran; if (h > alan.height - 20) { h = alan.height - 20; w = h * oran; }
+  w = Math.floor(w / 2) * 2; h = Math.floor(h / 2) * 2;                          // video kodlayıcılar çift boyut ister
+  sahne.style.width = w + 'px'; sahne.style.height = h + 'px'; sahne.classList.toggle('dikey', dikey);
+  // telefonun mantıksal boyu: dikeyde sahnenin oranı (390 genişlik), yatayda 390×844 + çerçeve
+  if (dikey) { telefon.style.width = TEL.w + 'px'; telefon.style.height = (TEL.w * h / w) + 'px'; }   // sahnenin oranı birebir (kenarda boşluk kalmaz)
+  else { telefon.style.width = (TEL.w + 24) + 'px'; telefon.style.height = (TEL.h + 24) + 'px'; }
+  const tw = parseFloat(telefon.style.width), th = parseFloat(telefon.style.height);
+  const olcek = dikey ? w / tw : (h * .92) / th;
+  telefon.style.transform = `translate(-50%,-50%) scale(${olcek})`;
+}
+addEventListener('resize', sahneKur); $('#bicim').addEventListener('change', sahneKur); sahneKur();
+
+// ---- ders sayfasından gelen iletiler (ortak/gosteri.js) ----
+let bekleyen = null;
+addEventListener('message', e => {
+  const m = e.data; if (!m || m.bisco !== 'gosteri' || e.source !== ekran.contentWindow) return;
+  if (bekleyen && bekleyen.durumlar.includes(m.durum)) { const b = bekleyen; bekleyen = null; b.coz(m); }
+});
+const iletiBekle = (durumlar, ms) => new Promise(coz => {
+  bekleyen = { durumlar, coz };
+  setTimeout(() => { if (bekleyen && bekleyen.coz === coz) { bekleyen = null; coz({ durum: 'zaman' }); } }, ms);
+});
+function temaAc(no) {
+  const p = new URLSearchParams({ gosteri: 1, bolge: no, ders: 5, mod: $('#mod').value, yanlis: $('#yanlis').value });
+  if ($('#mod').value === 'yazili') p.set('dil', dilSec.value);
+  ekran.src = '../ders/?' + p.toString();
+}
+
+// ---- liste ve durum ----
+const liste = $('#liste'); const satirlar = {};
+function listeKur(temalar) {
+  liste.innerHTML = '';
+  for (const no of temalar) { const d = document.createElement('div'); d.innerHTML = `<span>${no}. ${ad(no)}</span><span>bekliyor</span>`; liste.appendChild(d); satirlar[no] = d; }
+}
+function satir(no, sinif, yazi) { const d = satirlar[no]; if (!d) return; d.className = sinif || ''; d.lastChild.textContent = yazi; if (sinif === 'simdi') d.scrollIntoView({ block: 'nearest' }); }
+const durumYaz = t => { $('#durum').textContent = t; };
+const uyar = t => { const u = $('#uyari'); u.hidden = !t; u.textContent = t || ''; };
+const sure = sn => `${Math.floor(sn / 60)}:${String(Math.round(sn % 60)).padStart(2, '0')}`;
+
+// ---- klasör ----
+let klasor = null;
+$('#klasorSec').addEventListener('click', async () => {
+  if (!window.showDirectoryPicker) { uyar('Bu tarayıcı klasör seçmeyi desteklemiyor; videolar indirilecek. Chrome ya da Edge önerilir.'); return; }
+  try { klasor = await showDirectoryPicker({ id: 'bisco-gosteri', mode: 'readwrite' }); $('#klasorAd').textContent = 'Klasör: ' + klasor.name; } catch (e) { }
+});
+
+// ---- çalıştırma ----
+let calisiyor = false, durdurIstek = false;
+function dugmeler(c) { calisiyor = c; $('#kaydet').disabled = c; $('#onizle').disabled = c; $('#durdur').disabled = !c; for (const s of ['#ilk', '#son', '#mod', '#dil', '#bicim', '#yanlis']) $(s).disabled = c; }
+$('#durdur').addEventListener('click', () => { durdurIstek = true; durumYaz('Durduruluyor…'); if (bekleyen) { const b = bekleyen; bekleyen = null; b.coz({ durum: 'durdu' }); } });
+const temaListesi = () => { const a = Math.max(1, +$('#ilk').value | 0), b = Math.min(VERI.length, +$('#son').value | 0); const t = []; for (let i = a; i <= b; i++) t.push(i); return t; };
+
+$('#onizle').addEventListener('click', async () => {
+  const t = temaListesi(); if (!t.length) return;
+  uyar(''); listeKur(t.slice(0, 1)); dugmeler(true); durdurIstek = false; sahneKur();
+  satir(t[0], 'simdi', 'oynuyor'); durumYaz('Önizleme: ' + ad(t[0]));
+  temaAc(t[0]); const t0 = Date.now();
+  const m = await iletiBekle(['bitti', 'takildi', 'durdu'], 45 * 60000);
+  satir(t[0], m.durum === 'bitti' ? 'tamam' : 'hata', m.durum === 'bitti' ? 'bitti ' + sure((Date.now() - t0) / 1000) : m.durum);
+  durumYaz('Önizleme bitti.'); dugmeler(false);
+});
+
+const BICIMLER = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+$('#kaydet').addEventListener('click', async () => {
+  const temalar = temaListesi(); if (!temalar.length) return;
+  uyar(''); sahneKur();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { uyar('Bu tarayıcı ekran kaydını desteklemiyor. Chrome ya da Edge kullan.'); return; }
+  let akis;
+  try {
+    akis = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, width: { ideal: 3840 }, height: { ideal: 2160 } }, audio: { suppressLocalAudioPlayback: false },
+      preferCurrentTab: true, selfBrowserSurface: 'include', surfaceSwitching: 'exclude', systemAudio: 'exclude' });
+  } catch (e) { uyar('Kayıt izni verilmedi.'); return; }
+  const [vt] = akis.getVideoTracks();
+  // yalnızca sahne: Region Capture (Chrome/Edge 104+). Yoksa bütün sekme kaydedilir.
+  try { if (window.CropTarget && vt.cropTo) await vt.cropTo(await CropTarget.fromElement(sahne)); else uyar('Bu tarayıcı yalnızca sahneyi kesemiyor; bütün sekme kaydedilecek. Chrome ya da Edge önerilir.'); }
+  catch (e) { uyar('Sahne kesilemedi (bu sekmeyi mi seçtin?); bütün paylaşılan alan kaydedilecek.'); }
+  if (!akis.getAudioTracks().length) uyar('Ses yok: paylaşırken "sekme sesini de paylaş" işaretlenmemiş. Durdurup yeniden başlatabilirsin.');
+  const tip = BICIMLER.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+  const uzanti = tip.startsWith('video/mp4') ? 'mp4' : 'webm';
+  vt.addEventListener('ended', () => { durdurIstek = true; if (bekleyen) { const b = bekleyen; bekleyen = null; b.coz({ durum: 'durdu' }); } });
+  listeKur(temalar); dugmeler(true); durdurIstek = false; $('#isik').classList.add('acik');
+  let biten = 0;
+  for (const no of temalar) {
+    if (durdurIstek) break;
+    satir(no, 'simdi', 'açılıyor'); durumYaz(`${no}. ${ad(no)} açılıyor…`);
+    temaAc(no);
+    const b = await iletiBekle(['basladi'], 30000);
+    if (b.durum !== 'basladi') { satir(no, 'hata', b.durum === 'durdu' ? 'durdu' : 'açılmadı'); continue; }
+    // kayıt: klasör seçildiyse parçalar doğrudan dosyaya yazılır (bellek dolmaz); yoksa bellekte toplanıp indirilir
+    const ad_ = dosyaAdi(no, $('#mod').value, uzanti);
+    let yazici = null, zincir = Promise.resolve(); const parcalar = [];
+    if (klasor) { try { yazici = await (await klasor.getFileHandle(ad_, { create: true })).createWritable(); } catch (e) { uyar('Klasöre yazılamadı: ' + e.message); } }
+    const rec = new MediaRecorder(akis, Object.assign({ videoBitsPerSecond: 8e6, audioBitsPerSecond: 160e3 }, tip ? { mimeType: tip } : {}));
+    rec.ondataavailable = e => { if (!e.data || !e.data.size) return; if (yazici) zincir = zincir.then(() => yazici.write(e.data)); else parcalar.push(e.data); };
+    const durdu = new Promise(r => { rec.onstop = r; });
+    rec.start(2000);
+    const t0 = Date.now(); const sayac = setInterval(() => satir(no, 'simdi', '● ' + sure((Date.now() - t0) / 1000)), 1000);
+    const m = await iletiBekle(['bitti', 'takildi', 'durdu'], 45 * 60000);
+    clearInterval(sayac); await bekle(500);
+    if (rec.state !== 'inactive') rec.stop(); await durdu; await zincir;
+    if (yazici) await yazici.close();
+    else { const blob = new Blob(parcalar, { type: tip || 'video/webm' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ad_; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+    const sn = (Date.now() - t0) / 1000;
+    if (m.durum === 'bitti') { biten++; satir(no, 'tamam', 'bitti ' + sure(sn)); }
+    else satir(no, 'hata', (m.durum === 'takildi' ? 'takıldı ' : m.durum === 'durdu' ? 'durdu ' : 'süre doldu ') + sure(sn));
+    await bekle(800);
+  }
+  akis.getTracks().forEach(t => t.stop()); $('#isik').classList.remove('acik');
+  ekran.src = 'about:blank';
+  durumYaz(`${biten} video bitti` + (durdurIstek ? ' (durduruldu).' : '.')); dugmeler(false);
+});
+</script>
+</body>
+</html>

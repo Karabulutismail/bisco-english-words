@@ -421,6 +421,17 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 .pul-devam{align-self:center;flex:none;margin-bottom:max(8px,env(safe-area-inset-bottom))}
 .pul-devam.parla{animation:gir .3s ease-out,nabiz 1s .3s infinite}
 .pul-devam[hidden]{display:none}
+/* pul sevinci (2 Aralık 2026): pul yerine yapışınca BiscoKid solda, BiscoCousin sağda alt köşelerden girip sevinir; dokunuşu engellemez */
+.sevinc-kid,.sevinc-kuzen{position:fixed;bottom:max(6px,env(safe-area-inset-bottom));z-index:30;pointer-events:none;animation:sevincGir .5s cubic-bezier(.3,1.5,.6,1) both}
+.sevinc-kid{left:max(2px,env(safe-area-inset-left))}
+.sevinc-kuzen{right:max(6px,env(safe-area-inset-right));animation-delay:.15s}
+.sevinc-kuzen img{display:block;height:100%;width:auto;transform-origin:50% 100%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.22))}
+.sevinc-kuzen.zipla img{animation:sevincZipla .55s cubic-bezier(.3,1.4,.6,1) 2}
+.sevinc-kuzen.alkis img{animation:sevincAlkis .32s ease-in-out 5}
+@keyframes sevincGir{from{transform:translateY(115%)}to{transform:none}}
+@keyframes sevincZipla{0%,100%{transform:translateY(0) scale(1,1)}12%{transform:translateY(0) scale(1.06,.9)}50%{transform:translateY(-28%) scale(.97,1.04)}88%{transform:translateY(0) scale(1.05,.92)}}
+@keyframes sevincAlkis{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5%) rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){.sevinc-kid,.sevinc-kuzen,.sevinc-kuzen img{animation:none!important}}
 @keyframes damgaBas{0%{transform:translate(-50%,-120px);opacity:0}35%{opacity:1}50%{transform:translate(-50%,40%)}62%{transform:translate(-50%,46%) scaleY(.92)}100%{transform:translate(-50%,-140px);opacity:0}}
 @keyframes damgaGel{from{opacity:0;transform:rotate(-14deg) scale(1.3)}to{opacity:1;transform:rotate(-14deg) scale(1)}}
 
@@ -471,6 +482,7 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 <div id="ortu" hidden></div>
 
 <script>window.BISCO_KOK = '../';</script>
+<script src="../ortak/gosteri.js"></script><!-- gösteri modu (?gosteri): en önce yüklenir, kaydı belleğe alır; adreste yoksa hiçbir şey yapmaz -->
 <script src="../arsiv/ses/kelime/manifest.js"></script>
 <script src="../arsiv/ses/kelime/Puck/manifest.js"></script>
 <script src="../arsiv/ses/kelime/Frankie/manifest.js"></script>
@@ -1729,6 +1741,29 @@ function pulEl(b, kazanildi, sinif) {
   if (kazanildi) pul.appendChild(el('span', 'damga', DAMGA_SVG));
   return yuva;
 }
+// pul sevinci (2 Aralık 2026). Kullanıcı: "pul defterine bir pul eklenince biscokid ve cousin çok sevinsinler".
+// Pul yuvasına yapışınca BiscoKid (sol alt; zıpla, alkış, hopla şeritleri) ve BiscoCousin (sağ alt; Flow tezahürat ve alkış pozları) girer;
+// 5 tur (yaklaşık 10 sn) sırayla sevinirler, ilk iki turda kıvılcım saçılır. Defter ekranı kapanınca kendiliğinden durur.
+const KUZEN_POZ = ['../gorseller/karakterler/biscocousin-cheer.png', '../gorseller/karakterler/biscocousin-clap.png'];
+KUZEN_POZ.forEach(s => { const i = new Image(); i.src = s; });
+function pulSevinc(kok) {
+  if (!kok) return;
+  const boy = Math.round(Math.min(innerHeight * .2, 150));
+  const kid = el('div', 'sevinc-kid'), kuzen = el('div', 'sevinc-kuzen');
+  kuzen.style.height = Math.round(boy * .8) + 'px';                              // Kid şeridinin karesinde boşluk payı var; görünen boylar yakın kalsın (Cousin 60, Kid 58)
+  const img = new Image(); img.alt = ''; img.draggable = false; img.src = KUZEN_POZ[0]; kuzen.appendChild(img);
+  kok.append(kid, kuzen);
+  const KID_SIRA = ['zipla', 'alkis', 'hopla', 'alkis', 'zipla'];
+  let i = 0;
+  const tur = () => {
+    if (!kid.isConnected || i >= KID_SIRA.length) return;
+    kid.innerHTML = ''; if (window.BiscoKidAnim) BiscoKidAnim.yerinde(KID_SIRA[i], kid, boy);
+    img.src = KUZEN_POZ[i % 2]; kuzen.classList.remove('zipla', 'alkis'); void kuzen.offsetWidth; kuzen.classList.add(i % 2 ? 'alkis' : 'zipla');
+    if (i < 2) { const [x, y] = merkez(kid); kivilcim(x, y - boy * .3, 12); const [a, b] = merkez(kuzen); kivilcim(a, b - boy * .3, 12); }
+    i++; setTimeout(tur, 2000);
+  };
+  setTimeout(tur, 250);
+}
 async function odul(yukselt) {                                                   // yukselt: var olan pul altın kenarlı oldu (sayaç artmaz)
   bostaDur(); sesDur(); $('#ust').hidden = true; ton([[1, 0, .01]]); window.BiscoRehber && BiscoRehber.iptal();
   const sahne = $('#sahne'); sahne.innerHTML = '';
@@ -1778,6 +1813,7 @@ async function odul(yukselt) {                                                  
   ortu.hidden = true; ortu.innerHTML = ''; ortu.classList.remove('saydam');
   const sayi = al.sayacEl.querySelector('span'); if (sayi) sayi.textContent = `${sayfaSayisi()}/${VERI.length}`;
   al.sayacEl.classList.remove('zipla'); void al.sayacEl.offsetWidth; al.sayacEl.classList.add('zipla');
+  pulSevinc(al.kok);
   // 29 Kasım 2026: sesli sayfa artık bölgenin başında; pulun ardından haritaya (Kid sıradaki bölgeye yürür) ya da sıradaki bölgeye geçilir
   const sonra = () => { if (HARITA) { haritayaDon(); return; } const s = BOLGE_NO < acikSinir() ? BOLGE_NO + 1 : BOLGE_NO; dersAyarla(s, siradakiDers(s)); acilis(); };
   const devam = el('button', 'devam pul-devam', SVG.ileri); devam.setAttribute('aria-label', 'Next'); devam.hidden = true; al.kok.appendChild(devam);
