@@ -1269,7 +1269,9 @@ async function bitis() {
   const sahne = $('#sahne'); sahne.innerHTML = '';
   const kok = el('div', 'bitis'); sahne.appendChild(kok);
   // ders bitti: BiscoKid hoplar (Flow klibi, bir kez oynar, son karede kalır); yetersizse düşünen poz (resim) yerinde kalır
-  if (!yetersiz && window.BiscoKidAnim && !HIZLI) BiscoKidAnim.yerinde('hopla', kok, 220);   // kare boşluk payı içerir; görünen boy eski resme yakın
+  // 2 Aralık 2026: yetersizde de animasyon: BiscoKid çenesine dokunup düşünür (2. klip, üzgün değil). Ders ortasında geri bildirim olmadığı için yalnızca sonda.
+  // yetersizde çeşitlilik (kullanıcı: "omuz silkmeyi de kullanabilirsin çeşitlilik olur"): düşünme ya da omuz silkme, rastgele
+  if (window.BiscoKidAnim && !HIZLI) BiscoKidAnim.yerinde(yetersiz ? (Math.random() < .5 ? 'dusun' : 'silk') : 'hopla', kok, 220);   // kare boşluk payı içerir; görünen boy eski resme yakın
   else { const kid = new Image(); kid.className = 'kid'; kid.alt = ''; kid.src = encodeURI(KAR_KOK + (yetersiz ? 'biscokid-think.png' : 'biscokid-jump.png')); kok.appendChild(kid); }
   const yk = el('div', 'yildizlar'); kok.appendChild(yk);
   const yildizlar = [0, 1, 2].map(i => { const s = el('span', '', SVG.yildiz(i < yildiz)); yk.appendChild(s); return s.firstChild; });
