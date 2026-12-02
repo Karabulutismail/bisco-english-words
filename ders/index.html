@@ -2062,7 +2062,9 @@ async function konusmaAc(b) {
   bostaDur(); sesDur(); $('#ust').hidden = true; sayfaCaliyor++; window.BiscoRehber && BiscoRehber.iptal();
   const oturum = ++konusOturum, canli = () => oturum === konusOturum;
   const kelimeler = bolgeKelimeleri(b).filter(w => RESIM[w.s]).slice(0, 10);
-  const sozler = kelimeler.map(tanimaSoz), modelP = tanimaYukle();               // model mikrofon izniyle aynı anda iner
+  // gösteri (walkthrough videosu): mikrofon açılmaz, model inmez; çocuğun yerine Puck kelimeyi söyler (ortak/gosteri.js)
+  const GOSTERI = !!window.BISCO_GOSTERI;
+  const sozler = kelimeler.map(tanimaSoz), modelP = GOSTERI ? null : tanimaYukle();   // model mikrofon izniyle aynı anda iner
   const sahne = $('#sahne'); sahne.innerHTML = '';
   const kok = el('div', 'konus-ekran'); sahne.appendChild(kok);
   const ust = el('div', 'sayfa-ust'); kok.appendChild(ust);
@@ -2095,7 +2097,7 @@ async function konusmaAc(b) {
   };
   kartGoster(0);                                                                 // ilk kart izin beklenirken de görünür
   // mikrofon izni (tarayıcı bir kez sorar); verilmezse ya da 8 sn'de cevap gelmezse mikrofonsuz sürer
-  const mikVar = await mikrofonAc(8000);
+  const mikVar = GOSTERI ? false : await mikrofonAc(8000);
   if (!canli()) { mikrofonKapat(); return; }
   await yonergeBirKez('rehber-konus');                                           // "Listen and repeat." (cihazda ilk kez)
   // model ilk açılışta inerken en çok 12 sn beklenir (BiscoMom mikrofonu tutar); hâlâ hazır değilse ilk kelimeler ses düzeyiyle sürer, hazır olunca tanımaya geçilir
@@ -2114,6 +2116,7 @@ async function konusmaAc(b) {
     const gos = g => mom.style.setProperty('--d', g.toFixed(2));
     for (let deneme = 0; deneme < 2 && !duydu && !elle && canli(); deneme++) {
       mom.classList.add('uzat');                                                 // BiscoMom mikrofonu uzatır: sıra çocukta
+      if (GOSTERI) { await bekle(600); gos(.8); await cal(kelimeSesi(w, 'Puck') || kelimeSesi(w, 'Heart')); gos(0); duydu = canli(); break; }
       if (tani) duydu = await Promise.race([taniDinle(6000, oturum, tanimaSoz(w), gos), elleP]);
       else if (mikVar) duydu = await Promise.race([dinle(6000, oturum, gos), elleP]);
       else { await Promise.race([bekle(3500), elleP]); duydu = !elle; break; }

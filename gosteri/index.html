@@ -67,7 +67,7 @@ button.yesil{background:var(--yesil);color:#fff;box-shadow:0 3px 0 #2A8A50}
       </div>
       <p class="not" id="temaAd"></p>
       <div class="satir">
-        <label>Kol<select id="mod"><option value="yazisiz">Yazısız (resim ve ses)</option><option value="yazili">Yazılı (yazılışıyla)</option></select></label>
+        <label>Kol<select id="mod"><option value="yazisiz">Yazısız (resim ve ses)</option><option value="yazili" selected>Yazılı (yazılışıyla)</option></select></label>
         <label>Ana dil (yazılı)<select id="dil"></select></label>
       </div>
       <div class="satir">
@@ -78,8 +78,8 @@ button.yesil{background:var(--yesil);color:#fff;box-shadow:0 3px 0 #2A8A50}
     </div>
     <div class="kutu">
       <b>2. Videolar nereye kaydedilsin?</b>
-      <button id="klasorSec">Klasör seç…</button>
-      <p class="not" id="klasorAd">Klasör seçilmezse her video ayrı ayrı indirilir (tarayıcı bir kez "birden çok dosya indirme" izni sorar).</p>
+      <p class="not" id="klasorAd"><b>İndirilenler</b> (varsayılan): her video bittiğinde İndirilenler klasörüne iner. Tarayıcı bir kez "birden çok dosya indirme" izni sorar.</p>
+      <button id="klasorSec">Başka klasör seç…</button>
     </div>
     <div class="kutu baslat">
       <b>3. Başlat</b>
@@ -101,7 +101,8 @@ button.yesil{background:var(--yesil);color:#fff;box-shadow:0 3px 0 #2A8A50}
       <p class="not">• Kalite için pencereyi büyüt (F11 tam ekran). Video, sahnenin ekrandaki boyunda kaydedilir.</p>
       <p class="not">• Kayıt sürerken bu sekmeyi önde tut; başka sekmeye geçme, pencereyi küçültme (tarayıcı arka plandaki sekmeyi yavaşlatır).</p>
       <p class="not">• Bir tema yaklaşık 10–15 dakika sürer. 100 tema için gece boyu çalıştırılabilir; bilgisayarın uykuya geçmemesi gerekir.</p>
-      <p class="not">• WebM çıkarsa MP4'e çevirmek için: gosteri\donustur.ps1 (ffmpeg).</p>
+      <p class="not">• Video haritada, temanın ilk durağında başlar; pul kazanılıp Kid sonraki bölgeye yürüyünce biter.</p>
+      <p class="not">• Videolar WebM olarak kaydedilir (en çok 1920×1080). YouTube WebM'i kabul eder. MP4 gerekirse: gosteri\donustur.ps1 (ffmpeg).</p>
       <p class="not">• Takılan tema listede kırmızı görünür; o temanın videosu yine kaydedilir, sonra yeniden denenebilir.</p>
     </div>
   </aside>
@@ -126,7 +127,14 @@ const dosyaAdi = (no, mod, uzanti) => `${iki(no)}-${ad(no).replace(/[^A-Za-z0-9]
 $('#ilk').max = $('#son').max = VERI.length;
 const dilSec = $('#dil');
 for (const [k, a] of (window.BiscoDil ? BiscoDil.DILLER : [['en', 'English'], ['tr', 'Türkçe']])) { const o = document.createElement('option'); o.value = k; o.textContent = a; dilSec.appendChild(o); }
-dilSec.value = 'en';
+dilSec.value = 'tr';
+// 3 Aralık 2026, kullanıcı: "ilk açılışta anadil seçilsin hızlı bir şekilde ben ne seçtiysem. ilk default açılışında da kol: yazılı çıksın, ana dil türkçe çıksın".
+// Stüdyo son seçimleri bu tarayıcıda hatırlar (yalnızca stüdyo ayarları; uygulamanın ilerlemesiyle ilgisi yok). İlk açılış: Yazılı + Türkçe.
+const AYAR_ALANLARI = ['ilk', 'son', 'mod', 'dil', 'bicim', 'yanlis'], STUDYO_KAYIT = 'bisco-gosteri-studyo';
+try { const k = JSON.parse(localStorage.getItem(STUDYO_KAYIT) || '{}');
+  for (const a of AYAR_ALANLARI) { const e = $('#' + a); if (k[a] == null) continue; if (e.tagName === 'SELECT' && ![...e.options].some(o => o.value === String(k[a]))) continue; e.value = k[a]; } } catch (e) { }
+function ayarSakla() { try { const k = {}; for (const a of AYAR_ALANLARI) k[a] = $('#' + a).value; localStorage.setItem(STUDYO_KAYIT, JSON.stringify(k)); } catch (e) { } }
+for (const a of AYAR_ALANLARI) $('#' + a).addEventListener('change', ayarSakla);
 function temaYaz() {
   const a = +$('#ilk').value, b = +$('#son').value;
   $('#temaAd').textContent = a && b ? (a === b ? `${a}. ${ad(a)}` : `${a}. ${ad(a)} … ${b}. ${ad(b)} (${Math.max(0, b - a + 1)} video)`) : '';
@@ -160,10 +168,17 @@ const iletiBekle = (durumlar, ms) => new Promise(coz => {
   bekleyen = { durumlar, coz };
   setTimeout(() => { if (bekleyen && bekleyen.coz === coz) { bekleyen = null; coz({ durum: 'zaman' }); } }, ms);
 });
+// 2 Aralık 2026, kullanıcı: "video başında haritada ilgili bölgenin başında olsun ve izleyici haritayı da görsün". Tema haritadan açılır: Kid bölgenin
+// ilk durağında, önceki bölgeler bitmiş. Parmak durağa dokunur, ders oynanır, haritaya dönülür … pul kazanılınca Kid sonraki bölgeye yürür ve video biter.
+// Gösteri ayarı ve geçici ilerleme bu sekmenin sessionStorage'ındadır (çerçeve aynı kökende, sayfalar arası korunur); her temada ve durdurunca silinir.
+function gosteriTemizle() {
+  try { Object.keys(sessionStorage).filter(k => k === 'bisco-gosteri' || k.startsWith('bisco-gosteri-kayit:')).forEach(k => sessionStorage.removeItem(k)); } catch (e) { }
+}
 function temaAc(no) {
-  const p = new URLSearchParams({ gosteri: 1, bolge: no, ders: 5, mod: $('#mod').value, yanlis: $('#yanlis').value });
+  gosteriTemizle();
+  const p = new URLSearchParams({ gosteri: 1, bas: 1, bolge: no, mod: $('#mod').value, yanlis: $('#yanlis').value });
   if ($('#mod').value === 'yazili') p.set('dil', dilSec.value);
-  ekran.src = '../ders/?' + p.toString();
+  ekran.src = '../dunya/?' + p.toString();
 }
 
 // ---- liste ve durum ----
@@ -181,7 +196,7 @@ const sure = sn => `${Math.floor(sn / 60)}:${String(Math.round(sn % 60)).padStar
 let klasor = null;
 $('#klasorSec').addEventListener('click', async () => {
   if (!window.showDirectoryPicker) { uyar('Bu tarayıcı klasör seçmeyi desteklemiyor; videolar indirilecek. Chrome ya da Edge önerilir.'); return; }
-  try { klasor = await showDirectoryPicker({ id: 'bisco-gosteri', mode: 'readwrite' }); $('#klasorAd').textContent = 'Klasör: ' + klasor.name; } catch (e) { }
+  try { klasor = await showDirectoryPicker({ id: 'bisco-gosteri', mode: 'readwrite', startIn: 'downloads' }); $('#klasorAd').textContent = 'Klasör: ' + klasor.name; } catch (e) { }
 });
 
 // ---- çalıştırma ----
@@ -191,7 +206,7 @@ function dugmeler(c) { calisiyor = c; $('#kaydet').disabled = c; $('#onizle').di
 // kayıt sürüyorsa o ana kadarki video kaydedilir. Esc tuşu da durdurur. Durdurunca ayarlar açılır, "Önizle" ya da "Kaydı başlat" ile baştan başlanır.
 function durdur() {
   if (!calisiyor) return;
-  durdurIstek = true; ekran.src = 'about:blank'; durumYaz('Durduruldu. Baştan başlamak için Önizle ya da Kaydı başlat.');
+  durdurIstek = true; ekran.src = 'about:blank'; gosteriTemizle(); durumYaz('Durduruldu. Baştan başlamak için Önizle ya da Kaydı başlat.');
   if (bekleyen) { const b = bekleyen; bekleyen = null; b.coz({ durum: 'durdu' }); }
 }
 $('#durdur').addEventListener('click', durdur);
@@ -208,20 +223,30 @@ $('#onizle').addEventListener('click', async () => {
   if (!durdurIstek) durumYaz('Önizleme bitti.'); dugmeler(false);
 });
 
-const BICIMLER = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+// 2 Aralık 2026, kullanıcı: "video bozuk çıktı, ses geliyor süre ilerliyor ama ekranda ilk sayfa ile yeşil ekran gelip gidiyor". ffprobe: MP4 (H.264 High)
+// 2968×1668'di; kodlayıcının sınırını aşan boyut bozuk kareler üretmiş ("error while decoding MB" hemen her karede). Çözüm: kayıt en çok 1920×1080'e
+// indirilir ve önce WebM (VP9/VP8) denenir; Chrome'un MP4 kaydı yeni ve kararsız. YouTube WebM'i kabul eder; MP4 gerekirse gosteri\donustur.ps1.
+const BICIMLER = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4'];
+const EN_COK = { w: 1920, h: 1080 };
 $('#kaydet').addEventListener('click', async () => {
   const temalar = temaListesi(); if (!temalar.length) return;
   uyar(''); sahneKur();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { uyar('Bu tarayıcı ekran kaydını desteklemiyor. Chrome ya da Edge kullan.'); return; }
   let akis;
   try {
-    akis = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, width: { ideal: 3840 }, height: { ideal: 2160 } }, audio: { suppressLocalAudioPlayback: false },
+    akis = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: { suppressLocalAudioPlayback: false },
       preferCurrentTab: true, selfBrowserSurface: 'include', surfaceSwitching: 'exclude', systemAudio: 'exclude' });
   } catch (e) { uyar('Kayıt izni verilmedi.'); return; }
   const [vt] = akis.getVideoTracks();
   // yalnızca sahne: Region Capture (Chrome/Edge 104+). Yoksa bütün sekme kaydedilir.
   try { if (window.CropTarget && vt.cropTo) await vt.cropTo(await CropTarget.fromElement(sahne)); else uyar('Bu tarayıcı yalnızca sahneyi kesemiyor; bütün sekme kaydedilecek. Chrome ya da Edge önerilir.'); }
   catch (e) { uyar('Sahne kesilemedi (bu sekmeyi mi seçtin?); bütün paylaşılan alan kaydedilecek.'); }
+  // boyut sınırı: kesilen alan büyük ekranda 1920×1080'i aşabiliyor; oranı koruyarak küçültülür (yatayda 1920×1080, dikeyde 1080×1920 en çok)
+  try {
+    const dikey = $('#bicim').value === 'dikey', mw = dikey ? EN_COK.h : EN_COK.w, mh = dikey ? EN_COK.w : EN_COK.h;
+    await vt.applyConstraints({ width: { max: mw }, height: { max: mh }, frameRate: { max: 30 } });
+  } catch (e) { }
+  { const a = vt.getSettings(); if (a.width) durumYaz(`Kayıt boyutu: ${a.width}×${a.height}`); }
   if (!akis.getAudioTracks().length) uyar('Ses yok: paylaşırken "sekme sesini de paylaş" işaretlenmemiş. Durdurup yeniden başlatabilirsin.');
   const tip = BICIMLER.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
   const uzanti = tip.startsWith('video/mp4') ? 'mp4' : 'webm';
@@ -238,7 +263,7 @@ $('#kaydet').addEventListener('click', async () => {
     const ad_ = dosyaAdi(no, $('#mod').value, uzanti);
     let yazici = null, zincir = Promise.resolve(); const parcalar = [];
     if (klasor) { try { yazici = await (await klasor.getFileHandle(ad_, { create: true })).createWritable(); } catch (e) { uyar('Klasöre yazılamadı: ' + e.message); } }
-    const rec = new MediaRecorder(akis, Object.assign({ videoBitsPerSecond: 8e6, audioBitsPerSecond: 160e3 }, tip ? { mimeType: tip } : {}));
+    const rec = new MediaRecorder(akis, Object.assign({ videoBitsPerSecond: 6e6, audioBitsPerSecond: 160e3 }, tip ? { mimeType: tip } : {}));
     rec.ondataavailable = e => { if (!e.data || !e.data.size) return; if (yazici) zincir = zincir.then(() => yazici.write(e.data)); else parcalar.push(e.data); };
     const durdu = new Promise(r => { rec.onstop = r; });
     rec.start(2000);
@@ -254,7 +279,7 @@ $('#kaydet').addEventListener('click', async () => {
     await bekle(800);
   }
   akis.getTracks().forEach(t => t.stop()); $('#isik').classList.remove('acik');
-  ekran.src = 'about:blank';
+  ekran.src = 'about:blank'; gosteriTemizle();
   durumYaz(`${biten} video bitti` + (durdurIstek ? ' (durduruldu).' : '.')); dugmeler(false);
 });
 </script>

@@ -2,38 +2,66 @@
 // Kullanıcı: "Token harcamadan walkthrough videoları üretebilmemiz için gösteri modunu nasıl yapabilirim? acaba bana 1000 temadan 100 video üretebilmem için
 // bir araç mı tasarlarsın?" → Uygulama bir temayı kendi kendine baştan sona oynar; ekranda bir parmak (rehber eldiveni) dokunulacak yere gider ve dokunur.
 // Kaydı gosteri/ (Gösteri stüdyosu) yapar; bu dosya yalnızca oynatır.
-//   adres: ders/?gosteri=1&bolge=12&ders=5&mod=yazisiz   (isteğe bağlı: &dil=tr ana dil, &yanlis=0.1 yanlış cevap oranı, &hiz=1)
-// Yalnızca adreste "gosteri" varsa çalışır; yoksa hiçbir şey yapmaz.
-// Kayıtlar: gösteri, cihazın gerçek ilerlemesine (localStorage) DOKUNMAZ. Sayfa açılınca localStorage bellekteki boş bir kayıtla değiştirilir
-// (rehber eli kapalı, tam sürüm, yönergeler ilk kez söylenecek gibi). Sayfa kapanınca bu kayıt silinir.
-// Akış: açılış (Oyna) → sesli sayfa (10 nokta) → Ders 1 → 2 → 3 → bölge dersi (+ cümleler) → yıldızlar → pul ödülü. Pul defteri açılıp Kid ve Cousin
-// sevinince biter. Konuşma durağı gösteride yok (mikrofon gerekir).
-// Çerçeveye (Gösteri stüdyosu) iletiler: {bisco: 'gosteri', durum: 'basladi' | 'bitti' | 'takildi', bolge, sn}
+// İki biçim:
+//  a) Harita (stüdyonun kullandığı; kullanıcı, 2 Aralık 2026: "video başında haritada ilgili bölgenin başında olsun ve izleyici haritayı da görsün"):
+//     dunya/?gosteri=1&bas=1&bolge=12&mod=yazisiz  → harita o bölgenin ilk durağında açılır (önceki bölgeler bitmiş sayılır), parmak durağa dokunur,
+//     ders oynanır, haritaya dönülür, Kid sıradaki durağa yürür … pul kazanılıp haritaya dönülünce Kid sonraki bölgeye yürür ve video biter.
+//     Sayfalar arasında gösteri ayarı ve geçici kayıt sessionStorage'da durur (yalnızca stüdyonun çerçevesi içinde etkin).
+//  b) Tek sayfa: ders/?gosteri=1&bolge=12&ders=5&mod=yazisiz → açılış, sesli sayfa, Ders 1–3, bölge dersi, pul; pul defterinde biter.
+//  İsteğe bağlı: &dil=tr ana dil, &yanlis=0.1 yanlış cevap oranı, &hiz=1
+// Kayıtlar: gösteri, cihazın gerçek ilerlemesine (localStorage) DOKUNMAZ. localStorage geçici bir kayıtla değiştirilir
+// (rehber eli kapalı, tam sürüm, yönergeler ilk kez söylenecek gibi).
+// Konuşma durağında (yalnızca Renkler) mikrofon açılmaz: çocuğun yerine Puck kelimeyi söyler.
+// Çerçeveye (Gösteri stüdyosu) iletiler: {bisco: 'gosteri', durum: 'basladi' | 'bitti' | 'takildi' | 'hata', bolge, sn}
 (function () {
   'use strict';
   const A = new URLSearchParams(location.search);
-  if (!A.has('gosteri')) return;
+  const AYAR_ANAHTAR = 'bisco-gosteri', KAYIT_ON = 'bisco-gosteri-kayit:';
+  const icerde = (() => { try { return window.top !== window; } catch (e) { return true; } })();
+  let ayar = null;
+  if (A.has('gosteri')) {
+    const mod = A.get('mod') === 'yazili' ? 'yazili' : 'yazisiz';
+    ayar = { bolge: Math.max(1, +(A.get('bolge') || 1) | 0), mod, dil: A.get('dil') || (mod === 'yazili' ? 'en' : 'tr'),
+      yanlis: Math.min(.5, Math.max(0, parseFloat(A.get('yanlis') || '0') || 0)), hiz: Math.min(3, Math.max(.3, parseFloat(A.get('hiz') || '1') || 1)),
+      harita: location.pathname.includes('/dunya/') };
+  } else if (icerde) {
+    // haritadan derse, dersten haritaya geçişte adreste "gosteri" yok: ayar stüdyonun sekmesindeki sessionStorage'dan okunur (yalnızca çerçeve içinde)
+    try { ayar = JSON.parse(sessionStorage.getItem(AYAR_ANAHTAR) || 'null'); } catch (e) { }
+  }
+  if (!ayar) return;
   window.BISCO_GOSTERI = true;
+  const HARITA_MODU = !!ayar.harita, BAS = A.has('gosteri') && (A.has('bas') || !HARITA_MODU);
 
-  // ---- 1) bellekte kayıt: gerçek ilerleme korunur ----
-  const bellek = new Map();
+  // ---- 1) geçici kayıt: gerçek ilerleme korunur. Harita biçiminde sessionStorage'da (sayfalar arası), tek sayfada bellekte. ----
+  const bellek = new Map(), ss = (() => { try { return sessionStorage; } catch (e) { return null; } })();
+  const kalici = HARITA_MODU && ss;
   const sahte = {
-    getItem: k => bellek.has(String(k)) ? bellek.get(String(k)) : null,
-    setItem: (k, v) => { bellek.set(String(k), String(v)); },
-    removeItem: k => { bellek.delete(String(k)); },
-    clear: () => bellek.clear(),
-    key: i => [...bellek.keys()][i] ?? null,
-    get length() { return bellek.size; }
+    getItem: k => kalici ? ss.getItem(KAYIT_ON + k) : (bellek.has(String(k)) ? bellek.get(String(k)) : null),
+    setItem: (k, v) => { if (kalici) ss.setItem(KAYIT_ON + k, String(v)); else bellek.set(String(k), String(v)); },
+    removeItem: k => { if (kalici) ss.removeItem(KAYIT_ON + k); else bellek.delete(String(k)); },
+    clear: () => { if (kalici) Object.keys(ss).filter(k => k.startsWith(KAYIT_ON)).forEach(k => ss.removeItem(k)); else bellek.clear(); },
+    key: i => (kalici ? Object.keys(ss).filter(k => k.startsWith(KAYIT_ON)).map(k => k.slice(KAYIT_ON.length)) : [...bellek.keys()])[i] ?? null,
+    get length() { return kalici ? Object.keys(ss).filter(k => k.startsWith(KAYIT_ON)).length : bellek.size; }
   };
   try { Object.defineProperty(window, 'localStorage', { configurable: true, get: () => sahte }); } catch (e) { }
-  const mod = A.get('mod') === 'yazili' ? 'yazili' : 'yazisiz';
-  sahte.setItem('bisco-words-ilerleme', JSON.stringify({ mod, anaDil: A.get('dil') || (mod === 'yazili' ? 'en' : 'tr'), rehber: 'kapali', rehberYazi: false, tamSurum: true }));
+  if (BAS) {
+    // baştan: önceki bölgeler bitmiş (pul, 3 yıldız), bu bölge hiç oynanmamış; harita Kid'i bu bölgenin ilk durağında gösterir
+    sahte.clear();
+    const t = new Date().toLocaleDateString('sv'), k = { mod: ayar.mod, anaDil: ayar.dil, rehber: 'kapali', rehberYazi: false, tamSurum: true, sayfalar: {}, sayfaGor: {}, dersler: {}, konus: {} };
+    // 3 Aralık 2026, kullanıcı: "ilk açılışta anadil seçilsin hızlı bir şekilde ben ne seçtiysem". Tema 1 videosu uygulamanın ilk açılışı gibi başlar:
+    // "Learn the spelling too?" ve (yazılıda) ana dil sorusu çıkar, parmak stüdyoda seçilen cevaplara hızlıca dokunur.
+    if (HARITA_MODU && ayar.bolge === 1 && !(ayar.mod === 'yazili' && ayar.dil === 'en')) { delete k.mod; delete k.anaDil; }
+    for (let b = 1; b < ayar.bolge; b++) { k.sayfalar[b] = t; k.sayfaGor[b] = t; for (const d of [1, 2, 3, 4]) k.dersler[b + '-' + d] = { yildiz: 3, son: t }; k.konus[b] = { t, n: 10, atla: false, mik: true, tani: 10 }; }
+    sahte.setItem('bisco-words-ilerleme', JSON.stringify(k));
+    sahte.setItem('bisco-words-hikaye', t);
+    if (HARITA_MODU && ss) ss.setItem(AYAR_ANAHTAR, JSON.stringify(ayar));
+  }
 
-  const YANLIS = Math.min(.5, Math.max(0, parseFloat(A.get('yanlis') || '0') || 0));
-  const HIZ = Math.min(3, Math.max(.3, parseFloat(A.get('hiz') || '1') || 1));   // düşünme ve parmak hızları (sesler değişmez)
+  const YANLIS = ayar.yanlis || 0;
+  const HIZ = ayar.hiz || 1;   // düşünme ve parmak hızları (sesler değişmez)
   const w = ms => new Promise(r => setTimeout(r, ms / HIZ));
   const duraksa = (a, b) => w(a + Math.random() * (b - a));                      // "düşünme" payı: dokunuşlar makine gibi görünmesin
-  const ilet = (durum, ek) => { try { parent.postMessage(Object.assign({ bisco: 'gosteri', durum, bolge: +(A.get('bolge') || 1) }, ek || {}), '*'); } catch (e) { } };
+  const ilet = (durum, ek) => { try { parent.postMessage(Object.assign({ bisco: 'gosteri', durum, bolge: ayar.bolge }, ek || {}), '*'); } catch (e) { } };
 
   // ---- 2) parmak: rehberin eldiveni; gider, basar, halka çıkar, sonra öğeye tıklanır ----
   const KOK = ((document.currentScript && document.currentScript.src) || '').replace(/ortak\/gosteri\.js.*$/, '');
@@ -166,9 +194,40 @@
     const t = Date.now(); let dv; while (!gorunur(dv = kok.querySelector('.sayfa-devam')) && Date.now() - t < 4000) await w(60);
     await w(900); await dokun(dv, 400);
   }
+  // harita: izleyici önce haritayı görür; parmak parlayan durağa dokunur, ders biter, Kid yürür … bölgenin pulu kazanılıp Kid sonraki bölgeye varınca biter
+  async function haritaSurucu() {
+    const t0 = Date.now(); let sonImza = '', imzaZaman = Date.now();
+    if (BAS) ilet('basladi');
+    await w(BAS ? 2800 : 600);
+    for (;;) {
+      await w(200);
+      let n = 0, kidG = -1, yuruyor = true, pulVar = false;
+      try { n = ilerlemeHesapla(); kidG = S.kidG; yuruyor = S.yuruyor || S.n !== n; pulVar = !!(dersKaydi().sayfalar || {})[ayar.bolge]; } catch (e) { }
+      const imza = n + '-' + kidG + '-' + yuruyor;
+      if (imza !== sonImza) { sonImza = imza; imzaZaman = Date.now(); }
+      else if (Date.now() - imzaZaman > 60000) { ilet('takildi', { sn: Math.round((Date.now() - t0) / 1000), yer: 'harita ' + imza }); return; }
+      // ilk açılış sorusu (tema 1): önce kol, sonra ana dil; seçilen dil listede görünmüyorsa kaydırılır
+      const soru = document.querySelector('.bd-ortu');
+      if (soru) {
+        await w(900);
+        const kol = soru.querySelector(`.bd-kart[data-m="${ayar.mod}"]`);
+        if (kol) { await dokun(kol, ayar.mod === 'yazili' ? 700 : 1800); continue; }
+        const dil = [...soru.querySelectorAll('.bd-dil')].find(b => b.lang === ayar.dil);
+        if (dil) { dil.scrollIntoView({ block: 'center', behavior: 'smooth' }); await w(700); await dokun(dil, 1800); continue; }   // sonra harita biraz görünsün
+        const kapat = soru.querySelector('.bd-kapat'); if (kapat) await dokun(kapat, 300);
+        continue;
+      }
+      if (yuruyor || document.querySelector('.bo-ortu')) continue;
+      if (kidG !== Math.min(n, DUGUM.length - 1)) continue;
+      if (pulVar) { await w(3200); if (parmak) parmak.style.opacity = '0'; ilet('bitti', { sn: Math.round((Date.now() - t0) / 1000) }); return; }
+      const e = durakEl[n]; if (!e) continue;
+      await duraksa(900, 1300);
+      if (await dokun(e, 400)) { await w(8000); }   // sayfa derse geçer; geçmezse yeniden denenir
+    }
+  }
   async function surucu() {
     const t0 = Date.now(); let sonImza = '', imzaZaman = Date.now(), acilisGoruldu = false;
-    ilet('basladi');
+    if (BAS) ilet('basladi');
     while (!bitti) {
       try { await adim(); } catch (e) { window.__gosteriHata = String(e && e.stack || e); ilet('hata', { mesaj: String(e && e.message || e) }); await w(500); }
     }
@@ -176,13 +235,17 @@
     async function adim() {
       await w(120);
       // takılma: ekran 60 sn değişmezse bitir (stüdyo kaydı keser, sıradakine geçer)
-      const imza = (() => { try { return BOLGE_NO + '-' + DERS_NO + '-' + D.yapilan + '-' + (D.cumleYapilan || 0) + '-' + ($('#sahne').firstElementChild || {}).className + '-' + !$('#ortu').hidden; } catch (e) { return ''; } })();
+      const imza = (() => { try { return BOLGE_NO + '-' + DERS_NO + '-' + D.yapilan + '-' + (D.cumleYapilan || 0) + '-' + ($('#sahne').firstElementChild || {}).className + '-' + !$('#ortu').hidden + '-' + $$('.konus-k.tamam').length; } catch (e) { return ''; } })();
       if (imza !== sonImza) { sonImza = imza; imzaZaman = Date.now(); }
       else if (Date.now() - imzaZaman > 60000) { bitti = true; ilet('takildi', { sn: Math.round((Date.now() - t0) / 1000), yer: imza }); return; }
       // ses kilidi düğmesi (tarayıcı sesi engellediyse)
       const kilit = $('.ses-kilit-dugme'); if (gorunur(kilit)) { await dokun(kilit, 200); return; }
       // son: pul defteri açık, ileri düğmesi çıktı → Kid ve Cousin sevinirken birkaç saniye daha, sonra bitti
-      const pul = $('.pul-devam'); if (gorunur(pul)) { await w(4500); bitti = true; ilet('bitti', { sn: Math.round((Date.now() - t0) / 1000) }); return; }
+      // harita biçiminde ileri düğmesine dokunulur: haritaya dönülür, Kid yürür (konuşma durağının sonu da bu düğmeyi kullanır)
+      const pul = $('.pul-devam'); if (gorunur(pul)) {
+        await w(4500);
+        if (HARITA_MODU) { if (await dokun(pul, 300)) { bitti = true; } return; }
+        bitti = true; ilet('bitti', { sn: Math.round((Date.now() - t0) / 1000) }); return; }
       const ortu = $('#ortu');
       if (ortu && !ortu.hidden) { const d = ortu.querySelector('.devam'); if (gorunur(d)) { await sesBitsin(); await duraksa(500, 900); await dokun(d, 300); } return; }
       const acilis = $('.acilis');
@@ -209,5 +272,6 @@
       }
     }
   }
-  addEventListener('load', () => setTimeout(surucu, 300));
+  const haritada = location.pathname.includes('/dunya/');
+  addEventListener('load', () => setTimeout(haritada ? haritaSurucu : surucu, 300));
 })();
