@@ -5,3 +5,6 @@
 // albümdeki bütün sesli sayfalar açılır. İlerleme yine kaydedilir (yıldız, pul, görülen sayfa).
 // !!! YAYINDAN, PAKETTEN (paketle.ps1) VE GIT COMMIT'İNDEN ÖNCE false YAPILACAK !!!
 window.BISCO_KILITSIZ = true;
+// 2 Aralık 2026: her açılışta ilk kullanıcı gibi başla (ortak/yeni-baslangic.js). Geliştirme kopyasında false; yayın kopyasında github-yayini.ps1 true yapar.
+// !!! PAKETLEMEDEN ÖNCE false: kaldığı yerden devam etme kuralı geçerli olacak !!!
+window.BISCO_HER_ACILISTA_YENI = true;

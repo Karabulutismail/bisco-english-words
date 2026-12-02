@@ -114,8 +114,60 @@ window.BiscoSes = (function () {
     v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(guc, t + 0.002); v.gain.exponentialRampToValueAtTime(0.0001, t + son);
     s.connect(sz); sz.connect(v); v.connect(M.ana); s.start(t); s.stop(t + son + 0.02);
   }
+  // Epik giriş (2 Aralık 2026). Kullanıcı: "ilk ana ekranda yeşil play tuşuna basmadan önce epik bir müzik girişi olsun ve hafif devam etsin".
+  // Yalnızca açılış sayfası (window.BISCO_EPIK_GIRIS). Bizim bestemiz, Web Audio, dosya yok. 80 vuruş/dk, ~8 sn:
+  // davul gümbürtüsü + zil kabarması (1,5 sn) → Do – La♭ – Si♭ – Do akorları; yaylılar, bakır nefesli fanfar (Sol-Do-Mi | La♭-Do-Mi♭ | Si♭-Re-Fa | Sol uzun),
+  // her akorda timpani ve zil, yankı. Bitince ezgi (Bisco Bounce) başlar ve açılışta yarı düzeyde ("hafif") sürer. Döndürür: ezginin başlama zamanı.
+  function epikGiris(T) {
+    const a = M.AC, V = 0.75, hz = m => 440 * Math.pow(2, (m - 69) / 12);
+    const bus = a.createGain(); bus.gain.value = 1.1;   // çevrimdışı ölçüm (2 Aralık 2026): 1,4'te tepe 0,28; telefonda ilk dokunuşta ürkütmesin
+    const yan = a.createConvolver(), n = Math.floor(a.sampleRate * 2.4), ir = a.createBuffer(2, n, a.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+    yan.buffer = ir; const yanG = a.createGain(); yanG.gain.value = 0.3;
+    bus.connect(M.ana); bus.connect(yan); yan.connect(yanG); yanG.connect(M.ana);
+    const gn = a.sampleRate * 3, gb = a.createBuffer(1, gn, a.sampleRate), gd = gb.getChannelData(0); for (let i = 0; i < gn; i++) gd[i] = Math.random() * 2 - 1;
+    const bakir = (m, t, d, g) => {   // testere dişi çifti, açılan süzgeç: bakır nefesli
+      const sz = a.createBiquadFilter(), v = a.createGain(); sz.type = 'lowpass'; sz.Q.value = 1.2;
+      sz.frequency.setValueAtTime(350, t); sz.frequency.linearRampToValueAtTime(2600, t + 0.12); sz.frequency.exponentialRampToValueAtTime(1300, t + d + 0.01);
+      v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(g, t + 0.06); v.gain.setValueAtTime(g * 0.85, t + Math.max(0.07, d - 0.12)); v.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.35);
+      for (const dt of [0, 7]) { const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = dt; o.connect(sz); o.start(t); o.stop(t + d + 0.4); }
+      sz.connect(v); v.connect(bus);
+    };
+    const yayli = (m, t, d, g) => {   // üç hafif kaymış testere dişi, yavaş açılış: yaylılar
+      const sz = a.createBiquadFilter(), v = a.createGain(); sz.type = 'lowpass'; sz.frequency.value = 1500;
+      v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(g, t + 0.3); v.gain.setValueAtTime(g, t + d); v.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.8);
+      for (const dt of [-9, 0, 9]) { const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = dt; o.connect(sz); o.start(t); o.stop(t + d + 0.9); }
+      sz.connect(v); v.connect(bus);
+    };
+    const timp = (m, t, g) => {
+      const o = a.createOscillator(), v = a.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(hz(m) * 1.5, t); o.frequency.exponentialRampToValueAtTime(hz(m), t + 0.08);
+      v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(g, t + 0.005); v.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+      o.connect(v); v.connect(bus); o.start(t); o.stop(t + 1.2);
+    };
+    const zil = (t, d, g, kabar) => {   // kabar: yükselen zil; değilse çarpışma zili
+      const s = a.createBufferSource(), sz = a.createBiquadFilter(), v = a.createGain(); s.buffer = gb; sz.type = 'highpass'; sz.frequency.value = 5000;
+      if (kabar) { v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g, t + d); v.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.08); }
+      else { v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(g, t + 0.005); v.gain.exponentialRampToValueAtTime(0.0001, t + d); }
+      s.connect(sz); sz.connect(v); v.connect(bus); s.start(t); s.stop(t + d + 0.1);
+    };
+    for (let i = 0; i < 17; i++) timp(36, T + i * 0.09, 0.04 + 0.2 * i / 16);   // gümbürtü
+    zil(T, 1.5, 0.05, true);
+    const S = T + 1.5;
+    const AKOR = [[S, 2, 36, [48, 55, 60, 64, 67]], [S + 2 * V, 2, 32, [44, 51, 56, 60, 63]], [S + 4 * V, 2, 34, [46, 53, 58, 62, 65]], [S + 6 * V, 3, 36, [48, 55, 60, 64, 67, 72]]];
+    AKOR.forEach(([t, v, tm, notalar], i) => {
+      const d = v * V; timp(tm, t, 0.42); zil(t, i === 3 ? 2.2 : 1, i === 3 ? 0.07 : 0.035);
+      notalar.forEach(m => yayli(m, t, d, 0.022));
+      [notalar[0], notalar[1], notalar[2]].forEach(m => bakir(m, t, d * 0.9, 0.035));
+    });
+    for (let i = 0; i < 5; i++) timp(36, S + 5.4 * V + i * 0.09, 0.08 + 0.05 * i);   // son akordan önce kısa gümbürtü
+    const MEL = [[67, .5], [72, .5], [76, 1], [68, .5], [72, .5], [75, 1], [70, .5], [74, .5], [77, 1], [79, 3]];
+    let b = 0; for (const [m, d] of MEL) { bakir(m, S + b * V, d * V * 0.92, 0.075); b += d; }
+    return S + 9 * V;
+  }
   function planla() {
     const a = M.AC; if (!a || !M.calisiyor) return;
+    if (M.hafifZaman && a.currentTime >= M.hafifZaman) { M.hafifZaman = 0; M.hafif = true; duzey(); }
     const simdi = a.currentTime, ufuk = simdi + 0.4, sessiz = !M.acik || !M.ses || document.hidden || M.video;
     for (;;) {
       const e = M.OLAY[M.i], t = M.basla + (M.tur * M.DV + e.b) * EZ.vurus; if (t > ufuk) break;
@@ -125,13 +177,15 @@ window.BiscoSes = (function () {
   }
   function duzey() {
     if (!M.ana) return;
-    const sus = !M.acik || !M.ses || document.hidden || M.video, g = sus ? 0 : DUZEY * (M.kis ? 0.3 : 1);
+    const sus = !M.acik || !M.ses || document.hidden || M.video, g = sus ? 0 : DUZEY * (M.kis ? 0.3 : 1) * (M.hafif ? 0.5 : 1);
     M.ana.gain.setTargetAtTime(g, M.AC.currentTime, sus || M.kis ? 0.12 : 0.6);
   }
   function muzikBaslat() {
     const a = ac(); if (!a || M.calisiyor) return;
     M.ana = a.createGain(); M.ana.gain.value = 0; M.ana.connect(a.destination);
-    M.calisiyor = true; M.i = 0; M.tur = 0; M.basla = a.currentTime + 0.15; setInterval(planla, 100); planla(); duzey();
+    M.calisiyor = true; M.i = 0; M.tur = 0; M.basla = a.currentTime + 0.15;
+    if (window.BISCO_EPIK_GIRIS) { try { M.basla = epikGiris(a.currentTime + 0.1); M.hafifZaman = M.basla; } catch (e) { M.hafif = true; } }
+    setInterval(planla, 100); planla(); duzey();
   }
   document.addEventListener('visibilitychange', duzey);
   // kısa efekt sesleri (tık, bip, parıltı)

@@ -903,7 +903,7 @@ const REHBER_YAZI = {
   cumleBosluk: { tr: 'Dinle, eksik resmi bul.', en: 'Listen and find the missing picture.', ses: 'rehber-cumle-bosluk' },
   // 2 Aralık 2026, kullanıcı: "tap the word yeterli, in order to make the sentence kısmı fazla" → ses dosyası "Tap the words."ta kesildi (aslı: sözleri - yedek)
   cumleDiz: { tr: 'Kelimelere sırayla dokun.', en: 'Tap the words.', ses: 'rehber-cumle-diz' },
-  konus: { tr: 'Dinle ve kelimeyi söyle.', en: 'Listen and say the word.', ses: 'rehber-konus' }   // konuşma durağı (2 Aralık 2026)
+  konus: { tr: 'Dinle ve tekrar et.', en: 'Listen and repeat.', ses: 'rehber-konus' }   // konuşma durağı (2 Aralık 2026; kullanıcı: "listen and repeat diyelim, kısa olsun")
 };
 if (window.BiscoRehber && BiscoRehber.sesAyarla) BiscoRehber.sesAyarla(a => soz(a));
 let rehberSimdi = () => {};                                                    // yardım düğmesinin oynatacağı gösterim
@@ -1902,7 +1902,10 @@ async function mikrofonAc(sure) {
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
     let gec = false;
-    const istek = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    // 2 Aralık 2026, kullanıcı telefonda: "konuşan sesi çok çıkıyor, telefon sesini minimuma getirdim ama yine de çok yüksek" ve "tüm cevaplarımı doğru saydı".
+    // Yankı engelleme açıkken Android tarayıcısı sesi "görüşme" moduna alabiliyor (ses düzeyi medya değil arama düzeyinden); otomatik kazanç da ortam
+    // gürültüsünü büyütüp her şeyi "duyuldu" saydırıyordu. Üçü kapalı: ham ses düzeyi ölçülür. Biz konuşurken dinlemiyoruz, yankı engellemeye gerek yok.
+    const istek = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     const akis = await Promise.race([istek, bekle(sure || 8000).then(() => null)]);
     if (!akis) { gec = true; istek.then(a => { if (gec) a.getTracks().forEach(t => t.stop()); }).catch(() => { }); return false; }
     const Ctx = window.AudioContext || window.webkitAudioContext, ac = new Ctx();
@@ -1916,7 +1919,9 @@ function mikrofonKapat() {
 }
 addEventListener('pagehide', mikrofonKapat);
 const mikDuzey = () => { const { an, buf } = Mikrofon; if (!an) return 0; an.getFloatTimeDomainData(buf); let t = 0; for (let i = 0; i < buf.length; i++) t += buf[i] * buf[i]; return Math.sqrt(t / buf.length); };
-// dinle: ilk 300 ms ortam gürültüsü ölçülür; eşik bunun 2,5 katı (en az 0,02). Eşiğin üstünde toplam 250 ms ses = söyledi. Süre dolarsa false.
+// dinle: önce 200 ms bekler (kelimenin yankısı söner), sonra 400 ms ortam gürültüsü ölçülür; eşik bunun 3 katı (en az 0,03).
+// Eşiğin üstünde toplam 400 ms ses = söyledi (2 Aralık 2026'ya dek 2,5 kat / 0,02 / 250 ms: kısa tıkırtı ve uğultu da sayılıyordu). Süre dolarsa false.
+// Yalnızca SES DÜZEYİ: ne söylendiğini anlamaz; yanlış kelime de duyulmuş sayılır.
 function dinle(ms, oturum, gosterge) {
   return new Promise(res => {
     if (!Mikrofon.an) return res(false);
@@ -1925,11 +1930,12 @@ function dinle(ms, oturum, gosterge) {
     const id = setInterval(() => {
       if (oturum !== konusOturum) { clearInterval(id); return res(false); }
       const now = performance.now(), d = mikDuzey(), gecen = now - t0;
-      if (gecen < 300) { taban += d; n++; son = now; return; }
-      const esik = Math.max(.02, (n ? taban / n : 0) * 2.5);
+      if (gecen < 200) { son = now; return; }
+      if (gecen < 600) { taban += d; n++; son = now; return; }
+      const esik = Math.max(.03, (n ? taban / n : 0) * 3);
       if (gosterge) gosterge(Math.min(1, d / (esik * 2)));
       ustte = d > esik ? ustte + (now - son) : Math.max(0, ustte - (now - son) * .5); son = now;
-      if (ustte >= 250) { clearInterval(id); return res(true); }
+      if (ustte >= 400) { clearInterval(id); return res(true); }
       if (gecen > ms) { clearInterval(id); return res(false); }
     }, 40);
   });
@@ -1955,7 +1961,8 @@ async function konusmaAc(b) {
   const dalga = el('div', 'dalga', '<i></i><i></i><i></i><b></b>'); mom.appendChild(dalga);
   momImg.onerror = () => { momImg.onerror = null; momImg.src = encodeURI(KAR_KOK + 'biscomom.png'); mom.classList.add('svgli'); mom.insertAdjacentHTML('beforeend', MIK_SVG); };
   momImg.src = KONUS_MOM;
-  const kaydetKonus = (n, atlandi) => { const k = kayitOku(); k.konus = k.konus || {}; k.konus[b] = { t: new Date().toLocaleDateString('sv'), n, atla: !!atlandi }; kayitYaz(k); };
+  // mik: false ise mikrofon yoktu ya da izin verilmedi; kartlar kendiliğinden aktı, n duyulan değil gösterilen kart sayısıdır
+  const kaydetKonus = (n, atlandi, mik) => { const k = kayitOku(); k.konus = k.konus || {}; k.konus[b] = { t: new Date().toLocaleDateString('sv'), n, atla: !!atlandi, mik: !!mik }; kayitYaz(k); };
   const cik = () => { konusOturum++; mikrofonKapat(); sesDur(); if (HARITA) haritayaDon(); else acilis(); };
   geri.addEventListener('click', cik);
   atla.addEventListener('click', () => { kaydetKonus(0, true); cik(); });
@@ -1970,7 +1977,7 @@ async function konusmaAc(b) {
   // mikrofon izni (tarayıcı bir kez sorar); verilmezse ya da 8 sn'de cevap gelmezse mikrofonsuz sürer
   const mikVar = await mikrofonAc(8000);
   if (!canli()) { mikrofonKapat(); return; }
-  await yonergeBirKez('rehber-konus');                                           // "Listen and say the word." (cihazda ilk kez)
+  await yonergeBirKez('rehber-konus');                                           // "Listen and repeat." (cihazda ilk kez)
   let duyulan = 0;
   for (let i = 0; i < kelimeler.length; i++) {
     if (!canli()) return;
@@ -1993,7 +2000,7 @@ async function konusmaAc(b) {
     else kucuk[i].classList.add('gecti');
     await bekle(750);
   }
-  mikrofonKapat(); kaydetKonus(duyulan, false);
+  mikrofonKapat(); kaydetKonus(duyulan, false, mikVar);
   if (!canli()) return;
   // bitiş: BiscoKid hoplar, "Well done!", büyük yeşil ▶ haritaya (pul durağı açıldı)
   orta.innerHTML = ''; kucuk.forEach(k => k.classList.remove('simdi'));
