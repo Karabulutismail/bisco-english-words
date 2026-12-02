@@ -7,8 +7,13 @@ window.SAHNE_VERI = {
   // Aile: duvardaki çerçeveli portreler; duygular: yüz ifadeli yastıklar; yüz ve vücut: oyuncak görünümlü 3B çizgi çocuk (Bisco yok);
   // fiillerde eylemleri hayvanlar ve sahnedeki nesneler gösterir (en çok 3 Bisco karakteri kuralı korunur).
   // 29 Kasım 2026 gecesi: 7, 10, 17, 29, 45 masa üstü yakın çekimle yenilendi (kare 1024×1024; eskileri NN-...-eski-uzak.jpg).
-  1: { resim: '01-me-and-my-family.jpg', boyut: 10, noktalar: { mom: [66, 30], dad: [55, 28], baby: [14, 37], family: [41, 40], brother: [16, 53], sister: [34, 53], grandma: [17, 23], grandpa: [37, 26], aunt: [50, 53], uncle: [63, 52] } },
-  2: { resim: '02-hello-and-thank-you.jpg', boyut: 11, noktalar: { hello: [28, 55], goodbye: [80, 49], please: [10, 65], 'thank-you': [45, 54], yes: [10, 55], no: [92, 64], 'good-morning': [70, 18], 'good-night': [75, 60], sorry: [50, 66], 'well-done': [68, 82] } },
+  // 2 Aralık 2026, kullanıcı: "ilk temada aile resimlerinde … resimler çok küçük, bir de üstünde tıklanacak noktalar olunca görünmüyor pek, o sayfayı resmi
+  // tekrar oluşturup yükleyelim". Yeni resim: duvarı baştan sona dolduran 10 büyük portre (Flow, Nano Banana 2.1, 6 karakter referansı; eskisi
+  // 01-me-and-my-family-eski-kucuk.jpg, öteki seçenek …-v2-ikinci-secenek.jpg). Noktalar yüzleri örtmesin diye çerçevelerin sağ alt köşesinde.
+  1: { resim: '01-me-and-my-family.jpg', boyut: 9, noktalar: { grandma: [44.9, 19], grandpa: [92.2, 19], mom: [44.9, 38.2], dad: [92.2, 38.2], family: [93, 56.7], brother: [29.7, 75.2], sister: [61.2, 75.2], baby: [92.7, 75.2], aunt: [44.9, 94.8], uncle: [92.2, 94.8] } },
+  // 2 Aralık 2026, kullanıcı: "good night geçen öğretim sayfasında resmin sol üstünde gökyüzü gece olsun ve good night orada tıklansın" → sol üst gökyüzü
+  // gece (Flow'da üretilen gökyüzü yumuşak kenarla karıştırıldı; eskisi 02-hello-and-thank-you-gecesiz.jpg), good-night noktası aya taşındı.
+  2: { resim: '02-hello-and-thank-you.jpg', boyut: 11, noktalar: { hello: [28, 55], goodbye: [80, 49], please: [10, 65], 'thank-you': [45, 54], yes: [10, 55], no: [92, 64], 'good-morning': [70, 18], 'good-night': [20.4, 10], sorry: [50, 66], 'well-done': [68, 82] } },
   6: { resim: '06-my-face.jpg', boyut: 8, noktalar: { hair: [50, 20], eye: [37, 44], ear: [17, 48], nose: [50, 48], mouth: [40, 54], face: [70, 51], head: [79, 34], teeth: [50, 53], tongue: [50, 56.5], neck: [50, 66] } },
   9: { resim: '09-let-s-move.jpg', noktalar: { walk: [12, 60], run: [30, 77], jump: [50, 60], sleep: [65, 52], climb: [88, 27], swim: [85, 78], fly: [50, 25], sit: [30, 47], hop: [61, 68], stand: [88, 50] } },
   12: { resim: '12-my-body.jpg', boyut: 8, noktalar: { hand: [8, 56], foot: [43, 76], arm: [22, 51], finger: [58, 55], leg: [35, 71], knee: [37, 66], tummy: [34, 57], body: [34, 49], toe: [47, 77.5], back: [78, 55] } },

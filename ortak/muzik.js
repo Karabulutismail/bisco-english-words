@@ -178,6 +178,11 @@ window.BiscoSes = (function () {
   }
   function sesAc(v) { M.ses = v; try { localStorage.setItem('bisco-ses', v ? 'acik' : 'kapali'); } catch (e) {} if (!v && calan) calan.pause(); duzey(); }
   addEventListener('pointerdown', muzikBaslat, true);
+  // 2 Aralık 2026 (kullanıcı: "girişe müzik eklememişiz"): telefonda parmak ekrana değdiği an (pointerdown) tarayıcı sesi açmaz; ses ancak dokunuş tamamlanınca
+  // (touchend, click) açılır. Müzik pointerdown'da kurulsa da ses bağlamı askıda kalıyordu, giriş müziği telefonda hiç duyulmuyordu.
+  // Artık her tamamlanan dokunuşta ses bağlamı yeniden açılır (askıdaysa), müzik kaldığı yerden başlar.
+  const kilitAc = () => { if (!M.calisiyor) muzikBaslat(); else ac(); };
+  ['touchend', 'click', 'keydown'].forEach(o => addEventListener(o, kilitAc, { capture: true, passive: true }));
   // hikâye videosu oynarken fon müziği susar (ortak/hikaye.js)
   function videoModu(v) { M.video = !!v; if (v && calan) calan.pause(); duzey(); }
   return { ac, muzikBaslat, ton, tik, bip, parilti, kelime, soz, sesAc, videoModu, get ses() { return M.ses; } };

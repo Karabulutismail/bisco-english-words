@@ -79,9 +79,10 @@ window.BiscoDil = (function () {
   // Okuma sorusu: sonuç 'yazisiz' ya da 'yazili'. Okuyorsa ardından ana dil sorulur. cb(mod, anaDil)
   function okumaSor(cb, kapatilabilir) {
     const { o, k } = kutu();
-    k.innerHTML = `<div class="bd-baslik">${KITAP}<b>Can you read?</b></div><p class="bd-alt">Çocuk okuyabiliyor mu? (veli için)</p>
-      <div class="bd-iki"><button class="bd-kart" data-m="yazisiz" aria-label="Pictures and sounds"><span class="bd-simge">${RESIM}${SES}</span><small>Okumuyor</small></button>
-      <button class="bd-kart" data-m="yazili" aria-label="Reading"><span class="bd-simge">Abc</span><small>Okuyor</small></button></div>` +
+    // 2 Aralık 2026, kullanıcı: "'çocuğunuz okuyor mu' değil de, 'yazılışını da öğrensin mi' diye soralım". Seçenekler ve kayıt (yazisiz / yazili) aynı.
+    k.innerHTML = `<div class="bd-baslik">${KITAP}<b>Learn the spelling too?</b></div><p class="bd-alt">Yazılışını da öğrensin mi? (veli için)</p>
+      <div class="bd-iki"><button class="bd-kart" data-m="yazisiz" aria-label="Pictures and sounds"><span class="bd-simge">${RESIM}${SES}</span><small>Hayır, resim ve ses</small></button>
+      <button class="bd-kart" data-m="yazili" aria-label="With spelling"><span class="bd-simge">Abc</span><small>Evet, yazılışıyla</small></button></div>` +
       (kapatilabilir ? '<button class="bd-kapat">Kapat / Close</button>' : '');
     k.querySelectorAll('.bd-kart').forEach(b => b.addEventListener('click', () => {
       const m = b.dataset.m, kay = oku(); kay.mod = m; yaz(kay); o.remove();
