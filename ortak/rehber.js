@@ -75,6 +75,8 @@ window.BiscoRehber = (function () {
     if (!anahtar) return false; const k = oku(); k.yonergeSes = k.yonergeSes || {};
     if (k.yonergeSes[anahtar]) return false; k.yonergeSes[anahtar] = new Date().toLocaleDateString('sv'); yaz(k); return true;
   }
+  // bu yönerge bu cihazda henüz söylenmedi mi? (kaydetmez; ör. "Let's go!" yönergeden önce söylenmesin diye)
+  function bekliyor(anahtar) { return !!anahtar && !!soyleFn && !(oku().yonergeSes || {})[anahtar]; }
   // yönergeyi el olmadan, cihazda ilk kez söyler (sonra sessiz geçer); söz bitince çözülür
   function yonerge(anahtar) {
     if (!soyleFn || !birKez(anahtar)) return Promise.resolve();
@@ -160,5 +162,5 @@ window.BiscoRehber = (function () {
     };
     ciz(); o.querySelector('.ra-kapat').onclick = () => o.remove(); document.body.appendChild(o);
   }
-  return { goster, iptal, bosta, bostaDur, karar, gordu, dugme, ayar, ayarAc, sesAyarla, yonerge, EL };
+  return { goster, iptal, bosta, bostaDur, karar, gordu, dugme, ayar, ayarAc, sesAyarla, yonerge, bekliyor, EL };
 })();

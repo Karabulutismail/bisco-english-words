@@ -59,6 +59,17 @@ body:not(.hazir) #sahne, body:not(.hazir) #sahne *, body:not(.hazir) #sahne *::b
 #perde{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s;z-index:50}
 #perde.kapa{opacity:1}
 @media (prefers-reduced-motion:reduce){#arka,#isik,.bulut,.kisi img,#logo,#oyna{animation:none}}
+/* 2 Aralık 2026: giriş müziği kapağı. Telefon tarayıcıları dokunuş olmadan ses çalmaz; ilk dokunuş müziği başlatır ve kapağı kaldırır. Yazı yok. */
+#kapak{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7vh;background:radial-gradient(circle at 50% 38%,#E6F5FF 0,#9ED3F5 55%,#6FB8EA 100%);transition:opacity .45s;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#kapak.git{opacity:0;pointer-events:none}
+#kapak img.k-logo{width:min(70vw,340px);filter:drop-shadow(0 0 10px #fff) drop-shadow(0 6px 10px rgba(40,70,120,.35));animation:logoSuz2 4s ease-in-out infinite}
+@keyframes logoSuz2{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+#kapak .k-dokun{position:relative;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 8px 0 rgba(60,120,180,.35),0 0 0 10px rgba(255,255,255,.35);animation:oynaAtim 1.4s ease-in-out infinite}
+#kapak .k-dokun::before,#kapak .k-dokun::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:5px solid rgba(255,255,255,.85);animation:dalga 1.8s ease-out infinite}
+#kapak .k-dokun::after{animation-delay:.9s}
+#kapak .k-el{position:absolute;left:50%;top:50%;width:58px;height:87px;margin:-14px 0 0 -18px;animation:kEl 1.4s ease-in-out infinite;filter:drop-shadow(0 5px 4px rgba(0,0,0,.3))}
+@keyframes kEl{0%,100%{transform:translate(10px,14px)}45%{transform:translate(0,0) scale(.92)}55%{transform:translate(0,0) scale(.92)}}
+@media (prefers-reduced-motion:reduce){#kapak *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -76,6 +87,7 @@ body:not(.hazir) #sahne, body:not(.hazir) #sahne *, body:not(.hazir) #sahne *::b
   <button id="sesD" aria-label="Sound"><svg viewBox="0 0 32 32" id="sesIkon"></svg></button>
 </div></div>
 <div id="perde"></div>
+<div id="kapak" role="button" aria-label="Tap to start"><img class="k-logo" src="gorseller/logo/biscoenglish-master-logo-800.png" alt="BiscoEnglish"><div class="k-dokun"><img class="k-el" src="gorseller/rehber/eldiven.png" alt=""></div></div>
 
 <script>window.BISCO_KOK = '';</script>
 <script src="arsiv/ses/kelime/manifest.js"></script>
@@ -105,7 +117,17 @@ AILE.forEach((a, i) => {
 (function () {
   const coz = src => { const i = new Image(); i.src = src; return i.decode ? i.decode().catch(() => {}) : Promise.resolve(); };
   const bekle = [coz('gorseller/harita/giris.jpg'), coz($('#logo').src), ...AILE.map(a => coz(KAR_KOK + a.k + '.png'))];
-  Promise.race([Promise.all(bekle), new Promise(r => setTimeout(r, 1500))]).then(() => requestAnimationFrame(() => document.body.classList.add('hazir')));
+  // 2 Aralık 2026, kullanıcı: "bir deklipten önceki ilk ekrana da bir giriş müziği koyalım, tıklayana kadar çalsın tekrar tekrar" → seçimler: dokunma kapağı,
+  // Bisco Bounce. Telefon tarayıcıları dokunuş olmadan ses çalmaz: önce kapak (logo + dokunan el, yazı yok); ilk dokunuş müziği başlatır (ortak/muzik.js
+  // ilk dokunuşta başlar), kapak kalkar, açılış animasyonu müzikle birlikte başlar. Müzik Oyna'ya basılana kadar döner (Oyna'da video susturur ya da harita açılır).
+  // Ses daha önce açılmışsa (ör. bilgisayarda) kapak çıkmaz, müzik hemen başlar.
+  let resimHazir = false, kapakGitti = false;
+  const animasyonuBaslat = () => { if (resimHazir && kapakGitti) requestAnimationFrame(() => document.body.classList.add('hazir')); };
+  const kapak = $('#kapak');
+  const kapakKaldir = () => { if (kapakGitti) return; kapakGitti = true; BiscoSes.muzikBaslat(); kapak.classList.add('git'); setTimeout(() => kapak.remove(), 500); animasyonuBaslat(); };
+  kapak.addEventListener('pointerdown', kapakKaldir);
+  const a = BiscoSes.ac && BiscoSes.ac(); if (a && a.state === 'running') kapakKaldir();
+  Promise.race([Promise.all(bekle), new Promise(r => setTimeout(r, 1500))]).then(() => { resimHazir = true; animasyonuBaslat(); });
 })();
 // gökyüzünde pırıltılar
 for (let i = 0; i < 12; i++) {

@@ -90,6 +90,7 @@ img{-webkit-user-drag:none;user-select:none}
 .soru{flex:1;display:flex;flex-direction:column;align-items:center;gap:18px;padding:6px 0 18px;min-height:0;animation:gir .35s ease-out}
 .soylet{display:flex;align-items:center;gap:10px}
 .soylet .rehber{width:84px;height:84px;object-fit:contain}
+.soylet .rehber{display:none}   /* 2 Aralık 2026 (yorum: "teacher iconunu kaldıralım hoparlörün yanından"): soruda yalnızca hoparlör kalır */
 .hoparlor{width:76px;height:76px;border-radius:50%;background:var(--mor);box-shadow:0 5px 0 #7449B3;display:grid;place-items:center}
 .hoparlor svg{width:40px;height:40px;fill:#fff}
 .hoparlor.kipir{animation:kipir .6s}
@@ -540,9 +541,12 @@ function cal(url) {
   return new Promise(res => {
     sesDur(); calSira++; if (!url || HIZLI) { res(); return; }
     const a = new Audio(encodeURI(url)); if (SESSIZ) a.volume = 0; calan = a; let bitti = false, t1, t2;
-    const bit = () => { if (bitti) return; bitti = true; clearTimeout(t1); clearTimeout(t2); if (calan === a) { calan = null; calanBitir = null; } res(); };
-    calanBitir = bit; a.onended = bit; a.onerror = bit;   // t2: en uzun bekleme; 2 Aralık 2026'da 4 → 6 sn (rehber yönergeleri 4,7 sn'ye kadar)
-    t1 = setTimeout(() => { if (a.currentTime === 0) bit(); }, 1500); t2 = setTimeout(bit, 6000);
+    // 2 Aralık 2026 (yorum: "sesler üst üste bindi instruction ve keep going"): yavaş bağlantıda (GitHub) ses 1,5 sn'de başlamayınca akış ilerliyor,
+    // ses ise geç başlayıp sonraki sesin üstüne biniyordu. Artık bırakılan ses durdurulur; başlama için 3 sn beklenir; en uzun bekleme sesin süresine göre.
+    const bit = () => { if (bitti) return; bitti = true; clearTimeout(t1); clearTimeout(t2); if (!a.ended) { try { a.pause(); } catch (e) { } } if (calan === a) { calan = null; calanBitir = null; } res(); };
+    calanBitir = bit; a.onended = bit; a.onerror = bit;
+    t1 = setTimeout(() => { if (a.currentTime === 0) bit(); }, 3000); t2 = setTimeout(bit, 9000);
+    a.addEventListener('playing', () => { clearTimeout(t1); clearTimeout(t2); const sn = isFinite(a.duration) && a.duration > 0 ? a.duration : 6; t2 = setTimeout(bit, (sn + 1) * 1000); }, { once: true });
     // 30 Kasım 2026: tarayıcı sesi dokunuş olmadan çalmaya izin vermezse (haritadan doğrudan açılan derste olabilir) akış bekler,
     // ekranda "dokun ve dinle" düğmesi çıkar; dokununca aynı ses kaldığı yerden çalar
     const p = a.play(); if (p && p.catch) p.catch(async err => {
@@ -586,6 +590,13 @@ function kelimeSesi(w, kim) {
 // 2 Aralık 2026 (yorum: "her yönergeden başta 1 kere söylesin … instructionlar sadece 1 kere okunsun"): yönerge sesi cihazda bir kez (ortak/rehber.js yonerge).
 // Sorunun yönergesi ilk kez çalınacaksa soru ekranı gelir, önce yönerge söylenir, sonra kelime (D.onSoz). Geri bildirim sözleri (övgü, try again) bunun dışında.
 const yonergeBirKez = a => (window.BiscoRehber && BiscoRehber.yonerge) ? BiscoRehber.yonerge(a) : Promise.resolve();
+// derse ilk soru gelince bir yönerge (cihazda ilk kez) söylenecek mi? sonrakiSoru'daki tür seçimiyle aynı: yazısızda yazılı tür 1 olur; 3, 7, 8 eşleştirme, 4 "Yes or no?"
+function yonergeGelecek(yuva) {
+  if (!yuva || !window.BiscoRehber || !BiscoRehber.bekliyor) return false;
+  let tur = yuva.tur; if (D.mod !== 'yazili' && YAZILI_TUR.includes(tur)) tur = 1;
+  const anahtar = [3, 7, 8].includes(tur) ? 'find-the-pairs' : tur === 4 ? 'yes-or-no' : (REHBER_YAZI[tur] || {}).ses;
+  return BiscoRehber.bekliyor(anahtar);
+}
 async function onSozBekle() { if (D.onSoz) { const o = D.onSoz; D.onSoz = null; await o; await bekle(250); } }
 async function soyle(w, kim) {
   await onSozBekle();
@@ -606,8 +617,13 @@ function soz(anahtar) {
 const OVGU = ['great-job', 'well-done', 'you-got-it', 'super', 'awesome'];
 let ovguSira = 0;
 // doğru cevaptan sonra: seri 3, 6, 9… olunca "Keep going!", yoksa her ikinci ilk-denemede-doğruda sıradaki övgü (her soruda konuşup dersi uzatmasın)
+// 2 Aralık 2026 (yorum: "bölüm ortasında feedback olmasın sadece başta ve sonda olsun"): ders sırasında övgü, "Keep going!", "Try again!" ve "Look here!"
+// söylenmez; başta "Let's go!", sonda "You did it!" (ya da yetersizde "Try again!") kalır. Doğru/yanlış tınıları, yıldız yuvaları ve ipucu parlaması sürer.
+// Geri açmak için ORTA_SOZ = true.
+const ORTA_SOZ = false;
+const araSoz = a => ORTA_SOZ ? soz(a) : bekle(350);
 function dogruSozu(ilk) {
-  if (!ilk) return Promise.resolve();
+  if (!ilk || !ORTA_SOZ) return Promise.resolve();
   D.ovguSay = (D.ovguSay || 0) + 1;
   if (D.seri >= 3 && D.seri % 3 === 0) return soz('keep-going');
   if (D.ovguSay % 2 === 0) return soz(OVGU[ovguSira++ % OVGU.length]);
@@ -918,7 +934,7 @@ function seriArtir(dogruIlk) {
 // Akışı beklemez, dokunuşu engellemez. Yanlış cevap klibi henüz yok (yanlışta animasyon yok). Hızlı turda ve otomatik sınamada (hizli) çıkmaz.
 let kidDogruSay = 0;
 function kidTepki(dogruIlk) {
-  if (!window.BiscoKidAnim || HIZLI || !dogruIlk || D.hizli) return;
+  if (!ORTA_SOZ || !window.BiscoKidAnim || HIZLI || !dogruIlk || D.hizli) return;   // ders ortasında geri bildirim yok (yukarıda ORTA_SOZ); bitişteki hoplama kalır
   kidDogruSay++;
   if (D.seri >= 3 && D.seri % 3 === 0) BiscoKidAnim.oynat('alkis', { boy: 130 });
   else if (kidDogruSay % 2 === 0) BiscoKidAnim.oynat('zipla', { boy: 130 });
@@ -947,10 +963,10 @@ function secmeliSoru(hedef, sahne, secenekler, cizici, ustKisim) {
         }
         hata++; seriArtir(false); tonYanlis(); b.classList.add('yanlis');
         await bekle(450); b.classList.remove('yanlis'); b.classList.add('soluk');
-        if (hata === 1) { await soz('try-again'); }                              // 30 Kasım 2026: seçilenin ve aranan kelimenin adı söylenmez
+        if (hata === 1) { await araSoz('try-again'); }                              // 30 Kasım 2026: seçilenin ve aranan kelimenin adı söylenmez
         else {
           dugmeler.forEach(d => { if (d.dataset.s === hedef.s) d.classList.add('ipucu'); else d.classList.add('soluk'); });
-          await soz('look-here');
+          await araSoz('look-here');
         }
         D.kilit = false; bostaKur(() => ust.soylet());
       });
@@ -1018,7 +1034,7 @@ function tur4(hedef, sahne) {
       hata++; seriArtir(false); tonYanlis(); yanlisDugme.classList.add('yanlis');
       await bekle(450); yanlisDugme.classList.remove('yanlis'); yanlisDugme.classList.add('soluk');
       // yalnızca resmin kendi adı söylenir (aranan kelime bu resmin üstünde söylenmez), sonra doğru düğme parlar
-      dogruDugme.classList.add('ipucu'); await soz('look-here'); D.kilit = false;   // 30 Kasım 2026: resmin adı söylenmez
+      dogruDugme.classList.add('ipucu'); await araSoz('look-here'); D.kilit = false;   // 30 Kasım 2026: resmin adı söylenmez
     });
     D.kilit = true;
     const ilkKez = !D.dySoylendi; D.dySoylendi = true;                             // derste ilk "doğru mu" sorusunda "Yes or no?"
@@ -1117,8 +1133,8 @@ function tur2(hedef, sahne, yakin) {
       hata++; seriArtir(false); tonYanlis(); b.classList.add('yanlis');
       await bekle(450); b.classList.remove('yanlis', 'secili'); b.classList.add('soluk'); secili = null; onay.classList.remove('var');
       yakinlik(hata === 1 ? 1.5 : 1);                                                // yakın çekimde her yanlışta resim biraz uzaklaşır
-      if (hata === 1) await soz('try-again');
-      else { dugmeler.forEach(d => { if (d.dataset.s === hedef.s) d.classList.add('ipucu'); else d.classList.add('soluk'); }); await soz('look-here'); }
+      if (hata === 1) await araSoz('try-again');
+      else { dugmeler.forEach(d => { if (d.dataset.s === hedef.s) d.classList.add('ipucu'); else d.classList.add('soluk'); }); await araSoz('look-here'); }
       D.kilit = false; bostaKur(resimKipir);
     }
     D.kilit = true; soz('look').then(() => { D.kilit = false; bostaKur(resimKipir); });
@@ -1167,8 +1183,8 @@ function tur10(hedef, sahne) {
         }
         D.kilit = true; hata++; buSiradaHata++; seriArtir(false); tonYanlis(); b.classList.add('yanlis');
         await bekle(450); b.classList.remove('yanlis');
-        if (buSiradaHata >= 2) { [...taslar.children].find(x => x.dataset.h === istenen && !x.classList.contains('kullanildi')).classList.add('ipucu'); await soz('look-here'); }
-        else await soz('try-again');
+        if (buSiradaHata >= 2) { [...taslar.children].find(x => x.dataset.h === istenen && !x.classList.contains('kullanildi')).classList.add('ipucu'); await araSoz('look-here'); }
+        else await araSoz('try-again');
         D.kilit = false; bostaKur(() => ust.soylet());
       });
       return b;
@@ -1203,8 +1219,8 @@ function tur11(hedef, sahne) {
       }
       hata++; seriArtir(false); tonYanlis(); kutular[0].parentNode.classList.add('yanlis');
       await bekle(450); kutular[0].parentNode.classList.remove('yanlis');
-      if (hata === 1) { sabit = 1; yazilan = kelime[0]; await soz('try-again'); }
-      else { golge = true; yazilan = kelime.slice(0, sabit); await soz('look-here'); }
+      if (hata === 1) { sabit = 1; yazilan = kelime[0]; await araSoz('try-again'); }
+      else { golge = true; yazilan = kelime.slice(0, sabit); await araSoz('look-here'); }
       ciz(); D.kilit = false; bostaKur(() => ust.soylet());
     }
     const harfBas = h => {
@@ -1262,12 +1278,14 @@ async function bitis() {
   for (const s of yildizlar) { await bekle(320); s.classList.add('gel'); }
   const [x, y] = merkez(yk);
   // geri bildirim her seferinde; düğme yönergesi ("Green button: go on." / "Orange button: play this game again.") cihazda yalnızca bir kez
-  if (yetersiz) soz('try-again').then(() => kok.isConnected && yonergeBirKez('rehber-tekrar'));
+  if (yetersiz) soz('try-again').then(() => kok.isConnected && yonergeBirKez('rehber-devam'));
   else { kivilcim(x, y, 30); soz('you-did-it').then(() => kok.isConnected && yonergeBirKez('rehber-devam')); }
   // yetersizse büyük yeşil düğme "yeniden", küçük düğme çıkış; değilse küçük "yeniden", büyük "ileri"
-  const yeniden = el('button', yetersiz ? 'devam yeniden-buyuk' : 'tekrar-dugme', SVG.yeniden.replaceAll('#4A2E14', '#fff')); yeniden.setAttribute('aria-label', 'Play again');
-  const ileri = el('button', yetersiz ? 'ikon-dugme' : 'devam', SVG.ileri); ileri.setAttribute('aria-label', 'Next');
-  if (yetersiz) dug.append(ileri, yeniden); else dug.append(yeniden, ileri);
+  // 2 Aralık 2026 (yorum: "tekrar işareti anlaşılmıyor", ikinci kez): turuncu "bir daha oyna" düğmesi kalktı. Geçince yalnızca büyük yeşil ▶ (devam);
+  // yetersizde büyük yeşil ▶ aynı dersi yeniden başlatır, küçük harita düğmesi çıkar. Çocuk için iki durumda da "yeşil = oyna".
+  const yeniden = el('button', 'devam yeniden-buyuk', SVG.ileri); yeniden.setAttribute('aria-label', 'Play again');
+  const ileri = el('button', yetersiz ? 'ikon-dugme' : 'devam', yetersiz ? SVG.harita : SVG.ileri); ileri.setAttribute('aria-label', yetersiz ? 'Map' : 'Next');
+  if (yetersiz) dug.append(ileri, yeniden); else dug.append(ileri);
   yeniden.addEventListener('click', () => basla());
   // ileri: sıradaki ders hemen başlar (dokunuş sürdüğü için ses de çalar); bölge dersinden sonra bölgenin durak ekranı
   const ileriGit = () => {
@@ -1286,8 +1304,8 @@ async function bitis() {
   }
   // rehber: bitiş ekranındaki düğmeler (yeşil = devam, turuncu = bir daha oyna); ilk temalarda ve yeni olduğunda
   if (window.BiscoRehber) {
-    const adim = yetersiz ? [{ hedef: () => yeniden, yazi: REHBER_YAZI.tekrar }, { hedef: () => ileri, yazi: REHBER_YAZI.cikis }]
-                          : [{ hedef: () => ileri, yazi: REHBER_YAZI.devam }, { hedef: () => yeniden, yazi: REHBER_YAZI.tekrar }];
+    const adim = yetersiz ? [{ hedef: () => yeniden, yazi: REHBER_YAZI.devam }, { hedef: () => ileri, yazi: REHBER_YAZI.cikis }]
+                          : [{ hedef: () => ileri, yazi: REHBER_YAZI.devam }];
     rehberSimdi = () => BiscoRehber.goster(adim);
     const k = BiscoRehber.karar(BOLGE_NO, 'bitis', true);
     if (k) (async () => { await bekle(1600); if (!kok.isConnected) return; if (k.tur === 'goster') { await BiscoRehber.goster(adim); BiscoRehber.gordu('bitis'); } if (kok.isConnected) BiscoRehber.bosta(adim.slice(0, 1), k.sn + 2); })();
@@ -1395,8 +1413,8 @@ function cumleSecme(kok, ust, secenekler) {
         await bekle(250); await dogruSozu(hata === 0); await bekle(350); D.kilit = false; bitti({ ilk: hata === 0 }); return;
       }
       hata++; seriArtir(false); tonYanlis(); dugme.classList.add('yanlis'); await bekle(450); dugme.classList.remove('yanlis'); dugme.classList.add('soluk');
-      if (hata === 1) await soz('try-again');
-      else { secenekler.forEach(s => s.dugme.classList.add(s.dogru ? 'ipucu' : 'soluk')); await soz('look-here'); }
+      if (hata === 1) await araSoz('try-again');
+      else { secenekler.forEach(s => s.dugme.classList.add(s.dogru ? 'ipucu' : 'soluk')); await araSoz('look-here'); }
       D.kilit = false; bostaKur(() => ust.soylet());
     }));
     D.kilit = true; D.soruBasi = Date.now();
@@ -1521,7 +1539,7 @@ function hizliTur(sonra) {
     if (ilkSoru && window.BiscoRehber) { ilkSoru = false; const k = BiscoRehber.karar(BOLGE_NO, 'hizli', true); if (k && k.tur === 'goster') BiscoRehber.goster(adim).then(() => BiscoRehber.gordu('hizli')); else yonergeBirKez('rehber-hizli'); }
   };
   let ilkSoru = true;
-  soz('lets-go').then(soru);
+  (window.BiscoRehber && BiscoRehber.bekliyor && BiscoRehber.bekliyor('rehber-hizli') ? Promise.resolve() : soz('lets-go')).then(soru);   // yönerge gelecekse "Let's go!" yok
 }
 function hizliBitis(dogru, sonra) {
   bostaDur(); sesDur(); $('#ust').hidden = true;
@@ -1538,7 +1556,7 @@ function hizliBitis(dogru, sonra) {
   tonBitis(); (async () => { for (const s of ys) { await bekle(320); s.classList.add('gel'); } const [x, y] = merkez(yk); kivilcim(x, y, 24); soz('you-did-it'); })();
   const yeniden = el('button', 'tekrar-dugme', SVG.yeniden.replaceAll('#4A2E14', '#fff')); yeniden.setAttribute('aria-label', 'Play again');
   const ileri = el('button', 'devam', SVG.ileri); ileri.setAttribute('aria-label', 'Next');
-  dug.append(yeniden, ileri);
+  dug.append(ileri);                                                            // 2 Aralık 2026: turuncu "bir daha" düğmesi burada da kalktı (anlaşılmıyordu)
   yeniden.addEventListener('click', () => hizliTur(sonra));
   ileri.addEventListener('click', () => { veriyiHazirla(); sonra(); });
 }
@@ -1857,7 +1875,9 @@ function basla() {
   $('#sahne').innerHTML = ''; $('#ust').hidden = false; veriyiHazirla(); dersiKur();
   // resimleri önceden yükle
   for (const w of bilinenler().concat(yeniKelimeler, kolayHavuz.slice(0, 12))) { const i = new Image(); i.src = resimYolu(w); }
-  soz('lets-go').then(() => sonrakiSoru());                                  // "Let's go!" (dosyası yoksa hemen başlar)
+  // "Let's go!" (dosyası yoksa hemen başlar). 2 Aralık 2026, kullanıcı: "yönerge olan yerlerde (ki sadece ilk kısımlarda kaldı) başta cesaretlendirme
+  // ifadesi olmasın": ilk sorunun yönergesi bu cihazda ilk kez söylenecekse "Let's go!" atlanır, ders doğrudan yönergeyle başlar.
+  (yonergeGelecek(D.kuyruk[0]) ? Promise.resolve() : soz('lets-go')).then(() => sonrakiSoru());
 }
 // yardım düğmesi: üst çubuğun sağında el simgesi; o anki sorunun (ya da hızlı turun) gösterimini oynatır
 if (window.BiscoRehber) $('#ust').appendChild(BiscoRehber.dugme('ikon-dugme', () => rehberSimdi()));

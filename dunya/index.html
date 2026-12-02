@@ -369,7 +369,7 @@ function figurlerKur() {
 }
 
 // =====================================================================
-// 4. BiscoKid: son bitirilen durağın yanında durur, dokunulan durağa yol boyunca yürür
+// 4. BiscoKid: sıradaki (parlayan) durağın yanında durur (2 Aralık 2026'ya kadar son bitirilenin yanındaydı), dokunulan durağa yol boyunca yürür
 // =====================================================================
 function kidYeri(g) {   // g: durak sırası; -1 = başlangıç. Kid durağın dış yanında durur.
   const pt = YOL.P[g + 1], p = Math.min(S.W * .2, 92);
@@ -469,7 +469,7 @@ async function kutla(g0, g1) {   // derste yeni biten duraklar: yıldız ve kıv
     const y = el('div', 'yildizUc'); y.innerHTML = SVGS.yildiz(true); y.style.left = pt.x + 'px'; y.style.top = (pt.y - 30) + 'px'; dunya.appendChild(y); setTimeout(() => y.remove(), 1000);
     await bekle(650);
   }
-  await yuru(g1 - 1);
+  await yuru(Math.min(g1, DUGUM.length - 1));                                    // sıradaki duraya
 }
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 
@@ -639,7 +639,9 @@ sesIkonu();
   S.n = ilerlemeHesapla();
   let g = S.n; try { const k = JSON.parse(localStorage.getItem(ANAHTAR) || 'null'); if (k && typeof k.gorulen === 'number') g = Math.min(k.gorulen, S.n); } catch (e) {}
   const yeniBiten = S.n - g;
-  S.kidG = (yeniBiten > 0 ? g : S.n) - 1;
+  // 2 Aralık 2026 (yorum: "biscokid bi adım geride kalıyor hep"): Kid artık son bitirilen durağın değil, sıradaki (parlayan) durağın yanında durur.
+  // Ders bitince oynanan duraktan sıradakine yürür.
+  S.kidG = Math.min(yeniBiten > 0 ? g : S.n, DUGUM.length - 1);
   const gercekN = S.n; if (yeniBiten > 0) S.n = g;   // kutlamaya kadar yeni duraklar bitmemiş görünür
   kur();
   let resizeT = 0; addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { const o = kaydir.scrollTop / dunya.offsetHeight; kur(); kaydir.scrollTop = o * dunya.offsetHeight; }, 150); });
