@@ -67,8 +67,21 @@ window.BiscoRehber = (function () {
   // el turları yinelerken susar. Ses, sayfanın verdiği işlevle çalar (sesAyarla): sayfanın ses açık/kapalı ayarına ve ses kanalına uyar. Veli yazısı kapalı olsa da söylenir.
   let soyleFn = null;
   function sesAyarla(fn) { soyleFn = typeof fn === 'function' ? fn : null; }
+  // 2 Aralık 2026, deneyenlerin yorumu (kullanıcı iletti): "her yönergeden başta 1 kere söylesin (çok konuşuyor). feedbackler kalsın ama instructionlar
+  // sadece 1 kere okunsun toplamda oyun ilk kez oynanırken". Her yönerge sesi bu cihazda yalnızca bir kez çalar (kayıtta yonergeSes); övgü ve "Try again" gibi
+  // geri bildirimler bunun dışında. İstisna: çocuk ya da veli el (yardım) düğmesine basarsa yönerge yine söylenir.
+  let elle = false;
+  function birKez(anahtar) {
+    if (!anahtar) return false; const k = oku(); k.yonergeSes = k.yonergeSes || {};
+    if (k.yonergeSes[anahtar]) return false; k.yonergeSes[anahtar] = new Date().toLocaleDateString('sv'); yaz(k); return true;
+  }
+  // yönergeyi el olmadan, cihazda ilk kez söyler (sonra sessiz geçer); söz bitince çözülür
+  function yonerge(anahtar) {
+    if (!soyleFn || !birKez(anahtar)) return Promise.resolve();
+    try { return Promise.resolve(soyleFn(anahtar)).catch(() => {}); } catch (e) { return Promise.resolve(); }
+  }
   async function goster(adimlar, ses) {
-    kur(); const no = ++sira; const soylendi = new Set();
+    kur(); const no = ++sira; const soylendi = new Set(); const elleMi = elle; elle = false;
     const ilk = adimlar.map(a => a.hedef()).find(gorunur); if (!ilk) return false;
     let dokundu = false; const dinle = () => { dokundu = true; };
     document.addEventListener('pointerdown', dinle, true);
@@ -87,7 +100,7 @@ window.BiscoRehber = (function () {
         yaziGoster(a.yazi, y);
         elKoy(x, y); await bekle(700); if (durmali()) { bitir(); return no === sira; }
         const sk = a.yazi && a.yazi.ses; let sp = null;
-        if (sk && soyleFn && !soylendi.has(sk)) { soylendi.add(sk); try { sp = Promise.resolve(soyleFn(sk)); } catch (e) { sp = null; } }
+        if (sk && soyleFn && !soylendi.has(sk) && (elleMi | birKez(sk))) { soylendi.add(sk); try { sp = Promise.resolve(soyleFn(sk)); } catch (e) { sp = null; } }
         el.classList.add('bas'); const hl = document.createElement('div'); hl.className = 'rehber-halka'; hl.style.left = x + 'px'; hl.style.top = y + 'px'; kok.appendChild(hl); setTimeout(() => hl.remove(), 800);
         h.classList.remove('rehber-parla'); void h.offsetWidth; h.classList.add('rehber-parla'); setTimeout(() => h.classList.remove('rehber-parla'), 2300);
         await bekle(220); el.classList.remove('bas'); await bekle(650);
@@ -113,17 +126,18 @@ window.BiscoRehber = (function () {
     const a = ayar(); if (a.mod === 'kapali') return null;
     const k = oku(); const gorulmus = !!(k.rehberTur || {})[anahtar];
     if (a.mod === 'acik') return { tur: ilkMi ? 'goster' : 'bosta', sn: 4 };
-    if (!gorulmus) return { tur: 'goster', sn: 4 };                               // her yeni etkinlikte mutlaka
-    if (bolge <= 1) return { tur: ilkMi ? 'goster' : 'bosta', sn: 4 };            // 1. tema: türün her dersteki ilk sorusunda gösterim, hepsinde bekleyince el
-    if (bolge === 2) return ilkMi ? { tur: 'goster', sn: 5 } : null;              // 2. tema: yalnızca türün ilk sorusunda
-    if (bolge === 3) return ilkMi ? { tur: 'bosta', sn: 6 } : null;               // 3. tema: yalnızca bekleyince
+    // 2 Aralık 2026, deneyenlerin yorumu (kullanıcı iletti): "el işareti çok fazla çıkıyor, sadece haritadaki ilk ve ikinci spotları gösterirken ve sadece
+    // ilk öğretim ekranında çıksın". Otomatik el artık yalnızca: ilk sesli sayfa ('sayfa') ve haritanın ilk iki durağı ('harita-0', 'harita-1'), her biri bir kez.
+    // Soru türlerinde, cümlelerde, bitiş ve hızlı turda otomatik el yok (yönergeleri ses bir kez söyler); el düğmesi her zaman çalışır. Eski azalan yardım
+    // (1. tema hepsi, 2. tema daha az, 3. tema bekleyince) bununla kalktı.
+    if (anahtar === 'sayfa' || anahtar === 'harita-0' || anahtar === 'harita-1') return gorulmus ? null : { tur: 'goster', sn: 4 };
     return null;
   }
   function gordu(anahtar) { const k = oku(); k.rehberTur = k.rehberTur || {}; if (!k.rehberTur[anahtar]) { k.rehberTur[anahtar] = new Date().toLocaleDateString('sv'); yaz(k); } }
   // yardım düğmesi (her ekranda aynı simge): basınca o ekranın gösterimi
   function dugme(sinif, fn) {
     stil(); const b = document.createElement('button'); b.className = (sinif || '') + ' rehber-dugme'; b.setAttribute('aria-label', 'Show me how'); b.type = 'button';
-    b.innerHTML = EL; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b;
+    b.innerHTML = EL; b.addEventListener('click', e => { e.stopPropagation(); elle = true; fn(); setTimeout(() => { elle = false; }, 0); }); return b;
   }
   // veli ayarı penceresi (haritadaki Veli düğmesi; veli kapısından sonra açılır): Otomatik / Hep açık / Kapalı, yazılar açık / kapalı
   function ayarAc() {
@@ -146,5 +160,5 @@ window.BiscoRehber = (function () {
     };
     ciz(); o.querySelector('.ra-kapat').onclick = () => o.remove(); document.body.appendChild(o);
   }
-  return { goster, iptal, bosta, bostaDur, karar, gordu, dugme, ayar, ayarAc, sesAyarla, EL };
+  return { goster, iptal, bosta, bostaDur, karar, gordu, dugme, ayar, ayarAc, sesAyarla, yonerge, EL };
 })();

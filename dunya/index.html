@@ -660,8 +660,11 @@ sesIkonu();
     const adim = [{ hedef: () => { const e = durakEl[S.n]; if (e) { const r = e.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 20) odakla(kidYeri(S.kidG).y, false); } return e; },
       yazi: { tr: 'Parlayan durağa dokun.', en: 'Tap the glowing stop.', ses: 'rehber-harita' } }];   // ses: Frankie söyler (2 Aralık 2026)
     if (BiscoRehber.sesAyarla) BiscoRehber.sesAyarla(a => BiscoSes.soz(a));
-    const b = BOLGELER[DUGUM[S.n].k].no, k = BiscoRehber.karar(b, 'harita', true);
-    if (k) { await bekle(500); if (k.tur === 'goster') { await BiscoRehber.goster(adim); BiscoRehber.gordu('harita'); } BiscoRehber.bosta(adim, k.sn + 2); }
+    // 2 Aralık 2026 (yorum: "el işareti çok fazla çıkıyor, sadece haritadaki ilk ve ikinci spotları gösterirken … çıksın"): otomatik el yalnızca
+    // sıradaki durak haritanın 1. ya da 2. durağıyken, her biri bir kez (rehber.js karar: 'harita-0', 'harita-1'); "Hep açık" ayarında her durakta
+    const anahtar = S.n <= 1 ? 'harita-' + S.n : 'harita';
+    const b = BOLGELER[DUGUM[S.n].k].no, k = BiscoRehber.karar(b, anahtar, true);
+    if (k) { await bekle(500); if (k.tur === 'goster') { await BiscoRehber.goster(adim); BiscoRehber.gordu(anahtar); } BiscoRehber.bosta(adim, k.sn + 2); }
     window.__rehberHarita = () => BiscoRehber.goster(adim);
   }
 })();

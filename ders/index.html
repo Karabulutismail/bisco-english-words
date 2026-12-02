@@ -583,7 +583,12 @@ function kelimeSesi(w, kim) {
 // 30 Kasım 2026, kullanıcı: "sesleri 0.5 saniye bir gecikmeyle söyleyebilirsin, kelimeleri sanki cümle içinden kesip almış gibi geldi bana".
 // Soru ekrana gelir gelmez söylenen ilk kelime yarım saniye bekler (D.soruBasi, sonrakiSoru'da konur); dokunarak yeniden dinlemede bekleme yok.
 // Sesli sayfada Heart'tan sonra Puck tekrarı 0,15 sn yerine 0,5 sn sonra gelir.
+// 2 Aralık 2026 (yorum: "her yönergeden başta 1 kere söylesin … instructionlar sadece 1 kere okunsun"): yönerge sesi cihazda bir kez (ortak/rehber.js yonerge).
+// Sorunun yönergesi ilk kez çalınacaksa soru ekranı gelir, önce yönerge söylenir, sonra kelime (D.onSoz). Geri bildirim sözleri (övgü, try again) bunun dışında.
+const yonergeBirKez = a => (window.BiscoRehber && BiscoRehber.yonerge) ? BiscoRehber.yonerge(a) : Promise.resolve();
+async function onSozBekle() { if (D.onSoz) { const o = D.onSoz; D.onSoz = null; await o; await bekle(250); } }
 async function soyle(w, kim) {
+  await onSozBekle();
   if (D.soruBasi && Date.now() - D.soruBasi < 400) { D.soruBasi = 0; await bekle(500); }
   if (kim !== 'ikili') return cal(kelimeSesi(w, kim || 'Heart') || kelimeSesi(w, 'Puck'));
   const h = kelimeSesi(w, 'Heart'), p = kelimeSesi(w, 'Puck');
@@ -877,6 +882,8 @@ async function sonrakiSoru() {
   const soru = SORULAR[tur];
   D.soruBasi = Date.now();                                                    // ilk söyleyiş yarım saniye bekler (soyle)
   window.BiscoRehber && BiscoRehber.iptal();
+  // türün yönergesi (cihazda ilk kez): doğru mu yanlış mı ve eşleştirme kendi sözünü ("Yes or no?", "Find the pairs!") bir kez söyler
+  if (![3, 4, 7, 8].includes(tur) && REHBER_YAZI[tur] && REHBER_YAZI[tur].ses) D.onSoz = yonergeBirKez(REHBER_YAZI[tur].ses);
   const soruSozu = soru(hedef, sahne); rehberSoru(tur, hedef);                 // rehber: el gösterimi (ortak/rehber.js)
   const sonuc = await soruSozu; window.BiscoRehber && BiscoRehber.iptal();                                  // {ilk: ilk denemede doğru mu, yanlislar: [kelime]}
   // sonuç
@@ -1015,7 +1022,7 @@ function tur4(hedef, sahne) {
     });
     D.kilit = true;
     const ilkKez = !D.dySoylendi; D.dySoylendi = true;                             // derste ilk "doğru mu" sorusunda "Yes or no?"
-    (ilkKez ? soz('yes-or-no') : Promise.resolve()).then(() => ust.soylet()).then(() => { D.kilit = false; bostaKur(() => ust.soylet()); });
+    (ilkKez ? yonergeBirKez('yes-or-no') : Promise.resolve()).then(() => ust.soylet()).then(() => { D.kilit = false; bostaKur(() => ust.soylet()); });
   });
 }
 
@@ -1067,7 +1074,7 @@ function eslestirme(hedef, sahne, sol, sag) {
     saglar.forEach(b => b.addEventListener('click', () => {
       if (D.kilit) return; saglar.forEach(x => x.classList.remove('secili')); b.classList.add('secili'); seciliSag = b; dene();
     }));
-    if (!D.esSoylendi) { D.esSoylendi = true; D.kilit = true; soz('find-the-pairs').then(() => { D.kilit = false; }); } else D.kilit = false;
+    if (!D.esSoylendi) { D.esSoylendi = true; D.kilit = true; yonergeBirKez('find-the-pairs').then(() => { D.kilit = false; }); } else D.kilit = false;
   });
 }
 
@@ -1254,7 +1261,9 @@ async function bitis() {
   if (!yetersiz) tonBitis();
   for (const s of yildizlar) { await bekle(320); s.classList.add('gel'); }
   const [x, y] = merkez(yk);
-  if (yetersiz) soz('try-again'); else { kivilcim(x, y, 30); soz('you-did-it'); }
+  // geri bildirim her seferinde; düğme yönergesi ("Green button: go on." / "Orange button: play this game again.") cihazda yalnızca bir kez
+  if (yetersiz) soz('try-again').then(() => kok.isConnected && yonergeBirKez('rehber-tekrar'));
+  else { kivilcim(x, y, 30); soz('you-did-it').then(() => kok.isConnected && yonergeBirKez('rehber-devam')); }
   // yetersizse büyük yeşil düğme "yeniden", küçük düğme çıkış; değilse küçük "yeniden", büyük "ileri"
   const yeniden = el('button', yetersiz ? 'devam yeniden-buyuk' : 'tekrar-dugme', SVG.yeniden.replaceAll('#4A2E14', '#fff')); yeniden.setAttribute('aria-label', 'Play again');
   const ileri = el('button', yetersiz ? 'ikon-dugme' : 'devam', SVG.ileri); ileri.setAttribute('aria-label', 'Next');
@@ -1331,6 +1340,7 @@ function seritEl(c, etiket, bos, degis) {
 }
 // cümle söylenirken şeridin parçaları sırayla parlar (yaklaşık; kelime zamanları bilinmiyor)
 async function cumleSoylet(c, serit, hop) {
+  await onSozBekle();                                                           // cümle etkinliğinin yönergesi (cihazda ilk kez) önce
   if (D.soruBasi && Date.now() - D.soruBasi < 400) { D.soruBasi = 0; await bekle(500); }
   if (hop) { hop.classList.remove('kipir'); void hop.offsetWidth; hop.classList.add('kipir', 'calar'); }
   const parcalar = serit ? [...serit.querySelectorAll('.parca')] : [], sira = calSira + 1;
@@ -1459,10 +1469,11 @@ async function cumleBolumu() {
   const L = cumleSec(); if (!L.length) { D.cumleEk = 0; return bitis(); }
   const oturum = dersOturum, gecerli = () => oturum === dersOturum;
   const adim = async is => { const r = await is; if (!gecerli()) return null; window.BiscoRehber && BiscoRehber.iptal(); bostaDur(); D.cumleYapilan++; ilerlemeCiz(); await bekle(250); return gecerli() ? r : null; };
-  for (const c of L) if (!await adim(cumleTanit(c))) return;
+  for (const c of L) { D.onSoz = yonergeBirKez('rehber-cumle-gor'); if (!await adim(cumleTanit(c))) return; }
   for (let i = 0; i < L.length; i++) {
     const c = L[i], s = c.serit[c.h];
     const tip = D.mod === 'yazili' && i === L.length - 1 ? cumleDiz : (i % 2 ? cumleBosluk : cumleSeritSec);
+    D.onSoz = yonergeBirKez(tip === cumleDiz ? 'rehber-cumle-diz' : tip === cumleBosluk ? 'rehber-cumle-bosluk' : 'rehber-cumle-sec');
     const sonuc = await adim(tip(c)); if (!sonuc) return;
     if (sonuc.ilk) yuvaYak(D.ilkToplam + i, 'dolu');                           // cümle sorusunun yuvası (kelime yuvalarından sonra); yanlışsa sönük kalır
     if (sonuc.ilk) D.dogruSay[s] = (D.dogruSay[s] || 0) + 1; else D.yanlisSay[s] = (D.yanlisSay[s] || 0) + 1;
@@ -1507,7 +1518,7 @@ function hizliTur(sonra) {
     // rehber: ilk soruda (kararına göre) el doğru resme dokunur; yardım düğmesi o anki soruyu gösterir
     const adim = [{ hedef: () => kap.querySelector(`[data-s="${CSS.escape(hedef.s)}"]`), yazi: REHBER_YAZI.hizli }];
     rehberSimdi = () => window.BiscoRehber && BiscoRehber.goster(adim);
-    if (ilkSoru && window.BiscoRehber) { ilkSoru = false; const k = BiscoRehber.karar(BOLGE_NO, 'hizli', true); if (k && k.tur === 'goster') BiscoRehber.goster(adim).then(() => BiscoRehber.gordu('hizli')); }
+    if (ilkSoru && window.BiscoRehber) { ilkSoru = false; const k = BiscoRehber.karar(BOLGE_NO, 'hizli', true); if (k && k.tur === 'goster') BiscoRehber.goster(adim).then(() => BiscoRehber.gordu('hizli')); else yonergeBirKez('rehber-hizli'); }
   };
   let ilkSoru = true;
   soz('lets-go').then(soru);
@@ -1686,7 +1697,9 @@ function sayfaAc(b, yeni) {
   // dinlenen noktalar canlı renge döner; 10'unun hepsi dinlenince sayfa "görüldü" olur ve ileri düğmesi parlar (Ders 1'e ya da haritaya)
   const dinlenen = new Set();
   const devam = el('button', 'devam sayfa-devam', SVG.ileri); devam.setAttribute('aria-label', 'Next');
-  const ilkKez = !sayfaGoruldu(b); devam.hidden = ilkKez && !KILITSIZ;
+  // 2 Aralık 2026, kullanıcı: "ilk öğretim sayfasına girince play tuşu hemen çıkmasın altta, ekran gelmeden ona basılabilir. zaten home butonu var.
+  // bitince play çıkabilir altta." → ilk kez açılan sesli sayfada ileri düğmesi, kilitler açık (geliştirme) olsa da yalnızca 10 nokta dinlenince çıkar.
+  const ilkKez = !sayfaGoruldu(b); devam.hidden = ilkKez;
   // 30 Kasım 2026: kaç noktanın kaldığı görünsün (çocuk ileri düğmesinin neden çıkmadığını bilemiyordu): 10 küçük nokta, dinlenen dolar
   const sayac = el('div', 'sayfa-sayac'); kelimeler.forEach(() => sayac.appendChild(el('i'))); kok.insertBefore(sayac, kagit);
   const dinlendi = i => {
@@ -1746,7 +1759,7 @@ function sayfaAc(b, yeni) {
   if (window.BiscoRehber) {
     const ilkDinlenmemis = () => etiketler.find(e => !e.classList.contains('dinlendi'));
     const adim = [{ hedef: () => ilkDinlenmemis() || etiketler[0], yazi: REHBER_YAZI.sayfa }, { hedef: () => etiketler.filter(e => !e.classList.contains('dinlendi'))[1] || etiketler[1], yazi: REHBER_YAZI.sayfa }];
-    const kalanAdim = [{ hedef: () => ilkDinlenmemis() || (devam.hidden ? null : devam), yazi: ilkKez && !KILITSIZ ? REHBER_YAZI.sayfaKalan : REHBER_YAZI.sayfa }];
+    const kalanAdim = [{ hedef: () => ilkDinlenmemis() || (devam.hidden ? null : devam), yazi: ilkKez ? REHBER_YAZI.sayfaKalan : REHBER_YAZI.sayfa }];
     rehberSimdi = () => BiscoRehber.goster(dinlenen.size ? kalanAdim : adim);
     ust.insertBefore(BiscoRehber.dugme('ikon-dugme', () => rehberSimdi()), hepsi);
     const k = BiscoRehber.karar(b, 'sayfa', true);
