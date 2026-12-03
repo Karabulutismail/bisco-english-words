@@ -257,25 +257,36 @@ const DURAK_SIRA = [5, 1, 2, 3, 4];
 // 2 Aralık 2026, kullanıcı: "deneme amaçlı renkler bölümüne koyalım … pul adımından önce bir bölüm koyalım, orada 10 kelime kartları artarda dursun ve
 // sırayla kullanıcının söylemesi beklensin". Konuşma durağı (ders 6) şimdilik yalnızca KONUS_BOLGE'de, bölge dersinden (pul) hemen önce.
 // Altı duraklı bölgede duraklar alana DY6/DX6 ile sığar.
-const KONUS_BOLGE = new Set([3]);
-const bolgeSirasi = b => KONUS_BOLGE.has(b.no) ? [5, 1, 2, 3, 6, 4] : DURAK_SIRA;
+// 3 Aralık 2026, kullanıcı: "şimdi konuşma etkinliğine gelelim, ilk 3 temaya konuşma etkinliğini koyalım." → 1, 2, 3.
+const KONUS_BOLGE = new Set([1, 2, 3]);
 const DY6 = [.87, .73, .59, .45, .31, .175], DX6 = [.455, .545, .45, .55, .45, .5];
-const DUGUM = [];
-BOLGELER.forEach((b, k) => bolgeSirasi(b).forEach((d, j) => DUGUM.push({ k, ders: d, j, g: DUGUM.length, alti: KONUS_BOLGE.has(b.no) })));
-// kayıtlı durak sıraları (gorulen, kid, son) konuşma durağından önceki düzene göreyse yeni düzene çevrilir (v: 2)
-const ESKI_DUGUM = []; BOLGELER.forEach((b, k) => DURAK_SIRA.forEach(d => ESKI_DUGUM.push({ k, ders: d })));
-const eskidenYeniye = i => { if (i < 0 || i >= ESKI_DUGUM.length) return i; const e = ESKI_DUGUM[i]; const y = DUGUM.findIndex(d => d.k === e.k && d.ders === e.ders); return y < 0 ? i : y; };
+const dugumKur = konus => { const L = []; BOLGELER.forEach((b, k) => (konus.has(b.no) ? [5, 1, 2, 3, 6, 4] : DURAK_SIRA).forEach((d, j) => L.push({ k, ders: d, j, g: L.length, alti: konus.has(b.no) }))); return L; };
+const DUGUM = dugumKur(KONUS_BOLGE);
+// kayıtlı durak sıraları (gorulen, kid, son) eski düzene göreyse yeni düzene çevrilir. Kayıt sürümü → o sürümdeki konuşma bölgeleri:
+// v yok = konuşma durağı yok; v 2 = yalnızca 3 (2 Aralık); v 3 = KONUS_BOLGE (3 Aralık). KONUS_BOLGE yeniden değişirse KAYIT_V artırılır ve buraya eklenir.
+const KAYIT_V = 3, ESKI_DUZEN = { 1: new Set(), 2: new Set([3]) };
+const eskidenYeniye = (eski, i) => { if (i < 0 || i >= eski.length) return i; const e = eski[i]; const y = DUGUM.findIndex(d => d.k === e.k && d.ders === e.ders); return y < 0 ? i : y; };
+// 3 Aralık 2026, kullanıcı: "konuşma adımı zorunlu olmasın, isteyen atlayabilsin". Konuşma durağı sıradakiyken bir sonraki durak (pul) da açıktır;
+// pul alınınca konuşma durağı yapılmamış olsa da yol ilerler. Yapılmamış konuşma durağı altın olmaz (bej kalır) ve her zaman açılabilir.
+const istegeBagli = d => d && d.ders === 6;
 // sesli sayfa bitti = 10 noktanın hepsi dinlendi (sayfaGor); eski kayıtlarda pulu ya da bir dersi olan bölgede bitmiş sayılır
 function durakBitti(d, kay) {
   const no = BOLGELER[d.k].no, dk = kay.dersler || {};
   if (d.ders === 5) return !!((kay.sayfaGor || {})[no] || (kay.sayfalar || {})[no] || [1, 2, 3, 4].some(x => dk[no + '-' + x]));
   // bölge dersi pulla biter (kullanıcı, 29 Kasım 2026: pul için "En az 2 yıldız"); 1 yıldızla biten bölge dersi sıradaki durak olarak kalır
   if (d.ders === 4) return !!(kay.sayfalar || {})[no];
-  // konuşma durağı: söylendi ya da "şimdi konuşamam" ile geçildi (konus kaydı); pulu önceden kazanılmış bölgede bitmiş sayılır
-  if (d.ders === 6) return !!((kay.konus || {})[no] || (kay.sayfalar || {})[no]);
+  // konuşma durağı: söylendi ya da "şimdi konuşamam" ile geçildi (konus kaydı). İsteğe bağlı olduğu için (3 Aralık) pul onu bitmiş saymaz;
+  // pulu alınmış bölgede yapılmamış konuşma durağı yolu kesmez (ilerlemeHesapla), bej kalır ve açılabilir.
+  if (d.ders === 6) return !!(kay.konus || {})[no];
   return !!dk[no + '-' + d.ders];
 }
-function ilerlemeHesapla() { const kay = dersKaydi(); let n = 0; while (n < DUGUM.length && durakBitti(DUGUM[n], kay)) n++; return n; }
+function ilerlemeHesapla() {
+  const kay = dersKaydi(); let n = 0;
+  while (n < DUGUM.length && (durakBitti(DUGUM[n], kay) || (istegeBagli(DUGUM[n]) && n + 1 < DUGUM.length && durakBitti(DUGUM[n + 1], kay)))) n++;
+  return n;
+}
+// ulaşılabilir durak: bitmiş ya da sıradaki; sıradaki isteğe bağlıysa (konuşma) bir sonraki de
+const ulasilir = g => g <= S.n || (g === S.n + 1 && istegeBagli(DUGUM[S.n]));
 const S = { n: 0, W: 0, H: 0, adim: 0, tepe: 0, top: 0, kidG: -1, yuruyor: false };
 
 // =====================================================================
@@ -377,7 +388,8 @@ function duraklarKur() {
 }
 function durumBoya() {
   const sinir = acikSinir();
-  DUGUM.forEach(d => { const e = durakEl[d.g]; e.classList.toggle('bitti', d.g < S.n); e.classList.toggle('siradaki', d.g === S.n && BOLGELER[d.k].no <= sinir); e.classList.toggle('uzak', d.g > S.n || BOLGELER[d.k].no > sinir); });
+  const kayD = dersKaydi();
+  DUGUM.forEach(d => { const e = durakEl[d.g]; e.classList.toggle('bitti', d.g < S.n && (!istegeBagli(d) || durakBitti(d, kayD))); e.classList.toggle('siradaki', d.g === S.n && BOLGELER[d.k].no <= sinir); e.classList.toggle('uzak', !ulasilir(d.g) || BOLGELER[d.k].no > sinir); });
   if (okEl) okEl.remove(); okEl = null;
   let y = 0; const kay = dersKaydi(); Object.values(kay.dersler || {}).forEach(v => y += v.yildiz || 0); $('#yildizN').textContent = y;
   yolCiz();
@@ -488,7 +500,7 @@ async function durakTik(d) {
   if (S.yuruyor) return;
   window.BiscoRehber && BiscoRehber.iptal();
   const e = durakEl[d.g], b = BOLGELER[d.k];
-  if (!KILITSIZ && (d.g > S.n || b.no > acikSinir())) {
+  if (!KILITSIZ && (!ulasilir(d.g) || b.no > acikSinir())) {
     BiscoSes.bip(); e.classList.remove('salla'); void e.offsetWidth; e.classList.add('salla');
     kidEl.querySelector('img').src = KAR_KOK + 'biscokid-think.png'; setTimeout(() => { if (!S.yuruyor) kidEl.querySelector('img').src = KAR_KOK + 'biscokid.png'; }, 1200);
     return;
@@ -499,7 +511,7 @@ async function durakTik(d) {
   setTimeout(() => { location.href = `../ders/?bolge=${b.no}&ders=${d.ders}&harita=dunya`; }, 450);
 }
 // gorulen: kutlaması yapılmış ilerleme; kid: Kid'in durduğu durak; son: derse gidilen durak (yalnızca derse giderken yazılır, dönüşte okunup silinir)
-function kaydet(son) { try { const v = { v: 2, gorulen: S.n, kid: S.kidG }; if (typeof son === 'number') v.son = son; localStorage.setItem(ANAHTAR, JSON.stringify(v)); } catch (e) {} }
+function kaydet(son) { try { const v = { v: KAYIT_V, gorulen: S.n, kid: S.kidG }; if (typeof son === 'number') v.son = son; localStorage.setItem(ANAHTAR, JSON.stringify(v)); } catch (e) {} }
 function kivilcim(x, y) {
   const R = ['#FDD835', '#FFFFFF', '#E53935', '#43A047', '#1E88E5', '#FB8C00'];
   for (let i = 0; i < 24; i++) { const s = el('i', 'kivilcim'), a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 90;
@@ -507,6 +519,7 @@ function kivilcim(x, y) {
 }
 async function kutla(g0, g1) {   // derste yeni biten duraklar: yıldız ve kıvılcım, sonra Kid yürür
   for (let g = g0; g < g1; g++) {
+    if (istegeBagli(DUGUM[g]) && !durakBitti(DUGUM[g], dersKaydi())) { durakEl[g].classList.remove('uzak', 'siradaki'); continue; }   // atlanan konuşma durağı kutlanmaz
     const pt = YOL.P[g + 1]; odakla(pt.y, true); await bekle(500);
     durakEl[g].classList.add('bitti'); durakEl[g].classList.remove('uzak', 'siradaki'); kivilcim(pt.x, pt.y - 20); BiscoSes.parilti(); kuzenOyna('tezahurat');
     const y = el('div', 'yildizUc'); y.innerHTML = SVGS.yildiz(true); y.style.left = pt.x + 'px'; y.style.top = (pt.y - 30) + 'px'; dunya.appendChild(y); setTimeout(() => y.remove(), 1000);
@@ -698,8 +711,18 @@ function bolumHaritasi() {
   if (buradaEl) requestAnimationFrame(() => buradaEl.scrollIntoView({ block: 'center' }));
 }
 function bolgeyeGit(bi) {
-  const ys = DUGUM.filter(d => d.k === bi).map(d => YOL.P[d.g + 1].y);
-  odakla(ys.reduce((a, b) => a + b, 0) / ys.length, false);                     // doğrudan atlar (uzak bölgeye yumuşak kaydırma çok uzun sürüyordu)
+  const ds = DUGUM.filter(d => d.k === bi), ys = ds.map(d => YOL.P[d.g + 1].y);
+  // 3 Aralık 2026, kullanıcı: "harita simgesine dokunup farklı bir tema seçtiğimizde bisco direk ordan başlasın, hızlı bir şekilde diorama arasından
+  // geçme animasyonu olmasın o durumda". Açık bölgede Kid oraya konur (yürümez): bölge sıradaysa oynanacak durağa, bitmişse ilk durağına.
+  // Kilitli bölgeye yalnızca bakılır; Kid yerinde kalır.
+  const ilk = ds[0].g, son = ds[ds.length - 1].g, kilitli = !KILITSIZ && (BOLGELER[bi].no > acikSinir() || ilk > S.n);
+  let y = ys.reduce((a, b) => a + b, 0) / ys.length;
+  if (!kilitli && kidEl && !S.yuruyor) {
+    S.kidG = S.n >= ilk && S.n <= son ? S.n : ilk;
+    const p = kidYeri(S.kidG); kidEl.classList.remove('ayna'); kidKoy(p); kaydet();
+    y = Math.max(y, p.y - kaydir.clientHeight * 0.2);                              // Kid ekranın alt kenarında kalmasın
+  }
+  odakla(y, false);                                                              // doğrudan atlar (uzak bölgeye yumuşak kaydırma çok uzun sürüyordu)
   const ke = kemerEl[bi]; if (ke) { ke.classList.remove('parla'); void ke.offsetWidth; ke.classList.add('parla'); setTimeout(() => ke.classList.remove('parla'), 3200); }
 }
 $('#bolumD').addEventListener('click', bolumHaritasi);
@@ -709,8 +732,9 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
   S.n = ilerlemeHesapla();
   let g = S.n, son = null, kidKayit = null;
   try { const k = JSON.parse(localStorage.getItem(ANAHTAR) || 'null');
-    // konuşma durağından önceki kayıt (v yok): durak sıraları yeni düzene çevrilir
-    if (k && !k.v) ['gorulen', 'kid', 'son'].forEach(a => { if (typeof k[a] === 'number') k[a] = k[a] >= ESKI_DUGUM.length ? DUGUM.length : eskidenYeniye(k[a]); });
+    // eski düzende yazılmış kayıt (v yok ya da 2): durak sıraları yeni düzene çevrilir
+    if (k && k.v !== KAYIT_V && ESKI_DUZEN[k.v || 1]) { const eski = dugumKur(ESKI_DUZEN[k.v || 1]);
+      ['gorulen', 'kid', 'son'].forEach(a => { if (typeof k[a] === 'number') k[a] = k[a] >= eski.length ? DUGUM.length : eskidenYeniye(eski, k[a]); }); }
     if (k && typeof k.gorulen === 'number') g = Math.min(k.gorulen, S.n);
     if (k && typeof k.son === 'number' && k.son >= 0 && k.son < DUGUM.length) son = k.son;
     if (k && typeof k.kid === 'number' && k.kid >= 0 && k.kid < DUGUM.length) kidKayit = k.kid; } catch (e) {}

@@ -1,4 +1,4 @@
-// Bisco English Words · bağlam cümleleri (1 Aralık 2026, pilot: bölge 1–5).
+﻿// Bisco English Words · bağlam cümleleri (1 Aralık 2026, pilot: bölge 1–5).
 // Kullanıcı: "sadece kelime bilmek yeterli olmaz … bağlamı içinde verelim, I love mom, I love dad'ten başlayarak, I have 1 brother, I have 1 sister.
 // sonra hep önceki temanın üstüne bina ederek gidelim ve gizli tekrar ile her tema sonunda cümleler verelim pul ödülünden önceki adım olarak."
 // Her bölge bir kalıp ekler; cümlelerde yalnızca öğrenilmiş kelimeler ve kalıp sözcükleri (I, my, love, like, have, is, a) olur.
@@ -158,4 +158,113 @@ window.BISCO_CUMLE = {
   C(50, [['My mom is a doctor.', 'mom doctor', 1, 1], ['The firefighter has a fire truck.', 'firefighter fire-truck', 0, 1], ['The pilot can fly a plane.', 'pilot fly plane', 0],
     ['My dad is a driver.', 'dad driver', 1], ['The baker can bake bread.', 'baker bake bread', 0], ['The nurse is at the hospital.', 'nurse hospital', 0],
     ['The police officer has a police car.', 'police-officer police-car', 0], ['My uncle is a vet.', 'uncle vet', 1], ['The cook can cook pasta.', 'cook-49 cook-25 pasta', 0]]);
+
+  // 51–100 (3 Aralık 2026, kullanıcı: "Tamamlamak için yapılacakları yapalım ama 10 cümle çok değil mi her tema için?"). Tema başına 6 cümle: 2 çekirdek + 4.
+  // Derste 3 cümle çıkar; son gösterilenler bir sonraki oyunda önce gelmez (ders\index.html cumleSec), böylece 6'lık havuz iki oyunda tekrarsız döner.
+  // Yeni kalıplar: yaş "is + sayı" (51), There is / There are (53), What is this? It is … (55), Let's … (56), zaman "in the morning" (58),
+  // "I have a + rahatsızlık" (60), with + araç (64), play the + çalgı (66), play + spor (68), I can see / hear (70), emir + please (71),
+  // on the left / right (80), Where is …? It is … (81), We … (85), A … is a baby … (94), lives in (95), says / ses fiili (96), by + taşıt (98).
+  // Ses: henüz yok. BISCO_CUMLE_SESLI'den büyük bölgede cümle bölümü atlanır; sesler üretilince sınır 100 yapılır.
+  C(51, [['My brother is twelve.', 'brother twelve', 1, 1], ['I have eleven crayons.', 'ben eleven crayon', 1, 1], ['My sister is fifteen.', 'sister fifteen', 1],
+    ['I can count to twenty.', 'ben count twenty', 2], ['I have sixteen books.', 'ben sixteen book', 1], ['The cake has thirteen candles.', 'cake thirteen candle', 1]]);
+  C(52, [['My bike is new.', 'bike new', 1, 1], ['Grandpa has an old car.', 'grandpa old car', 1, 1], ['The drum is loud.', 'drum loud', 1],
+    ['The mouse is quiet.', 'mouse quiet', 1], ['My pillow is soft.', 'pillow soft', 1], ['The moon is far.', 'moon far', 1]]);
+  C(53, [['There is a bath in the bathroom.', 'bath bathroom', 1, 1], ['There is a car in the garage.', 'car garage', 1, 1], ['There are four chairs in the dining room.', 'four chair dining-room', 2],
+    ['Grandma has a big armchair.', 'grandma big armchair', 2], ['There are books on the shelf.', 'book shelf', 1], ['My bedroom is upstairs.', 'bedroom upstairs', 1]]);
+  C(54, [['There is a knife on the table.', 'knife table', 0, 1], ['Mom has a red apron.', 'mom red apron', 2, 1], ['The pan is hot.', 'pan hot', 0],
+    ['There is honey in the jar.', 'honey jar', 1], ['I have a napkin.', 'ben napkin', 1], ['The tablecloth is white.', 'tablecloth white', 0]]);
+  C(55, [['What is this? It is a broom.', 'broom', 0, 1], ['What is this? It is a vase.', 'vase', 0, 1], ['The box is big.', 'box big', 0],
+    ['There are apples in the basket.', 'apple basket', 1], ['Dad has a ladder.', 'dad ladder', 1], ['The bucket is full.', 'bucket full', 0]]);
+  C(56, [["Let's tidy up!", 'tidy-up', 0, 1], ["Let's set the table!", 'set-the-table', 0, 1], ['I make the bed.', 'ben make-the-bed', 1],
+    ['I feed the dog.', 'ben feed-the-dog', 1], ['I help Mom.', 'ben help mom', 1], ['Dad can wash the dishes.', 'dad wash-the-dishes', 1]]);
+  C(57, [['Dad has a computer.', 'dad computer', 1, 1], ['I like my headphones.', 'ben gulen headphones', 2, 1], ['Grandpa has a radio.', 'grandpa radio', 1],
+    ['My sister has a camera.', 'sister camera', 1], ['The fan is white.', 'fan white', 0], ['Mom has a tablet.', 'mom tablet', 1]]);
+  C(58, [['I wake up in the morning.', 'ben wake-up morning', 2, 1], ['I take a nap in the afternoon.', 'ben nap afternoon', 2, 1], ['I like the sunrise.', 'ben gulen sunrise', 2],
+    ['Grandma sings a lullaby.', 'grandma sing lullaby', 2], ['I have a flashlight.', 'ben flashlight', 1], ['It is bedtime.', 'bedtime', 0]]);
+  C(59, [['I have two shoulders.', 'ben two shoulder', 2, 1], ['My cheeks are pink.', 'cheek pink', 0, 1], ['I have two elbows.', 'ben two elbow', 2],
+    ['Grandpa has big eyebrows.', 'grandpa big eyebrow', 2], ['My lips are red.', 'lips red', 0], ['I have two ankles.', 'ben two ankle', 2]]);
+  C(60, [['I have a headache.', 'ben headache', 1, 1], ['I have a toothache.', 'ben toothache', 1, 1], ['I have a cough.', 'ben cough', 1],
+    ['Mom has a thermometer.', 'mom thermometer', 1], ['The doctor has medicine.', 'doctor medicine', 1], ['I have a bandage on my knee.', 'ben bandage knee', 1]]);
+  C(61, [['I have new sneakers.', 'ben new sneakers', 2, 1], ['Dad has a blue tie.', 'dad blue tie', 2, 1], ['My hoodie is green.', 'hoodie green', 0],
+    ['Mom has a necklace.', 'mom necklace', 1], ['My jacket has a zipper.', 'jacket zipper', 1], ['I have red sandals.', 'ben red sandals', 2]]);
+  C(62, [['I like popcorn.', 'ben gulen popcorn', 2, 1], ['A cupcake, please!', 'cupcake please', 0, 1], ['Grandma can bake a pie.', 'grandma bake pie', 2],
+    ["I don't like raisins.", 'ben degil gulen raisins', 3], ['The lollipop is red.', 'lollipop red', 0], ['I share my donut.', 'ben share donut', 2]]);
+  C(63, [['I like broccoli.', 'ben gulen broccoli', 2, 1], ['The pumpkin is big.', 'pumpkin big', 0, 1], ["I don't like garlic.", 'ben degil gulen garlic', 3],
+    ['The lettuce is green.', 'lettuce green', 0], ['Rabbits eat cabbage.', 'rabbit eat cabbage', 2], ['Mom can cook mushrooms.', 'mom cook-25 mushroom', 2]]);
+  C(64, [['I cut paper with scissors.', 'ben cut paper scissors', 3, 1], ['I have a red backpack.', 'ben red backpack', 2, 1], ['I write in my notebook.', 'ben write notebook', 2],
+    ['The teacher has a whiteboard.', 'teacher whiteboard', 1], ['My lunchbox is blue.', 'lunchbox blue', 0], ['I have a pencil case.', 'ben pencil-case', 1]]);
+  C(65, [['I paint with a paintbrush.', 'ben paint paintbrush', 2, 1], ['I draw with chalk.', 'ben draw chalk', 2, 1], ['I like stickers.', 'ben gulen sticker', 2],
+    ['Uncle has an easel.', 'uncle easel', 1], ['I make a cat with clay.', 'ben make cat clay', 3], ['I have a coloring book.', 'ben coloring-book', 1]]);
+  C(66, [['I play the violin.', 'ben violin', 1, 1], ['My brother plays the flute.', 'brother flute', 1, 1], ['I play the xylophone.', 'ben xylophone', 1],
+    ['Grandpa plays the harmonica.', 'grandpa harmonica', 1], ['I sing with a microphone.', 'ben sing microphone', 2], ['The cymbals are loud.', 'cymbals loud', 0]]);
+  C(67, [['I have a toy car.', 'ben toy-car', 1, 1], ['My sister has a dollhouse.', 'sister dollhouse', 1, 1], ['I like my yo-yo.', 'ben gulen yo-yo', 2],
+    ['I have ten marbles.', 'ben ten marbles', 2], ['The puppet can dance.', 'puppet dance', 0], ["Let's play a board game!", 'play board-game', 1]]);
+  C(68, [['I play tennis.', 'ben play tennis', 2, 1], ['My brother plays basketball.', 'brother play basketball', 2, 1], ['I swim in the swimming pool.', 'ben swim swimming-pool', 2],
+    ['I have a medal.', 'ben medal', 1], ['I have a red helmet.', 'ben red helmet', 2], ['Dad plays volleyball.', 'dad play volleyball', 2]]);
+  C(69, [['I can roll.', 'ben roll', 1, 1], ['I can spin.', 'ben spin', 1, 1], ['I can skate.', 'ben skate', 1],
+    ['Babies can crawl.', 'baby crawl', 1], ['I stretch in the morning.', 'ben stretch morning', 1], ['My brother can ski.', 'brother ski', 1]]);
+  C(70, [['I can see a bird.', 'ben see bird', 1, 1], ['I can hear music.', 'ben hear music', 1, 1], ['I can smell the flowers.', 'ben smell flower', 1],
+    ['I hug my mom.', 'ben hug mom', 1], ['I can touch my nose.', 'ben touch nose', 1], ['High five!', 'high-five', 0]]);
+  C(71, [['Stop, please!', 'stop please', 0, 1], ['Wait, please!', 'wait please', 0, 1], ['Turn off the TV, please!', 'turn-off tv please', 0],
+    ['Turn on the lamp, please!', 'turn-on lamp please', 0], ['I find my ball.', 'ben find ball', 1], ['Mom can buy apples.', 'mom buy apple', 1]]);
+  C(72, [['I have a watering can.', 'ben watering-can', 1, 1], ['There is a nest in the tree.', 'nest tree', 0, 1], ['Grandpa has a shovel.', 'grandpa shovel', 1],
+    ['There is a birdhouse in the garden.', 'birdhouse garden', 0], ['The flowerpot is red.', 'flowerpot red', 0], ['Grandma sits on the bench.', 'grandma sit bench', 2]]);
+  C(73, [['There is a waterfall on the mountain.', 'waterfall mountain', 0, 1], ['The desert is hot.', 'desert hot', 0, 1], ['There is a bear in the cave.', 'bear cave', 1],
+    ['The volcano is big.', 'volcano big', 0], ['I have a seed.', 'ben seed', 1], ['The rock is hard.', 'rock hard', 0]]);
+  C(74, [['Mom is at the pharmacy.', 'mom pharmacy', 1, 1], ['The museum is big.', 'museum big', 0, 1], ['I like the toy store.', 'ben gulen toy-store', 2],
+    ['The fire station is red.', 'fire-station red', 0], ['There is a fountain in the park.', 'fountain park', 0], ['Dad is at the post office.', 'dad post-office', 1]]);
+  C(75, [['The painter can paint.', 'painter paint', 0, 1], ['The singer can sing.', 'singer sing', 0, 1], ['The builder can build a house.', 'builder build house', 0],
+    ['The photographer has a camera.', 'photographer camera', 0], ['The gardener has a rake.', 'gardener rake', 0], ['My aunt is a scientist.', 'aunt scientist', 1]]);
+  C(76, [['The kite is high.', 'kite high', 1, 1], ['The cat is asleep.', 'cat asleep', 1, 1], ['The baby is awake.', 'baby awake', 1],
+    ['The book is thick.', 'book thick', 1], ['The duck is last.', 'duck last', 1], ['The fence is low.', 'fence low', 1]]);
+  C(77, [['I am excited.', 'ben excited', 1, 1], ['I am proud.', 'ben proud', 1, 1], ['My cousin is shy.', 'cousin shy', 1],
+    ['I am brave.', 'ben brave', 1], ['Grandpa is grumpy.', 'grandpa grumpy', 1], ['My cat is curious.', 'cat curious', 1]]);
+  C(78, [['The lemon is sour.', 'lemon sour', 1, 1], ['The cake is sweet.', 'cake sweet', 1, 1], ['The fries are salty.', 'fries salty', 1],
+    ['The pepper is spicy.', 'pepper spicy', 1], ['The watermelon is juicy.', 'watermelon juicy', 1], ['The carrot is crunchy.', 'carrot crunchy', 1]]);
+  C(79, [['The kitten is fluffy.', 'kitten fluffy', 1, 1], ['The pineapple is prickly.', 'pineapple prickly', 1, 1], ['The honey is sticky.', 'honey sticky', 1],
+    ['The ice is slippery.', 'ice slippery', 1], ['The knife is sharp.', 'knife sharp', 1], ['My shoes are shiny.', 'shoes shiny', 1]]);
+  C(80, [['The cat is on the left.', 'cat left', 1, 1], ['The dog is on the right.', 'dog right', 1, 1], ['The ball is in the middle.', 'ball middle', 1],
+    ['The bird is at the top.', 'bird top', 1], ['The fish is at the bottom.', 'fish bottom', 1], ['The plane flies over the house.', 'plane over house', 1]]);
+  C(81, [['Where is the key? It is under the doormat.', 'key under doormat', 2, 1], ['Where is the cat? It is in the attic.', 'cat in attic', 2, 1], ['The gate is open.', 'gate open', 0],
+    ['The mailbox is red.', 'mailbox red', 0], ['My toys are in the playroom.', 'toy playroom', 1], ['The chimney is tall.', 'chimney tall', 0]]);
+  C(82, [['I have a rubber duck.', 'ben rubber-duck', 1, 1], ['I wash my hair with shampoo.', 'ben wash hair shampoo', 3, 1], ['I have a pink hairbrush.', 'ben pink hairbrush', 2],
+    ['The baby has a diaper.', 'baby diaper', 1], ['The bath mat is blue.', 'bath-mat blue', 0], ['There is toilet paper in the bathroom.', 'toilet-paper bathroom', 0]]);
+  C(83, [['I drop the cup.', 'ben drop cup', 1, 1], ['Dad can fix the chair.', 'dad fix chair', 1, 1], ['I spill my milk.', 'ben spill milk', 1],
+    ['I knock on the door.', 'ben knock door', 1], ['I blow the candles.', 'ben blow candle', 1], ['Mom can wipe the table.', 'mom wipe table', 1]]);
+  C(84, [['I like blueberries.', 'ben gulen blueberry', 2, 1], ['Squirrels eat hazelnuts.', 'squirrel eat hazelnut', 2, 1], ['The raspberry is red.', 'raspberry red', 0],
+    ['The avocado is green.', 'avocado green', 0], ["I don't like walnuts.", 'ben degil gulen walnut', 3], ['I share my almonds.', 'ben share almond', 2]]);
+  C(85, [['We have a tent.', 'family tent', 1, 1], ['We like picnics.', 'family gulen picnic', 2, 1], ['I have a sleeping bag.', 'ben sleeping-bag', 1],
+    ['The campfire is hot.', 'campfire hot', 0], ['Dad has a fishing rod.', 'dad fishing-rod', 1], ['I can see a deer with binoculars.', 'ben see deer binoculars', 3]]);
+  C(86, [["Let's play hide-and-seek!", 'play hide-and-seek', 1, 1], ["Let's play tag!", 'play tag', 1, 1], ['I like hopscotch.', 'ben gulen hopscotch', 2],
+    ['We play musical chairs.', 'friend play musical-chairs', 2], ['I play peekaboo with the baby.', 'ben play peekaboo baby', 2], ['My friends like tug of war.', 'friend gulen tug-of-war', 2]]);
+  C(87, [['The king has a crown.', 'king crown', 0, 1], ['The princess is in the tower.', 'princess tower', 0, 1], ['The castle is big.', 'castle big', 0],
+    ['The dragon can fly.', 'dragon fly', 0], ['The queen sits on the throne.', 'queen sit throne', 2], ['The giant is tall.', 'giant tall', 0]]);
+  C(88, [['I have a sled.', 'ben sled', 1, 1], ['The snowman can melt.', 'snowman melt', 1, 1], ['The igloo is cold.', 'igloo cold', 0],
+    ['I have pink earmuffs.', 'ben pink earmuffs', 2], ['I shiver in the snow.', 'ben shiver snow', 1], ['The fireplace is hot.', 'fireplace hot', 0]]);
+  C(89, [['The sunflower is tall.', 'sunflower tall', 0, 1], ['I like roses.', 'ben gulen rose', 2, 1], ['The tulip is red.', 'tulip red', 0],
+    ['The cactus is prickly.', 'cactus prickly', 0], ['Squirrels like acorns.', 'squirrel gulen acorn', 2], ['The bird is on the branch.', 'bird branch', 1]]);
+  C(90, [['The grasshopper can jump.', 'grasshopper jump', 0, 1], ['The dragonfly can fly.', 'dragonfly fly', 0, 1], ["Slugs can't run.", 'slug degil run', 0],
+    ['The beetle is black.', 'beetle black', 0], ["I don't like mosquitoes.", 'ben degil gulen mosquito', 3], ['I can see a firefly at night.', 'ben see firefly night', 2]]);
+  C(91, [['The peacock has big feathers.', 'peacock big feather', 0, 1], ['The flamingo is pink.', 'flamingo pink', 0, 1], ['The eagle can fly high.', 'eagle fly high', 0],
+    ['The swan is white.', 'swan white', 0], ["Ostriches can't fly.", 'ostrich degil fly', 0], ['The seagull is at the beach.', 'seagull beach', 0]]);
+  C(92, [['The cheetah can run fast.', 'cheetah run fast', 0, 1], ['The koala is in the tree.', 'koala tree', 0, 1], ['The gorilla is strong.', 'gorilla strong', 0],
+    ['Bats sleep in the day.', 'bat sleep day', 0], ['The sloth is slow.', 'sloth slow', 0], ['The beaver can swim.', 'beaver swim', 0]]);
+  C(93, [['The starfish is orange.', 'starfish orange-7', 0, 1], ['Seals can swim.', 'seal swim', 0, 1], ['The lighthouse is tall.', 'lighthouse tall', 0],
+    ['I have a swim ring.', 'ben swim-ring', 1], ['I play with my beach ball.', 'ben play beach-ball', 2], ['The seahorse is small.', 'seahorse small', 0]]);
+  C(94, [['A calf is a baby cow.', 'calf cow', 0, 1], ['A foal is a baby horse.', 'foal horse', 0, 1], ['A duckling is a baby duck.', 'duckling duck', 0],
+    ['A tadpole is a baby frog.', 'tadpole frog', 0], ['A joey is a baby kangaroo.', 'joey kangaroo', 0], ['A fawn is a baby deer.', 'fawn deer', 0]]);
+  C(95, [['The bee lives in a beehive.', 'bee beehive', 1, 1], ['The dog lives in a doghouse.', 'dog doghouse', 1, 1], ['The fish lives in an aquarium.', 'fish aquarium', 1],
+    ['The spider is on the spider web.', 'spider spider-web', 1], ['The ant lives in an anthill.', 'ant anthill', 1], ['The frog lives in the pond.', 'frog pond', 1]]);
+  C(96, [['The cow says moo.', 'cow moo', 1, 1], ['Dogs bark.', 'dog bark', 1, 1], ['The duck says quack.', 'duck quack', 1],
+    ['The sheep says baa.', 'sheep baa', 1], ['The lion can roar.', 'lion roar', 1], ['Bees buzz.', 'bee buzz', 1]]);
+  C(97, [['The bulldozer is yellow.', 'bulldozer yellow', 0, 1], ['I like the ice cream truck.', 'ben gulen ice-cream-truck', 2, 1], ['The tow truck is big.', 'tow-truck big', 0],
+    ['The baby is in the stroller.', 'baby stroller', 1], ['The subway is fast.', 'subway fast', 0], ['The horse pulls the carriage.', 'horse pull carriage', 2]]);
+  C(98, [['I go to school by school bus.', 'ben school school-bus', 2, 1], ['We go to the airport by taxi.', 'family airport taxi', 1, 1], ['I have a big suitcase.', 'ben big suitcase', 2],
+    ['The sailboat is white.', 'sailboat white', 0], ['Dad has a map.', 'dad map', 1], ['The cable car is red.', 'cable-car red', 0]]);
+  C(99, [['The astronaut has a spacesuit.', 'astronaut spacesuit', 0, 1], ['I can see the planets with a telescope.', 'ben see planet telescope', 2, 1], ['The Earth is blue.', 'earth blue', 0],
+    ['The rocket is in space.', 'rocket space', 1], ['The alien is green.', 'alien green', 0], ['The comet is fast.', 'comet fast', 0]]);
+  C(100, [['My aunt is a dancer.', 'aunt dancer', 1, 1], ['The lifeguard can swim.', 'lifeguard swim', 0, 1], ['The plumber can fix the sink.', 'plumber fix sink', 0],
+    ['The carpenter can make a chair.', 'carpenter make chair', 0], ['The zookeeper is at the zoo.', 'zookeeper zoo', 0], ['The fisherman has a boat.', 'fisherman boat', 0]]);
 })();
+// Cümle sesi olan son bölge (Frankie\<id>.m4a). Üstündeki bölgelerde cümle bölümü atlanır (sessiz cümle gösterilmez).
+window.BISCO_CUMLE_SESLI = 50;

@@ -227,10 +227,11 @@ window.BiscoSes = (function () {
     await new Promise(r => setTimeout(r, 150)); if (sira !== calSira) return;
     return cal(p);
   }
-  // 2 Aralık 2026: sözler Frankie (ElevenLabs); Frankie dosyası yoksa Puck
+  // 2 Aralık 2026: sözler Frankie (ElevenLabs). 3 Aralık 2026, kullanıcı: "yönerge ve dönütleri pucktan deneyelim bi". Önce Puck, Puck dosyası yoksa Frankie.
+  // 3 Aralık 2026, kullanıcı (6 aday karşılaştırmasından sonra): "hepsi lila olsun, lila harika". Övgü ve yönerge sözleri önce ElevenLabs Lila (Upbeat Kids Learning), yoksa Puck, o da yoksa Frankie.
   function soz(anahtar) {
     const L = window.SES_SOZ_LILA && SES_SOZ_LILA.sesler && SES_SOZ_LILA.sesler.Lila, F = window.SES_SOZ_FRANKIE && SES_SOZ_FRANKIE.sesler && SES_SOZ_FRANKIE.sesler.Frankie, P = window.SES_SOZ && SES_SOZ.sesler && SES_SOZ.sesler.Puck;
-    return cal(L && L[anahtar] ? SOZ_KOK + L[anahtar] : F && F[anahtar] ? SOZ_KOK + F[anahtar] : P && P[anahtar] ? SOZ_KOK + P[anahtar] : null);
+    return cal(L && L[anahtar] ? SOZ_KOK + L[anahtar] : P && P[anahtar] ? SOZ_KOK + P[anahtar] : F && F[anahtar] ? SOZ_KOK + F[anahtar] : null);
   }
   function sesAc(v) { M.ses = v; try { localStorage.setItem('bisco-ses', v ? 'acik' : 'kapali'); } catch (e) {} if (!v && calan) calan.pause(); duzey(); }
   addEventListener('pointerdown', muzikBaslat, true);

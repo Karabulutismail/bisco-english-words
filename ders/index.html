@@ -323,15 +323,23 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 .sayfa.sahneli{flex:0 1 auto;padding:0;overflow-y:auto;background:transparent;box-shadow:0 4px 0 var(--kart-golge);scrollbar-width:none}
 .sahne-cerceve{position:relative;width:100%}
 .sahne-cerceve img{width:100%;display:block}
-.nokta{position:absolute;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:transparent;display:flex;justify-content:center}
-.nokta::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,255,255,.0);transition:border-color .2s,transform .2s}
-.nokta.caliyor::after{border-color:#FFC93C;box-shadow:0 0 0 4px rgba(255,201,60,.45),0 0 18px rgba(255,201,60,.8);animation:nabiz .8s infinite}
+/* 3 Aralık 2026, kullanıcı: "saça değil de saçın yanındaki noktaya tıklayınca açılsın kelime ve telaffuz". Dokunma yalnızca işarette
+   (.nokta dokunmayı geçirir, .isaret yakalar). Nesnenin üstündeki alan yalnızca çalarken görünen çerçevedir. Kullanıcı: "body noktasına tıklandığında
+   vücudun etrafındaki Sarı şerit yanıp sönebilir, ya da diz kelimesine tıkladığımızda dizinin etrafındaki sarı daire yanıp sönebilir" ve
+   "sarı kesik çerçevenin şeritlerin yanıp sönmesi". Çerçevenin boyu noktanın 5. ve 6. değeri (en ve boy, resim eninin yüzdesi). */
+.nokta{position:absolute;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:transparent;display:flex;justify-content:center;pointer-events:none}
+.nokta::before,.nokta::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;pointer-events:none}
+.nokta::before{border:7px solid rgba(60,35,0,.35)}
+.nokta::after{border:4px dashed #FFC93C}
+.nokta.caliyor::before,.nokta.caliyor::after{animation:seritYanSon .7s ease-in-out infinite}
+@keyframes seritYanSon{0%,100%{opacity:1}50%{opacity:.15}}
 .nokta-yazi{display:none;z-index:2;position:absolute;top:92%;white-space:nowrap;background:rgba(255,255,255,.92);color:var(--murekkep);font-weight:900;font-size:13px;padding:1px 7px;border-radius:9px;box-shadow:0 2px 0 rgba(0,0,0,.15);pointer-events:none}
 .nokta.caliyor .nokta-yazi{display:block;background:#FFC93C}
 .nokta.caliyor{z-index:2}
 /* 29 Kasım 2026 (kullanıcı: "noktalar olsun görülür derecede büyük, başta tıklanmayan noktalar silik kalsın, tıklandıkça canlı renkli olsun"):
    her nesnenin üst köşesinde büyük bir işaret; dokunulmamışken yarı saydam beyaz ve hafifçe nefes alır, dokununca kelimenin renginde parlar */
-.nokta .isaret{position:absolute;left:80%;top:20%;width:calc(clamp(26px,8vw,36px) * var(--isaret-olcek,1));aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.5);border:3px solid rgba(255,255,255,.95);box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none;animation:isaretNefes 1.8s ease-in-out infinite}
+.nokta .isaret{position:absolute;left:80%;top:20%;width:calc(clamp(26px,8vw,36px) * var(--isaret-olcek,1));aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.5);border:3px solid rgba(255,255,255,.95);box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:auto;cursor:pointer;animation:isaretNefes 1.8s ease-in-out infinite}
+.nokta .isaret::before{content:"";position:absolute;inset:-45%;border-radius:50%}   /* parmak için işaretten biraz geniş dokunma alanı */
 /* 3 Aralık 2026: küçük nesne için turuncu büyüteç (BiscoCousin'in büyüteci gibi), asıl yerinde halka ve kesik çizgi */
 .buyutec{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
 .buyutec-cam{position:absolute;inset:0;border-radius:50%;background-repeat:no-repeat;background-color:#fff;border:clamp(5px,1.7vw,9px) solid #F5862A;box-shadow:0 0 0 2px #fff,0 5px 12px rgba(0,0,0,.4)}
@@ -651,7 +659,7 @@ function kelimeSesi(w, kim) {
   const F = window.SES_FRANKIE && SES_FRANKIE.sesler && SES_FRANKIE.sesler.Frankie, L = window.SES_LILA && SES_LILA.sesler && SES_LILA.sesler.Lila;
   if ((kim || 'Puck') === 'Puck' && P && P[w.s]) return SES_KOK + P[w.s];
   const ad = kim && kim !== 'Puck' ? kim : 'Heart';
-  // 3 Aralık 2026: yetişkin kelime sesi önce Lila, yoksa Frankie, o da yoksa Heart.
+  // 3 Aralık 2026, kullanıcı: "lila ile kelimeleri de tekrar üretek" → "Evet, üret". Yetişkin kelime sesi önce Lila, yoksa Frankie, o da yoksa Heart.
   if (ad === 'Heart' && L && L[w.s]) return SES_KOK + L[w.s];
   if (ad === 'Heart' && F && F[w.s]) return SES_KOK + F[w.s];
   const S = K && K[ad]; return S && S[w.s] ? SES_KOK + S[w.s] : null;
@@ -687,9 +695,11 @@ async function soyle(w, kim) {
 }
 // övgü ve yönerge sözleri: yalnızca Puck (ARŞİVLER\SES ARŞİVİ\Bisco English Words sözleri); dosyası yoksa sessiz geçer (Heart'a düşmez: anlatım çocuk sesiyle)
 // 2 Aralık 2026, kullanıcı: "yönerge ve feedback sözlerini de üret". Sözler artık Frankie (ElevenLabs); Frankie dosyası yoksa Puck.
+// 3 Aralık 2026, kullanıcı: "yönerge ve dönütleri pucktan deneyelim bi, frankie nin yönerge ve dönütlerini pek beğenmedim". Önce Puck, Puck dosyası yoksa Frankie.
+// 3 Aralık 2026, kullanıcı (6 aday karşılaştırmasından sonra): "hepsi lila olsun, lila harika". Övgü ve yönerge sözleri önce ElevenLabs Lila (Upbeat Kids Learning), yoksa Puck, o da yoksa Frankie.
 function soz(anahtar) {
   const L = window.SES_SOZ_LILA && SES_SOZ_LILA.sesler && SES_SOZ_LILA.sesler.Lila, F = window.SES_SOZ_FRANKIE && SES_SOZ_FRANKIE.sesler && SES_SOZ_FRANKIE.sesler.Frankie, P = window.SES_SOZ && SES_SOZ.sesler && SES_SOZ.sesler.Puck;
-  return cal(L && L[anahtar] ? SOZ_KOK + L[anahtar] : F && F[anahtar] ? SOZ_KOK + F[anahtar] : P && P[anahtar] ? SOZ_KOK + P[anahtar] : null);
+  return cal(L && L[anahtar] ? SOZ_KOK + L[anahtar] : P && P[anahtar] ? SOZ_KOK + P[anahtar] : F && F[anahtar] ? SOZ_KOK + F[anahtar] : null);
 }
 const OVGU = ['great-job', 'well-done', 'you-got-it', 'super', 'awesome'];
 let ovguSira = 0;
@@ -1419,22 +1429,29 @@ const CUMLE_SIMGE = { kalp: 'cumleKalp', gulen: 'cumleGulen', degil: 'cumleDegil
 const cumleSesi = c => cal(CUMLE_KOK + 'Frankie/' + c.id + '.m4a');
 const kelimeBolgesi = s => { const b = VERI.find(v => v.dersler.slice(0, 3).some(d => d.yeni.some(w => w.s === s))); return b ? b.no : null; };
 const kelimeNesne = s => bolgeKelimeleri(kelimeBolgesi(s)).find(w => w.s === s) || { s, en: s };
+// 3 Aralık 2026: sesi henüz üretilmemiş bölgelerde (BISCO_CUMLE_SESLI'den büyük) cümle bölümü atlanır; sessiz cümle gösterilmez.
 function cumleAdaylari() {
+  if (window.BISCO_CUMLE_SESLI && BOLGE_NO > BISCO_CUMLE_SESLI) return [];
   return ((window.BISCO_CUMLE || {})[BOLGE_NO] || []).filter(c => c.serit.every(t => t === 'ben' || CUMLE_SIMGE[t] || RESIM[t]));
 }
 // seçim: 1 çekirdek kalıp cümlesi + ağırlıklı 2 cümle. Önceki bölgelerin kelimesi zamanı gelmişse ya da yanlış yapılıp pekişmemişse cümle ağır basar (gizli tekrar).
+// 3 Aralık 2026 (kullanıcı: "'Ders iki kez oynansa bile aynı cümle gelmiyor,' fikri harika bir zenginlik!"): bölgede son gösterilen cümleler (kayıt: cumleSon)
+// bir sonraki oyunda önce gelmez; yeterince yeni cümle yoksa eskilerden tamamlanır. Çekirdek dışındaki 2 cümle önce çekirdek olmayanlardan seçilir
+// (yoksa bir oyunda iki çekirdek çıkınca sonrakinde yeni çekirdek kalmıyordu). 6'lık havuzda (2 çekirdek + 4) iki oyun tekrarsızdır.
 function cumleSec() {
   const L = cumleAdaylari(); if (L.length < CUMLE_SAYI) return [];
   const kay = kayitOku(), k = kay.kelimeler || {}, simdi = kay.dersSayac || 0, bu = new Set(bolgeKelimeleri(BOLGE_NO).map(w => w.s));
+  const son = new Set((kay.cumleSon || {})[BOLGE_NO] || []), taze = a => { const t = a.filter(c => !son.has(c.id)); return t.length ? t : a; };
   const agir = s => { const e = k[s]; if (!e || e.son == null) return e && e.y ? 2 : 1; if (e.y && (e.k || 0) <= 2) return 4;
     const ara = 2 ** (e.k || 0), gecen = simdi - e.son; return gecen < ara ? .3 : 1 + Math.min(gecen / ara, 4); };
   const puan = c => 1 + c.serit.filter(t => RESIM[t] && !bu.has(t)).reduce((t, s) => t + agir(s), 0);
-  const secilen = [], cek = karistir(L.filter(c => c.c)); if (cek.length) secilen.push(cek[0]);
+  const secilen = [], cek = karistir(taze(L.filter(c => c.c))); if (cek.length) secilen.push(cek[0]);
   while (secilen.length < CUMLE_SAYI) {
-    const kalan = L.filter(c => !secilen.includes(c)); let r = Math.random() * kalan.reduce((t, c) => t + puan(c), 0), sec = kalan[0];
+    const geri = L.filter(c => !secilen.includes(c)), duz = geri.filter(c => !c.c), kalan = taze(duz.length ? duz : geri); let r = Math.random() * kalan.reduce((t, c) => t + puan(c), 0), sec = kalan[0];
     for (const c of kalan) { r -= puan(c); if (r <= 0) { sec = c; break; } }
     secilen.push(sec);
   }
+  kay.cumleSon = Object.assign({}, kay.cumleSon, { [BOLGE_NO]: secilen.map(c => c.id) }); kayitYaz(kay);
   return secilen;
 }
 // şerit: bos = boş bırakılan yer (soru işareti), degis = {i, s}: o yere başka kelime (yanlış seçenek)
@@ -1919,13 +1936,16 @@ function sayfaAc(b, yeni) {
       const yer = !mk ? n : tek ? mk.yer : [mk.yer[0] + (n[0] - mk.kaynak[0]) * mk.olcek, mk.yer[1] + (n[1] - mk.kaynak[1]) * mk.olcek];
       const gen = !mk ? (sh.boyut || 13) : tek ? mk.cap : (mk.boyut || 12);
       const e = el('button', 'nokta' + (mk ? ' nokta-buyutec' : '')); e.style.left = yer[0] + '%'; e.style.top = yer[1] + '%'; e.setAttribute('aria-label', 'word');
-      if (mk || sh.boyut) e.style.width = gen + '%';                                  // küçük ve sık nesneli sahnede dokunma alanı küçük
+      // 5. ve 6. değer: çalarken yanıp sönen sarı kesik çerçevenin eni ve boyu (resim eninin yüzdesi); genel kelimede (garden, body) bütün alanı sarar
+      const cEn = !mk && n.length > 4 ? n[4] : gen, cBoy = !mk && n.length > 5 ? n[5] : cEn;
+      if (mk || sh.boyut || n.length > 4) e.style.width = cEn + '%';
+      if (cBoy !== cEn) { e.style.aspectRatio = cEn + ' / ' + cBoy; e.style.borderRadius = '50%'; }
       e.style.setProperty('--renk', SES_RENK[i % SES_RENK.length]);
       // 3 Aralık 2026, kullanıcı (11. tema): "noktaların hayvanların üzerinde olması onları kapatabiliyor. Yanlarına almaya çalışalım."
       // Noktanın 3. ve 4. değeri verilirse görünen işaret oraya (resmin yüzdesi, son konum) konur; dokunma alanı nesnenin üstünde kalır.
       const isaret = el('span', 'isaret'); e.appendChild(isaret);
       if (n.length > 3) yuklenince(() => {
-        isaret.style.left = (50 + (n[2] - yer[0]) / gen * 100) + '%'; isaret.style.top = (50 + (n[3] - yer[1]) * oranAl() / gen * 100) + '%';
+        isaret.style.left = (50 + (n[2] - yer[0]) / cEn * 100) + '%'; isaret.style.top = (50 + (n[3] - yer[1]) * oranAl() / cBoy * 100) + '%';
       });
       // yazılı modda kelime, yalnızca dokunulan ya da okunan noktada görünür (hepsi birden üst üste biniyordu)
       if (D.mod === 'yazili') { const ny = el('span', 'nokta-yazi', w.en); ceviriEkle(ny, w); e.appendChild(ny); }   // sesli sayfada çeviri hep görünür (soru değil)
@@ -1944,15 +1964,22 @@ function sayfaAc(b, yeni) {
     });
   }
   kok.appendChild(devam);
+  // 3 Aralık 2026, kullanıcı: "yukarıdaki mor playa basınca gösteri modundaki gibi çalıyor o güzel ama isteyince durduramıyoruz".
+  // Çalarken düğme ■ olur; ikinci dokunuş sesi keser (calSira++: süren söyleyişin Puck tekrarı da gelmez) ve düğme yeniden ▶ olur.
+  // Bir noktaya dokunmak da sırayı keser (sayfaCaliyor artar); düğme o zaman da ▶'ye döner.
+  const DUR_SVG = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+  const hepsiBitti = isik => { if (isik) etiketler.forEach(t => t.classList.remove('caliyor')); hepsi.classList.remove('calar'); hepsi.innerHTML = SVG.ileri; hepsi.setAttribute('aria-label', 'Play all'); };
+  let hepsiNo = 0;
   hepsi.addEventListener('click', async () => {
-    const no = ++sayfaCaliyor; hepsi.classList.add('calar');
+    if (hepsiNo && hepsiNo === sayfaCaliyor) { sayfaCaliyor++; calSira++; sesDur(); hepsiNo = 0; hepsiBitti(true); return; }   // çalıyor: durdur
+    const no = hepsiNo = ++sayfaCaliyor; hepsi.classList.add('calar'); hepsi.innerHTML = DUR_SVG; hepsi.setAttribute('aria-label', 'Stop');
     for (let i = 0; i < kelimeler.length; i++) {
       if (no !== sayfaCaliyor) break;
       etiketler.forEach(t => t.classList.remove('caliyor')); etiketler[i].classList.add('caliyor'); dinlendi(i);
       etiketler[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      await soyle(kelimeler[i], 'ikili'); await bekle(350);                     // sesli sayfa: Heart + Puck
+      await soyle(kelimeler[i], 'ikili'); if (no !== sayfaCaliyor) break; await bekle(350);   // sesli sayfa: kelime sesi + Puck
     }
-    etiketler.forEach(t => t.classList.remove('caliyor')); hepsi.classList.remove('calar');
+    if (hepsiNo === no) { hepsiNo = 0; hepsiBitti(no === sayfaCaliyor); }   // sona geldi ya da bir noktaya dokunuldu (o noktanın ışığı kalır)
   });
   // geri: bölgenin durak ekranı (haritadan gelindiyse harita); albümden açıldıysa da aynı
   const cik = () => { sayfaCaliyor++; if (HARITA) { haritayaDon(); return; } dersAyarla(b, siradakiDers(b)); acilis(); };
@@ -1963,8 +1990,10 @@ function sayfaAc(b, yeni) {
   // 2 Aralık 2026, kullanıcı: "sesli sayfadaki Tap and listen sözünü kaldır" (rehberin sesli "Tap the dots and listen." yönergesiyle üst üste geliyordu)
   // rehber: el ilk iki noktaya dokunur; bekleyince dinlenmemiş ilk noktayı gösterir; yardım düğmesi (başlığın yanında) gösterimi yineler
   if (window.BiscoRehber) {
-    const ilkDinlenmemis = () => etiketler.find(e => !e.classList.contains('dinlendi'));
-    const adim = [{ hedef: () => ilkDinlenmemis() || etiketler[0], yazi: REHBER_YAZI.sayfa }, { hedef: () => etiketler.filter(e => !e.classList.contains('dinlendi'))[1] || etiketler[1], yazi: REHBER_YAZI.sayfa }];
+    // el, sahnede nesneyi değil dokunulacak işareti gösterir (3 Aralık 2026: dokunma yalnızca işarette)
+    const hdf = e => (e && e.querySelector('.isaret')) || e;
+    const ilkDinlenmemis = () => hdf(etiketler.find(e => !e.classList.contains('dinlendi')));
+    const adim = [{ hedef: () => ilkDinlenmemis() || hdf(etiketler[0]), yazi: REHBER_YAZI.sayfa }, { hedef: () => hdf(etiketler.filter(e => !e.classList.contains('dinlendi'))[1] || etiketler[1]), yazi: REHBER_YAZI.sayfa }];
     const kalanAdim = [{ hedef: () => ilkDinlenmemis() || (devam.hidden ? null : devam), yazi: ilkKez ? REHBER_YAZI.sayfaKalan : REHBER_YAZI.sayfa }];
     rehberSimdi = () => BiscoRehber.goster(dinlenen.size ? kalanAdim : adim);
     ust.insertBefore(BiscoRehber.dugme('ikon-dugme', () => rehberSimdi()), hepsi);
