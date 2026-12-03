@@ -49,18 +49,14 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 /* sıradaki durağın üstünde zıplayan ok */
 #ok{position:absolute;width:44px;height:52px;transform:translate(-50%,-100%);z-index:9000;pointer-events:none;animation:okZipla .9s ease-in-out infinite;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}
 @keyframes okZipla{0%,100%{margin-top:0}50%{margin-top:-14px}}
-/* 3B kelime figürleri ve BiscoKid: ayak noktasından yerleştirilir, altında gölge */
+/* bölge karakterleri (3 Aralık 2026'ya kadar 3B kelime figürleri) ve BiscoKid: ayak noktasından yerleştirilir, altında gölge.
+   Yiyecek figürlerinin masası (.masada) figürlerle birlikte kaldırıldı. */
 .fig{position:absolute;transform:translate(-50%,-100%);cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* 30 Kasım 2026: çok uzun resim (ör. nine) üstteki bölgeye taşıyıp oradaki figürün dokunuşunu kapıyordu; boy en çok enin 1,25 katı */
 .fig img{max-height:calc(var(--fw) * 1.25);object-fit:contain;object-position:50% 100%}
 .fig img{display:block;width:100%;height:auto;transform-origin:50% 100%;animation:nefes 3.2s ease-in-out infinite;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
 .fig::after{content:'';position:absolute;left:12%;right:12%;bottom:-3%;height:9%;border-radius:50%;background:radial-gradient(rgba(20,40,0,.45),rgba(20,40,0,0) 70%);z-index:-1}
 .fig.zipla img{animation:figZipla .6s ease-out}
-/* yiyecek ve içecek figürleri yerde durmaz, küçük ahşap masanın üstündedir (yiyeceğe saygı kuralı) */
-.fig.masada{padding-bottom:calc(var(--fw)*.36)}   /* yüzde dolgu kapsayıcı genişliğine göre olurdu; figür genişliği --fw */
-.fig.masada img{width:86%;margin:0 auto}
-.fig.masada .masa{position:absolute;left:-8%;width:116%;bottom:0;height:auto;z-index:-1;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
-.fig.masada::after{bottom:-2%}
 @keyframes nefes{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.035)}}
 @keyframes figZipla{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-22%) scale(1.06,.96)}60%{transform:translateY(0) scale(1.08,.9)}100%{transform:none}}
 #kid{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:9500}
@@ -213,32 +209,28 @@ const FIGUR = {
   1: [ // aile bahçesi: aile karakterleri (büyük figür, 4)
     { s: 'dad', k: 'biscodad', x: .17, y: .84, w: .2 },
     { s: 'sister', k: 'biscosister', x: .83, y: .85, w: .19 },
-    { s: 'aunt', k: 'biscoaunt', x: .3, y: .655, w: .19 },
-    { s: 'uncle', k: 'biscouncle', x: .71, y: .66, w: .19 }],
-  2: [ // karşılama köyü (büyük figür, 5)
-    { s: 'thank-you', x: .2, y: .9, w: .27 },
-    { s: 'well-done', x: .8, y: .9, w: .21 },
-    { s: 'goodbye', x: .34, y: .735, w: .22 },
-    { s: 'good-morning', x: .2, y: .125, w: .2 },
-    { s: 'please', x: .79, y: .2, w: .26 }],   // 30 Kasım 2026: .125'teydi; 3. bölgenin yeşil lekesinin üstüne biniyordu (kullanıcı: "green tıklayınca please sesi geldi")
-  6: [ // su bahçesi (B): figürler adacıklarda ve kum geçidin altında, suyun üstünde değil
-    { s: 'eye', x: .14, y: .325, w: .15 }, { s: 'ear', x: .86, y: .29, w: .15 }, { s: 'nose', x: .2, y: .6, w: .15 },
-    { s: 'face', x: .87, y: .75, w: .15 }, { s: 'teeth', x: .36, y: .955, w: .14 }, { s: 'tongue', x: .65, y: .955, w: .14 }],
-  3: [ // boya bahçesi: renk lekeleri (küçük figür, 7)
-    { s: 'yellow', x: .13, y: .9, w: .14 },
-    { s: 'blue', x: .29, y: .84, w: .13 },
-    { s: 'green', x: .7, y: .935, w: .14 },
-    { s: 'pink', x: .89, y: .875, w: .13 },
-    { s: 'purple', x: .14, y: .105, w: .14 },
-    { s: 'white', x: .27, y: .23, w: .12 },   // 30 Kasım 2026: .33/.07'deydi; 4. bölgenin kapı tabelasının altında kalıyordu
-    { s: 'black', x: .83, y: .1, w: .13 }]
+    { s: 'aunt', k: 'biscoaunt', x: .22, y: .655, w: .19 },   // 3 Aralık 2026: .3'teydi; altı duraklı bölgede Ders 2 durağına değiyordu
+    { s: 'uncle', k: 'biscouncle', x: .71, y: .66, w: .19 }]
 };
-// FIGUR tablosunda olmayan bölgede figür yerleri. Flow alanlarında eşyalar kenar şeritlerinde (y .12–.78) durur;
-// figürler alttaki ve üstteki boş çime ve şerit kenarına konur (yol ve kemer boş kalır). Alanı olmayan bölgede de aynı yerler kullanılır.
-const GENEL_YER = [[.13, .9], [.87, .9], [.27, .79], [.73, .745], [.17, .11], [.83, .11], [.33, .43]];
-// yiyecek ve içecek temaları: figürler masada durur (kullanıcı, 27 Kasım 2026: "bisküvinin üzerine basılmaz! yiyeceğe saygısızlık algısı oluşur")
-const YEMEK_BOLGE = new Set([7, 10, 17, 29, 36, 45, 47, 62, 63, 78, 84, 85]);
-const MASA_SVG = '<svg class="masa" viewBox="0 0 100 44"><ellipse cx="50" cy="40" rx="20" ry="4" fill="rgba(0,0,0,.25)"/><rect x="45" y="12" width="10" height="27" rx="3" fill="#8A5326"/><ellipse cx="50" cy="39" rx="16" ry="4.5" fill="#7A4720"/><ellipse cx="50" cy="12" rx="48" ry="10" fill="#7A4720"/><ellipse cx="50" cy="9.5" rx="47" ry="9" fill="#C98B4E"/><ellipse cx="44" cy="7.5" rx="26" ry="3.5" fill="#DDA466" opacity=".7"/></svg>';
+// 3 Aralık 2026, kullanıcı: "haritamız bana biraz karmaşık geliyor, dioramada zaten temalara ait görseller olduğu için kelime öğretirken seçtiğimiz resimleri de
+// oradan silsek mi? sadece yer yer karakterlerimiz olur … bazen bu kalabalıkta üst üste bile biniyor resimler" → "Evet, uygula".
+// Kelime figürleri (bölge başına 7'ye kadar) kaldırıldı; her bölgede temasına uygun tek karakter durur (1. bölge: aile, yukarıda). Rol: Uncle renk, şekil, sayı,
+// çizim; Aunt gezi, doğa, hayvanlar; Sister zaman, okul, okuma; Brother müzik, oyun, spor; Mom ev, yemek, beden, duygular; Dad işler, araçlar, çiftlik, sorular.
+// Yer (3 Aralık 2026, kullanıcı: "uygun karakteri de gate ile bütüncül bir şekilde gate yanlarına koyalım ki karşılama gibi olsun"): kapının direğinin
+// hemen dışında, kapıyla aynı zeminde durur; tek bölgede solda, çift bölgede sağda. 1. kapının solunda zaten BiscoCousin bekler.
+// Boy KARAKTER KİTABI oranlarıyla (Dad 100 … Brother 76); dokununca zıplar. Durak simgeleri ve tabela resmi kalır.
+const BOLGE_KARAKTER = {
+  2: 'mom', 3: 'uncle', 4: 'uncle', 5: 'sister', 6: 'mom', 7: 'mom', 8: 'brother', 9: 'brother', 10: 'mom',
+  11: 'dad', 12: 'mom', 13: 'dad', 14: 'sister', 15: 'sister', 16: 'aunt', 17: 'mom', 18: 'mom', 19: 'uncle', 20: 'dad',
+  21: 'dad', 22: 'aunt', 23: 'sister', 24: 'uncle', 25: 'mom', 26: 'aunt', 27: 'mom', 28: 'brother', 29: 'mom', 30: 'aunt',
+  31: 'sister', 32: 'sister', 33: 'mom', 34: 'aunt', 35: 'dad', 36: 'mom', 37: 'brother', 38: 'dad', 39: 'brother', 40: 'mom',
+  41: 'dad', 42: 'brother', 43: 'aunt', 44: 'uncle', 45: 'mom', 46: 'sister', 47: 'mom', 48: 'aunt', 49: 'sister', 50: 'dad',
+  51: 'uncle', 52: 'uncle', 53: 'mom', 54: 'mom', 55: 'dad', 56: 'mom', 57: 'dad', 58: 'sister', 59: 'mom', 60: 'mom',
+  61: 'sister', 62: 'mom', 63: 'mom', 64: 'sister', 65: 'uncle', 66: 'brother', 67: 'brother', 68: 'brother', 69: 'brother', 70: 'mom',
+  71: 'dad', 72: 'uncle', 73: 'aunt', 74: 'aunt', 75: 'dad', 76: 'uncle', 77: 'mom', 78: 'mom', 79: 'mom', 80: 'uncle',
+  81: 'dad', 82: 'mom', 83: 'dad', 84: 'aunt', 85: 'aunt', 86: 'brother', 87: 'sister', 88: 'brother', 89: 'uncle', 90: 'aunt',
+  91: 'aunt', 92: 'aunt', 93: 'aunt', 94: 'dad', 95: 'aunt', 96: 'dad', 97: 'dad', 98: 'aunt', 99: 'sister', 100: 'dad' };
+const KARAKTER_EN = { dad: .2, mom: .19, aunt: .185, uncle: .18, sister: .175, brother: .155 };
 const DURAK_KELIME = [0, 4, 7];
 // tema adı numarasıyla (kullanıcı, 29 Kasım 2026: "tema isimlerinin başına sayı da ekleyelim: '1-Me and My Family' gibi")
 const temaAdi = b => `${b.no}-${b.baslik}`;   // ders 1–3'ün ilk yeni kelimesi (ders planı: 4 + 3 + 3)
@@ -412,14 +404,17 @@ function figurlerKur() {
   figEl.forEach(e => e.remove()); figEl = [];
   BOLGELER.forEach((b, k) => {
     let liste = FIGUR[b.no];
-    // 30 Kasım 2026: yemek bölgesinde figür masanın üstünde durduğu için daha uzun; üst kenardaki iki yer (.11) aşağı iner, yoksa üstteki bölgenin figürünü örtüyordu (85 thermos ↔ 86 tag)
-    if (!liste) { const durakta = new Set(DURAK_KELIME.map(i => b.kelimeler[i].s)); liste = b.kelimeler.filter(w => !durakta.has(w.s)).slice(0, GENEL_YER.length).map((w, i) => ({ s: w.s, x: GENEL_YER[i][0], y: GENEL_YER[i][1] + (YEMEK_BOLGE.has(b.no) && GENEL_YER[i][1] < .2 ? .07 : 0), w: .15 })); }
+    if (!liste) {   // karşılayan: kapının direğinin hemen dışında, kapıyla aynı zeminde (tek bölgede solda, çift bölgede sağda)
+      const c = BOLGE_KARAKTER[b.no]; if (!c) return;
+      const kp = nokta(k, KEMER.x, KEMER.y), gw = Math.min(S.W * .5, 250), fw = KARAKTER_EN[c] * S.W, yon = b.no % 2 ? -1 : 1;
+      liste = [{ k: 'bisco' + c, w: KARAKTER_EN[c], px: { x: kp.x + yon * (gw * .5 + fw * .22), y: kp.y + 6 } }];
+    }
     liste.forEach((f, i) => {
       const src = f.k ? KAR_KOK + f.k + '.png' : resimYolu(f.s); if (!src) return;
-      const pt = nokta(k, f.x, f.y), masada = YEMEK_BOLGE.has(b.no), e = el('div', 'fig' + (masada ? ' masada' : ''));
+      const pt = f.px || nokta(k, f.x, f.y), e = el('div', 'fig');
       e.style.cssText = `left:${pt.x}px;top:${pt.y}px;width:${f.w * S.W}px;--fw:${f.w * S.W}px;z-index:${5 + Math.round(pt.y / 10)}`;
-      e.innerHTML = `<img alt="" loading="lazy" src="${src}" style="animation-delay:${-(i * 0.7).toFixed(1)}s">` + (masada ? MASA_SVG : '');
-      e.addEventListener('click', () => { BiscoSes.kelime(f.s); e.classList.remove('zipla'); void e.offsetWidth; e.classList.add('zipla'); });
+      e.innerHTML = `<img alt="" loading="lazy" src="${src}" style="animation-delay:${-((k + i) * 0.7 % 4).toFixed(1)}s">`;
+      e.addEventListener('click', () => { if (f.s) BiscoSes.kelime(f.s); else BiscoSes.parilti(); e.classList.remove('zipla'); void e.offsetWidth; e.classList.add('zipla'); });
       dunya.appendChild(e); figEl.push(e);
     });
   });
