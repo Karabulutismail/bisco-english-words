@@ -162,11 +162,14 @@ window.BiscoRehber = (function () {
 .ra-sec button.genis{grid-column:1 / -1}
 .ra-kapat{border:0;background:none;font:inherit;color:#5B2F1C;opacity:.7;cursor:pointer;padding:6px}`; document.head.appendChild(s); }
     const o = document.createElement('div'); o.className = 'ra-ortu';
-    o.innerHTML = '<div class="ra-kutu"><b>Rehber (yardım eli)</b><p>Otomatik: ilk temalarda ve her yeni etkinlikte gösterir, sonra azalır. Hep açık: her etkinlikte gösterir. Kapalı: yalnızca el düğmesine basınca. Yazılar veli içindir.</p><div class="ra-sec"></div><button class="ra-kapat">Kapat</button></div>';
+    // yazılar seçilen ana dilde (ortak/arayuz-yazilari.js, 3 Aralık 2026)
+    const Y = a => (window.BiscoDil && BiscoDil.yazi ? BiscoDil.yazi(a) : a), yon = window.BiscoDil && BiscoDil.yaziYonu ? BiscoDil.yaziYonu() : 'ltr';
+    o.innerHTML = `<div class="ra-kutu" dir="${yon}"><b></b><p></p><div class="ra-sec"></div><button class="ra-kapat"></button></div>`;
+    o.querySelector('b').textContent = Y('rehberBaslik'); o.querySelector('p').textContent = Y('rehberAciklama'); o.querySelector('.ra-kapat').textContent = Y('kapat');
     const sec = o.querySelector('.ra-sec');
     const ciz = () => { const a = ayar(); sec.innerHTML = '';
-      for (const [m, ad] of [['oto', 'Otomatik'], ['acik', 'Hep açık'], ['kapali', 'Kapalı']]) { const b = document.createElement('button'); b.textContent = ad; if (a.mod === m) b.className = 'secili'; b.onclick = () => { const k = oku(); k.rehber = m; yaz(k); ciz(); }; sec.appendChild(b); }
-      const y = document.createElement('button'); y.className = 'genis' + (a.yazi ? ' secili' : ''); y.textContent = a.yazi ? 'Yazılar: açık' : 'Yazılar: kapalı'; y.onclick = () => { const k = oku(); k.rehberYazi = !a.yazi; yaz(k); ciz(); }; sec.appendChild(y);
+      for (const [m, ad] of [['oto', Y('otomatik')], ['acik', Y('hepAcik')], ['kapali', Y('kapali')]]) { const b = document.createElement('button'); b.textContent = ad; if (a.mod === m) b.className = 'secili'; b.onclick = () => { const k = oku(); k.rehber = m; yaz(k); ciz(); }; sec.appendChild(b); }
+      const y = document.createElement('button'); y.className = 'genis' + (a.yazi ? ' secili' : ''); y.textContent = Y(a.yazi ? 'yazilarAcik' : 'yazilarKapali'); y.onclick = () => { const k = oku(); k.rehberYazi = !a.yazi; yaz(k); ciz(); }; sec.appendChild(y);
     };
     ciz(); o.querySelector('.ra-kapat').onclick = () => o.remove(); document.body.appendChild(o);
   }

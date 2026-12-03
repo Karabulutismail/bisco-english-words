@@ -66,7 +66,11 @@ html.bh-oynuyor body>*:not(.bh-ortu),html.bh-oynuyor body>*:not(.bh-ortu) *,html
       const yanlis = new Set(); while (yanlis.size < 3) { const y = d + [-a, a, -b, b, -1, 1, 10, -10][Math.random() * 8 | 0]; if (y > 0 && y !== d) yanlis.add(y); }
       const sec = [d, ...yanlis].sort(() => Math.random() - .5);
       const o = document.createElement('div'); o.className = 'bv-ortu';
-      o.innerHTML = `<div class="bv-kutu"><b>Ebeveyn kontrolü</b><p>Devam etmek için: <strong>${SAYI[a]} kere ${SAYI[b]}</strong> kaç eder?</p><div class="bv-sec">${sec.map(s => `<button data-s="${s}">${s}</button>`).join('')}</div><button class="bv-vazgec">Vazgeç</button></div>`;
+      // 3 Aralık 2026: soru seçilen ana dilde (ortak/arayuz-yazilari.js); dil.js yoksa Türkçe
+      const D = window.BiscoDil && BiscoDil.yazi ? BiscoDil : null;
+      const baslik = D ? D.yazi('ebeveynKontrolu') : 'Ebeveyn kontrolü', vazgec = D ? D.yazi('vazgec') : 'Vazgeç';
+      const soru = D ? D.yazi('kapiSoru', { a: D.sayiYazi(a), b: D.sayiYazi(b) }) : `Devam etmek için: <b>${SAYI[a]} kere ${SAYI[b]}</b> kaç eder?`;
+      o.innerHTML = `<div class="bv-kutu" dir="${D ? D.yaziYonu() : 'ltr'}"><b>${baslik}</b><p>${soru}</p><div class="bv-sec" dir="ltr">${sec.map(s => `<button data-s="${s}">${s}</button>`).join('')}</div><button class="bv-vazgec">${vazgec}</button></div>`;
       document.body.appendChild(o);
       const kapat = ok => { o.remove(); son(ok); };
       o.querySelectorAll('.bv-sec button').forEach(x => x.addEventListener('click', () => kapat(+x.dataset.s === d)));

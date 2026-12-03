@@ -331,7 +331,15 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 .nokta.caliyor{z-index:2}
 /* 29 Kasım 2026 (kullanıcı: "noktalar olsun görülür derecede büyük, başta tıklanmayan noktalar silik kalsın, tıklandıkça canlı renkli olsun"):
    her nesnenin üst köşesinde büyük bir işaret; dokunulmamışken yarı saydam beyaz ve hafifçe nefes alır, dokununca kelimenin renginde parlar */
-.nokta .isaret{position:absolute;left:80%;top:20%;width:clamp(26px,8vw,36px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.5);border:3px solid rgba(255,255,255,.95);box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none;animation:isaretNefes 1.8s ease-in-out infinite}
+.nokta .isaret{position:absolute;left:80%;top:20%;width:calc(clamp(26px,8vw,36px) * var(--isaret-olcek,1));aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.5);border:3px solid rgba(255,255,255,.95);box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none;animation:isaretNefes 1.8s ease-in-out infinite}
+/* 3 Aralık 2026: küçük nesne için turuncu büyüteç (BiscoCousin'in büyüteci gibi), asıl yerinde halka ve kesik çizgi */
+.buyutec{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.buyutec-cam{position:absolute;inset:0;border-radius:50%;background-repeat:no-repeat;background-color:#fff;border:clamp(5px,1.7vw,9px) solid #F5862A;box-shadow:0 0 0 2px #fff,0 5px 12px rgba(0,0,0,.4)}
+.buyutec-sap{position:absolute;left:50%;top:50%;width:36%;height:14%;background:#C9651A;border:2px solid #fff;border-radius:99px;transform-origin:0 50%;transform:translateY(-50%) rotate(var(--aci,135deg)) translateX(128%);box-shadow:0 3px 6px rgba(0,0,0,.35)}
+.buyutec-halka{position:absolute;width:6.8%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #F5862A;box-shadow:0 0 0 2px rgba(255,255,255,.9),inset 0 0 0 2px rgba(255,255,255,.9);pointer-events:none}
+.buyutec-cizgi{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.buyutec-cizgi line{stroke:#F5862A;stroke-width:.9;stroke-dasharray:2.2 1.6;stroke-linecap:round}
+.buyutec-cizgi line.alt{stroke:#fff;stroke-width:1.9;stroke-dasharray:none}
 .nokta .isaret::after{content:"";position:absolute;inset:30%;border-radius:50%;background:rgba(255,255,255,.95)}
 .nokta.dinlendi .isaret{background:var(--renk);animation:isaretPat .4s cubic-bezier(.3,1.6,.6,1);box-shadow:0 0 0 3px color-mix(in srgb,var(--renk) 40%,transparent),0 3px 7px rgba(0,0,0,.4)}
 .nokta.dinlendi .isaret::after{inset:18% 46% 50% 20%;background:rgba(255,255,255,.75)}
@@ -490,6 +498,7 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 <script src="../arsiv/ses/soz/Frankie/manifest.js"></script>
 <script src="../app/kelime/liste.js"></script>
 <script src="../yol-plani/ders-plani-veri.js"></script>
+<script src="../ortak/arayuz-yazilari.js"></script>
 <script src="../ortak/dil.js"></script>
 <script src="../ortak/gelistirme.js"></script>
 <script src="../ortak/veli-yazilari.js"></script>
@@ -1682,8 +1691,8 @@ function acilis() {
   // sonra haritadaki ve açılış ekranındaki kitap düğmesiyle değişir. Düğmeler kurulmaya devam eder ama ekrana eklenmez (modCiz başlığı yönetir).
   const secim = el('div', 'mod-secim');
   // 2 Aralık 2026: soru "yazılışını da öğrensin mi?" oldu (ortak/dil.js); etiketler ona uyar
-  const m1 = el('button', 'mod', `<span class="simge">${SVG.resim}${SVG.ses}</span><small>Resim ve ses</small>`);
-  const m2 = el('button', 'mod', `<span class="simge">Abc</span><small>Yazılışıyla</small>`);
+  const m1 = el('button', 'mod', `<span class="simge">${SVG.resim}${SVG.ses}</span><small>${AY('resimSes', 'Resim ve ses')}</small>`);
+  const m2 = el('button', 'mod', `<span class="simge">Abc</span><small>${AY('yazilisiyla', 'Yazılışıyla')}</small>`);
   m1.setAttribute('aria-label', 'Pictures and sounds'); m2.setAttribute('aria-label', 'Reading');
   secim.append(m1, m2);
   // yazısız modda çocuğa dönük ekranda yazı yok: kapı başlığı yalnızca yazılı modda görünür
@@ -1691,7 +1700,7 @@ function acilis() {
   const dilCip = el('button', 'dil-cip');   // 30 Kasım 2026: ekrana eklenmiyor (ana dil kitap düğmesinden)
   dilCip.addEventListener('click', () => window.BiscoDil && BiscoDil.dilSec(() => { modCiz(); BiscoDil.ceviriYukle(); }, true));
   const modCiz = () => { m1.classList.toggle('secili', D.mod === 'yazisiz'); m2.classList.toggle('secili', D.mod === 'yazili'); bBaslik.hidden = D.mod !== 'yazili';
-    const d = kayitOku().anaDil; dilCip.hidden = D.mod !== 'yazili' || !window.BiscoDil; dilCip.innerHTML = `<small>Ana dil</small>${d && window.BiscoDil ? BiscoDil.ad(d) : 'seç / choose'}`; };
+    const d = kayitOku().anaDil; dilCip.hidden = D.mod !== 'yazili' || !window.BiscoDil; dilCip.innerHTML = `<small>${AY('anaDil', 'Ana dil')}</small>${d && window.BiscoDil ? BiscoDil.ad(d) : AY('sec', 'seç') + ' / choose'}`; };
   const modSec = m => { D.mod = m; const kk = kayitOku(); kk.mod = m; kayitYaz(kk); modCiz();
     if (m === 'yazili' && !kk.anaDil && window.BiscoDil) BiscoDil.dilSec(() => { modCiz(); BiscoDil.ceviriYukle(); }, true); };
   m1.addEventListener('click', () => modSec('yazisiz')); m2.addEventListener('click', () => modSec('yazili')); modCiz();
@@ -1830,6 +1839,30 @@ const SAHNE_KOK = '../gorseller/sayfalar/';
 // 29 Kasım 2026: sahne ve dokunma noktaları ../gorseller/sayfalar/sahneler.js içinde (50 bölgenin hepsi)
 const SAHNE = window.SAHNE_VERI || {};
 let sayfaCaliyor = 0;
+// 3 Aralık 2026: sesli sayfada küçük nesne için büyüteç (BiscoCousin'in boynundaki gibi turuncu çerçeveli).
+// bu = { kaynak: [x, y], yer: [x, y], cap, olcek, kelimeler }: kaynağın çevresi olcek kat büyütülüp yer'deki camda görünür;
+// asıl yerdeki turuncu halka camda görünen alanın kendisidir (çapı cap / olcek).
+function buyutecKur(cerceve, rsm, bu, oranAl, yuklenince) {
+  const n = bu.kaynak, k = bu.olcek || 4, c = bu.cap || 28, NS = 'http://www.w3.org/2000/svg', hc = Math.max(c / k, 5);
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'buyutec-cizgi');
+  const alt = document.createElementNS(NS, 'line'), ust = document.createElementNS(NS, 'line');
+  alt.setAttribute('class', 'alt'); svg.append(alt, ust);
+  const halka = el('div', 'buyutec-halka'); halka.style.left = n[0] + '%'; halka.style.top = n[1] + '%'; halka.style.width = hc + '%';
+  const b = el('div', 'buyutec'); b.style.left = bu.yer[0] + '%'; b.style.top = bu.yer[1] + '%'; b.style.width = c + '%';
+  const cam = el('div', 'buyutec-cam'); cam.style.backgroundImage = `url("${rsm.src}")`;
+  cam.style.backgroundSize = (k / c * 10000) + '% auto';                       // büyütülen resmin eni = k × çerçeve eni
+  b.append(el('div', 'buyutec-sap'), cam); cerceve.append(svg, halka, b);
+  yuklenince(() => {
+    const o = oranAl(), cf = c / 100, sx = n[0] / 100, sy = n[1] / 100;
+    // nesnenin noktası camın ortasına gelsin: background-position yüzdesi = (cam/2 − nokta × büyük) / (cam − büyük)
+    cam.style.backgroundPosition = ((cf / 2 - sx * k) / (cf - k) * 100) + '% ' + ((cf / 2 - sy * k * o) / (cf - k * o) * 100) + '%';
+    svg.setAttribute('viewBox', `0 0 100 ${100 * o}`);
+    const S = [n[0], n[1] * o], M = [bu.yer[0], bu.yer[1] * o], dx = M[0] - S[0], dy = M[1] - S[1], u = Math.hypot(dx, dy) || 1, yx = dx / u, yy = dy / u;
+    const bas = [S[0] + yx * hc / 2, S[1] + yy * hc / 2], son = [M[0] - yx * (c / 2 + 0.5), M[1] - yy * (c / 2 + 0.5)];
+    for (const l of [alt, ust]) { l.setAttribute('x1', bas[0]); l.setAttribute('y1', bas[1]); l.setAttribute('x2', son[0]); l.setAttribute('y2', son[1]); }
+    b.style.setProperty('--aci', (bu.sap != null ? bu.sap : Math.atan2(yy, yx) * 180 / Math.PI) + 'deg');   // sap, nesnenin ters yönünde (sap: elle açı, 0 = sağ, 90 = aşağı)
+  });
+}
 function sayfaAc(b, yeni) {
   bostaDur(); sesDur(); $('#ust').hidden = true; sayfaCaliyor++; window.BiscoRehber && BiscoRehber.iptal();
   const x = VERI.find(v => v.no === b); const kelimeler = bolgeKelimeleri(b);
@@ -1866,12 +1899,30 @@ function sayfaAc(b, yeni) {
     // sahne resmi: temanın 10 kelimesi tek resimde; her kelimenin noktasına dokununca kelime söylenir ve halka parlar; yazılı modda küçük etiketler
     kagit.classList.add('sahneli');
     const cerceve = el('div', 'sahne-cerceve'); kagit.appendChild(cerceve);
+    if (sh.isaret) cerceve.style.setProperty('--isaret-olcek', sh.isaret);   // 3 Aralık 2026: sahneye göre işaret büyüklüğü (11: "boyut bir tık büyüyebilir")
     const rsm = new Image(); rsm.alt = ''; rsm.draggable = false; rsm.src = encodeURI(SAHNE_KOK + sh.resim); cerceve.appendChild(rsm);
+    const oranAl = () => rsm.naturalWidth ? rsm.naturalHeight / rsm.naturalWidth : 1376 / 768;   // resmin boyu / eni
+    const yuklenince = f => { if (rsm.complete && rsm.naturalWidth) f(); else rsm.addEventListener('load', f); };
+    // 3 Aralık 2026, kullanıcı (12. tema, toe): "ekranda boş bir alanda biscocousinin boynundaki gibi turuncu çerçeveli bir magnifier içinde
+    // o küçük objeleri gösterebiliriz ve nereye ait olduklarını da belli edebiliriz"; "finger ve hand de yukarıda tek mercek içinde olabilir".
+    // sh.mercekler = [{ kaynak, yer, cap, olcek, boyut, kelimeler }]. Tek kelimeli mercekte dokunma alanı camın tamamı; çok kelimelide
+    // her kelimenin noktası ([x, y], asıl resimde) cama taşınır ve `boyut` çapında dokunma alanı olur.
+    const mercekler = sh.mercekler || [];
+    mercekler.forEach(m => buyutecKur(cerceve, rsm, m, oranAl, yuklenince));
     etiketler = kelimeler.map((w, i) => {
       const n = sh.noktalar[w.s] || [50, 50];
-      const e = el('button', 'nokta'); e.style.left = n[0] + '%'; e.style.top = n[1] + '%'; e.setAttribute('aria-label', 'word');
-      if (sh.boyut) e.style.width = sh.boyut + '%';                                  // küçük ve sık nesneli sahnede dokunma alanı küçük
-      e.style.setProperty('--renk', SES_RENK[i % SES_RENK.length]); e.appendChild(el('span', 'isaret'));
+      const mk = mercekler.find(m => m.kelimeler.includes(w.s)), tek = mk && mk.kelimeler.length === 1;
+      const yer = !mk ? n : tek ? mk.yer : [mk.yer[0] + (n[0] - mk.kaynak[0]) * mk.olcek, mk.yer[1] + (n[1] - mk.kaynak[1]) * mk.olcek];
+      const gen = !mk ? (sh.boyut || 13) : tek ? mk.cap : (mk.boyut || 12);
+      const e = el('button', 'nokta' + (mk ? ' nokta-buyutec' : '')); e.style.left = yer[0] + '%'; e.style.top = yer[1] + '%'; e.setAttribute('aria-label', 'word');
+      if (mk || sh.boyut) e.style.width = gen + '%';                                  // küçük ve sık nesneli sahnede dokunma alanı küçük
+      e.style.setProperty('--renk', SES_RENK[i % SES_RENK.length]);
+      // 3 Aralık 2026, kullanıcı (11. tema): "noktaların hayvanların üzerinde olması onları kapatabiliyor. Yanlarına almaya çalışalım."
+      // Noktanın 3. ve 4. değeri verilirse görünen işaret oraya (resmin yüzdesi, son konum) konur; dokunma alanı nesnenin üstünde kalır.
+      const isaret = el('span', 'isaret'); e.appendChild(isaret);
+      if (n.length > 3) yuklenince(() => {
+        isaret.style.left = (50 + (n[2] - yer[0]) / gen * 100) + '%'; isaret.style.top = (50 + (n[3] - yer[1]) * oranAl() / gen * 100) + '%';
+      });
       // yazılı modda kelime, yalnızca dokunulan ya da okunan noktada görünür (hepsi birden üst üste biniyordu)
       if (D.mod === 'yazili') { const ny = el('span', 'nokta-yazi', w.en); ceviriEkle(ny, w); e.appendChild(ny); }   // sesli sayfada çeviri hep görünür (soru değil)
       cerceve.appendChild(e);
@@ -2071,7 +2122,7 @@ async function konusmaAc(b) {
   const geri = el('button', 'ikon-dugme', '<svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" stroke="#4A2E14" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>');
   geri.setAttribute('aria-label', 'Back'); ust.appendChild(geri);
   // "şimdi konuşamam / atla": susturulmuş mikrofon ve ileri oku; veli için küçük Türkçe etiket
-  const atla = el('button', 'konus-atla', SUS_SVG + '<svg viewBox="0 0 24 24"><path d="M6 5l7 7-7 7M13 5l7 7-7 7" stroke="#5B2F1C" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><small>Şimdi konuşamam</small>');
+  const atla = el('button', 'konus-atla', SUS_SVG + '<svg viewBox="0 0 24 24"><path d="M6 5l7 7-7 7M13 5l7 7-7 7" stroke="#5B2F1C" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><small>' + AY('simdiKonusamam', 'Şimdi konuşamam') + '</small>');
   atla.setAttribute('aria-label', 'Skip'); ust.appendChild(atla);
   const serit = el('div', 'konus-serit'); kok.appendChild(serit);
   const kucuk = kelimeler.map(w => { const k = el('div', 'konus-k'); k.appendChild(resimEl(w)); serit.appendChild(k); return k; });
@@ -2182,6 +2233,10 @@ function rafAc(odul) {
 // ---------- veli kapısı: satın alma ve ayarlar çocuktan önce bir yetişkin sorusuyla korunur ----------
 // Soru Türkçe ve yazıyla ("yedi kere altı kaç eder?"), cevaplar rakamla: okuma öncesi çocuk geçemez. Yanlışta kapı kapanır. Veri toplanmaz.
 const SAYI_YAZI = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
+// 3 Aralık 2026 (kullanıcı: "almancayı seçtim ama küçük yazı ile gelen açıklamalar hala türkçe"): veli yazıları seçilen ana dilde (ortak/arayuz-yazilari.js);
+// AY(anahtar, Türkçe yedek): dil.js yoksa Türkçe yazı kalır
+const AY = (a, yedek, d) => (window.BiscoDil && BiscoDil.yazi ? BiscoDil.yazi(a, d) || yedek : yedek);
+const arayuzYonu = () => (window.BiscoDil && BiscoDil.yaziYonu ? BiscoDil.yaziYonu() : 'ltr');
 function veliKapisi() {
   return new Promise(son => {
     sesDur(); bostaDur();
@@ -2189,44 +2244,45 @@ function veliKapisi() {
     const yanlislar = new Set(); while (yanlislar.size < 3) { const y = dogru + [-a, a, -b, b, -1, 1, 10, -10][Math.random() * 8 | 0]; if (y > 0 && y !== dogru) yanlislar.add(y); }
     const ortu = $('#ortu'); ortu.innerHTML = ''; ortu.hidden = false;
     const kutu = el('div', 'veli-kutu'); ortu.appendChild(kutu);
-    kutu.appendChild(el('div', 'veli-baslik', 'Ebeveyn kontrolü'));
-    kutu.appendChild(el('p', '', `Devam etmek için: <b>${SAYI_YAZI[a]} kere ${SAYI_YAZI[b]}</b> kaç eder?`));
-    const secenekler = el('div', 'veli-secenekler'); kutu.appendChild(secenekler);
+    kutu.dir = arayuzYonu();
+    kutu.appendChild(el('div', 'veli-baslik', AY('ebeveynKontrolu', 'Ebeveyn kontrolü')));
+    kutu.appendChild(el('p', '', window.BiscoDil && BiscoDil.yazi ? BiscoDil.yazi('kapiSoru', { a: BiscoDil.sayiYazi(a), b: BiscoDil.sayiYazi(b) }) : `Devam etmek için: <b>${SAYI_YAZI[a]} kere ${SAYI_YAZI[b]}</b> kaç eder?`));
+    const secenekler = el('div', 'veli-secenekler'); secenekler.dir = 'ltr'; kutu.appendChild(secenekler);
     const kapat = sonuc => { ortu.hidden = true; ortu.innerHTML = ''; son(sonuc); };
     for (const s of karistir([dogru, ...yanlislar])) {
       const d = el('button', 'veli-sec', String(s)); secenekler.appendChild(d);
       d.addEventListener('click', () => kapat(s === dogru));
     }
-    const vazgec = el('button', 'veli-vazgec', 'Vazgeç'); kutu.appendChild(vazgec); vazgec.addEventListener('click', () => kapat(false));
+    const vazgec = el('button', 'veli-vazgec', AY('vazgec', 'Vazgeç')); kutu.appendChild(vazgec); vazgec.addEventListener('click', () => kapat(false));
   });
 }
 const veliIcin = fn => veliKapisi().then(ok => { if (ok) fn(); });
 // Tam sürüm ekranı (veli için, Türkçe). Satın alma Google Play sürümünde (Capacitor, freemium) gelecek; burada yalnızca cihazda açılan deneme var.
 function tamSurumEkrani() {
   const ortu = $('#ortu'); ortu.innerHTML = ''; ortu.hidden = false;
-  const kutu = el('div', 'veli-kutu'); ortu.appendChild(kutu);
-  kutu.appendChild(el('div', 'veli-baslik', 'Tam sürüm'));
-  kutu.appendChild(el('p', '', `Ücretsiz sürümde ilk ${UCRETSIZ_SAYFA} bölge ve ${UCRETSIZ_SAYFA} sesli sayfa açıktır. Tam sürümde ${VERI.length} bölgenin ve ${VERI.length} sesli sayfanın hepsi açılır.`));
-  kutu.appendChild(el('p', 'veli-not', 'Satın alma, uygulama Google Play\'e çıkınca eklenecek. Şimdilik deneme için bütün bölgeler bu cihazda açılabilir.'));
+  const kutu = el('div', 'veli-kutu'); kutu.dir = arayuzYonu(); ortu.appendChild(kutu);
+  kutu.appendChild(el('div', 'veli-baslik', AY('tamSurum', 'Tam sürüm')));
+  kutu.appendChild(el('p', '', AY('tamSurumMetin', `Ücretsiz sürümde ilk ${UCRETSIZ_SAYFA} bölge ve ${UCRETSIZ_SAYFA} sesli sayfa açıktır. Tam sürümde ${VERI.length} bölgenin ve ${VERI.length} sesli sayfanın hepsi açılır.`, { n: UCRETSIZ_SAYFA, m: VERI.length })));
+  kutu.appendChild(el('p', 'veli-not', AY('satinAlmaNot', 'Satın alma, uygulama Google Play\'e çıkınca eklenecek. Şimdilik deneme için bütün bölgeler bu cihazda açılabilir.')));
   const acik = !!kayitOku().tamSurum;
-  const dugme = el('button', 'veli-ana', acik ? 'Denemeyi kapat' : 'Deneme: bütün bölgeleri aç'); kutu.appendChild(dugme);
+  const dugme = el('button', 'veli-ana', acik ? AY('denemeKapat', 'Denemeyi kapat') : AY('denemeAc', 'Deneme: bütün bölgeleri aç')); kutu.appendChild(dugme);
   dugme.addEventListener('click', () => { const k = kayitOku(); k.tamSurum = !acik; kayitYaz(k); ortu.hidden = true; ortu.innerHTML = ''; acilis(); });
   // 30 Kasım 2026: rehber (yardım eli) ayarları. Otomatik: ilk temalarda ve her yeni etkinlikte gösterir, sonra azalır. Hep açık: her türün ilk sorusunda
   // gösterir, bekleyince el çıkar. Kapalı: yalnızca el düğmesine basınca. Yazılar veli içindir (ana dil Türkçeyse Türkçe, değilse İngilizce).
   if (window.BiscoRehber) {
-    kutu.appendChild(el('div', 'veli-baslik', 'Rehber (yardım eli)'));
+    kutu.appendChild(el('div', 'veli-baslik', AY('rehberBaslik', 'Rehber (yardım eli)')));
     const satir = el('div', 'rehber-sec'); kutu.appendChild(satir);
     const ciz = () => { const a = BiscoRehber.ayar(); satir.innerHTML = '';
-      for (const [m, ad] of [['oto', 'Otomatik'], ['acik', 'Hep açık'], ['kapali', 'Kapalı']]) {
+      for (const [m, ad] of [['oto', AY('otomatik', 'Otomatik')], ['acik', AY('hepAcik', 'Hep açık')], ['kapali', AY('kapali', 'Kapalı')]]) {
         const b = el('button', 'veli-ana' + (a.mod === m ? '' : ' soluk-sec'), ad); satir.appendChild(b);
         b.addEventListener('click', () => { const k = kayitOku(); k.rehber = m; kayitYaz(k); ciz(); });
       }
-      const y = el('button', 'veli-ana' + (a.yazi ? '' : ' soluk-sec'), a.yazi ? 'Yazılar: açık' : 'Yazılar: kapalı'); satir.appendChild(y);
+      const y = el('button', 'veli-ana' + (a.yazi ? '' : ' soluk-sec'), a.yazi ? AY('yazilarAcik', 'Yazılar: açık') : AY('yazilarKapali', 'Yazılar: kapalı')); satir.appendChild(y);
       y.addEventListener('click', () => { const k = kayitOku(); k.rehberYazi = !a.yazi; kayitYaz(k); ciz(); });
     };
     ciz();
   }
-  const kapat = el('button', 'veli-vazgec', 'Kapat'); kutu.appendChild(kapat); kapat.addEventListener('click', () => { ortu.hidden = true; ortu.innerHTML = ''; });
+  const kapat = el('button', 'veli-vazgec', AY('kapat', 'Kapat')); kutu.appendChild(kapat); kapat.addEventListener('click', () => { ortu.hidden = true; ortu.innerHTML = ''; });
 }
 
 function basla() {

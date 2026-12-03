@@ -4,7 +4,7 @@
 // Tek pencerede: yazılış (yazisiz / yazili), ana dil, ses, rehber eli (Otomatik / Hep açık / Kapalı) ve veli yazıları. Veli kapısı yok.
 // "Baştan başla" satırı (2 Aralık 2026, veli açıklaması + çarpma sorusuyla) aynı gün kaldırıldı. Kullanıcı: "sıfırla menüsü kötü bir fikirdi,
 // öğrenci yanlışlıkla oraya basıp sonra da yanlışlıkla doğru şıkkı seçer ve tüm ilerlemesini kaybederse çok üzülür". İlerleme silen düğme konmaz.
-// Kayıtlar eskisi gibi: bisco-words-ilerleme (mod, anaDil, rehber, rehberYazi), bisco-ses (BiscoSes.sesAc). Yazılar veli içindir: küçük Türkçe + İngilizce.
+// Kayıtlar eskisi gibi: bisco-words-ilerleme (mod, anaDil, rehber, rehberYazi), bisco-ses (BiscoSes.sesAc). Yazılar veli içindir: İngilizce başlık + seçilen ana dilde küçük yazı (3 Aralık 2026'dan beri; önce hep Türkçeydi).
 // Kullanılan modüller (varsa): BiscoDil (dil.js), BiscoSes (muzik.js), BiscoRehber (rehber.js). Olmayan satır gösterilmez.
 window.BiscoAyarlar = (function () {
   'use strict';
@@ -26,8 +26,13 @@ window.BiscoAyarlar = (function () {
 .ay-x{width:42px;height:42px;border-radius:50%;border:0;background:#EFE2C8;box-shadow:0 3px 0 #D9C39A;display:grid;place-items:center;cursor:pointer;padding:0}
 .ay-x svg{width:20px;height:20px}
 .ay-satir{background:#fff;border-radius:18px;box-shadow:0 4px 0 #EAD7B0;padding:10px 10px 12px;display:flex;flex-direction:column;gap:8px}
-.ay-ad{font-weight:800;font-size:15px}
-.ay-ad small{font-weight:600;opacity:.6;margin-left:6px;font-size:12px}
+.ay-ad{font-weight:800;font-size:15px;display:flex;align-items:center;gap:10px}
+.ay-ad small{font-weight:600;opacity:.6;font-size:12px}
+.ay-ad .ay-ad-yazi{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.ay-simge{flex:none;width:40px;height:40px;border-radius:12px;background:#FFF1D2;display:grid;place-items:center}
+.ay-simge svg,.ay-simge img{width:30px;height:30px;object-fit:contain}
+.ay-sec button{display:flex;align-items:center;justify-content:center;gap:6px}
+.ay-sec button svg{width:22px;height:22px;flex:none}
 .ay-sec{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
 .ay-sec button,.ay-dil{min-height:44px;border:0;border-radius:14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;background:#EFE2C8;color:#8A6A44;box-shadow:0 3px 0 #D9C39A;padding:6px 8px;-webkit-tap-highlight-color:transparent}
 .ay-sec button.secili{background:#3DB46D;color:#fff;box-shadow:0 4px 0 #2A8A50}
@@ -38,6 +43,18 @@ window.BiscoAyarlar = (function () {
     document.head.appendChild(s);
   }
   const X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#5B2F1C" stroke-width="3" stroke-linecap="round"/></svg>';
+  // satır simgeleri (3 Aralık 2026, kullanıcı: "yanlışlıkla yanlış dile girilirse anlaşılması için … yazıların yanına küçük resimler koy … sound için küçük
+  // hoparlör, spelling için yazı ve resim yanyana, helping hand de el görünür, parent notes yanında anne baba"). Dil için bayrak yerine küre: bir dil birçok
+  // ülkede konuşulur ve Windows bayrak emojisini harf olarak gösterir.
+  const KOK = ((document.currentScript && document.currentScript.src) || '').replace(/ortak\/ayarlar\.js.*$/, '');
+  const S_RESIM = '<svg viewBox="0 0 48 48"><rect x="5" y="9" width="38" height="30" rx="5" fill="#fff" stroke="#5B2F1C" stroke-width="2.6"/><circle cx="17" cy="19" r="4" fill="#FFD23F"/><path d="M8 36l11-11 8 8 5-5 9 8" fill="#7BC86C" stroke="#5B2F1C" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+  const S_HOPARLOR = '<svg viewBox="0 0 48 48"><path d="M8 18h8l10-8v28l-10-8H8z" fill="#FFD23F" stroke="#5B2F1C" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 17q5 7 0 14M37 12q9 12 0 24" fill="none" stroke="#5B2F1C" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  const S_SUSKUN = '<svg viewBox="0 0 48 48"><path d="M8 18h8l10-8v28l-10-8H8z" fill="#E0D2B4" stroke="#5B2F1C" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 18l10 12M42 18L32 30" stroke="#D2452F" stroke-width="3.4" stroke-linecap="round"/></svg>';
+  const S_ABC = '<svg viewBox="0 0 48 48"><rect x="3" y="9" width="42" height="30" rx="7" fill="#fff" stroke="#5B2F1C" stroke-width="2.6"/><text x="24" y="31" text-anchor="middle" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="17" fill="#3C8DDE">Abc</text></svg>';
+  const S_YAZI_RESIM = '<svg viewBox="0 0 64 40"><rect x="2" y="5" width="30" height="30" rx="6" fill="#fff" stroke="#5B2F1C" stroke-width="2.4"/><text x="17" y="25" text-anchor="middle" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="12" fill="#3C8DDE">Abc</text><rect x="35" y="5" width="27" height="30" rx="6" fill="#fff" stroke="#5B2F1C" stroke-width="2.4"/><circle cx="44" cy="14" r="3.4" fill="#FFD23F"/><path d="M37 32l8-8 6 6 3-3 7 6" fill="#7BC86C" stroke="#5B2F1C" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  const S_KURE = '<svg viewBox="0 0 48 48"><circle cx="22" cy="26" r="17" fill="#7CC6F2" stroke="#5B2F1C" stroke-width="2.6"/><path d="M11 17c5 2 6 6 4 9s1 6 4 7M27 10c-2 4 0 7 4 8s4 6 2 10M20 42c1-3 4-4 7-3" fill="none" stroke="#3FA24A" stroke-width="3.6" stroke-linecap="round"/><path d="M30 4h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 4v-4h-2a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" fill="#fff" stroke="#5B2F1C" stroke-width="2.2" stroke-linejoin="round"/><path d="M33 9h8M33 13h5" stroke="#5B2F1C" stroke-width="2" stroke-linecap="round"/></svg>';
+  const S_EL = `<img src="${KOK}gorseller/rehber/eldiven.png" alt="" draggable="false">`;
+  const S_VELI = '<svg viewBox="0 0 48 48"><circle cx="15" cy="12" r="6" fill="#F2C08A" stroke="#5B2F1C" stroke-width="2.2"/><path d="M9 11c0-6 12-7 12 0" fill="#8B4A22" stroke="#5B2F1C" stroke-width="2"/><path d="M5 42c0-12 4-20 10-20s10 8 10 20z" fill="#E8557A" stroke="#5B2F1C" stroke-width="2.4" stroke-linejoin="round"/><circle cx="33" cy="11" r="6" fill="#E9B27C" stroke="#5B2F1C" stroke-width="2.2"/><path d="M27 9c1-4 11-4 12 0" fill="#3B2A1A" stroke="#5B2F1C" stroke-width="2"/><path d="M23 42c0-12 4-20 10-20s10 8 10 20z" fill="#3C8DDE" stroke="#5B2F1C" stroke-width="2.4" stroke-linejoin="round"/><rect x="29" y="29" width="14" height="16" rx="2" fill="#fff" stroke="#5B2F1C" stroke-width="2" transform="rotate(8 36 37)"/><path d="M32 34h8M32 38h6" stroke="#5B2F1C" stroke-width="1.8" stroke-linecap="round" transform="rotate(8 36 37)"/></svg>';
   // ac({kapaninca}) → pencereyi açar; kapanınca kapaninca() çağrılır (sayfa ses simgesini vb. yeniler)
   function ac(secenek) {
     secenek = secenek || {}; stil();
@@ -46,45 +63,52 @@ window.BiscoAyarlar = (function () {
     const o = document.createElement('div'); o.className = 'ay-ortu';
     const k = document.createElement('div'); k.className = 'ay-kutu'; o.appendChild(k);
     const kapat = () => { o.remove(); secenek.kapaninca && secenek.kapaninca(); };
-    function secim(ad, alt, secenekler, simdiki, fn) {
+    // küçük yazılar seçilen ana dilde (ortak/arayuz-yazilari.js); ana dil İngilizceyse başlığın altındaki tekrar yazılmaz
+    const Y = (a, d) => (window.BiscoDil && BiscoDil.yazi ? BiscoDil.yazi(a, d) : a);
+    let dil = 'tr', yon = 'ltr';   // her çizimde yenilenir (pencere açıkken ana dil değişebilir)
+    const dilOku = () => { dil = window.BiscoDil && BiscoDil.arayuzDili ? BiscoDil.arayuzDili() : 'tr'; yon = window.BiscoDil && BiscoDil.yaziYonu ? BiscoDil.yaziYonu() : 'ltr'; };
+    const alt = a => (dil === 'en' ? '' : Y(a));
+    const baslik = (simge, ad, altYazi) => `<div class="ay-ad"><span class="ay-simge">${simge}</span><span class="ay-ad-yazi">${ad}<small dir="${yon}">${altYazi}</small></span></div>`;
+    function secim(simge, ad, altYazi, secenekler, simdiki, fn) {
       const s = document.createElement('div'); s.className = 'ay-satir';
-      s.innerHTML = `<div class="ay-ad">${ad}<small>${alt}</small></div><div class="ay-sec"></div>`;
+      s.innerHTML = baslik(simge, ad, altYazi) + '<div class="ay-sec"></div>';
       const sec = s.querySelector('.ay-sec');
-      for (const [deger, yazi] of secenekler) {
-        const b = document.createElement('button'); b.type = 'button'; b.textContent = yazi; if (deger === simdiki) b.className = 'secili';
+      for (const [deger, yazi, ikon] of secenekler) {
+        const b = document.createElement('button'); b.type = 'button'; b.dir = yon; b.innerHTML = ikon || ''; b.appendChild(document.createTextNode(yazi)); if (deger === simdiki) b.className = 'secili';
         b.addEventListener('click', () => { tik(); fn(deger); ciz(); }); sec.appendChild(b);
       }
       return s;
     }
     function ciz() {
-      const kay = oku();
-      k.innerHTML = `<div class="ay-ust">${DISLI}<b>Settings <small style="font-size:13px;opacity:.6">· Ayarlar</small></b><button class="ay-x" type="button" aria-label="Close">${X}</button></div>`;
+      const kay = oku(); dilOku();
+      k.innerHTML = `<div class="ay-ust">${DISLI}<b>Settings${alt('ayarlar') ? ` <small style="font-size:13px;opacity:.6" dir="${yon}">· ${alt('ayarlar')}</small>` : ''}</b><button class="ay-x" type="button" aria-label="Close">${X}</button></div>`;
       k.querySelector('.ay-x').addEventListener('click', () => { tik(); kapat(); });
       // 1. yazılış (okuma sorusuyla aynı kayıt). Yazılışıyla seçilip ana dil yoksa ana dil hemen sorulur.
       if (window.BiscoDil) {
-        k.appendChild(secim('Spelling', 'Yazılışını da öğrensin mi?', [['yazisiz', 'Resim ve ses'], ['yazili', 'Yazılışıyla']], kay.mod, m => {
+        k.appendChild(secim(S_YAZI_RESIM, 'Spelling', alt('yazilisSoru'), [['yazisiz', Y('resimSes'), S_RESIM + S_HOPARLOR], ['yazili', Y('yazilisiyla'), S_ABC]], kay.mod, m => {
           const y = oku(); y.mod = m; yaz(y);
           if (m === 'yazili' && !y.anaDil) BiscoDil.dilSec(() => { ciz(); try { BiscoDil.ceviriYukle(); } catch (e) {} }, true);
         }));
         // 2. ana dil: yanlış seçen buradan düzeltir (kullanıcı, 2 Aralık 2026)
         const s = document.createElement('div'); s.className = 'ay-satir';
-        s.innerHTML = `<div class="ay-ad">Your language<small>Ana dil</small></div>`;
+        s.innerHTML = baslik(S_KURE, 'Your language', alt('anaDil'));
         const d = document.createElement('button'); d.type = 'button'; d.className = 'ay-dil';
-        d.innerHTML = `<b></b><span>Değiştir / Change ›</span>`; d.querySelector('b').textContent = kay.anaDil ? BiscoDil.ad(kay.anaDil) : '—';
+        d.innerHTML = `<b></b><span dir="${yon}"></span>`; d.querySelector('b').textContent = kay.anaDil ? BiscoDil.ad(kay.anaDil) : '—';
+        d.querySelector('span').textContent = (dil === 'en' ? 'Change' : Y('degistir') + ' / Change') + ' ›';
         d.addEventListener('click', () => { tik(); BiscoDil.dilSec(() => { ciz(); try { BiscoDil.ceviriYukle(); } catch (e) {} }, true); });
         s.appendChild(d);
-        const n = document.createElement('p'); n.className = 'ay-not'; n.textContent = 'Yazılışıyla modunda kelime kartındaki çeviri ve veli yazıları bu dile göre.'; s.appendChild(n);
+        const n = document.createElement('p'); n.className = 'ay-not'; n.dir = yon; n.textContent = Y('anaDilNot'); s.appendChild(n);
         k.appendChild(s);
       }
       // 3. ses (müzik, kelime ve sözlerin hepsi)
-      if (window.BiscoSes && BiscoSes.sesAc) k.appendChild(secim('Sound', 'Ses', [[true, 'Açık / On'], [false, 'Kapalı / Off']], !!BiscoSes.ses, v => BiscoSes.sesAc(v)));
+      if (window.BiscoSes && BiscoSes.sesAc) k.appendChild(secim(S_HOPARLOR, 'Sound', alt('ses'), [[true, dil === 'en' ? 'On' : Y('acik') + ' / On', S_HOPARLOR], [false, dil === 'en' ? 'Off' : Y('kapali') + ' / Off', S_SUSKUN]], !!BiscoSes.ses, v => BiscoSes.sesAc(v)));
       // 4. rehber eli ve veli yazıları (eskiden Veli düğmesi + veli kapısı arkasındaydı)
       if (window.BiscoRehber && BiscoRehber.ayar) {
         const a = BiscoRehber.ayar();
-        const r = secim('Helping hand', 'Rehber eli', [['oto', 'Otomatik'], ['acik', 'Hep açık'], ['kapali', 'Kapalı']], a.mod, m => { const y = oku(); y.rehber = m; yaz(y); });
-        const n = document.createElement('p'); n.className = 'ay-not'; n.textContent = 'Otomatik: ilk temalarda ve yeni etkinliklerde gösterir. Kapalı: yalnızca el düğmesine basınca.'; r.appendChild(n);
+        const r = secim(S_EL, 'Helping hand', alt('rehberEli'), [['oto', Y('otomatik')], ['acik', Y('hepAcik')], ['kapali', Y('kapali')]], a.mod, m => { const y = oku(); y.rehber = m; yaz(y); });
+        const n = document.createElement('p'); n.className = 'ay-not'; n.dir = yon; n.textContent = Y('rehberNot'); r.appendChild(n);
         k.appendChild(r);
-        k.appendChild(secim('Parent notes', 'Veli yazıları', [[true, 'Açık'], [false, 'Kapalı']], a.yazi, v => { const y = oku(); y.rehberYazi = v; yaz(y); }));
+        k.appendChild(secim(S_VELI, 'Parent notes', alt('veliYazilari'), [[true, Y('acik')], [false, Y('kapali')]], a.yazi, v => { const y = oku(); y.rehberYazi = v; yaz(y); }));
       }
     }
     ciz();
