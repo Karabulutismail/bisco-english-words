@@ -78,13 +78,17 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 @keyframes kuzenAlkis{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5%) rotate(-2deg)}}
 @media (prefers-reduced-motion:reduce){#kuzen img,#kuzen.zipla img,#kuzen.alkis img{animation:none}}
 /* bölge giriş kemeri: iki ahşap direk, üstte tabela (BiscoWorld kapı tabelası istisnası: İngilizce tema başlığı ve simge resmi) */
+/* 3 Aralık 2026: 2B CSS kemer yerine Flow'da üretilen 3B ahşap kapı (gorseller/harita/kapi.webp, kapi-kes.ps1). Kullanıcı: "kapı tabelaları çok basit
+   ve dioramaya hiç uygun değil ve 2B", "sağdaki daha şık ve üstten görünüme daha uygun", "haritaya gerçekçi bir şekilde göm".
+   Gömme: direk diplerinde yere değen koyu gölge (::before), sağ alta düşen yumuşak gölge (drop-shadow), dioramanın sıcak ışığına yakın ton. */
 .kemer{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:8}
-.kemer .direk{position:absolute;bottom:0;width:9%;height:78%;border-radius:6px 6px 3px 3px;background:linear-gradient(90deg,#8A5326,#C08046 45%,#7A4720);box-shadow:0 4px 4px rgba(0,0,0,.35)}
-.kemer .direk::before{content:'';position:absolute;left:-55%;top:-14%;width:210%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9BD25A,#4F8F25 70%);box-shadow:0 3px 4px rgba(0,0,0,.3)}
-.kemer .tabela{position:absolute;left:3%;right:3%;top:0;height:46%;border-radius:18px;background:linear-gradient(#F7C46C,#D98F3A);border:3px solid #7A4720;box-shadow:0 6px 0 #7A4720,0 9px 10px rgba(0,0,0,.35);display:flex;align-items:center;gap:6px;padding:0 10px 0 6px}
-.kemer .tabela img{height:84%;aspect-ratio:1;object-fit:contain;background:#FFF8E8;border-radius:50%;border:2px solid #7A4720}
-.kemer .tabela b{flex:1;text-align:center;color:#fff;font-size:var(--yazi);line-height:1.05;-webkit-text-stroke:1px #6B3A15;paint-order:stroke fill;text-shadow:0 2px 0 #6B3A15}
-.kemer.kapali .tabela{filter:grayscale(.7)}
+.kemer::before{content:'';position:absolute;left:4%;right:2%;bottom:-3%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(30,40,10,.5),rgba(30,40,10,.22) 60%,rgba(30,40,10,0));z-index:-1}
+.kemer>img{display:block;width:100%;height:100%;filter:drop-shadow(5px 7px 5px rgba(25,35,5,.38)) saturate(.96) sepia(.06)}
+.kemer .tabela{position:absolute;left:34.5%;width:32%;top:34.5%;height:25.5%;display:flex;align-items:center;justify-content:center;padding:0 3%;box-sizing:border-box}
+.kemer .tabela b{min-width:0;text-align:center;color:#5A3210;font-size:var(--yazi);font-weight:800;line-height:1.02;overflow-wrap:anywhere;text-shadow:0 1px 0 rgba(255,250,235,.7)}
+/* tema simgesi: kirişin ortasında, oyma çerçeveli yuvarlak ahşap madalyon */
+.kemer .madalyon{position:absolute;left:50%;top:1%;width:15%;height:auto;aspect-ratio:1;transform:translateX(-50%);object-fit:contain;background:#FFF6DF;border-radius:50%;border:2.5px solid #7A4A1E;box-shadow:inset 0 0 0 2px #C9965A,0 3px 4px rgba(40,25,5,.45)}
+.kemer.kapali>img,.kemer.kapali .tabela,.kemer.kapali .madalyon{filter:grayscale(.75) brightness(.92)}
 /* üst çubuk: ev, pul albümü, ses; sağda yıldız sayısı */
 #ust{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(100vw,520px);display:flex;align-items:center;gap:clamp(4px,1.4vw,8px);padding:max(10px,env(safe-area-inset-top)) 12px 8px;z-index:20000;pointer-events:none}
 /* 30 Kasım 2026: altı düğme (Kid, albüm, okuma, ses, film, YouTube) dar telefonda da sığsın diye boy ekrana göre küçülür */
@@ -202,6 +206,8 @@ const ADIM = 0.9;          // alanlar %10 üst üste biner; resimlerin alt ve ü
 // Durakların alan içindeki yeri (genişlik ve yüksekliğin kesri). Yol ortadaki boş çim şeritten kıvrılarak çıkar.
 const DY = [.85, .68, .51, .34, .185], DX = [.455, .545, .45, .55, .5];
 const KEMER = { x: .5, y: 1.035 };   // kemer iki alanın ek yerinde durur; tabela ilk durağın altında kalır
+// Kapı: resim 640 × 353; tabelanın boş iç yüzü resmin x %34,5–66,5, y %34,5–60'ı. Tema simgesi kirişin ortasında yuvarlak madalyon.
+const KAPI_RESIM = '../gorseller/harita/kapi.webp', KAPI_ORAN = 353 / 640;
 // 3B figürler (kelime resimleri). x, y: ayakların yeri (alan kesri); w: genişlik (alan genişliğinin kesri); k: karakter resmi.
 // Kullanıcı: küçük figürse hepsi, büyük figürse 4–5 tanesi. Durakta görünen 3 kelime (ders 1–3'ün ilk kelimesi) figür olarak tekrarlanmaz.
 // Figürler resme bakılarak boş çime konur; yol şeridi (x .36–.64) ve kemer boş kalır.
@@ -253,7 +259,9 @@ const DURAK_SIRA = [5, 1, 2, 3, 4];
 // 3 Aralık 2026, kullanıcı: "şimdi konuşma etkinliğine gelelim, ilk 3 temaya konuşma etkinliğini koyalım." → 1, 2, 3.
 // 3 Aralık 2026, kullanıcı: "listen and repeati tüm 100 etkinliğe uygulayalım" → bütün bölgeler (1000 kelimenin hepsi tanıyıcının sözlüğünde, denendi).
 const KONUS_BOLGE = new Set(BOLGELER.map(b => b.no));
-const DY6 = [.87, .73, .59, .45, .31, .175], DX6 = [.455, .545, .45, .55, .45, .5];
+// 3 Aralık 2026: 3B kapı (eni %70, boyu eninin %55'i) iki bölgenin ek yerine sığsın diye duraklar sıkıştırıldı (.87–.175 → .82–.21; aralık 94 → 81 px, 375 genişlikte).
+// 1. bölgede kapı yolun başında durur; ilk durak kapının üstünde kalsın diye bu bölgede ilk durak .79'dadır.
+const DY6 = [.82, .70, .58, .46, .34, .21], DY6_ILK = [.79, .674, .558, .442, .326, .21], DX6 = [.455, .545, .45, .55, .45, .5];
 const dugumKur = konus => { const L = []; BOLGELER.forEach((b, k) => (konus.has(b.no) ? [5, 1, 2, 3, 6, 4] : DURAK_SIRA).forEach((d, j) => L.push({ k, ders: d, j, g: L.length, alti: konus.has(b.no) }))); return L; };
 const DUGUM = dugumKur(KONUS_BOLGE);
 // kayıtlı durak sıraları (gorulen, kid, son) eski düzene göreyse yeni düzene çevrilir. Kayıt sürümü → o sürümdeki konuşma bölgeleri:
@@ -337,7 +345,7 @@ function bulutlar() {
 // Yol: başlangıç noktası (ilk alanın altı) + bütün duraklar; Catmull-Rom eğrisi, Bezier parçalarına çevrilir
 function yolKur() {
   const P = [nokta(0, .5, 1.0)];
-  DUGUM.forEach(d => P.push(nokta(d.k, (d.alti ? DX6 : DX)[d.j], (d.alti ? DY6 : DY)[d.j])));
+  DUGUM.forEach(d => P.push(nokta(d.k, (d.alti ? DX6 : DX)[d.j], (d.alti ? (d.k ? DY6 : DY6_ILK) : DY)[d.j])));
   const son = P[P.length - 1]; P.push({ x: son.x, y: son.y - S.H * .25 });
   YOL = [];
   for (let i = 0; i < P.length - 1; i++) {
@@ -393,12 +401,28 @@ function kemerlerKur() {
   kemerEl.forEach(e => e.remove()); kemerEl = [];
   const sinir = acikSinir();
   BOLGELER.forEach((b, k) => {
-    const pt = nokta(k, KEMER.x, k === 0 ? .985 : KEMER.y), w = Math.min(S.W * .5, 250), e = el('div', 'kemer' + (b.no > sinir ? ' kapali' : ''));
-    e.style.cssText = `left:${pt.x}px;top:${pt.y}px;width:${w}px;height:${w * .36}px;--yazi:${Math.round(w * (temaAdi(b).length > 18 ? .062 : temaAdi(b).length > 12 ? .07 : .085))}px;z-index:${5 + Math.round(pt.y / 10)}`;
+    const pt = kapiYeri(k), w = pt.w, e = el('div', 'kemer' + (b.no > sinir ? ' kapali' : ''));
+    e.style.cssText = `left:${pt.x}px;top:${pt.y}px;width:${w}px;height:${w * KAPI_ORAN}px;z-index:${5 + Math.round(pt.y / 10)}`;   // boy sabit: yazı, resim yüklenmeden de doğru ölçülür
     const src = SIMGE_RESIM[b.no] || resimYolu(b.simge.replace(/ /g, '-')) || resimYolu(b.kelimeler[0].s);
-    e.innerHTML = `<span class="direk" style="left:2%"></span><span class="direk" style="right:2%"></span><div class="tabela">${src ? `<img alt="" loading="lazy" src="${src}">` : ''}<b>${temaAdi(b)}</b></div>`;
+    e.innerHTML = `<img alt="" src="${KAPI_RESIM}">${src ? `<img class="madalyon" alt="" loading="lazy" src="${src}">` : ''}<div class="tabela"><b>${temaAdi(b)}</b></div>`;
     dunya.appendChild(e); kemerEl.push(e);
+    yaziSigdir(e.querySelector('.tabela'), w);
   });
+}
+// Kapının yeri (ayak hizasının ortası) ve eni. k ≥ 1: önceki bölgenin son durağı kapının önünde durur, kapı 20 px geride;
+// 1. bölge: yolun başı. Kapı boyu, üstündeki ilk durağın altına sığacak kadar (en çok eni ekranın %70'i, 300 px).
+function kapiYeri(k) {
+  const p = Math.min(S.W * .2, 92), ilk = DUGUM.findIndex(d => d.k === k);
+  const alt = k ? YOL.P[ilk].y - 20 : YOL.P[0].y - 2;   // YOL.P[ilk]: önceki bölgenin son durağı (YOL.P[0] yolun başı)
+  const ust = YOL.P[ilk + 1].y + p * .25 + 3;   // bu bölgenin ilk durağının platform alt kenarı
+  const w = Math.max(150, Math.min(S.W * .7, 300, (alt - ust) / KAPI_ORAN));
+  return { x: S.W / 2, y: alt, w };
+}
+// tema adı tabelaya sığana kadar yazı küçülür (en uzun adlar üç satıra iner)
+function yaziSigdir(t, w) {
+  const b = t.querySelector('b'); let f = Math.round(w * .056);
+  t.style.setProperty('--yazi', f + 'px');
+  while (f > 7 && (b.scrollHeight > t.clientHeight * .96 || b.scrollWidth > b.clientWidth + 1)) { f -= .5; t.style.setProperty('--yazi', f + 'px'); }
 }
 function figurlerKur() {
   figEl.forEach(e => e.remove()); figEl = [];
@@ -406,8 +430,9 @@ function figurlerKur() {
     let liste = FIGUR[b.no];
     if (!liste) {   // karşılayan: kapının direğinin hemen dışında, kapıyla aynı zeminde (tek bölgede solda, çift bölgede sağda)
       const c = BOLGE_KARAKTER[b.no]; if (!c) return;
-      const kp = nokta(k, KEMER.x, KEMER.y), gw = Math.min(S.W * .5, 250), fw = KARAKTER_EN[c] * S.W, yon = b.no % 2 ? -1 : 1;
-      liste = [{ k: 'bisco' + c, w: KARAKTER_EN[c], px: { x: kp.x + yon * (gw * .5 + fw * .22), y: kp.y + 6 } }];
+      // 3B kapıda çit kapı eninin sonuna kadar uzanır; karakter direk ile çitin ucu arasında, çitin önünde durur
+      const kp = kapiYeri(k), yon = b.no % 2 ? -1 : 1;
+      liste = [{ k: 'bisco' + c, w: KARAKTER_EN[c], px: { x: kp.x + yon * kp.w * .37, y: kp.y + 4 } }];
     }
     liste.forEach((f, i) => {
       const src = f.k ? KAR_KOK + f.k + '.png' : resimYolu(f.s); if (!src) return;
