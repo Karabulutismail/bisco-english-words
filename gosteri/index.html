@@ -68,7 +68,7 @@ button.yesil{background:var(--yesil);color:#fff;box-shadow:0 3px 0 #2A8A50}
       <p class="not" id="temaAd"></p>
       <div class="satir">
         <label>Kol<select id="mod"><option value="yazisiz">Yazısız (resim ve ses)</option><option value="yazili" selected>Yazılı (yazılışıyla)</option></select></label>
-        <label>Ana dil (yazılı)<select id="dil"></select></label>
+        <label>Ana dil<select id="dil"></select></label>
       </div>
       <div class="satir">
         <label>Biçim<select id="bicim"><option value="yatay">YouTube 16:9 (telefon ortada)</option><option value="dikey">Shorts / Reels 9:16 (tam ekran)</option></select></label>
@@ -177,7 +177,7 @@ function gosteriTemizle() {
 function temaAc(no) {
   gosteriTemizle();
   const p = new URLSearchParams({ gosteri: 1, bas: 1, bolge: no, mod: $('#mod').value, yanlis: $('#yanlis').value });
-  if ($('#mod').value === 'yazili') p.set('dil', dilSec.value);
+  p.set('dil', dilSec.value);   // 3 Aralık 2026: ilk açılışta ana dil artık her iki kolda önce sorulur
   ekran.src = '../dunya/?' + p.toString();
 }
 

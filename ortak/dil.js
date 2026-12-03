@@ -92,8 +92,14 @@ window.BiscoDil = (function () {
   const KURE = '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#7CC6F2" stroke="#5B2F1C" stroke-width="2.6"/><path d="M12 14c5 2 6 6 4 9s1 6 4 7M30 7c-2 4 0 7 4 8s5 6 3 10M22 42c1-4 5-5 8-3" fill="none" stroke="#3FA24A" stroke-width="4" stroke-linecap="round"/></svg>';
   const RESIM = '<svg viewBox="0 0 48 48"><rect x="5" y="9" width="38" height="30" rx="5" fill="#fff" stroke="#5B2F1C" stroke-width="2.6"/><circle cx="17" cy="19" r="4" fill="#FFD23F"/><path d="M8 36l11-11 8 8 5-5 9 8" fill="#7BC86C" stroke="#5B2F1C" stroke-width="2.2" stroke-linejoin="round"/></svg>';
   const SES = '<svg viewBox="0 0 48 48"><path d="M8 18h8l10-8v28l-10-8H8z" fill="#FFD23F" stroke="#5B2F1C" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 17q5 7 0 14M37 12q9 12 0 24" fill="none" stroke="#5B2F1C" stroke-width="2.6" stroke-linecap="round"/></svg>';
-  // Okuma sorusu: sonuç 'yazisiz' ya da 'yazili'. Okuyorsa ardından ana dil sorulur. cb(mod, anaDil)
+  // Okuma sorusu: sonuç 'yazisiz' ya da 'yazili'. cb(mod, anaDil)
+  // 3 Aralık 2026, kullanıcı: "önce anadil seçimi gelsin ondan sonra yazı olsun mu sorusu gelsin ki veli kendi anadilinde ne seçtiğini anlasın ingilizce
+  // bilmese bile". Ana dil seçilmemişse önce o sorulur (her iki kolda; veli yazıları da bu dilde), sonra yazılış sorusu seçilen dilde açıklamayla gelir.
   function okumaSor(cb, kapatilabilir) {
+    if (!oku().anaDil) return dilSec(() => yazilisSor(cb, kapatilabilir), false);
+    yazilisSor(cb, kapatilabilir);
+  }
+  function yazilisSor(cb, kapatilabilir) {
     const { o, k } = kutu();
     // 2 Aralık 2026, kullanıcı: "'çocuğunuz okuyor mu' değil de, 'yazılışını da öğrensin mi' diye soralım". Seçenekler ve kayıt (yazisiz / yazili) aynı.
     const yon = yaziYonu();
@@ -103,7 +109,7 @@ window.BiscoDil = (function () {
       (kapatilabilir ? `<button class="bd-kapat">${yazi('kapat')}</button>` : '');
     k.querySelectorAll('.bd-kart').forEach(b => b.addEventListener('click', () => {
       const m = b.dataset.m, kay = oku(); kay.mod = m; yaz(kay); o.remove();
-      if (m === 'yazili') dilSec(d => cb && cb(m, d), false); else cb && cb(m, kay.anaDil || null);
+      if (m === 'yazili' && !kay.anaDil) dilSec(d => cb && cb(m, d), false); else cb && cb(m, kay.anaDil || null);
     }));
     const kp = k.querySelector('.bd-kapat'); if (kp) kp.addEventListener('click', () => o.remove());
   }

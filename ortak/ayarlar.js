@@ -85,7 +85,8 @@ window.BiscoAyarlar = (function () {
       k.querySelector('.ay-x').addEventListener('click', () => { tik(); kapat(); });
       // 1. yazılış (okuma sorusuyla aynı kayıt). Yazılışıyla seçilip ana dil yoksa ana dil hemen sorulur.
       if (window.BiscoDil) {
-        k.appendChild(secim(S_YAZI_RESIM, 'Spelling', alt('yazilisSoru'), [['yazisiz', Y('resimSes'), S_RESIM + S_HOPARLOR], ['yazili', Y('yazilisiyla'), S_ABC]], kay.mod, m => {
+        // 3 Aralık 2026: ilk açılıştaki gibi burada da önce ana dil, sonra yazılış (kullanıcı: "önce anadil seçimi gelsin ondan sonra yazı olsun mu sorusu")
+        const yaziSatir = (secim(S_YAZI_RESIM, 'Spelling', alt('yazilisSoru'), [['yazisiz', Y('resimSes'), S_RESIM + S_HOPARLOR], ['yazili', Y('yazilisiyla'), S_ABC]], kay.mod, m => {
           const y = oku(); y.mod = m; yaz(y);
           if (m === 'yazili' && !y.anaDil) BiscoDil.dilSec(() => { ciz(); try { BiscoDil.ceviriYukle(); } catch (e) {} }, true);
         }));
@@ -98,7 +99,7 @@ window.BiscoAyarlar = (function () {
         d.addEventListener('click', () => { tik(); BiscoDil.dilSec(() => { ciz(); try { BiscoDil.ceviriYukle(); } catch (e) {} }, true); });
         s.appendChild(d);
         const n = document.createElement('p'); n.className = 'ay-not'; n.dir = yon; n.textContent = Y('anaDilNot'); s.appendChild(n);
-        k.appendChild(s);
+        k.appendChild(s); k.appendChild(yaziSatir);
       }
       // 3. ses (müzik, kelime ve sözlerin hepsi)
       if (window.BiscoSes && BiscoSes.sesAc) k.appendChild(secim(S_HOPARLOR, 'Sound', alt('ses'), [[true, dil === 'en' ? 'On' : Y('acik') + ' / On', S_HOPARLOR], [false, dil === 'en' ? 'Off' : Y('kapali') + ' / Off', S_SUSKUN]], !!BiscoSes.ses, v => BiscoSes.sesAc(v)));

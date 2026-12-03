@@ -49,7 +49,7 @@
     sahte.clear();
     const t = new Date().toLocaleDateString('sv'), k = { mod: ayar.mod, anaDil: ayar.dil, rehber: 'kapali', rehberYazi: false, tamSurum: true, sayfalar: {}, sayfaGor: {}, dersler: {}, konus: {} };
     // 3 Aralık 2026, kullanıcı: "ilk açılışta anadil seçilsin hızlı bir şekilde ben ne seçtiysem". Tema 1 videosu uygulamanın ilk açılışı gibi başlar:
-    // "Learn the spelling too?" ve (yazılıda) ana dil sorusu çıkar, parmak stüdyoda seçilen cevaplara hızlıca dokunur.
+    // önce ana dil, sonra "Learn the spelling too?" sorusu çıkar (3 Aralık 2026'dan beri bu sırayla), parmak stüdyoda seçilen cevaplara hızlıca dokunur.
     if (HARITA_MODU && ayar.bolge === 1 && !(ayar.mod === 'yazili' && ayar.dil === 'en')) { delete k.mod; delete k.anaDil; }
     for (let b = 1; b < ayar.bolge; b++) { k.sayfalar[b] = t; k.sayfaGor[b] = t; for (const d of [1, 2, 3, 4]) k.dersler[b + '-' + d] = { yildiz: 3, son: t }; k.konus[b] = { t, n: 10, atla: false, mik: true, tani: 10 }; }
     sahte.setItem('bisco-words-ilerleme', JSON.stringify(k));
