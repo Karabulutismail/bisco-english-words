@@ -82,11 +82,15 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
    ve dioramaya hiç uygun değil ve 2B", "sağdaki daha şık ve üstten görünüme daha uygun", "haritaya gerçekçi bir şekilde göm".
    Gömme: direk diplerinde yere değen koyu gölge (::before), sağ alta düşen yumuşak gölge (drop-shadow), dioramanın sıcak ışığına yakın ton. */
 .kemer{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:8}
-.kemer::before{content:'';position:absolute;left:4%;right:2%;bottom:-3%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(30,40,10,.5),rgba(30,40,10,.22) 60%,rgba(30,40,10,0));z-index:-1}
+/* 4 Aralık 2026, kullanıcı: "bu çok sade oldu aynı zamanda haritaya da gömmen gerekiyor", "ayakları çim/toprağın içine girmeli", "direkler arası mesafe uzak
+   olsun yani daha büyük bir gate olsun" → geniş kapı: direkler kapının iki ucunda, diplerinde çim tutamı ve toprak (resmin kendisinde). Yere değen koyu gölge
+   iki direğin dibinde ayrı ayrı (::before sol, ::after sağ). */
+.kemer::before,.kemer::after{content:'';position:absolute;bottom:-4%;width:21%;height:15%;border-radius:50%;background:radial-gradient(closest-side,rgba(30,40,10,.5),rgba(30,40,10,.2) 60%,rgba(30,40,10,0));z-index:-1}
+.kemer::before{left:-1%}.kemer::after{right:-1%}
 .kemer>img{display:block;width:100%;height:100%;filter:drop-shadow(5px 7px 5px rgba(25,35,5,.38)) saturate(.96) sepia(.06)}
-/* sade kapı (3 Aralık 2026, ikinci üretim): tabelanın boş yüzü resmin x %21,7–79,2, y %29–59,1'i; simge solda, ad sağda */
-.kemer .tabela{position:absolute;left:21.7%;width:57.5%;top:29%;height:30%;display:flex;align-items:center;gap:4%;padding:0 3% 0 2.5%;box-sizing:border-box}
-.kemer .tabela img{height:80%;aspect-ratio:1;flex:none;object-fit:contain;background:#FFF8E8;border-radius:50%;box-shadow:0 0 0 1.5px #B9894F}
+/* geniş kapı (4 Aralık 2026): asılı tabelanın boş yüzü resmin x %21,9–76,8, y %35,9–56,9'u; uzun ve ince, simge solda, ad sağda tek satır */
+.kemer .tabela{position:absolute;left:21.9%;width:54.9%;top:35.9%;height:21%;display:flex;align-items:center;gap:3%;padding:0 3% 0 1.5%;box-sizing:border-box}
+.kemer .tabela img{height:84%;aspect-ratio:1;flex:none;object-fit:contain;background:#FFF8E8;border-radius:50%;box-shadow:0 0 0 1.5px #B9894F}
 .kemer .tabela b{flex:1;min-width:0;text-align:center;color:#5A3210;font-size:var(--yazi);font-weight:800;line-height:1.02;overflow-wrap:anywhere;text-shadow:0 1px 0 rgba(255,250,235,.7)}
 .kemer.kapali>img,.kemer.kapali .tabela{filter:grayscale(.75) brightness(.92)}
 /* üst çubuk: ev, pul albümü, ses; sağda yıldız sayısı */
@@ -206,9 +210,13 @@ const ADIM = 0.9;          // alanlar %10 üst üste biner; resimlerin alt ve ü
 // Durakların alan içindeki yeri (genişlik ve yüksekliğin kesri). Yol ortadaki boş çim şeritten kıvrılarak çıkar.
 const DY = [.85, .68, .51, .34, .185], DX = [.455, .545, .45, .55, .5];
 const KEMER = { x: .5, y: 1.035 };   // kemer iki alanın ek yerinde durur; tabela ilk durağın altında kalır
-// Kapı: sade ahşap kapı, resim 640 × 428 (kapi-kes.ps1). Kullanıcı: "gate i tekrar üret, sade olsun, harita zaten fazlasıyla karışık".
-// İlk 3B kapı (gül sarmaşıklı, fenerli, çitli) kapi-2-cicekli.png olarak duruyor.
-const KAPI_RESIM = '../gorseller/harita/kapi.webp', KAPI_ORAN = 428 / 640;
+// Kapı: geniş ahşap kapı, direk diplerinde çim; resim 720 × 276 (kapi-kes.ps1, macenta zemin). 4 Aralık 2026, kullanıcı: "direkler arası mesafe uzak olsun".
+// Önceki kapılar duruyor: kapi-3-sade.png (sade, 3 Aralık), kapi-2-cicekli.png (gül sarmaşıklı, fenerli, çitli).
+const KAPI_RESIM = '../gorseller/harita/kapi.webp', KAPI_ORAN = 276 / 720;
+// 2. kapı: 1. alanın üst kenarında ev ve ağaç var; direkler onlara basmasın diye kapı biraz yukarıda (bölge no → alan boyunun kesri).
+const KAPI_YUKARI = { 2: .045 };
+// durak eni: 4 Aralık 2026, kullanıcı: "stand leri de küçültelim yüzde 20 oranında" (önce S.W × .2, en çok 92)
+const durakBoy = () => Math.min(S.W * .16, 74);
 // 3B figürler (kelime resimleri). x, y: ayakların yeri (alan kesri); w: genişlik (alan genişliğinin kesri); k: karakter resmi.
 // Kullanıcı: küçük figürse hepsi, büyük figürse 4–5 tanesi. Durakta görünen 3 kelime (ders 1–3'ün ilk kelimesi) figür olarak tekrarlanmaz.
 // Figürler resme bakılarak boş çime konur; yol şeridi (x .36–.64) ve kemer boş kalır.
@@ -265,7 +273,10 @@ const DURAK_SIRA = [5, 1, 2, 3, 4];
 const KONUS_BOLGE = new Set(BOLGELER.map(b => b.no));
 // 3 Aralık 2026: 3B kapı (eni %70, boyu eninin %55'i) iki bölgenin ek yerine sığsın diye duraklar sıkıştırıldı (.87–.175 → .82–.21; aralık 94 → 81 px, 375 genişlikte).
 // 1. bölgede kapı yolun başında durur; ilk durak kapının üstünde kalsın diye bu bölgede ilk durak .79'dadır.
-const DY6 = [.82, .70, .58, .46, .34, .21], DY6_ILK = [.79, .674, .558, .442, .326, .21], DX6 = [.455, .545, .45, .55, .45, .5];
+// 4 Aralık 2026: geniş kapı alçak (eninin %38'i) ve ayakları iki alanın ek yerindeki düz zeminde (önceki alanın y .10'u; .165'teyken 2. kapının direkleri
+// 1. alanın evine ve ağacına basıyordu). Son durak .17'de kapının önünde, ilk durak kapının üstünde. Kullanıcı: "yolu biraz daha ince ve uzun yapalım" →
+// aralık 81 → 83 px (375 genişlikte), yol biraz daha kıvrımlı (x .455/.545 → .445/.555).
+const DY6 = [.786, .663, .540, .416, .293, .17], DY6_ILK = [.79, .666, .542, .418, .294, .17], DX6 = [.445, .555, .445, .555, .445, .5];
 const dugumKur = konus => { const L = []; BOLGELER.forEach((b, k) => (konus.has(b.no) ? [5, 1, 2, 3, 6, 4] : DURAK_SIRA).forEach((d, j) => L.push({ k, ders: d, j, g: L.length, alti: konus.has(b.no) }))); return L; };
 const DUGUM = dugumKur(KONUS_BOLGE);
 // kayıtlı durak sıraları (gorulen, kid, son) eski düzene göreyse yeni düzene çevrilir. Kayıt sürümü → o sürümdeki konuşma bölgeleri:
@@ -363,7 +374,7 @@ const parca = (a, b) => YOL.slice(a, b).map((c, i) => (i ? '' : `M${c[0].x.toFix
 function yolCiz() {
   const W = S.W, tum = parca(0, YOL.length), biten = parca(0, Math.max(0, S.n)), boy = dunya.offsetHeight;
   yolSvg.setAttribute('width', W); yolSvg.setAttribute('height', boy); yolSvg.setAttribute('viewBox', `0 0 ${W} ${boy}`);
-  const w = Math.min(W * .075, 40);
+  const w = Math.min(W * .058, 31);   // 4 Aralık 2026, kullanıcı: "yolu biraz daha ince ve uzun yapalım" (önce .075, 40)
   yolSvg.innerHTML =
     `<path d="${tum}" fill="none" stroke="rgba(30,50,5,.28)" stroke-width="${w * 1.25}" stroke-linecap="round" transform="translate(0 5)"/>` +
     `<path d="${tum}" fill="none" stroke="#9A6B3A" stroke-width="${w * 1.12}" stroke-linecap="round"/>` +
@@ -374,7 +385,7 @@ function yolCiz() {
 }
 function duraklarKur() {
   durakEl.forEach(e => e.remove()); durakEl = [];
-  const kay = dersKaydi(), sinir = acikSinir(), p = Math.min(S.W * .2, 92);
+  const kay = dersKaydi(), sinir = acikSinir(), p = durakBoy();
   DUGUM.forEach(d => {
     const b = BOLGELER[d.k], pt = YOL.P[d.g + 1], e = el('button', 'durak');
     e.style.cssText = `left:${pt.x}px;top:${pt.y}px;--p:${p}px;z-index:${5 + Math.round(pt.y / 10)}`;
@@ -414,12 +425,14 @@ function kemerlerKur() {
   });
 }
 // Kapının yeri (ayak hizasının ortası) ve eni. k ≥ 1: önceki bölgenin son durağı kapının önünde durur, kapı 20 px geride;
-// 1. bölge: yolun başı. Kapı boyu, üstündeki ilk durağın altına sığacak kadar (en çok eni ekranın %70'i, 300 px).
+// 1. bölge: yolun başı. Kapı boyu, üstündeki ilk durağın altına sığacak kadar (en çok eni ekranın %92'si, 380 px; 4 Aralık 2026'ya kadar %70, 300).
 function kapiYeri(k) {
-  const p = Math.min(S.W * .2, 92), ilk = DUGUM.findIndex(d => d.k === k);
-  const alt = k ? YOL.P[ilk].y - 20 : YOL.P[0].y - 2;   // YOL.P[ilk]: önceki bölgenin son durağı (YOL.P[0] yolun başı)
+  const p = durakBoy(), ilk = DUGUM.findIndex(d => d.k === k);
+  // k ≥ 1: ayaklar bu alanın alt kenarında (iki alanın ek yeri, düz zemin); önceki bölgenin son durağı (YOL.P[ilk]) kapının önünde kalır. 1. bölge: yolun başı.
+  // KAPI_YUKARI: alanın üst kenarında ev ya da ağaç olan geçişlerde kapı biraz daha yukarıda ve küçük durur (alan boyunun kesri).
+  const alt = k ? Math.min(YOL.P[ilk].y - 20, nokta(k, .5, 1).y + 2) - (KAPI_YUKARI[BOLGELER[k].no] || 0) * S.H : YOL.P[0].y - 2;
   const ust = YOL.P[ilk + 1].y + p * .25 + 3;   // bu bölgenin ilk durağının platform alt kenarı
-  const w = Math.max(150, Math.min(S.W * .7, 300, (alt - ust) / KAPI_ORAN));
+  const w = Math.max(150, Math.min(S.W * .92, 380, (alt - ust) / KAPI_ORAN));
   return { x: S.W / 2, y: alt, w };
 }
 // tema adı tabelaya sığana kadar yazı küçülür (en uzun adlar üç satıra iner)
@@ -454,7 +467,7 @@ function figurlerKur() {
 // 4. BiscoKid: sıradaki (parlayan) durağın yanında durur (2 Aralık 2026'ya kadar son bitirilenin yanındaydı), dokunulan durağa yol boyunca yürür
 // =====================================================================
 function kidYeri(g) {   // g: durak sırası; -1 = başlangıç. Kid durağın dış yanında durur.
-  const pt = YOL.P[g + 1], p = Math.min(S.W * .2, 92);
+  const pt = YOL.P[g + 1], p = durakBoy();
   if (g < 0) return { x: pt.x, y: pt.y - S.H * .02 };
   const yon = pt.x >= S.W / 2 ? 1 : -1; return { x: pt.x + yon * p * .78, y: pt.y + p * .12 };
 }
@@ -470,7 +483,8 @@ function kidKoy(p) { kidEl.style.left = p.x + 'px'; kidEl.style.top = p.y + 'px'
 const KUZEN_RESIM = { dur: KAR_KOK + 'biscocousin.png', tezahurat: '../gorseller/karakterler/biscocousin-cheer.png', alkis: '../gorseller/karakterler/biscocousin-clap.png' };
 let kuzenEl = null, kuzenSure = null, kuzenMesgul = false;
 // yer: yolun başındaki giriş kemerinin sol yanı (kemerin önünde değil; tabela onu örtmesin)
-function kuzenYeri() { const pt = YOL.P[0]; return { x: pt.x - Math.min(S.W * .33, 160), y: pt.y - S.H * .012 }; }
+// 4 Aralık 2026: geniş kapıda direk Cousin'in yerine geldi; Cousin artık kapının içinde, sol direk ile yol arasında, tabelanın altında karşılar.
+function kuzenYeri() { const kp = kapiYeri(0); return { x: kp.x - kp.w * .25, y: kp.y - 2 }; }
 function kuzenKur() {
   if (!kuzenEl) {
     kuzenEl = el('button'); kuzenEl.id = 'kuzen'; kuzenEl.setAttribute('aria-label', 'BiscoCousin');
