@@ -659,9 +659,9 @@ function kelimeSesi(w, kim) {
   const F = window.SES_FRANKIE && SES_FRANKIE.sesler && SES_FRANKIE.sesler.Frankie, L = window.SES_LILA && SES_LILA.sesler && SES_LILA.sesler.Lila;
   if ((kim || 'Puck') === 'Puck' && P && P[w.s]) return SES_KOK + P[w.s];
   const ad = kim && kim !== 'Puck' ? kim : 'Heart';
-  // 3 Aralık 2026, kullanıcı: "lila ile kelimeleri de tekrar üretek" → "Evet, üret". Yetişkin kelime sesi önce Lila, yoksa Frankie, o da yoksa Heart.
-  if (ad === 'Heart' && L && L[w.s]) return SES_KOK + L[w.s];
+  // 3 Aralık 2026, kullanıcı: "kelime ve cümleler frankie olsun" (Lila'yı robotik ve boğuk buldu). Yetişkin kelime sesi önce Frankie, yoksa Lila, o da yoksa Heart.
   if (ad === 'Heart' && F && F[w.s]) return SES_KOK + F[w.s];
+  if (ad === 'Heart' && L && L[w.s]) return SES_KOK + L[w.s];
   const S = K && K[ad]; return S && S[w.s] ? SES_KOK + S[w.s] : null;
 }
 // 29 Kasım 2026, kullanıcı: "seslerde de şöyle yapalım, önce heart söylesin, sonra puck tekrar etsin".

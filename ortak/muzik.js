@@ -219,9 +219,9 @@ window.BiscoSes = (function () {
     const P = window.SES_PUCK && SES_PUCK.sesler && SES_PUCK.sesler.Puck, K = window.SES_ARSIV_L4 && SES_ARSIV_L4.sesler;
     // 2 Aralık 2026: yetişkin ses Frankie (ElevenLabs); Frankie dosyası yoksa Heart
     const F = window.SES_FRANKIE && SES_FRANKIE.sesler && SES_FRANKIE.sesler.Frankie;
-    // 3 Aralık 2026: önce Lila (ElevenLabs), yoksa Frankie, o da yoksa Heart
+    // 3 Aralık 2026, kullanıcı: "kelime ve cümleler frankie olsun". Önce Frankie, yoksa Lila (ElevenLabs), o da yoksa Heart
     const L = window.SES_LILA && SES_LILA.sesler && SES_LILA.sesler.Lila;
-    const h = L && L[s] ? SES_KOK + L[s] : F && F[s] ? SES_KOK + F[s] : K && K.Heart && K.Heart[s] ? SES_KOK + K.Heart[s] : null, p = P && P[s] ? SES_KOK + P[s] : null;
+    const h = F && F[s] ? SES_KOK + F[s] : L && L[s] ? SES_KOK + L[s] : K && K.Heart && K.Heart[s] ? SES_KOK + K.Heart[s] : null, p = P && P[s] ? SES_KOK + P[s] : null;
     const ilk = cal(h || p), sira = calSira; await ilk;
     if (!ikili || !h || !p || sira !== calSira) return;
     await new Promise(r => setTimeout(r, 150)); if (sira !== calSira) return;
