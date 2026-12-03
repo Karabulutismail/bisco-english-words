@@ -92,6 +92,7 @@ body:not(.hazir) #sahne, body:not(.hazir) #sahne *, body:not(.hazir) #sahne *::b
 <script>window.BISCO_EPIK_GIRIS = true;</script>
 <!-- deneme dönemi: dışarıdan girilince ilk kullanıcı gibi başla (muzik.js'ten önce) -->
 <script>window.BISCO_KOK = '';</script>
+<script>if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register(window.BISCO_KOK + 'sw.js').then(() => navigator.serviceWorker.ready).then(k => k.active && k.active.postMessage({ sakla: performance.getEntriesByType('resource').map(x => x.name) })).catch(() => {}));</script>
 <script src="ortak/gelistirme.js"></script>
 <script src="ortak/yeni-baslangic.js"></script>
 <script src="arsiv/ses/kelime/manifest.js"></script>

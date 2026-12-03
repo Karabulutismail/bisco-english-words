@@ -498,6 +498,7 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 <div id="ortu" hidden></div>
 
 <script>window.BISCO_KOK = '../';</script>
+<script>if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register(window.BISCO_KOK + 'sw.js').then(() => navigator.serviceWorker.ready).then(k => k.active && k.active.postMessage({ sakla: performance.getEntriesByType('resource').map(x => x.name) })).catch(() => {}));</script>
 <script src="../ortak/gosteri.js"></script><!-- gösteri modu (?gosteri): en önce yüklenir, kaydı belleğe alır; adreste yoksa hiçbir şey yapmaz -->
 <script src="../arsiv/ses/kelime/manifest.js"></script>
 <script src="../arsiv/ses/kelime/Puck/manifest.js"></script>
@@ -2344,6 +2345,19 @@ if (ADRES.has('album')) rafAc();
 else if (HARITA && BOLGE && DERS_NO === 6) { modAyarla(); konusmaAc(BOLGE_NO); }   // konuşma durağı (haritadan)
 else if (HARITA && BOLGE && (DERS || DERS_NO === 5)) { modAyarla(); if (DERS_NO === 5) sayfaAc(BOLGE_NO); else basla(); }
 else acilis();
+// 3 Aralık 2026, kullanıcı: "Evet, çevrimdışı yap". Bir temanın herhangi bir durağı internetliyken açılınca temanın bütün resim ve sesleri
+// (sahne, 10 kelime resmi, kelime sesleri, cümle sesleri ve cümle şeridindeki resimler) arka planda cihaza saklanır; sonra tema internetsiz oynanır.
+// Saklamayı yayındaki sw.js yapar (github-yayini.ps1); geliştirme sunucusunda service worker yoktur, bu adım bir şey yapmaz.
+(function cevrimdisiHazirla() {
+  const sw = navigator.serviceWorker && navigator.serviceWorker.controller; if (!sw || !BOLGE) return;
+  const L = [], sh = SAHNE[BOLGE_NO];
+  if (sh && sh.resim) L.push(encodeURI(SAHNE_KOK + sh.resim));
+  for (const w of bolgeKelimeleri(BOLGE_NO)) L.push(resimYolu(w), kelimeSesi(w, 'Heart'), kelimeSesi(w));
+  for (const c of cumleAdaylari()) { L.push(CUMLE_KOK + 'Frankie/' + c.id + '.m4a'); c.serit.forEach(t => { if (RESIM[t]) L.push(resimYolu({ s: t })); }); }
+  // kolay yanlış seçenek havuzu (KOLAY_BOLGE): her temada şaşırtmaca olarak çıkabilir
+  VERI.filter(v => KOLAY_BOLGE.includes(v.no)).forEach(v => v.dersler[0].yeni.forEach(w => L.push(resimYolu(w))));
+  setTimeout(() => sw.postMessage({ sakla: [...new Set(L.filter(Boolean).map(u => new URL(u, location.href).href))] }), 3000);   // sayfanın kendi yüklemesinden sonra
+})();
 </script>
 </body>
 </html>

@@ -166,6 +166,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 <div id="perde"></div>
 
 <script>window.BISCO_KOK = '../';</script>
+<script>if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register(window.BISCO_KOK + 'sw.js').then(() => navigator.serviceWorker.ready).then(k => k.active && k.active.postMessage({ sakla: performance.getEntriesByType('resource').map(x => x.name) })).catch(() => {}));</script>
 <script src="../ortak/gosteri.js"></script>
 <script src="../arsiv/ses/kelime/manifest.js"></script>
 <script src="../arsiv/ses/kelime/Puck/manifest.js"></script>
@@ -258,13 +259,15 @@ const DURAK_SIRA = [5, 1, 2, 3, 4];
 // sırayla kullanıcının söylemesi beklensin". Konuşma durağı (ders 6) şimdilik yalnızca KONUS_BOLGE'de, bölge dersinden (pul) hemen önce.
 // Altı duraklı bölgede duraklar alana DY6/DX6 ile sığar.
 // 3 Aralık 2026, kullanıcı: "şimdi konuşma etkinliğine gelelim, ilk 3 temaya konuşma etkinliğini koyalım." → 1, 2, 3.
-const KONUS_BOLGE = new Set([1, 2, 3]);
+// 3 Aralık 2026, kullanıcı: "listen and repeati tüm 100 etkinliğe uygulayalım" → bütün bölgeler (1000 kelimenin hepsi tanıyıcının sözlüğünde, denendi).
+const KONUS_BOLGE = new Set(BOLGELER.map(b => b.no));
 const DY6 = [.87, .73, .59, .45, .31, .175], DX6 = [.455, .545, .45, .55, .45, .5];
 const dugumKur = konus => { const L = []; BOLGELER.forEach((b, k) => (konus.has(b.no) ? [5, 1, 2, 3, 6, 4] : DURAK_SIRA).forEach((d, j) => L.push({ k, ders: d, j, g: L.length, alti: konus.has(b.no) }))); return L; };
 const DUGUM = dugumKur(KONUS_BOLGE);
 // kayıtlı durak sıraları (gorulen, kid, son) eski düzene göreyse yeni düzene çevrilir. Kayıt sürümü → o sürümdeki konuşma bölgeleri:
-// v yok = konuşma durağı yok; v 2 = yalnızca 3 (2 Aralık); v 3 = KONUS_BOLGE (3 Aralık). KONUS_BOLGE yeniden değişirse KAYIT_V artırılır ve buraya eklenir.
-const KAYIT_V = 3, ESKI_DUZEN = { 1: new Set(), 2: new Set([3]) };
+// v yok = konuşma durağı yok; v 2 = yalnızca 3 (2 Aralık); v 3 = 1, 2, 3 (3 Aralık); v 4 = KONUS_BOLGE, bütün bölgeler (3 Aralık).
+// KONUS_BOLGE yeniden değişirse KAYIT_V artırılır ve buraya eklenir.
+const KAYIT_V = 4, ESKI_DUZEN = { 1: new Set(), 2: new Set([3]), 3: new Set([1, 2, 3]) };
 const eskidenYeniye = (eski, i) => { if (i < 0 || i >= eski.length) return i; const e = eski[i]; const y = DUGUM.findIndex(d => d.k === e.k && d.ders === e.ders); return y < 0 ? i : y; };
 // 3 Aralık 2026, kullanıcı: "konuşma adımı zorunlu olmasın, isteyen atlayabilsin". Konuşma durağı sıradakiyken bir sonraki durak (pul) da açıktır;
 // pul alınınca konuşma durağı yapılmamış olsa da yol ilerler. Yapılmamış konuşma durağı altın olmaz (bej kalır) ve her zaman açılabilir.

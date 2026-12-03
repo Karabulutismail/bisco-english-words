@@ -1,0 +1,104 @@
+// Bisco English Words · çevrimdışı çalışma (3 Aralık 2026). Kullanıcı: "Evet, çevrimdışı yap".
+// github-yayini.ps1 bu şablondan yayın klasörüne sw.js yazar (a50f8099e727 ve ['app/kelime/liste.js', 'app/yol-plani/bolgeler-veri.js', 'arsiv/ses/kelime/Frankie/manifest.js', 'arsiv/ses/kelime/Lila/manifest.js', 'arsiv/ses/kelime/manifest.js', 'arsiv/ses/kelime/Puck/manifest.js', 'arsiv/ses/soz/Frankie/manifest.js', 'arsiv/ses/soz/Lila/manifest.js', 'arsiv/ses/soz/manifest.js', 'arsiv/ses/yonerge/liste.js', 'arsiv/ses/yonerge/manifest.js', 'ceviriler/ar.js', 'ceviriler/az.js', 'ceviriler/bn.js', 'ceviriler/de.js', 'ceviriler/es.js', 'ceviriler/fa.js', 'ceviriler/fr.js', 'ceviriler/hi.js', 'ceviriler/id.js', 'ceviriler/it.js', 'ceviriler/ja.js', 'ceviriler/kk.js', 'ceviriler/ko.js', 'ceviriler/ms.js', 'ceviriler/nl.js', 'ceviriler/pl.js', 'ceviriler/pt.js', 'ceviriler/ru.js', 'ceviriler/th.js', 'ceviriler/uk.js', 'ceviriler/ur.js', 'ceviriler/uz.js', 'ceviriler/vi.js', 'ceviriler/zh.js', 'cumleler/cumleler.js', 'ders/index.html', 'dunya/index.html', 'gorseller/harita/liste.js', 'gorseller/sayfalar/sahneler.js', 'gosteri/index.html', 'index.html', 'ortak/arayuz-yazilari.js', 'ortak/ayarlar.js', 'ortak/dil.js', 'ortak/gelistirme.js', 'ortak/gosteri.js', 'ortak/hikaye.js', 'ortak/kid-animasyon.js', 'ortak/muzik.js', 'ortak/rehber.js', 'ortak/veli-yazilari.js', 'ortak/yeni-baslangic.js', 'yol-plani/bolgeler-ek-veri.js', 'yol-plani/ders-plani-veri.js'] doldurulur); yayındaki sw.js elle düzeltilmez.
+// - Kod (sayfalar, .js): önce internet (en çok 4 sn), olmazsa cihazdaki kopya. Kabuk dosyaları kurulumda bir kez iner.
+// - Resim ve ses: ilk görüldüğünde iner ve saklanır; sonra cihazdan gelir, internet varken arada bir yenisi alınır.
+//   Ses öğesi parça (Range) isterse saklanan dosyadan parça (206) verilir (Safari bunu ister).
+// - Konuşma modeli (.tar.gz, 39 MB) burada saklanmaz: Vosk ilk inişte kendisi cihaza (IndexedDB) yazar, sonra internetsiz açar.
+// - Video (.mp4) şimdilik kapalı; saklanmaz.
+// Hiçbir veri dışarı gönderilmez; yalnızca uygulamanın kendi dosyaları saklanır.
+'use strict';
+const SURUM = 'a50f8099e727';
+const KABUK = ['app/kelime/liste.js', 'app/yol-plani/bolgeler-veri.js', 'arsiv/ses/kelime/Frankie/manifest.js', 'arsiv/ses/kelime/Lila/manifest.js', 'arsiv/ses/kelime/manifest.js', 'arsiv/ses/kelime/Puck/manifest.js', 'arsiv/ses/soz/Frankie/manifest.js', 'arsiv/ses/soz/Lila/manifest.js', 'arsiv/ses/soz/manifest.js', 'arsiv/ses/yonerge/liste.js', 'arsiv/ses/yonerge/manifest.js', 'ceviriler/ar.js', 'ceviriler/az.js', 'ceviriler/bn.js', 'ceviriler/de.js', 'ceviriler/es.js', 'ceviriler/fa.js', 'ceviriler/fr.js', 'ceviriler/hi.js', 'ceviriler/id.js', 'ceviriler/it.js', 'ceviriler/ja.js', 'ceviriler/kk.js', 'ceviriler/ko.js', 'ceviriler/ms.js', 'ceviriler/nl.js', 'ceviriler/pl.js', 'ceviriler/pt.js', 'ceviriler/ru.js', 'ceviriler/th.js', 'ceviriler/uk.js', 'ceviriler/ur.js', 'ceviriler/uz.js', 'ceviriler/vi.js', 'ceviriler/zh.js', 'cumleler/cumleler.js', 'ders/index.html', 'dunya/index.html', 'gorseller/harita/liste.js', 'gorseller/sayfalar/sahneler.js', 'gosteri/index.html', 'index.html', 'ortak/arayuz-yazilari.js', 'ortak/ayarlar.js', 'ortak/dil.js', 'ortak/gelistirme.js', 'ortak/gosteri.js', 'ortak/hikaye.js', 'ortak/kid-animasyon.js', 'ortak/muzik.js', 'ortak/rehber.js', 'ortak/veli-yazilari.js', 'ortak/yeni-baslangic.js', 'yol-plani/bolgeler-ek-veri.js', 'yol-plani/ders-plani-veri.js'];
+// bütün temalarda kullanılan resim ve sesler (yönerge ve övgü sesleri, karakterler, Kid animasyonu, simgeler): ilk "sakla" bildiriminde arka planda bir kez iner
+const ORTAK = ['app/karakter/biscoaunt.png', 'app/karakter/biscoaunt-point.png', 'app/karakter/biscobrother.png', 'app/karakter/biscobrother-point.png', 'app/karakter/biscocousin.png', 'app/karakter/biscocousin-point.png', 'app/karakter/biscodad.png', 'app/karakter/biscodad-point.png', 'app/karakter/biscokid.png', 'app/karakter/biscokid-jump.png', 'app/karakter/biscokid-sad.png', 'app/karakter/biscokid-think.png', 'app/karakter/biscokid-walk.png', 'app/karakter/biscomom.png', 'app/karakter/biscomom-point.png', 'app/karakter/biscosister.png', 'app/karakter/biscosister-point.png', 'app/karakter/biscouncle.png', 'app/karakter/biscouncle-point.png', 'arsiv/ses/soz/a-new-word.m4a', 'arsiv/ses/soz/awesome.m4a', 'arsiv/ses/soz/find-the-pairs.m4a', 'arsiv/ses/soz/great-job.m4a', 'arsiv/ses/soz/keep-going.m4a', 'arsiv/ses/soz/lets-go.m4a', 'arsiv/ses/soz/Lila/a-new-word.m4a', 'arsiv/ses/soz/Lila/awesome.m4a', 'arsiv/ses/soz/Lila/find-the-pairs.m4a', 'arsiv/ses/soz/Lila/great-job.m4a', 'arsiv/ses/soz/Lila/keep-going.m4a', 'arsiv/ses/soz/Lila/lets-go.m4a', 'arsiv/ses/soz/Lila/listen.m4a', 'arsiv/ses/soz/Lila/look.m4a', 'arsiv/ses/soz/Lila/look-here.m4a', 'arsiv/ses/soz/Lila/new-page.m4a', 'arsiv/ses/soz/Lila/rehber-cikis.m4a', 'arsiv/ses/soz/Lila/rehber-cumle-bosluk.m4a', 'arsiv/ses/soz/Lila/rehber-cumle-diz.m4a', 'arsiv/ses/soz/Lila/rehber-cumle-gor.m4a', 'arsiv/ses/soz/Lila/rehber-cumle-sec.m4a', 'arsiv/ses/soz/Lila/rehber-devam.m4a', 'arsiv/ses/soz/Lila/rehber-harita.m4a', 'arsiv/ses/soz/Lila/rehber-hizli.m4a', 'arsiv/ses/soz/Lila/rehber-konus.m4a', 'arsiv/ses/soz/Lila/rehber-onay.m4a', 'arsiv/ses/soz/Lila/rehber-oyna.m4a', 'arsiv/ses/soz/Lila/rehber-sayfa.m4a', 'arsiv/ses/soz/Lila/rehber-sayfa-kalan.m4a', 'arsiv/ses/soz/Lila/rehber-tekrar.m4a', 'arsiv/ses/soz/Lila/rehber-tur1.m4a', 'arsiv/ses/soz/Lila/rehber-tur10.m4a', 'arsiv/ses/soz/Lila/rehber-tur11.m4a', 'arsiv/ses/soz/Lila/rehber-tur2.m4a', 'arsiv/ses/soz/Lila/rehber-tur3.m4a', 'arsiv/ses/soz/Lila/rehber-tur4.m4a', 'arsiv/ses/soz/Lila/rehber-tur6.m4a', 'arsiv/ses/soz/Lila/rehber-tur7.m4a', 'arsiv/ses/soz/Lila/rehber-tur8.m4a', 'arsiv/ses/soz/Lila/rehber-tur9.m4a', 'arsiv/ses/soz/Lila/super.m4a', 'arsiv/ses/soz/Lila/tap-and-listen.m4a', 'arsiv/ses/soz/Lila/try-again.m4a', 'arsiv/ses/soz/Lila/well-done.m4a', 'arsiv/ses/soz/Lila/yes-or-no.m4a', 'arsiv/ses/soz/Lila/you-did-it.m4a', 'arsiv/ses/soz/Lila/you-got-it.m4a', 'arsiv/ses/soz/listen.m4a', 'arsiv/ses/soz/look.m4a', 'arsiv/ses/soz/look-here.m4a', 'arsiv/ses/soz/new-page.m4a', 'arsiv/ses/soz/rehber-cikis.m4a', 'arsiv/ses/soz/rehber-cumle-bosluk.m4a', 'arsiv/ses/soz/rehber-cumle-diz.m4a', 'arsiv/ses/soz/rehber-cumle-gor.m4a', 'arsiv/ses/soz/rehber-cumle-sec.m4a', 'arsiv/ses/soz/rehber-devam.m4a', 'arsiv/ses/soz/rehber-harita.m4a', 'arsiv/ses/soz/rehber-hizli.m4a', 'arsiv/ses/soz/rehber-konus.m4a', 'arsiv/ses/soz/rehber-onay.m4a', 'arsiv/ses/soz/rehber-oyna.m4a', 'arsiv/ses/soz/rehber-sayfa.m4a', 'arsiv/ses/soz/rehber-sayfa-kalan.m4a', 'arsiv/ses/soz/rehber-tekrar.m4a', 'arsiv/ses/soz/rehber-tur1.m4a', 'arsiv/ses/soz/rehber-tur10.m4a', 'arsiv/ses/soz/rehber-tur11.m4a', 'arsiv/ses/soz/rehber-tur2.m4a', 'arsiv/ses/soz/rehber-tur3.m4a', 'arsiv/ses/soz/rehber-tur4.m4a', 'arsiv/ses/soz/rehber-tur6.m4a', 'arsiv/ses/soz/rehber-tur7.m4a', 'arsiv/ses/soz/rehber-tur8.m4a', 'arsiv/ses/soz/rehber-tur9.m4a', 'arsiv/ses/soz/super.m4a', 'arsiv/ses/soz/tap-and-listen.m4a', 'arsiv/ses/soz/try-again.m4a', 'arsiv/ses/soz/well-done.m4a', 'arsiv/ses/soz/yes-or-no.m4a', 'arsiv/ses/soz/you-did-it.m4a', 'arsiv/ses/soz/you-got-it.m4a', 'gorseller/karakterler/biscocousin-cheer.png', 'gorseller/karakterler/biscocousin-clap.png', 'gorseller/karakterler/biscomom-mikrofon.png', 'gorseller/kid-animasyon/kid-alkis.webp', 'gorseller/kid-animasyon/kid-dusun.webp', 'gorseller/kid-animasyon/kid-hopla.webp', 'gorseller/kid-animasyon/kid-silk.webp', 'gorseller/kid-animasyon/kid-zipla.webp', 'gorseller/logo/biscoenglish-master-logo-800.png', 'gorseller/rehber/eldiven.png', 'gorseller/simge/renk-lekesi-turkuaz.png', 'gorseller/simge/tekrar.png'];
+let ortakIstendi = false;
+const KOD_CEP = 'bisco-kod-1', MEDYA_CEP = 'bisco-medya-1';
+const KOK = new URL('./', self.location).href;
+
+function anahtar(u) {
+  const x = new URL(u); x.search = ''; x.hash = '';
+  if (x.pathname.endsWith('/')) x.pathname += 'index.html';
+  return x.href;
+}
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(KOD_CEP).then(c => Promise.all(KABUK.map(u =>
+    fetch(new Request(KOK + u, { cache: 'reload' })).then(y => { if (!y.ok) throw new Error(u + ' ' + y.status); return c.put(KOK + u, y); })
+  ))).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('bisco-') && k !== KOD_CEP && k !== MEDYA_CEP).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET' || !r.url.startsWith(KOK)) return;
+  const yol = new URL(r.url).pathname;
+  if (/\.(tar\.gz|mp4)$/i.test(yol)) return;
+  if (r.mode === 'navigate' || yol.endsWith('/') || /\.(html|js|json|webmanifest)$/i.test(yol)) e.respondWith(agOnce(r));
+  else e.respondWith(cepOnce(r, e));
+});
+
+// İlk açılışta sayfa, service worker kurulmadan önce yüklediği dosyaları buraya bildirir (performance kaydı); eksik olanlar saklanır.
+self.addEventListener('message', e => {
+  const d = e.data || {};
+  if (!Array.isArray(d.sakla)) return;
+  const liste = d.sakla.slice(0, 500);
+  if (!ortakIstendi) { ortakIstendi = true; ORTAK.forEach(u => liste.push(KOK + u)); }
+  e.waitUntil(Promise.all(liste.map(u => {
+    if (typeof u !== 'string' || !u.startsWith(KOK)) return;
+    const yol = new URL(u).pathname;
+    if (/\.(tar\.gz|mp4)$/i.test(yol)) return;
+    const k = anahtar(u);
+    return caches.open(/\.(html|js|json|webmanifest)$/i.test(yol) ? KOD_CEP : MEDYA_CEP)
+      .then(c => c.match(k).then(m => m || fetch(k).then(y => { if (y.ok) return c.put(k, y); }))).catch(() => {});
+  })));
+});
+
+function agOnce(r) {
+  const k = anahtar(r.url);
+  return caches.open(KOD_CEP).then(c => new Promise(coz => {
+    let bitti = false;
+    const ver = y => { if (!bitti) { bitti = true; clearTimeout(t); coz(y); } };
+    const yedek = () => c.match(k).then(m => m || caches.match(k)).then(m => { if (m) ver(m); return !!m; });
+    const t = setTimeout(yedek, 4000);
+    fetch(r).then(y => {
+      if (y.ok) { c.put(k, y.clone()).catch(() => {}); ver(y); }
+      else yedek().then(v => { if (!v) ver(y); });
+    }, () => yedek().then(v => { if (!v) ver(new Response('', { status: 503, statusText: 'offline' })); }));
+  }));
+}
+
+const tazelenen = new Set();
+function tazele(c, k) {
+  if (tazelenen.has(k)) return Promise.resolve(); tazelenen.add(k);
+  return fetch(k).then(y => { if (y.ok) return c.put(k, y); }).catch(() => {});
+}
+
+async function cepOnce(r, e) {
+  const k = anahtar(r.url), c = await caches.open(MEDYA_CEP);
+  let m = await c.match(k);
+  if (m) e.waitUntil(tazele(c, k));
+  else {
+    try {
+      const y = await fetch(k);
+      if (!y.ok) return y;
+      tazelenen.add(k); await c.put(k, y.clone()); m = y;
+    } catch (err) { return new Response('', { status: 503, statusText: 'offline' }); }
+  }
+  return parca(r, m);
+}
+
+async function parca(r, m) {
+  const g = /^bytes=(\d*)-(\d*)$/.exec(r.headers.get('range') || '');
+  if (!g || (g[1] === '' && g[2] === '')) return m;
+  const b = await m.arrayBuffer(), boy = b.byteLength;
+  let bas, son = boy - 1;
+  if (g[1] !== '') { bas = +g[1]; if (g[2] !== '') son = Math.min(+g[2], boy - 1); } else bas = Math.max(0, boy - +g[2]);
+  if (bas > son || bas >= boy) return new Response('', { status: 416, headers: { 'Content-Range': 'bytes */' + boy } });
+  return new Response(b.slice(bas, son + 1), { status: 206, headers: {
+    'Content-Type': m.headers.get('Content-Type') || 'application/octet-stream', 'Content-Range': 'bytes ' + bas + '-' + son + '/' + boy,
+    'Content-Length': String(son - bas + 1), 'Accept-Ranges': 'bytes' } });
+}

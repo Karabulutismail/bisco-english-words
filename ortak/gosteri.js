@@ -11,7 +11,7 @@
 //  İsteğe bağlı: &dil=tr ana dil, &yanlis=0.1 yanlış cevap oranı, &hiz=1
 // Kayıtlar: gösteri, cihazın gerçek ilerlemesine (localStorage) DOKUNMAZ. localStorage geçici bir kayıtla değiştirilir
 // (rehber eli kapalı, tam sürüm, yönergeler ilk kez söylenecek gibi).
-// Konuşma durağında (3 Aralık 2026'dan beri tema 1–3) mikrofon açılmaz: çocuğun yerine Puck kelimeyi söyler.
+// Konuşma durağında (3 Aralık 2026'dan beri bütün temalarda) mikrofon açılmaz: çocuğun yerine Puck kelimeyi söyler.
 // Çerçeveye (Gösteri stüdyosu) iletiler: {bisco: 'gosteri', durum: 'basladi' | 'bitti' | 'takildi' | 'hata', bolge, sn}
 (function () {
   'use strict';
