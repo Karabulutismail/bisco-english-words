@@ -84,11 +84,11 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .kemer{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:8}
 .kemer::before{content:'';position:absolute;left:4%;right:2%;bottom:-3%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(30,40,10,.5),rgba(30,40,10,.22) 60%,rgba(30,40,10,0));z-index:-1}
 .kemer>img{display:block;width:100%;height:100%;filter:drop-shadow(5px 7px 5px rgba(25,35,5,.38)) saturate(.96) sepia(.06)}
-.kemer .tabela{position:absolute;left:34.5%;width:32%;top:34.5%;height:25.5%;display:flex;align-items:center;justify-content:center;padding:0 3%;box-sizing:border-box}
-.kemer .tabela b{min-width:0;text-align:center;color:#5A3210;font-size:var(--yazi);font-weight:800;line-height:1.02;overflow-wrap:anywhere;text-shadow:0 1px 0 rgba(255,250,235,.7)}
-/* tema simgesi: kirişin ortasında, oyma çerçeveli yuvarlak ahşap madalyon */
-.kemer .madalyon{position:absolute;left:50%;top:1%;width:15%;height:auto;aspect-ratio:1;transform:translateX(-50%);object-fit:contain;background:#FFF6DF;border-radius:50%;border:2.5px solid #7A4A1E;box-shadow:inset 0 0 0 2px #C9965A,0 3px 4px rgba(40,25,5,.45)}
-.kemer.kapali>img,.kemer.kapali .tabela,.kemer.kapali .madalyon{filter:grayscale(.75) brightness(.92)}
+/* sade kapı (3 Aralık 2026, ikinci üretim): tabelanın boş yüzü resmin x %21,7–79,2, y %29–59,1'i; simge solda, ad sağda */
+.kemer .tabela{position:absolute;left:21.7%;width:57.5%;top:29%;height:30%;display:flex;align-items:center;gap:4%;padding:0 3% 0 2.5%;box-sizing:border-box}
+.kemer .tabela img{height:80%;aspect-ratio:1;flex:none;object-fit:contain;background:#FFF8E8;border-radius:50%;box-shadow:0 0 0 1.5px #B9894F}
+.kemer .tabela b{flex:1;min-width:0;text-align:center;color:#5A3210;font-size:var(--yazi);font-weight:800;line-height:1.02;overflow-wrap:anywhere;text-shadow:0 1px 0 rgba(255,250,235,.7)}
+.kemer.kapali>img,.kemer.kapali .tabela{filter:grayscale(.75) brightness(.92)}
 /* üst çubuk: ev, pul albümü, ses; sağda yıldız sayısı */
 #ust{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(100vw,520px);display:flex;align-items:center;gap:clamp(4px,1.4vw,8px);padding:max(10px,env(safe-area-inset-top)) 12px 8px;z-index:20000;pointer-events:none}
 /* 30 Kasım 2026: altı düğme (Kid, albüm, okuma, ses, film, YouTube) dar telefonda da sığsın diye boy ekrana göre küçülür */
@@ -206,8 +206,9 @@ const ADIM = 0.9;          // alanlar %10 üst üste biner; resimlerin alt ve ü
 // Durakların alan içindeki yeri (genişlik ve yüksekliğin kesri). Yol ortadaki boş çim şeritten kıvrılarak çıkar.
 const DY = [.85, .68, .51, .34, .185], DX = [.455, .545, .45, .55, .5];
 const KEMER = { x: .5, y: 1.035 };   // kemer iki alanın ek yerinde durur; tabela ilk durağın altında kalır
-// Kapı: resim 640 × 353; tabelanın boş iç yüzü resmin x %34,5–66,5, y %34,5–60'ı. Tema simgesi kirişin ortasında yuvarlak madalyon.
-const KAPI_RESIM = '../gorseller/harita/kapi.webp', KAPI_ORAN = 353 / 640;
+// Kapı: sade ahşap kapı, resim 640 × 428 (kapi-kes.ps1). Kullanıcı: "gate i tekrar üret, sade olsun, harita zaten fazlasıyla karışık".
+// İlk 3B kapı (gül sarmaşıklı, fenerli, çitli) kapi-2-cicekli.png olarak duruyor.
+const KAPI_RESIM = '../gorseller/harita/kapi.webp', KAPI_ORAN = 428 / 640;
 // 3B figürler (kelime resimleri). x, y: ayakların yeri (alan kesri); w: genişlik (alan genişliğinin kesri); k: karakter resmi.
 // Kullanıcı: küçük figürse hepsi, büyük figürse 4–5 tanesi. Durakta görünen 3 kelime (ders 1–3'ün ilk kelimesi) figür olarak tekrarlanmaz.
 // Figürler resme bakılarak boş çime konur; yol şeridi (x .36–.64) ve kemer boş kalır.
@@ -236,6 +237,9 @@ const BOLGE_KARAKTER = {
   71: 'dad', 72: 'uncle', 73: 'aunt', 74: 'aunt', 75: 'dad', 76: 'uncle', 77: 'mom', 78: 'mom', 79: 'mom', 80: 'uncle',
   81: 'dad', 82: 'mom', 83: 'dad', 84: 'aunt', 85: 'aunt', 86: 'brother', 87: 'sister', 88: 'brother', 89: 'uncle', 90: 'aunt',
   91: 'aunt', 92: 'aunt', 93: 'aunt', 94: 'dad', 95: 'aunt', 96: 'dad', 97: 'dad', 98: 'aunt', 99: 'sister', 100: 'dad' };
+// 3 Aralık 2026, kullanıcı: "gate yanında karakter olmasın, gate i tekrar üret, sade olsun, harita zaten fazlasıyla karışık" → karşılayıcılar kapalı
+// (eşleme duruyor; açmak için true). 1. bölgenin aile figürleri ve yolun başındaki BiscoCousin kalır.
+const KAPI_KARSILAYICI = false;
 const KARAKTER_EN = { dad: .2, mom: .19, aunt: .185, uncle: .18, sister: .175, brother: .155 };
 const DURAK_KELIME = [0, 4, 7];
 // tema adı numarasıyla (kullanıcı, 29 Kasım 2026: "tema isimlerinin başına sayı da ekleyelim: '1-Me and My Family' gibi")
@@ -404,7 +408,7 @@ function kemerlerKur() {
     const pt = kapiYeri(k), w = pt.w, e = el('div', 'kemer' + (b.no > sinir ? ' kapali' : ''));
     e.style.cssText = `left:${pt.x}px;top:${pt.y}px;width:${w}px;height:${w * KAPI_ORAN}px;z-index:${5 + Math.round(pt.y / 10)}`;   // boy sabit: yazı, resim yüklenmeden de doğru ölçülür
     const src = SIMGE_RESIM[b.no] || resimYolu(b.simge.replace(/ /g, '-')) || resimYolu(b.kelimeler[0].s);
-    e.innerHTML = `<img alt="" src="${KAPI_RESIM}">${src ? `<img class="madalyon" alt="" loading="lazy" src="${src}">` : ''}<div class="tabela"><b>${temaAdi(b)}</b></div>`;
+    e.innerHTML = `<img alt="" src="${KAPI_RESIM}"><div class="tabela">${src ? `<img alt="" loading="lazy" src="${src}">` : ''}<b>${temaAdi(b)}</b></div>`;
     dunya.appendChild(e); kemerEl.push(e);
     yaziSigdir(e.querySelector('.tabela'), w);
   });
@@ -428,6 +432,7 @@ function figurlerKur() {
   figEl.forEach(e => e.remove()); figEl = [];
   BOLGELER.forEach((b, k) => {
     let liste = FIGUR[b.no];
+    if (!liste && !KAPI_KARSILAYICI) return;
     if (!liste) {   // karşılayan: kapının direğinin hemen dışında, kapıyla aynı zeminde (tek bölgede solda, çift bölgede sağda)
       const c = BOLGE_KARAKTER[b.no]; if (!c) return;
       // 3B kapıda çit kapı eninin sonuna kadar uzanır; karakter direk ile çitin ucu arasında, çitin önünde durur
