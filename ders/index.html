@@ -412,6 +412,7 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 .konus-k.tamam{opacity:1;background:#DDF6E5}
 .konus-k.tamam::after{content:"";position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;background:var(--yesil) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2l2 2 4-4.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/100% no-repeat}
 .konus-k.gecti{opacity:.75}
+.konus-k.yardim{opacity:1;background:#FFF1C2}  /* 2. bölüm: BiscoMom söyledikten sonra tekrar etti */
 .konus-orta{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative}
 .konus-kart{width:min(58vw,240px,34vh);aspect-ratio:1/1;border-radius:26px;background:var(--kart);box-shadow:0 6px 0 var(--kart-golge);padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:box-shadow .3s}
 .konus-kart.gir{animation:kartAc .45s cubic-bezier(.3,1.5,.6,1)}
@@ -1439,12 +1440,29 @@ function cumleAdaylari() {
 // 3 Aralık 2026 (kullanıcı: "'Ders iki kez oynansa bile aynı cümle gelmiyor,' fikri harika bir zenginlik!"): bölgede son gösterilen cümleler (kayıt: cumleSon)
 // bir sonraki oyunda önce gelmez; yeterince yeni cümle yoksa eskilerden tamamlanır. Çekirdek dışındaki 2 cümle önce çekirdek olmayanlardan seçilir
 // (yoksa bir oyunda iki çekirdek çıkınca sonrakinde yeni çekirdek kalmıyordu). 6'lık havuzda (2 çekirdek + 4) iki oyun tekrarsızdır.
+// görünmez tekrar ağırlığı (kayıttaki kelime kutusuna göre): zamanı gelmiş ya da yanlış yapılıp pekişmemiş kelime ağır basar. Cümle seçimi ve konuşma durağının
+// 2. bölümündeki eski kelimeler bunu kullanır.
+function kelimeAgirlik(e, simdi) {
+  if (!e || e.son == null) return e && e.y ? 2 : 1; if (e.y && (e.k || 0) <= 2) return 4;
+  const ara = 2 ** (e.k || 0), gecen = simdi - e.son; return gecen < ara ? .3 : 1 + Math.min(gecen / ara, 4);
+}
+// önceki bölgelerin kelimelerinden n tane (resmi olan, haric dışında), görünmez tekrar ağırlığıyla, tekrarsız
+function eskiKelimeSec(b, n, haric) {
+  const kay = kayitOku(), k = kay.kelimeler || {}, simdi = kay.dersSayac || 0, gor = new Set(haric);
+  const L = VERI.filter(v => v.no < b).flatMap(v => v.dersler.slice(0, 3).flatMap(d => d.yeni)).filter(w => RESIM[w.s] && !gor.has(w.s) && (gor.add(w.s), true));
+  const sec = [];
+  while (sec.length < n && L.length) {
+    let r = Math.random() * L.reduce((t, w) => t + kelimeAgirlik(k[w.s], simdi), 0), j = 0;
+    for (; j < L.length - 1; j++) { r -= kelimeAgirlik(k[L[j].s], simdi); if (r <= 0) break; }
+    sec.push(L.splice(j, 1)[0]);
+  }
+  return sec;
+}
 function cumleSec() {
   const L = cumleAdaylari(); if (L.length < CUMLE_SAYI) return [];
   const kay = kayitOku(), k = kay.kelimeler || {}, simdi = kay.dersSayac || 0, bu = new Set(bolgeKelimeleri(BOLGE_NO).map(w => w.s));
   const son = new Set((kay.cumleSon || {})[BOLGE_NO] || []), taze = a => { const t = a.filter(c => !son.has(c.id)); return t.length ? t : a; };
-  const agir = s => { const e = k[s]; if (!e || e.son == null) return e && e.y ? 2 : 1; if (e.y && (e.k || 0) <= 2) return 4;
-    const ara = 2 ** (e.k || 0), gecen = simdi - e.son; return gecen < ara ? .3 : 1 + Math.min(gecen / ara, 4); };
+  const agir = s => kelimeAgirlik(k[s], simdi);
   const puan = c => 1 + c.serit.filter(t => RESIM[t] && !bu.has(t)).reduce((t, s) => t + agir(s), 0);
   const secilen = [], cek = karistir(taze(L.filter(c => c.c))); if (cek.length) secilen.push(cek[0]);
   while (secilen.length < CUMLE_SAYI) {
@@ -2172,7 +2190,8 @@ async function konusmaAc(b) {
   const kaydetKonus = (n, atlandi, mik, tn) => { const k = kayitOku(); k.konus = k.konus || {}; k.konus[b] = { t: new Date().toLocaleDateString('sv'), n, atla: !!atlandi, mik: !!mik, tani: tn || 0 }; kayitYaz(k); };
   const cik = () => { konusOturum++; mikrofonKapat(); sesDur(); if (HARITA) haritayaDon(); else acilis(); };
   geri.addEventListener('click', cik);
-  atla.addEventListener('click', () => { kaydetKonus(0, true); cik(); });
+  let bolum1Bitti = false;   // 1. bölüm bittiyse "şimdi konuşamam" kaydı bozmaz, yalnızca çıkar
+  atla.addEventListener('click', () => { if (!bolum1Bitti) kaydetKonus(0, true); cik(); });
   const kartGoster = i => {
     const w = kelimeler[i];
     kucuk.forEach((k, j) => k.classList.toggle('simdi', j === i));
@@ -2214,7 +2233,73 @@ async function konusmaAc(b) {
     else kucuk[i].classList.add('gecti');
     await bekle(750);
   }
-  mikrofonKapat(); kaydetKonus(duyulan, false, mikVar, tanindi);
+  kaydetKonus(duyulan, false, mikVar, tanindi); bolum1Bitti = true;   // 1. bölüm bitti: durak bitmiş sayılır (2. bölümde çıkılsa da)
+  if (!canli()) { mikrofonKapat(); return; }
+
+  // ---- 2. bölüm: resmi gör, kelimeyi kendin söyle (3 Aralık 2026) ----
+  // Kullanıcı: "listen repeat etkinliğinden sonra bir etkinlik daha koyalım, orada da ünitenin 10 kelimesinin resimleri karışık sırayla ekranda çıksın ve
+  // kullanıcıya mikrofon uzatalım … 10 ünite kelimesi+gizli tekrar olarak 3 tane de eskilerden soralım" → "Aynı durakta yap".
+  // Kelime söylenmez; resim çıkar, BiscoMom mikrofonu uzatır. Doğru söylenirse kart yeşillenir ("kendi"). Yanlış kelime ya da 6 sn sessizlikte
+  // BiscoMom kelimeyi söyler, çocuk tekrar eder ("yardımla"); yine olmazsa geçilir. Karta dokunmak geçirir. Yazılı modda da yazı gösterilmez (cevabı verir).
+  // Eski 3 kelime önceki bölgelerden görünmez tekrar ağırlığıyla seçilir (1. bölgede yok). Cihazda tanıma varsa sonuç kelime kutusuna işlenir
+  // (bitiş ekranındaki gibi: kendi söylediği kutu büyür, söyleyemediği küçülür, dersSayac bir artar). Tanıma yoksa resimden sonra kelime söylenir, kayda geçmez.
+  tonBitis(); { const [x, y] = merkez(orta); kivilcim(x, y, 18); }
+  kucuk.forEach(k => k.classList.remove('simdi'));
+  await soz('great-job'); if (!canli()) { mikrofonKapat(); return; }
+  const bu = new Set(kelimeler.map(w => w.s));
+  const sorular = karistir(kelimeler.slice().concat(eskiKelimeSec(b, 3, bu)));
+  const sozler2 = sorular.map(tanimaSoz);
+  serit.innerHTML = ''; serit.style.gridTemplateColumns = `repeat(${sorular.length},minmax(0,1fr))`;
+  const kucuk2 = sorular.map(w => { const k = el('div', 'konus-k'); k.appendChild(resimEl(w)); serit.appendChild(k); return k; });
+  tanimaCoz();                                                                   // dilbilgisi yenilenir: 10 + 3 kelime
+  const kart2 = w => { kart.innerHTML = ''; kart.appendChild(resimEl(w)); kart.classList.remove('tamam', 'gir'); void kart.offsetWidth; kart.classList.add('gir'); };
+  kart2(sorular[0]); kucuk2[0].classList.add('simdi');
+  await soz('lets-go'); if (!canli()) { mikrofonKapat(); return; }
+  const sonuc = {}; let kendi = 0, yardim = 0;
+  const gos = g => mom.style.setProperty('--d', g.toFixed(2));
+  const indir = () => { mom.classList.remove('uzat'); mom.style.setProperty('--d', 0); };
+  for (let i = 0; i < sorular.length; i++) {
+    if (!canli()) return;
+    const w = sorular[i], hedef = tanimaSoz(w);
+    kucuk2.forEach((k, j) => k.classList.toggle('simdi', j === i));
+    if (i) kart2(w);
+    indir(); await bekle(500); if (!canli()) return;
+    let elle = false;
+    const elleP = new Promise(r => { kart.onclick = () => { elle = true; r(false); }; });
+    const tani = mikVar && tanimaBagla(sozler2);
+    let durum = 'gecti';
+    mom.classList.add('uzat');                                                   // sıra çocukta: kelimeyi kendisi söyler
+    if (GOSTERI) { await bekle(900); gos(.8); await cal(kelimeSesi(w, 'Puck') || kelimeSesi(w, 'Heart')); gos(0); durum = 'kendi'; }
+    else if (tani) {
+      if (await Promise.race([taniDinle(6000, oturum, hedef, gos), elleP])) durum = 'kendi';
+      else if (!elle && canli()) {                                               // yanlış ya da sessiz: BiscoMom söyler, çocuk tekrar eder
+        indir(); await soyle(w); if (!canli()) return;
+        mom.classList.add('uzat');
+        if (await Promise.race([taniDinle(6000, oturum, hedef, gos), elleP])) durum = 'yardim';
+      }
+      if (!elle) sonuc[w.s] = durum;
+    } else {                                                                     // tanıma yok: düşünme süresi, sonra doğrusu söylenir
+      await Promise.race(mikVar ? [dinle(6000, oturum, gos), elleP] : [bekle(3500), elleP]);
+      if (!elle && canli()) { indir(); await soyle(w); }
+      durum = 'bilinmez';
+    }
+    kart.onclick = null; indir();
+    if (!canli()) return;
+    if (durum === 'kendi') { kendi++; kart.classList.add('tamam'); kucuk2[i].classList.add('tamam'); tonEs(); const [x, y] = merkez(kart); kivilcim(x, y, 14); }
+    else if (durum === 'yardim') { yardim++; kucuk2[i].classList.add('yardim'); }
+    else kucuk2[i].classList.add('gecti');
+    await bekle(750);
+  }
+  mikrofonKapat();
+  {
+    const k = kayitOku(); if (k.konus && k.konus[b]) k.konus[b].h = { n: sorular.length, kendi, yardim, tani: Object.keys(sonuc).length };
+    if (Object.keys(sonuc).length) {
+      k.kelimeler = k.kelimeler || {}; k.dersSayac = (k.dersSayac || 0) + 1;
+      for (const s in sonuc) { const e = k.kelimeler[s] || { d: 0, y: 0 }, iyi = sonuc[s] === 'kendi';
+        if (iyi) e.d++; else e.y++; e.k = iyi ? Math.min(6, (e.k || 0) + 1) : Math.max(0, (e.k || 0) - 2); e.son = k.dersSayac; k.kelimeler[s] = e; }
+    }
+    kayitYaz(k);
+  }
   if (!canli()) return;
   // bitiş: BiscoKid hoplar, "Well done!", büyük yeşil ▶ haritaya (pul durağı açıldı)
   orta.innerHTML = ''; kucuk.forEach(k => k.classList.remove('simdi'));
