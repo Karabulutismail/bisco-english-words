@@ -469,6 +469,11 @@ const bez = (c, t) => { const u = 1 - t; return { x: u * u * u * c[0].x + 3 * u 
 function yuru(hedef) {   // hedef: durak sırası; yol parçaları boyunca yürür, kamera izler
   return new Promise(res => {
     const a = S.kidG, b = hedef; if (a === b) return res();
+    // 3 Aralık 2026, kullanıcı: "kidin durağa yürümesi ... o olsun ama eğer başka bölüme geçecekse oraya yürümesin" → "ya da eğer 5 adımdan fazla
+    // gidecekse animasyon olmasın". En çok 5 durak yürür; daha uzaktaki durağa (ör. uzak bir durağa dokununca) Kid doğrudan konur, kamera atlar.
+    if (Math.abs(b - a) > 5) {
+      const p = kidYeri(b); S.kidG = b; kidEl.classList.remove('ayna'); kidKoy(p); odakla(p.y, false); return res();
+    }
     const ileri = b > a, parcalar = [];
     for (let i = ileri ? a + 1 : a; ileri ? i <= b : i > b; i += ileri ? 1 : -1) parcalar.push({ c: YOL[i], ters: !ileri });
     // her parçanın uzunluğu (örnekleyerek)
@@ -681,6 +686,7 @@ $('#kidD').addEventListener('click', () => { BiscoSes.tik(); odakla(kidYeri(S.ki
   if (kidEl) setTimeout(() => { kidEl.classList.remove('bul'); void kidEl.offsetWidth; kidEl.classList.add('bul'); }, 450); });
 // hikâye videosu yeniden izlenir; bitince harita olduğu yerde kalır
 $('#hikayeD').addEventListener('click', () => { BiscoSes.tik(); BiscoHikaye.oynat('../', null); });
+if (window.BiscoHikaye && BiscoHikaye.kapali) $('#hikayeD').hidden = true;   // 3 Aralık 2026: video şimdilik kapalı (ortak/hikaye.js KAPALI)
 // YouTube kanalımız: uygulama dışına çıktığı için önce veli kapısı (çocuk dokunarak geçemez)
 $('#ytD').addEventListener('click', async () => { BiscoSes.tik(); if (await BiscoVeli.kapi()) window.open('https://www.youtube.com/@biscoenglish', '_blank', 'noopener'); });
 // bölüm haritası (2 Aralık 2026, kullanıcı: "üniteler içinde rahatça gezmek için bir harita butonu … kullanıcı sürekli kaydırmakla uğraşmadan istediği

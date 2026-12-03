@@ -30,9 +30,13 @@ html.bh-oynuyor body>*:not(.bh-ortu),html.bh-oynuyor body>*:not(.bh-ortu) *,html
 .bv-vazgec{margin-top:12px;border:0;background:none;font:inherit;font-size:14px;color:#5B2F1C;opacity:.7;cursor:pointer}`;
     document.head.appendChild(s);
   }
-  function izlendi() { try { return !!localStorage.getItem(ANAHTAR); } catch (e) { return false; } }
+  // 3 Aralık 2026, kullanıcı: "video çıkmasın şimdilik, tekrar üreteceğiz onu". KAPALI iken ilk açılışta video oynamaz (izlendi sayılır),
+  // oynat() hemen sonra()'yı çağırır ve haritadaki film düğmesi gizlenir (dunya/index.html). Yeni video gelince false yapılır.
+  const KAPALI = true;
+  function izlendi() { if (KAPALI) return true; try { return !!localStorage.getItem(ANAHTAR); } catch (e) { return false; } }
   function isaretle() { try { localStorage.setItem(ANAHTAR, new Date().toLocaleDateString('sv')); } catch (e) {} }
   function oynat(kok, sonra) {
+    if (KAPALI) { if (sonra) sonra(); return; }
     stil();
     const o = document.createElement('div'); o.className = 'bh-ortu';
     const v = document.createElement('video'); v.src = (kok || '') + 'hikaye/pul-hikayesi.mp4'; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
@@ -56,7 +60,7 @@ html.bh-oynuyor body>*:not(.bh-ortu),html.bh-oynuyor body>*:not(.bh-ortu) *,html
     setTimeout(() => g.classList.add('var'), 2000);
     const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(bitir); });   // otomatik oynatma engellenirse sessiz dener
   }
-  window.BiscoHikaye = { oynat, izlendi };
+  window.BiscoHikaye = { oynat, izlendi, kapali: KAPALI };
 
   const SAYI = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
   function kapi() {
