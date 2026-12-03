@@ -494,8 +494,10 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 <script src="../arsiv/ses/kelime/manifest.js"></script>
 <script src="../arsiv/ses/kelime/Puck/manifest.js"></script>
 <script src="../arsiv/ses/kelime/Frankie/manifest.js"></script>
+<script src="../arsiv/ses/kelime/Lila/manifest.js"></script>
 <script src="../arsiv/ses/soz/manifest.js"></script>
 <script src="../arsiv/ses/soz/Frankie/manifest.js"></script>
+<script src="../arsiv/ses/soz/Lila/manifest.js"></script>
 <script src="../app/kelime/liste.js"></script>
 <script src="../yol-plani/ders-plani-veri.js"></script>
 <script src="../ortak/arayuz-yazilari.js"></script>
@@ -646,9 +648,11 @@ function sesKilidiniAc() {
 // Frankie dosyası yoksa Kokoro Heart çalar. Frankie: ARŞİVLER\SES ARŞİVİ\My First 500 Words\Frankie (Starter planı, ticari lisanslı).
 function kelimeSesi(w, kim) {
   const P = window.SES_PUCK && SES_PUCK.sesler && SES_PUCK.sesler.Puck, K = window.SES_ARSIV_L4 && SES_ARSIV_L4.sesler;
-  const F = window.SES_FRANKIE && SES_FRANKIE.sesler && SES_FRANKIE.sesler.Frankie;
+  const F = window.SES_FRANKIE && SES_FRANKIE.sesler && SES_FRANKIE.sesler.Frankie, L = window.SES_LILA && SES_LILA.sesler && SES_LILA.sesler.Lila;
   if ((kim || 'Puck') === 'Puck' && P && P[w.s]) return SES_KOK + P[w.s];
   const ad = kim && kim !== 'Puck' ? kim : 'Heart';
+  // 3 Aralık 2026: yetişkin kelime sesi önce Lila, yoksa Frankie, o da yoksa Heart.
+  if (ad === 'Heart' && L && L[w.s]) return SES_KOK + L[w.s];
   if (ad === 'Heart' && F && F[w.s]) return SES_KOK + F[w.s];
   const S = K && K[ad]; return S && S[w.s] ? SES_KOK + S[w.s] : null;
 }
@@ -684,8 +688,8 @@ async function soyle(w, kim) {
 // övgü ve yönerge sözleri: yalnızca Puck (ARŞİVLER\SES ARŞİVİ\Bisco English Words sözleri); dosyası yoksa sessiz geçer (Heart'a düşmez: anlatım çocuk sesiyle)
 // 2 Aralık 2026, kullanıcı: "yönerge ve feedback sözlerini de üret". Sözler artık Frankie (ElevenLabs); Frankie dosyası yoksa Puck.
 function soz(anahtar) {
-  const F = window.SES_SOZ_FRANKIE && SES_SOZ_FRANKIE.sesler && SES_SOZ_FRANKIE.sesler.Frankie, P = window.SES_SOZ && SES_SOZ.sesler && SES_SOZ.sesler.Puck;
-  return cal(F && F[anahtar] ? SOZ_KOK + F[anahtar] : P && P[anahtar] ? SOZ_KOK + P[anahtar] : null);
+  const L = window.SES_SOZ_LILA && SES_SOZ_LILA.sesler && SES_SOZ_LILA.sesler.Lila, F = window.SES_SOZ_FRANKIE && SES_SOZ_FRANKIE.sesler && SES_SOZ_FRANKIE.sesler.Frankie, P = window.SES_SOZ && SES_SOZ.sesler && SES_SOZ.sesler.Puck;
+  return cal(L && L[anahtar] ? SOZ_KOK + L[anahtar] : F && F[anahtar] ? SOZ_KOK + F[anahtar] : P && P[anahtar] ? SOZ_KOK + P[anahtar] : null);
 }
 const OVGU = ['great-job', 'well-done', 'you-got-it', 'super', 'awesome'];
 let ovguSira = 0;

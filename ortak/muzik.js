@@ -219,7 +219,9 @@ window.BiscoSes = (function () {
     const P = window.SES_PUCK && SES_PUCK.sesler && SES_PUCK.sesler.Puck, K = window.SES_ARSIV_L4 && SES_ARSIV_L4.sesler;
     // 2 Aralık 2026: yetişkin ses Frankie (ElevenLabs); Frankie dosyası yoksa Heart
     const F = window.SES_FRANKIE && SES_FRANKIE.sesler && SES_FRANKIE.sesler.Frankie;
-    const h = F && F[s] ? SES_KOK + F[s] : K && K.Heart && K.Heart[s] ? SES_KOK + K.Heart[s] : null, p = P && P[s] ? SES_KOK + P[s] : null;
+    // 3 Aralık 2026: önce Lila (ElevenLabs), yoksa Frankie, o da yoksa Heart
+    const L = window.SES_LILA && SES_LILA.sesler && SES_LILA.sesler.Lila;
+    const h = L && L[s] ? SES_KOK + L[s] : F && F[s] ? SES_KOK + F[s] : K && K.Heart && K.Heart[s] ? SES_KOK + K.Heart[s] : null, p = P && P[s] ? SES_KOK + P[s] : null;
     const ilk = cal(h || p), sira = calSira; await ilk;
     if (!ikili || !h || !p || sira !== calSira) return;
     await new Promise(r => setTimeout(r, 150)); if (sira !== calSira) return;
@@ -227,8 +229,8 @@ window.BiscoSes = (function () {
   }
   // 2 Aralık 2026: sözler Frankie (ElevenLabs); Frankie dosyası yoksa Puck
   function soz(anahtar) {
-    const F = window.SES_SOZ_FRANKIE && SES_SOZ_FRANKIE.sesler && SES_SOZ_FRANKIE.sesler.Frankie, P = window.SES_SOZ && SES_SOZ.sesler && SES_SOZ.sesler.Puck;
-    return cal(F && F[anahtar] ? SOZ_KOK + F[anahtar] : P && P[anahtar] ? SOZ_KOK + P[anahtar] : null);
+    const L = window.SES_SOZ_LILA && SES_SOZ_LILA.sesler && SES_SOZ_LILA.sesler.Lila, F = window.SES_SOZ_FRANKIE && SES_SOZ_FRANKIE.sesler && SES_SOZ_FRANKIE.sesler.Frankie, P = window.SES_SOZ && SES_SOZ.sesler && SES_SOZ.sesler.Puck;
+    return cal(L && L[anahtar] ? SOZ_KOK + L[anahtar] : F && F[anahtar] ? SOZ_KOK + F[anahtar] : P && P[anahtar] ? SOZ_KOK + P[anahtar] : null);
   }
   function sesAc(v) { M.ses = v; try { localStorage.setItem('bisco-ses', v ? 'acik' : 'kapali'); } catch (e) {} if (!v && calan) calan.pause(); duzey(); }
   addEventListener('pointerdown', muzikBaslat, true);
