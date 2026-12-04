@@ -6,7 +6,7 @@
 // - Yıldızlar derslerden gelir (bisco-words-ilerleme → dersler[*].yildiz). Harcanan = 20 × (açılan karakter sayısı − BiscoKid). Elde = kazanılan − harcanan.
 // - Kayıt: localStorage 'bisco-words-karakter' = { acik: ['biscokid', …] }. BiscoKid hep açık.
 // - Kumbara: haritanın sol altında saydam kavanoz; içinde 20 yıldızlık yer. 20 yıldız dolunca kavanoz parlar (bir karakter açılabilir).
-// - Kadro: 8 aile karakteri + 42 bisküvi arkadaş. Arkadaşların adı aynı zamanda öğrettiğimiz kelime (ses: kelime arşivi); resimleri Flow'da
+// - Kadro: 10 aile karakteri (BiscoGrandma ve BiscoGrandpa dahil) + 41 bisküvi arkadaş. Arkadaşların adı aynı zamanda öğrettiğimiz kelime (ses: kelime arşivi); resimleri Flow'da
 //   üretilir (gorseller/arkadaslar/<anahtar>.webp). Resmi henüz olmayan karakter soru işaretli gölge olarak görünür ve açılamaz.
 //   İstemler: ARŞİVLER\KARAKTERLER\Arkadaşlar\Arkadaş karakterler listesi.csv
 window.BiscoKarakter = (function () {
@@ -14,7 +14,9 @@ window.BiscoKarakter = (function () {
   const BEDEL = 20, KAYIT = 'bisco-words-karakter', DERS_KAYIT = 'bisco-words-ilerleme';
   // [anahtar, görünen ad, kelime (ses)]; aile resimleri eski uygulamanın karakter klasöründe, arkadaşlar gorseller/arkadaslar
   const AILE = [['biscokid', 'BiscoKid', ''], ['biscocousin', 'BiscoCousin', 'cousin'], ['biscomom', 'BiscoMom', 'mom'], ['biscodad', 'BiscoDad', 'dad'],
-    ['biscosister', 'BiscoSister', 'sister'], ['biscobrother', 'BiscoBrother', 'brother'], ['biscouncle', 'BiscoUncle', 'uncle'], ['biscoaunt', 'BiscoAunt', 'aunt']];
+    ['biscosister', 'BiscoSister', 'sister'], ['biscobrother', 'BiscoBrother', 'brother'], ['biscouncle', 'BiscoUncle', 'uncle'], ['biscoaunt', 'BiscoAunt', 'aunt'],
+    // 4 Aralık 2026, kullanıcı: "5 kişilik çekirdek ailemiz var + 3 kişilik yan aile ile 8 oldu + grandpa ve grandma ile 10 oldu. grandpa ve grandma olsun mutlaka"
+    ['biscograndma', 'BiscoGrandma', 'grandma'], ['biscograndpa', 'BiscoGrandpa', 'grandpa']];
   // 4 Aralık 2026, kullanıcı: "biscodoctor biscoteacher gibi mesleklerden de üretelim", sonra "biscochef, biscodoctor, biscotroaut gibi isimler bulalım".
   // Görünen ad Bisco ile kurulur (çoğu Bisco + meslek, uyanlarda kaynaştırma: Biscotronaut, Biscientist). Söylenen ses kelimenin kendisi (anahtar: doctor).
   // Kullanıcı: "biscoflower çiçek şeklinde bisco karakteri mesela", "böyle beyin fırtınası yap", "biscohero"; sonra "önerdiğin 42 ile devam et".
@@ -28,7 +30,8 @@ window.BiscoKarakter = (function () {
     ['bear', 'BiscoBear'], ['cat', 'BiscoCat'], ['dog', 'BiscoDog'], ['rabbit', 'BiscoRabbit'], ['owl', 'BiscoOwl'], ['turtle', 'BiscoTurtle'],
     ['bee', 'BiscoBee'], ['butterfly', 'BiscoButterfly'], ['penguin', 'BiscoPenguin'], ['octopus', 'Biscopus'],
     ['hero', 'BiscoHero', ''], ['robot', 'BiscoRobot'], ['dragon', 'BiscoDragon'], ['alien', 'BiscoAlien'], ['snowman', 'BiscoSnowman'],
-    ['king', 'BiscoKing'], ['queen', 'BiscoQueen'], ['rocket', 'BiscoRocket']];
+    ['king', 'BiscoKing'], ['queen', 'BiscoQueen']];
+  // 4 Aralık 2026, kullanıcı: "uzay gemisi gibi bir karakter olmaz bence" → BiscoRocket çıktı. Kadro: 10 aile + 41 arkadaş.
   let KAR_KOK = '/BISCOENGLISH APP/gorseller/karakterler/', ARK_KOK = '../gorseller/arkadaslar/';
   const LISTE = AILE.map(([k, ad, ses]) => ({ k, ad, ses, aile: true })).concat(ARKADAS.map(([k, ad, ses]) => ({ k, ad, ses: ses == null ? k : ses, aile: false })));
   const resim = c => c.aile ? KAR_KOK + c.k + '.png' : ARK_KOK + c.k + '.webp';
