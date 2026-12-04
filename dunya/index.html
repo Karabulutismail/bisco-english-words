@@ -192,6 +192,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 <script src="../ortak/veli-yazilari.js"></script>
 <script src="../ortak/rehber.js"></script>
 <script src="../ortak/ayarlar.js"></script>
+<script src="../ortak/karakterler.js"></script>
 <script>
 'use strict';
 // =====================================================================
@@ -412,7 +413,9 @@ function durumBoya() {
   const kayD = dersKaydi();
   DUGUM.forEach(d => { const e = durakEl[d.g]; e.classList.toggle('bitti', d.g < S.n && (!istegeBagli(d) || durakBitti(d, kayD))); e.classList.toggle('siradaki', d.g === S.n && BOLGELER[d.k].no <= sinir); e.classList.toggle('uzak', !ulasilir(d.g) || BOLGELER[d.k].no > sinir); });
   if (okEl) okEl.remove(); okEl = null;
-  let y = 0; const kay = dersKaydi(); Object.values(kay.dersler || {}).forEach(v => y += v.yildiz || 0); $('#yildizN').textContent = y;
+  // 4 Aralık 2026: karakter odası (ortak/karakterler.js) varsa sayı eldeki yıldızdır (kazanılan − karakterlere harcanan); kumbara da güncellenir
+  if (window.BiscoKarakter) BiscoKarakter.guncelle();
+  else { let y = 0; const kay = dersKaydi(); Object.values(kay.dersler || {}).forEach(v => y += v.yildiz || 0); $('#yildizN').textContent = y; }
   yolCiz();
 }
 function kemerlerKur() {
@@ -845,6 +848,8 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
 // sağ altta sabit yardım düğmesi (her ekranda aynı el simgesi)
 if (window.BiscoRehber) { const rd = BiscoRehber.dugme('ust-d', () => { if (window.__rehberHarita) window.__rehberHarita(); }); rd.id = 'rehberD'; document.body.appendChild(rd); }
 // sol alttaki Veli düğmesi (30 Kasım 2026) 2 Aralık 2026'da kaldırıldı: rehber ayarları artık Ayarlar penceresinde (veli kapısı yok)
+// 4 Aralık 2026: sol altta yıldız kumbarası (saydam kavanoz); dokununca karakter odası açılır (50 karakter, 20 yıldızla bir kilit; ortak/karakterler.js)
+if (window.BiscoKarakter) BiscoKarakter.kur({ karKok: KAR_KOK, ses: BiscoSes });
 </script>
 </body>
 </html>

@@ -1,0 +1,211 @@
+// Bisco English Words · karakter odası ve yıldız kumbarası (4 Aralık 2026).
+// Kullanıcı: "Toplam 50 tane karakterimiz olacak, her 20 ya da 25 Yıldız ile bir karakter kilidi açılabilecek. Karakterlere yine haritadaki bir buton ile
+// ulaşılabilecek açılmayan karakterler kilitli ve silik görünecek kilidi açılanlar renklenecek. En başta olacak biskokit karakteri ve onda kilit olmayacak.
+// Karakterleri açmanın Bir sırası olmayacak yeterli yıldıza sahip olan kullanıcı istediği karakteri açabilecek sahip olduğu yıldızla. Saymayı bilmeyen
+// öğrenciler için biriken yıldızlar dikey bir saydam kumbara için de gösterilebilir." Sonra: "20 yıldız".
+// - Yıldızlar derslerden gelir (bisco-words-ilerleme → dersler[*].yildiz). Harcanan = 20 × (açılan karakter sayısı − BiscoKid). Elde = kazanılan − harcanan.
+// - Kayıt: localStorage 'bisco-words-karakter' = { acik: ['biscokid', …] }. BiscoKid hep açık.
+// - Kumbara: haritanın sol altında saydam kavanoz; içinde 20 yıldızlık yer. 20 yıldız dolunca kavanoz parlar (bir karakter açılabilir).
+// - Kadro: 8 aile karakteri + 42 bisküvi arkadaş. Arkadaşların adı aynı zamanda öğrettiğimiz kelime (ses: kelime arşivi); resimleri Flow'da
+//   üretilir (gorseller/arkadaslar/<anahtar>.webp). Resmi henüz olmayan karakter soru işaretli gölge olarak görünür ve açılamaz.
+//   İstemler: ARŞİVLER\KARAKTERLER\Arkadaşlar\Arkadaş karakterler listesi.csv
+window.BiscoKarakter = (function () {
+  'use strict';
+  const BEDEL = 20, KAYIT = 'bisco-words-karakter', DERS_KAYIT = 'bisco-words-ilerleme';
+  // [anahtar, görünen ad, kelime (ses)]; aile resimleri eski uygulamanın karakter klasöründe, arkadaşlar gorseller/arkadaslar
+  const AILE = [['biscokid', 'BiscoKid', ''], ['biscocousin', 'BiscoCousin', 'cousin'], ['biscomom', 'BiscoMom', 'mom'], ['biscodad', 'BiscoDad', 'dad'],
+    ['biscosister', 'BiscoSister', 'sister'], ['biscobrother', 'BiscoBrother', 'brother'], ['biscouncle', 'BiscoUncle', 'uncle'], ['biscoaunt', 'BiscoAunt', 'aunt']];
+  const ARKADAS = [['cook', 'Cook'], ['astronaut', 'Astronaut'], ['doctor', 'Doctor'], ['firefighter', 'Firefighter'], ['farmer', 'Farmer'], ['gardener', 'Gardener'],
+    ['pilot', 'Pilot'], ['police-officer', 'Police Officer'], ['builder', 'Builder'], ['mail-carrier', 'Mail Carrier'], ['scientist', 'Scientist'], ['baker', 'Baker'],
+    ['vet', 'Vet'], ['dentist', 'Dentist'], ['driver', 'Driver'], ['fisherman', 'Fisherman'], ['lifeguard', 'Lifeguard'], ['zookeeper', 'Zookeeper'],
+    ['mechanic', 'Mechanic'], ['plumber', 'Plumber'], ['baby', 'Baby'], ['hairdresser', 'Hairdresser'], ['waiter', 'Waiter'], ['cashier', 'Cashier'],
+    ['tailor', 'Tailor'], ['nurse', 'Nurse'], ['dancer', 'Dancer'], ['singer', 'Singer'], ['camper', 'Camper'], ['king', 'King'], ['queen', 'Queen'],
+    ['prince', 'Prince'], ['princess', 'Princess'], ['robot', 'Robot'], ['ski', 'Skier'], ['surfboard', 'Surfer'], ['skateboard', 'Skater'],
+    ['football', 'Football Player'], ['basketball', 'Basketball Player'], ['tennis', 'Tennis Player'], ['grandma', 'Grandma'], ['grandpa', 'Grandpa']];
+  let KAR_KOK = '/BISCOENGLISH APP/gorseller/karakterler/', ARK_KOK = '../gorseller/arkadaslar/';
+  const LISTE = AILE.map(([k, ad, ses]) => ({ k, ad, ses, aile: true })).concat(ARKADAS.map(([k, ad]) => ({ k, ad, ses: k, aile: false })));
+  const resim = c => c.aile ? KAR_KOK + c.k + '.png' : ARK_KOK + c.k + '.webp';
+
+  function oku() { try { const k = JSON.parse(localStorage.getItem(KAYIT)) || {}; if (!Array.isArray(k.acik)) k.acik = []; if (!k.acik.includes('biscokid')) k.acik.unshift('biscokid'); return k; } catch (e) { return { acik: ['biscokid'] }; } }
+  function yaz(k) { try { localStorage.setItem(KAYIT, JSON.stringify(k)); } catch (e) {} }
+  function kazanilan() { let y = 0; try { const d = JSON.parse(localStorage.getItem(DERS_KAYIT)) || {}; Object.values(d.dersler || {}).forEach(v => y += v.yildiz || 0); } catch (e) {} return y; }
+  const harcanan = () => BEDEL * oku().acik.filter(k => k !== 'biscokid').length;
+  const elde = () => Math.max(0, kazanilan() - harcanan());
+
+  // ---- çizimler ----
+  const YILDIZ_YOL = 'M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z';
+  // saydam kavanoz: 20 yıldız yeri (4 sütun × 5 sıra, alttan dolar). n: kavanozdaki yıldız (0–20)
+  function kavanoz(n) {
+    let y = '';
+    for (let i = 0; i < Math.min(n, BEDEL); i++) {
+      const sira = Math.floor(i / 4), sut = i % 4, x = 11.5 + sut * 9.6 + (sira % 2 ? 2.4 : 0) - 1.2, yy = 64 - sira * 9.6;
+      y += `<path d="${YILDIZ_YOL}" transform="translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(.44) rotate(${(i * 37) % 30 - 15} 12 12)" fill="#FFD23F" stroke="#B8730C" stroke-width="1.8" stroke-linejoin="round"/>`;
+    }
+    return `<svg viewBox="0 0 60 82" aria-hidden="true">
+      <rect x="7" y="17" width="46" height="61" rx="14" fill="rgba(215,238,255,.38)" stroke="rgba(60,40,20,.55)" stroke-width="4.6"/>
+      ${y}
+      <rect x="7" y="17" width="46" height="61" rx="14" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="2.6"/>
+      <path d="M14 28v36" stroke="rgba(255,255,255,.75)" stroke-width="3.4" stroke-linecap="round"/><path d="M14 69v2" stroke="rgba(255,255,255,.75)" stroke-width="3.4" stroke-linecap="round"/>
+      <rect x="15" y="11" width="30" height="8" rx="2" fill="rgba(215,238,255,.5)" stroke="rgba(255,255,255,.95)" stroke-width="2"/>
+      <rect x="12" y="2.5" width="36" height="10" rx="4" fill="#F2A41E" stroke="#5B2F1C" stroke-width="2.4"/><path d="M17 7.5h26" stroke="#FFD36A" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+  const GOLGE = '<svg viewBox="0 0 100 120" aria-hidden="true"><ellipse cx="50" cy="112" rx="26" ry="5" fill="rgba(0,0,0,.12)"/><circle cx="50" cy="52" r="34" fill="#E9D7B5" stroke="#CDB48A" stroke-width="3" stroke-dasharray="7 6"/><path d="M38 108l6-24M62 108l-6-24" stroke="#CDB48A" stroke-width="7" stroke-linecap="round"/><text x="50" y="66" text-anchor="middle" font-size="40" font-weight="900" fill="#BFA377" font-family="Arial Rounded MT Bold,Nunito,sans-serif">?</text></svg>';
+  const KILIT = '<svg class="kr-kl" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3" fill="#8A6A44" stroke="#fff" stroke-width="1.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#8A6A44" stroke-width="2.6" fill="none"/></svg>';
+  const EVET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const HAYIR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#5B2F1C" stroke-width="3" stroke-linecap="round"/></svg>';
+
+  function stil() {
+    if (document.getElementById('kr-stil')) return;
+    const s = document.createElement('style'); s.id = 'kr-stil';
+    s.textContent = `
+#kumbaraD{position:fixed;left:max(10px,calc(50vw - 260px + 10px));bottom:max(14px,env(safe-area-inset-bottom));z-index:20000;width:60px;height:82px;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+#kumbaraD svg{width:100%;height:100%;display:block}
+#kumbaraD .kr-sayi{position:absolute;right:-8px;top:-6px;min-width:26px;height:26px;border-radius:13px;padding:0 6px;background:#5B2F1C;border:2px solid #fff;color:#fff;font:800 14px/22px "Arial Rounded MT Bold","Nunito",system-ui,sans-serif;text-align:center}
+#kumbaraD:active{transform:translateY(3px)}
+#kumbaraD.dolu,.kr-kavanoz.dolu{animation:krDolu 1.6s ease-in-out infinite}
+@keyframes krDolu{0%,100%{filter:drop-shadow(0 4px 4px rgba(0,0,0,.3)) drop-shadow(0 0 2px rgba(255,210,60,.6))}50%{filter:drop-shadow(0 4px 4px rgba(0,0,0,.3)) drop-shadow(0 0 14px rgba(255,210,60,1))}}
+.kr-salla{animation:krSalla .5s ease-in-out}
+@keyframes krSalla{0%,100%{transform:none}20%{transform:translateX(-7px) rotate(-4deg)}40%{transform:translateX(7px) rotate(4deg)}60%{transform:translateX(-5px) rotate(-2deg)}80%{transform:translateX(5px) rotate(2deg)}}
+.kr-ust{display:flex;align-items:flex-end;gap:12px;padding:2px 2px 10px}
+.kr-kavanoz{width:66px;height:90px;flex:none;position:relative}
+.kr-kavanoz svg{width:100%;height:100%}
+.kr-mini{flex:1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px;min-height:40px}
+.kr-mini svg{width:26px;height:36px}
+.kr-mini b{font:800 20px "Arial Rounded MT Bold","Nunito",system-ui,sans-serif;color:#5B2F1C;align-self:center;margin-left:2px}
+.kr-izgara{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:10px;padding:4px 2px 10px}
+.kr-b{position:relative;display:block;width:100%;aspect-ratio:3/4;border:0;border-radius:18px;background:#fff;box-shadow:0 4px 0 #E2CFA8;padding:0;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.kr-b img,.kr-b>svg{position:absolute;left:6%;top:5%;width:88%;height:90%;object-fit:contain;pointer-events:none;transition:filter .9s,opacity .9s}
+.kr-b.kilit img{filter:grayscale(1) brightness(1.05);opacity:.42}
+.kr-b.yok{background:#FBF4E6;box-shadow:0 4px 0 #EADBC0;cursor:default}
+.kr-b.yok>svg{opacity:.75}
+.kr-b .kr-kl{position:absolute;right:5px;bottom:5px;width:24px;height:24px}
+.kr-b.secilebilir{box-shadow:0 4px 0 #E2CFA8,0 0 0 3px #FFD23F;animation:krSecilir 1.6s ease-in-out infinite}
+@keyframes krSecilir{0%,100%{box-shadow:0 4px 0 #E2CFA8,0 0 0 3px rgba(255,210,63,.5)}50%{box-shadow:0 4px 0 #E2CFA8,0 0 0 5px #FFD23F}}
+.kr-b:not(.yok):active{transform:translateY(3px)}
+.kr-b.hop img{animation:krHop .55s cubic-bezier(.3,1.5,.5,1)}
+@keyframes krHop{0%,100%{transform:none}45%{transform:translateY(-14%) scale(1.06)}}
+.kr-ad{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:700 10.5px/1.1 "Arial Rounded MT Bold","Nunito",system-ui,sans-serif;color:#5B2F1C;opacity:.75;padding:0 3px;pointer-events:none}
+.kr-sec{position:fixed;inset:0;z-index:31000;background:rgba(30,40,60,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;animation:boGir .2s ease-out}
+.kr-sec .kr-buyuk{position:relative;width:min(62vw,250px);aspect-ratio:3/4;border-radius:28px;background:#FFF8EA;border:5px solid #fff;box-shadow:0 10px 0 #E2B871,0 18px 40px rgba(0,0,0,.35)}
+.kr-sec .kr-buyuk img{position:absolute;left:6%;top:5%;width:88%;height:90%;object-fit:contain;filter:grayscale(1);opacity:.45;transition:filter 1s,opacity 1s,transform .5s cubic-bezier(.3,1.6,.5,1)}
+.kr-sec .kr-buyuk.renkli img{filter:none;opacity:1;transform:scale(1.08)}
+.kr-dugmeler{display:flex;gap:22px;align-items:center}
+.kr-evet{width:96px;height:96px;border-radius:50%;border:5px solid #fff;background:#3FBF2A;box-shadow:0 7px 0 #2A8A1C;display:grid;place-items:center;cursor:pointer;position:relative;animation:nabizKr 1.2s ease-in-out infinite}
+.kr-evet svg{width:54px;height:54px}
+.kr-evet .kr-bedel{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:#5B2F1C;color:#fff;border:2px solid #fff;border-radius:14px;padding:1px 8px 1px 4px;font:800 15px/20px "Arial Rounded MT Bold","Nunito",system-ui,sans-serif;white-space:nowrap}
+.kr-evet .kr-bedel svg{width:18px;height:18px}
+@keyframes nabizKr{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.kr-hayir{width:62px;height:62px;border-radius:50%;border:4px solid #fff;background:#EFE2C8;box-shadow:0 5px 0 #D9C39A;display:grid;place-items:center;cursor:pointer}
+.kr-hayir svg{width:28px;height:28px}
+.kr-evet:active,.kr-hayir:active{transform:translateY(4px)}
+.kr-ucan{position:fixed;width:26px;height:26px;z-index:32000;pointer-events:none;transition:transform .7s cubic-bezier(.5,0,.6,1),opacity .2s .6s}
+.kr-kv{position:fixed;width:12px;height:12px;border-radius:3px;z-index:32000;pointer-events:none;animation:kivil 1.1s ease-out forwards}
+@media (prefers-reduced-motion:reduce){#kumbaraD.dolu,.kr-kavanoz.dolu,.kr-b.secilebilir,.kr-evet{animation:none}}`;
+    document.head.appendChild(s);
+  }
+
+  // ---- harita düğmesi ----
+  let dugme = null, sesCal = null, sozCal = null;
+  function guncelle() {
+    if (!dugme) return;
+    const e = elde(), n = Math.min(e, BEDEL);
+    dugme.innerHTML = kavanoz(n) + `<span class="kr-sayi">${e}</span>`;
+    dugme.classList.toggle('dolu', e >= BEDEL && LISTE.some(c => !oku().acik.includes(c.k)));
+    dugme.setAttribute('aria-label', 'Characters: ' + e + ' stars');
+    const ys = document.getElementById('yildizN'); if (ys) ys.textContent = e;   // üst çubuktaki sayı da elde kalan yıldız
+  }
+  // kur({ kok, ses: {tik, bip, parilti, kelime, soz, ton} })
+  function kur(ayar) {
+    ayar = ayar || {};
+    if (ayar.karKok) KAR_KOK = ayar.karKok; if (ayar.arkKok) ARK_KOK = ayar.arkKok;
+    sesCal = ayar.ses || window.BiscoSes || null;
+    stil();
+    dugme = document.createElement('button'); dugme.id = 'kumbaraD'; dugme.type = 'button';
+    dugme.addEventListener('click', () => { if (sesCal) sesCal.tik(); oda(); });
+    document.body.appendChild(dugme); guncelle();
+    return dugme;
+  }
+
+  // ---- karakter odası ----
+  const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+  const yazili = () => { try { return (JSON.parse(localStorage.getItem(DERS_KAYIT)) || {}).mod === 'yazili'; } catch (e) { return false; } };
+  function oda() {
+    window.BiscoRehber && BiscoRehber.iptal && BiscoRehber.iptal();
+    const o = el('div', 'bo-ortu'), k = el('div', 'bo-kutu'); o.appendChild(k);
+    const ust = el('div', 'kr-ust'), kv = el('div', 'kr-kavanoz'), mini = el('div', 'kr-mini');
+    const kapat = el('button', 'bo-kapat', HAYIR); kapat.setAttribute('aria-label', 'Close');
+    ust.append(kv, mini, kapat); k.appendChild(ust);
+    const iz = el('div', 'kr-izgara'); k.appendChild(iz);
+    const kartlar = {};
+    const ustBoya = () => {
+      const e = elde(), dolu = Math.floor(e / BEDEL);
+      kv.innerHTML = kavanoz(Math.min(e, BEDEL)); kv.classList.toggle('dolu', e >= BEDEL);
+      // kavanozun yanında: dolu kavanoz başına küçük bir kavanoz (= açılabilecek karakter sayısı); 5'ten fazlası sayıyla
+      const m = Math.max(0, dolu - 1);
+      mini.innerHTML = m ? Array.from({ length: Math.min(m, 5) }, () => kavanoz(BEDEL)).join('') + (m > 5 ? `<b>+${m - 5}</b>` : '') : '';
+      const acik = oku().acik;
+      LISTE.forEach(c => { const b = kartlar[c.k]; if (!b) return; const kilit = !acik.includes(c.k); b.classList.toggle('kilit', kilit);
+        b.classList.toggle('secilebilir', kilit && e >= BEDEL && !b.classList.contains('yok'));
+        const kl = b.querySelector('.kr-kl'); if (kilit && !kl && !b.classList.contains('yok')) b.insertAdjacentHTML('beforeend', KILIT); if (!kilit && kl) kl.remove(); });
+      guncelle();
+    };
+    const adGoster = yazili();
+    LISTE.forEach(c => {
+      const b = el('button', 'kr-b'); b.type = 'button'; b.setAttribute('aria-label', c.ad);
+      const img = new Image(); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+      img.onerror = () => { b.classList.add('yok'); b.classList.remove('secilebilir', 'kilit'); img.remove(); b.insertAdjacentHTML('afterbegin', GOLGE); const kl = b.querySelector('.kr-kl'); if (kl) kl.remove(); };
+      img.src = resim(c); b.appendChild(img);
+      if (adGoster) b.appendChild(el('span', 'kr-ad', c.ad));
+      b.addEventListener('click', () => dokun(c, b, img));
+      iz.appendChild(b); kartlar[c.k] = b;
+    });
+    function dokun(c, b, img) {
+      if (b.classList.contains('yok')) { if (sesCal) sesCal.tik(); salla(b); return; }
+      if (oku().acik.includes(c.k)) { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); if (sesCal && c.ses) sesCal.kelime(c.ses); else if (sesCal) sesCal.parilti(); return; }
+      if (elde() < BEDEL) { if (sesCal) { sesCal.bip(); sesCal.soz('daha-yildiz'); } salla(b); salla(kv); return; }
+      if (sesCal) sesCal.tik(); sec(c, img.src);
+    }
+    function sec(c, src) {
+      const p = el('div', 'kr-sec'), buyuk = el('div', 'kr-buyuk'), im = new Image(); im.alt = ''; im.src = src; buyuk.appendChild(im);
+      const dg = el('div', 'kr-dugmeler'), hayir = el('button', 'kr-hayir', HAYIR), evet = el('button', 'kr-evet', EVET + `<span class="kr-bedel"><svg viewBox="0 0 24 24"><path d="${YILDIZ_YOL}" fill="#FFD23F" stroke="#B8730C" stroke-width="1.6"/></svg>${BEDEL}</span>`);
+      hayir.setAttribute('aria-label', 'No'); evet.setAttribute('aria-label', 'Yes'); dg.append(hayir, evet); p.append(buyuk, dg); document.body.appendChild(p);
+      hayir.addEventListener('click', () => { if (sesCal) sesCal.tik(); p.remove(); });
+      p.addEventListener('click', e => { if (e.target === p) p.remove(); });
+      evet.addEventListener('click', async () => {
+        if (elde() < BEDEL) { p.remove(); return; }
+        evet.disabled = hayir.disabled = true; evet.style.animation = 'none';
+        const kay = oku(); if (!kay.acik.includes(c.k)) kay.acik.push(c.k); yaz(kay);
+        // 20 yıldız kavanozdan karaktere uçar (her biri bir notayla), sonra karakter renklenir
+        const a = kv.getBoundingClientRect(), h = buyuk.getBoundingClientRect();
+        for (let i = 0; i < BEDEL; i++) {
+          const y = el('div', 'kr-ucan', `<svg viewBox="0 0 24 24"><path d="${YILDIZ_YOL}" fill="#FFD23F" stroke="#B8730C" stroke-width="1.6"/></svg>`);
+          y.style.left = (a.left + a.width / 2 - 13) + 'px'; y.style.top = (a.top + a.height * .6 - 13) + 'px'; document.body.appendChild(y);
+          const dx = h.left + h.width / 2 - (a.left + a.width / 2) + (Math.random() - .5) * h.width * .5, dy = h.top + h.height * .5 - (a.top + a.height * .6) + (Math.random() - .5) * h.height * .4;
+          requestAnimationFrame(() => requestAnimationFrame(() => { y.style.transform = `translate(${dx}px,${dy}px) scale(1.3) rotate(200deg)`; y.style.opacity = '0'; }));
+          setTimeout(() => y.remove(), 900);
+          if (sesCal && sesCal.ton) sesCal.ton(523 + i * 32, .12, 'triangle', .06);
+          if (i === 9) ustBoya();
+          await new Promise(r => setTimeout(r, 55));
+        }
+        await new Promise(r => setTimeout(r, 650));
+        buyuk.classList.add('renkli'); ustBoya();
+        if (sesCal) sesCal.parilti();
+        const renk = ['#FFD23F', '#3FBF2A', '#3C8DDE', '#FF8A3D', '#E0392B', '#9C6ADE'];
+        for (let i = 0; i < 40; i++) { const q = el('div', 'kr-kv'); q.style.left = (h.left + h.width / 2) + 'px'; q.style.top = (h.top + h.height * .45) + 'px'; q.style.background = renk[i % renk.length];
+          const aci = Math.random() * Math.PI * 2, r = 90 + Math.random() * 140; q.style.setProperty('--x', Math.cos(aci) * r + 'px'); q.style.setProperty('--y', Math.sin(aci) * r + 'px'); document.body.appendChild(q); setTimeout(() => q.remove(), 1200); }
+        if (sesCal) { await sesCal.soz('yeni-arkadas'); if (c.ses) await sesCal.kelime(c.ses); }
+        await new Promise(r => setTimeout(r, 500));
+        p.remove();
+        const kb = kartlar[c.k]; if (kb) { kb.scrollIntoView({ block: 'nearest' }); kb.classList.remove('hop'); void kb.offsetWidth; kb.classList.add('hop'); }
+      });
+    }
+    function salla(e) { e.classList.remove('kr-salla'); void e.offsetWidth; e.classList.add('kr-salla'); }
+    kapat.addEventListener('click', () => { if (sesCal) sesCal.tik(); o.remove(); });
+    o.addEventListener('click', e => { if (e.target === o) o.remove(); });
+    document.body.appendChild(o);
+    ustBoya();
+    if (sesCal && elde() >= BEDEL && LISTE.some(c => !oku().acik.includes(c.k))) setTimeout(() => sesCal.soz('kimi-secersin'), 350);
+  }
+  return { kur, guncelle, oda, elde, kazanilan, LISTE, BEDEL };
+})();

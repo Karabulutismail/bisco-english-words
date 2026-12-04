@@ -9,7 +9,7 @@
 // Adrese ?yeni eklenirse bayraktan bağımsız olarak bir kez sıfırlanır (yerelde denemek için).
 // !!! PAKETLEMEDEN VE MAĞAZA SÜRÜMÜNDEN ÖNCE false: "kaldığım yerden devam et" kuralı geçerli olacak !!!
 (function () {
-  var ANAHTARLAR = ['bisco-words-ilerleme', 'bisco-words-dunya', 'bisco-words-hikaye', 'bisco-words-harita', 'bisco-muzik', 'bisco-ses', 'bisco-ezgi'];
+  var ANAHTARLAR = ['bisco-words-ilerleme', 'bisco-words-dunya', 'bisco-words-hikaye', 'bisco-words-harita', 'bisco-words-karakter', 'bisco-muzik', 'bisco-ses', 'bisco-ezgi'];
   var zorla = /[?&]yeni(=|&|$)/.test(location.search);
   if (!window.BISCO_HER_ACILISTA_YENI && !zorla) return;
   try {
