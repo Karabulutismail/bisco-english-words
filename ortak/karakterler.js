@@ -41,6 +41,10 @@ window.BiscoKarakter = (function () {
   function kazanilan() { let y = 0; try { const d = JSON.parse(localStorage.getItem(DERS_KAYIT)) || {}; Object.values(d.dersler || {}).forEach(v => y += v.yildiz || 0); } catch (e) {} return y; }
   const harcanan = () => BEDEL * oku().acik.filter(k => k !== 'biscokid').length;
   const elde = () => Math.max(0, kazanilan() - harcanan());
+  // 4 Aralık 2026, kullanıcı: "şu anda karakterleri kullanıma aç ki ben görebileyim, paketlemeden önce kilitleriz unutma."
+  // Geliştirme anahtarı (ortak/gelistirme.js BISCO_KILITSIZ) açıkken bütün karakterler açık görünür; kayıt ve yıldızlar değişmez.
+  // !!! PAKETLEMEDEN ÖNCE BISCO_KILITSIZ = false: karakter kilitleri de geri gelir !!!
+  const acikMi = k => !!window.BISCO_KILITSIZ || oku().acik.includes(k);
 
   // ---- çizimler ----
   const YILDIZ_YOL = 'M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z';
@@ -124,7 +128,7 @@ window.BiscoKarakter = (function () {
     if (!dugme) return;
     const e = elde(), n = Math.min(e, BEDEL);
     dugme.innerHTML = kavanoz(n) + `<span class="kr-sayi">${e}</span>`;
-    dugme.classList.toggle('dolu', e >= BEDEL && LISTE.some(c => !oku().acik.includes(c.k)));
+    dugme.classList.toggle('dolu', e >= BEDEL && LISTE.some(c => !acikMi(c.k)));
     dugme.setAttribute('aria-label', 'Characters: ' + e + ' stars');
     const ys = document.getElementById('yildizN'); if (ys) ys.textContent = e;   // üst çubuktaki sayı da elde kalan yıldız
   }
@@ -157,8 +161,7 @@ window.BiscoKarakter = (function () {
       // kavanozun yanında: dolu kavanoz başına küçük bir kavanoz (= açılabilecek karakter sayısı); 5'ten fazlası sayıyla
       const m = Math.max(0, dolu - 1);
       mini.innerHTML = m ? Array.from({ length: Math.min(m, 5) }, () => kavanoz(BEDEL)).join('') + (m > 5 ? `<b>+${m - 5}</b>` : '') : '';
-      const acik = oku().acik;
-      LISTE.forEach(c => { const b = kartlar[c.k]; if (!b) return; const kilit = !acik.includes(c.k); b.classList.toggle('kilit', kilit);
+      LISTE.forEach(c => { const b = kartlar[c.k]; if (!b) return; const kilit = !acikMi(c.k); b.classList.toggle('kilit', kilit);
         b.classList.toggle('secilebilir', kilit && e >= BEDEL && !b.classList.contains('yok'));
         const kl = b.querySelector('.kr-kl'); if (kilit && !kl && !b.classList.contains('yok')) b.insertAdjacentHTML('beforeend', KILIT); if (!kilit && kl) kl.remove();
         // 4 Aralık 2026, kullanıcı: "kilitli karakterlerin sağ üst köşesinde 20 ve yıldız işareti olsun (fiyatı yani)"
@@ -177,7 +180,7 @@ window.BiscoKarakter = (function () {
     });
     function dokun(c, b, img) {
       if (b.classList.contains('yok')) { if (sesCal) sesCal.tik(); salla(b); return; }
-      if (oku().acik.includes(c.k)) { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); if (sesCal && c.ses) sesCal.kelime(c.ses); else if (sesCal) sesCal.parilti(); return; }
+      if (acikMi(c.k)) { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); if (sesCal && c.ses) sesCal.kelime(c.ses); else if (sesCal) sesCal.parilti(); return; }
       if (elde() < BEDEL) { if (sesCal) { sesCal.bip(); sesCal.soz('daha-yildiz'); } salla(b); salla(kv); return; }
       if (sesCal) sesCal.tik(); sec(c, img.src);
     }
@@ -220,7 +223,7 @@ window.BiscoKarakter = (function () {
     o.addEventListener('click', e => { if (e.target === o) o.remove(); });
     document.body.appendChild(o);
     ustBoya();
-    if (sesCal && elde() >= BEDEL && LISTE.some(c => !oku().acik.includes(c.k))) setTimeout(() => sesCal.soz('kimi-secersin'), 350);
+    if (sesCal && elde() >= BEDEL && LISTE.some(c => !acikMi(c.k))) setTimeout(() => sesCal.soz('kimi-secersin'), 350);
   }
   return { kur, guncelle, oda, elde, kazanilan, LISTE, BEDEL };
 })();
