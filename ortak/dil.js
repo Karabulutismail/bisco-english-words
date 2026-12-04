@@ -73,6 +73,12 @@ window.BiscoDil = (function () {
 .bd-kart .bd-simge{height:64px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:44px;font-weight:900;color:#3C8DDE}
 .bd-kart .bd-simge svg{width:48px;height:48px}
 .bd-kart small{font-size:13px;opacity:.75}
+.bd-kart .bd-ad{font-size:15px;line-height:1.2;text-align:center}
+.bd-kart .bd-acik{font-size:12.5px;line-height:1.4;opacity:.8;text-align:center;padding:0 2px}
+.bd-ing{margin:-2px 0 12px;font-size:12px}
+.bd-not{text-align:center;font-size:12.5px;opacity:.7;margin:14px 4px 0}
+.bd-baslik b{text-align:center;line-height:1.2}
+.bd-kutu{overflow-y:auto;-webkit-overflow-scrolling:touch}
 .bd-liste{overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}
 .bd-dil{border:3px solid transparent;border-radius:16px;background:#fff;box-shadow:0 4px 0 #E8C98F;padding:12px 8px;font:inherit;font-size:17px;color:inherit;cursor:pointer;min-height:52px}
 .bd-dil.secili{border-color:#3FBF2A;background:#F0FFE9}
@@ -103,9 +109,13 @@ window.BiscoDil = (function () {
     const { o, k } = kutu();
     // 2 Aralık 2026, kullanıcı: "'çocuğunuz okuyor mu' değil de, 'yazılışını da öğrensin mi' diye soralım". Seçenekler ve kayıt (yazisiz / yazili) aynı.
     const yon = yaziYonu();
-    k.innerHTML = `<div class="bd-baslik">${KITAP}<b>Learn the spelling too?</b></div><p class="bd-alt" dir="${yon}">${yazi('yazilisSoruVeli')}</p>
-      <div class="bd-iki"><button class="bd-kart" data-m="yazisiz" aria-label="Pictures and sounds"><span class="bd-simge">${RESIM}${SES}</span><small dir="${yon}">${yazi('hayirResimSes')}</small></button>
-      <button class="bd-kart" data-m="yazili" aria-label="With spelling"><span class="bd-simge">Abc</span><small dir="${yon}">${yazi('evetYazilisiyla')}</small></button></div>` +
+    // 4 Aralık 2026, kullanıcı: "'Learn The spelling too' da, anadilde yazsın ve çok güzel bir açıklama olsun orada" → başlık ana dilde (İngilizcesi
+    // küçük, altında), her seçeneğin altında kime uygun olduğu ve neyi değiştirdiği, en altta "Ayarlardan değiştirilebilir" notu.
+    const ing = arayuzDili() === 'en' ? '' : `<p class="bd-alt bd-ing" dir="ltr" lang="en">Learn the spelling too?</p>`;
+    k.innerHTML = `<div class="bd-baslik" dir="${yon}">${KITAP}<b>${yazi('yazilisSoru')}</b></div>${ing}
+      <div class="bd-iki"><button class="bd-kart" data-m="yazisiz" aria-label="Pictures and sounds"><span class="bd-simge">${RESIM}${SES}</span><b class="bd-ad" dir="${yon}">${yazi('hayirResimSes')}</b><span class="bd-acik" dir="${yon}">${yazi('resimSesAciklama')}</span></button>
+      <button class="bd-kart" data-m="yazili" aria-label="With spelling"><span class="bd-simge">Abc</span><b class="bd-ad" dir="${yon}">${yazi('evetYazilisiyla')}</b><span class="bd-acik" dir="${yon}">${yazi('yazilisAciklama')}</span></button></div>
+      <p class="bd-not" dir="${yon}">${yazi('yazilisSonradan')}</p>` +
       (kapatilabilir ? `<button class="bd-kapat">${yazi('kapat')}</button>` : '');
     k.querySelectorAll('.bd-kart').forEach(b => b.addEventListener('click', () => {
       const m = b.dataset.m, kay = oku(); kay.mod = m; yaz(kay); o.remove();

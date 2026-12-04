@@ -246,10 +246,86 @@ window.BISCO_ARAYUZ = (function () {
       '도움 손', '자동: 처음 주제들과 새 활동마다 보여 주고, 점점 줄어듭니다. 항상 켜기: 모든 활동에서. 끄기: 손 버튼을 누를 때만. 메모는 부모용입니다.',
       '메모: 켜기', '메모: 끄기', '선택', '지금은 말할 수 없어요']
   };
+  // 4 Aralık 2026, kullanıcı: "'Learn The spelling too' da, anadilde yazsın ve çok güzel bir açıklama olsun orada". Yazılış sorusunun iki seçeneğinin
+  // açıklaması ve alttaki not (ortak/dil.js yazilisSor). Biçim: anahtar → dil → metin; dil yoksa İngilizcesi. tr asıl, ötekiler Claude taslağı (denetlenmedi).
+  const EK = {
+    resimSesAciklama: {
+      tr: "Okumayı henüz bilmeyen çocuklar için. Ekranda yazı olmaz; kelimeler resim ve sesle öğrenilir.",
+      en: "For children who can't read yet. No text on screen: words are learned with pictures and sounds.",
+      de: "Für Kinder, die noch nicht lesen können. Kein Text auf dem Bildschirm: Wörter werden mit Bildern und Tönen gelernt.",
+      fr: "Pour les enfants qui ne savent pas encore lire. Aucun texte à l'écran : les mots s'apprennent avec des images et des sons.",
+      es: "Para niños que todavía no saben leer. Sin texto en pantalla: las palabras se aprenden con imágenes y sonidos.",
+      pt: "Para crianças que ainda não sabem ler. Sem texto na tela: as palavras são aprendidas com imagens e sons.",
+      it: "Per i bambini che non sanno ancora leggere. Nessun testo sullo schermo: le parole si imparano con immagini e suoni.",
+      nl: "Voor kinderen die nog niet kunnen lezen. Geen tekst op het scherm: woorden worden geleerd met plaatjes en geluiden.",
+      pl: "Dla dzieci, które jeszcze nie czytają. Na ekranie nie ma tekstu: słowa poznaje się dzięki obrazkom i dźwiękom.",
+      ru: "Для детей, которые ещё не умеют читать. На экране нет текста: слова учатся по картинкам и звукам.",
+      uk: "Для дітей, які ще не вміють читати. На екрані немає тексту: слова вивчаються за картинками та звуками.",
+      az: "Hələ oxumağı bilməyən uşaqlar üçün. Ekranda yazı olmur: sözlər şəkil və səslə öyrənilir.",
+      kk: "Әлі оқи алмайтын балаларға арналған. Экранда мәтін жоқ: сөздер сурет пен дыбыс арқылы үйретіледі.",
+      uz: "Hali o‘qishni bilmaydigan bolalar uchun. Ekranda yozuv bo‘lmaydi: so‘zlar rasm va ovoz orqali o‘rganiladi.",
+      ar: "للأطفال الذين لا يقرؤون بعد. لا يوجد نص على الشاشة: تُتعلَّم الكلمات بالصور والأصوات.",
+      fa: "برای کودکانی که هنوز خواندن بلد نیستند. روی صفحه نوشته‌ای نیست: واژه‌ها با تصویر و صدا یاد گرفته می‌شوند.",
+      ur: "ان بچوں کے لیے جو ابھی پڑھ نہیں سکتے۔ اسکرین پر کوئی تحریر نہیں: الفاظ تصویروں اور آوازوں سے سیکھے جاتے ہیں۔",
+      hi: "उन बच्चों के लिए जो अभी पढ़ना नहीं जानते। स्क्रीन पर कोई लिखावट नहीं: शब्द चित्रों और आवाज़ों से सीखे जाते हैं।",
+      bn: "যে শিশুরা এখনো পড়তে পারে না তাদের জন্য। পর্দায় কোনো লেখা নেই: ছবি আর আওয়াজ দিয়ে শব্দগুলো শেখা হয়।",
+      id: "Untuk anak yang belum bisa membaca. Tidak ada tulisan di layar: kata-kata dipelajari lewat gambar dan suara.",
+      ms: "Untuk kanak-kanak yang belum boleh membaca. Tiada tulisan di skrin: perkataan dipelajari melalui gambar dan bunyi.",
+      vi: "Dành cho trẻ chưa biết đọc. Không có chữ trên màn hình: trẻ học từ qua hình ảnh và âm thanh.",
+      th: "สำหรับเด็กที่ยังอ่านไม่ได้ ไม่มีตัวหนังสือบนหน้าจอ เด็กเรียนคำศัพท์ผ่านภาพและเสียง",
+      zh: "适合还不会阅读的孩子。屏幕上没有文字：通过图片和声音学习单词。",
+      ja: "まだ字が読めない子ども向け。画面に文字は出ません。絵と音で単語を覚えます。",
+      ko: "아직 글을 읽지 못하는 아이를 위한 방식입니다. 화면에 글자가 없고, 그림과 소리로 단어를 배웁니다."
+    },
+    yazilisAciklama: {
+      tr: "Okuyan çocuklar için. Kelimenin İngilizce yazılışı ve ana dildeki anlamı da görünür; harf ve yazı oyunları açılır.",
+      en: "For children who can read. The English spelling and the meaning in your language also appear, and letter games open.",
+      de: "Für Kinder, die lesen können. Die englische Schreibweise und die Bedeutung in Ihrer Sprache werden angezeigt, und Buchstabenspiele werden freigeschaltet.",
+      fr: "Pour les enfants qui savent lire. L'orthographe anglaise et le sens dans votre langue s'affichent aussi, et les jeux de lettres s'ouvrent.",
+      es: "Para niños que saben leer. También aparecen la escritura en inglés y el significado en su idioma, y se abren juegos de letras.",
+      pt: "Para crianças que sabem ler. A escrita em inglês e o significado no seu idioma também aparecem, e os jogos de letras são liberados.",
+      it: "Per i bambini che sanno leggere. Compaiono anche la scrittura in inglese e il significato nella tua lingua, e si sbloccano i giochi con le lettere.",
+      nl: "Voor kinderen die kunnen lezen. De Engelse spelling en de betekenis in uw taal worden ook getoond, en lettergames gaan open.",
+      pl: "Dla dzieci, które umieją czytać. Pojawia się też angielska pisownia i znaczenie w Twoim języku, a gry z literami zostają odblokowane.",
+      ru: "Для детей, которые умеют читать. Также показываются английское написание и перевод на ваш язык, открываются игры с буквами.",
+      uk: "Для дітей, які вміють читати. Також з'являються англійське написання та переклад вашою мовою, відкриваються ігри з літерами.",
+      az: "Oxuya bilən uşaqlar üçün. Sözün ingiliscə yazılışı və ana dilinizdəki mənası da görünür, hərf oyunları açılır.",
+      kk: "Оқи алатын балаларға арналған. Сөздің ағылшынша жазылуы мен ана тіліңіздегі мағынасы да көрсетіледі, әріп ойындары ашылады.",
+      uz: "O‘qiy oladigan bolalar uchun. So‘zning inglizcha yozilishi va ona tilingizdagi ma’nosi ham ko‘rinadi, harf o‘yinlari ochiladi.",
+      ar: "للأطفال الذين يقرؤون. تظهر أيضًا كتابة الكلمة بالإنجليزية ومعناها بلغتك، وتُفتح ألعاب الحروف.",
+      fa: "برای کودکانی که می‌توانند بخوانند. املای انگلیسی واژه و معنای آن به زبان شما هم نمایش داده می‌شود و بازی‌های حروف باز می‌شوند.",
+      ur: "ان بچوں کے لیے جو پڑھ سکتے ہیں۔ لفظ کا انگریزی املا اور آپ کی زبان میں معنی بھی دکھائی دیتا ہے، اور حروف کے کھیل کھل جاتے ہیں۔",
+      hi: "उन बच्चों के लिए जो पढ़ सकते हैं। शब्द की अंग्रेज़ी वर्तनी और आपकी भाषा में अर्थ भी दिखता है, और अक्षरों वाले खेल खुल जाते हैं।",
+      bn: "যে শিশুরা পড়তে পারে তাদের জন্য। শব্দের ইংরেজি বানান আর আপনার ভাষায় অর্থও দেখা যায়, আর অক্ষরের খেলাগুলো খুলে যায়।",
+      id: "Untuk anak yang sudah bisa membaca. Ejaan bahasa Inggris dan artinya dalam bahasa Anda juga muncul, dan permainan huruf terbuka.",
+      ms: "Untuk kanak-kanak yang boleh membaca. Ejaan bahasa Inggeris dan maksud dalam bahasa anda turut dipaparkan, dan permainan huruf dibuka.",
+      vi: "Dành cho trẻ đã biết đọc. Cách viết tiếng Anh và nghĩa bằng ngôn ngữ của bạn cũng hiện ra, và các trò chơi chữ cái được mở.",
+      th: "สำหรับเด็กที่อ่านได้แล้ว จะแสดงการสะกดภาษาอังกฤษและความหมายในภาษาของคุณด้วย และเปิดเกมตัวอักษร",
+      zh: "适合会阅读的孩子。还会显示英文拼写和你的语言中的意思，并开放字母游戏。",
+      ja: "字が読める子ども向け。英語のつづりと、あなたの言語での意味も表示され、文字のゲームが開きます。",
+      ko: "글을 읽을 수 있는 아이를 위한 방식입니다. 영어 철자와 모국어 뜻도 함께 보이고, 글자 놀이가 열립니다."
+    },
+    yazilisSonradan: {
+      tr: "Bu seçimi istediğiniz zaman Ayarlar'dan değiştirebilirsiniz.", en: "You can change this any time in Settings.",
+      de: "Sie können das jederzeit in den Einstellungen ändern.", fr: "Vous pouvez modifier ce choix à tout moment dans les Réglages.",
+      es: "Puede cambiarlo en cualquier momento en Ajustes.", pt: "Você pode mudar isso a qualquer momento em Configurações.",
+      it: "Puoi cambiare questa scelta in qualsiasi momento nelle Impostazioni.", nl: "U kunt dit altijd wijzigen in Instellingen.",
+      pl: "Możesz to zmienić w każdej chwili w Ustawieniach.", ru: "Это можно изменить в любое время в Настройках.",
+      uk: "Це можна змінити будь-коли в Налаштуваннях.", az: "Bu seçimi istənilən vaxt Ayarlardan dəyişə bilərsiniz.",
+      kk: "Мұны кез келген уақытта Баптаулардан өзгерте аласыз.", uz: "Buni istalgan vaqtda Sozlamalardan o‘zgartirishingiz mumkin.",
+      ar: "يمكنك تغيير هذا في أي وقت من الإعدادات.", fa: "هر زمان بخواهید می‌توانید این را در تنظیمات تغییر دهید.",
+      ur: "آپ اسے کسی بھی وقت ترتیبات میں بدل سکتے ہیں۔", hi: "आप इसे कभी भी सेटिंग्स में बदल सकते हैं।",
+      bn: "আপনি যেকোনো সময় সেটিংসে এটি বদলাতে পারেন।", id: "Anda bisa mengubahnya kapan saja di Pengaturan.",
+      ms: "Anda boleh menukarnya bila-bila masa dalam Tetapan.", vi: "Bạn có thể đổi lựa chọn này bất cứ lúc nào trong Cài đặt.",
+      th: "คุณเปลี่ยนตัวเลือกนี้ได้ทุกเมื่อในการตั้งค่า", zh: "你可以随时在“设置”中更改。",
+      ja: "この設定はいつでも「設定」から変更できます。", ko: "이 설정은 언제든지 설정에서 바꿀 수 있습니다."
+    }
+  };
   const S = {};
   for (const kod in D) {
     if (D[kod].length !== ANAHTAR.length) { console.warn('arayuz-yazilari: ' + kod + ' eksik (' + D[kod].length + '/' + ANAHTAR.length + ')'); continue; }
     S[kod] = {}; ANAHTAR.forEach((a, i) => { S[kod][a] = D[kod][i]; });
+    for (const a in EK) S[kod][a] = EK[a][kod] || EK[a].en;
   }
   return S;
 })();

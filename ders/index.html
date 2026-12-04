@@ -428,6 +428,10 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 .konus-kart img{flex:1;min-height:0;width:100%;object-fit:contain}
 .konus-kart .konus-yazi{font-size:26px;font-weight:900;margin-top:4px}
 .konus-kart.tamam{box-shadow:0 6px 0 var(--yesil-koyu),0 0 0 6px var(--yesil)}
+/* konuşma 2. bölüm (4 Aralık 2026): soru işareti rozeti; 1. bölümden (dinle ve tekrar et) ayırır */
+.konus-kart{position:relative}
+.konus-kart.soru-modu::after{content:'?';position:absolute;right:-14px;top:-14px;width:54px;height:54px;border-radius:50%;background:#FF8A3D;border:4px solid #fff;box-shadow:0 4px 0 #C85A14;color:#fff;font:900 36px/46px "Arial Rounded MT Bold","Nunito",system-ui,sans-serif;text-align:center;animation:soruSalla 1.6s ease-in-out infinite}
+@keyframes soruSalla{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg) scale(1.08)}}
 .konus-mom{--d:0;--mx:9%;--my:42%;position:relative;height:min(30vh,240px);transform-origin:50% 100%;transition:transform .4s cubic-bezier(.3,1.5,.6,1)}
 .konus-mom>img{height:100%;width:auto;display:block;filter:drop-shadow(0 6px 5px rgba(0,0,0,.22))}
 .konus-mom.svgli .mik{position:absolute;left:64%;top:30%;width:16%;transform:rotate(18deg);transform-origin:50% 100%;transition:transform .4s cubic-bezier(.3,1.5,.6,1)}
@@ -536,7 +540,9 @@ const HIZLI = ADRES.has('hizli');
 // haritadan açıldıysa (../harita/, &harita=1): ders, sesli sayfa ve pul albümü bitince haritaya dönülür; açılışta bölge seçici ve duraklar gizli
 const HARITA = ADRES.has('harita');
 // 29 Kasım 2026: 3B dünya haritasından (&harita=dunya) açılan ders oraya döner; eski harita (&harita=1) ../harita/ olarak kalır
-const haritayaDon = () => { sesDur(); location.href = ADRES.get('harita') === 'dunya' ? '../dunya/' : '../harita/'; };     // yalnızca otomatik sınama için: ses çalınmaz, beklemeler 20 kat kısalır
+// 4 Aralık 2026: 3B haritadan açılan ders haritanın içindeki çerçevede çalışır (dunya/index.html dersAc); dönüşü haritaya mesajla bildirir.
+const CERCEVEDE = (() => { try { return window.parent !== window && parent.location.origin === location.origin; } catch (e) { return false; } })();
+const haritayaDon = () => { sesDur(); if (CERCEVEDE && ADRES.get('harita') === 'dunya') { parent.postMessage({ bisco: 'harita' }, location.origin); return; } location.href = ADRES.get('harita') === 'dunya' ? '../dunya/' : '../harita/'; };     // yalnızca otomatik sınama için: ses çalınmaz, beklemeler 20 kat kısalır
 const SOZ_KOK = '../arsiv/ses/soz/';
 const SES_RENK = ['#9C6ADE', '#4FA3E8', '#F29B38', '#E8557A', '#3DB46D'];
 const SES_KOK = '../arsiv/ses/kelime/';
@@ -591,7 +597,10 @@ const bekle = ms => new Promise(r => setTimeout(r, HIZLI ? ms * .05 : ms));
 const karistir = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const sec = a => a[Math.random() * a.length | 0];
 function el(etiket, sinif, ic) { const e = document.createElement(etiket); if (sinif) e.className = sinif; if (ic != null) e.innerHTML = ic; return e; }
-const resimYolu = w => RESIM[w.s] ? encodeURI(RESIM_KOK + RESIM[w.s]) : '';
+// 4 Aralık 2026, kullanıcı: "annenin okla gösterildiği ve babanın okla gösterildiği resim kafa karıştırabiliyor", "Brother sister mother father resimlerinde
+// Oka gerek yok sadece karakter çıksın sorularda" → bu dört kelimede oklu aile resmi yerine yalnızca karakterin kendi resmi (BiscoMom, BiscoDad …).
+const AILE_KARAKTER = { mom: 'biscomom', dad: 'biscodad', brother: 'biscobrother', sister: 'biscosister' };
+const resimYolu = w => AILE_KARAKTER[w.s] ? encodeURI(KAR_KOK + AILE_KARAKTER[w.s] + '.png') : RESIM[w.s] ? encodeURI(RESIM_KOK + RESIM[w.s]) : '';
 function resimEl(w) { const i = new Image(); i.alt = ''; i.draggable = false; i.src = resimYolu(w); return i; }
 // bölge simgesi (başlık, pul, sesli sayfa başlığı). 30 Kasım 2026: Colors (3) kırmızı leke yerine aynı şeklin haritada olmayan turkuaz hali; liste dunya/index.html ile aynı.
 const SIMGE_RESIM = { 3: '../gorseller/simge/renk-lekesi-turkuaz.png' };
@@ -879,12 +888,21 @@ function tekrarSec() {
 // Düzey 4'te (bölge 31–50) yanlış seçeneklerin hepsi aynı temadan gelir (plan).
 // Renk ve şekil gibi niteliği resimde taşıyan temalarda dışarıdan seçenek gelmez (kırmızı elma "red" sorusunda ikinci doğru olur): eksik kalan, bölgenin henüz görülmemiş kelimelerinden tamamlanır.
 const AYNI_TEMADAN_TAMAMLA = [3, 19];   // Colors, Shapes
+// 4 Aralık 2026, kullanıcı: "İlk müdade alakasız şıklar çıkmasın yani daha ilk üniteden otobüs çeldiricilerde çıkmasın diğer ünite kelimeleri çıksın,
+// ilerledikçe de çeldiriciler hep bir önceki temalardan çıksın". Sıra: 1) bu temada bilinen kelimeler, 2) önceki temaların öğrenilmiş kelimeleri (en yakın
+// tema önce; sonraki temalardan hiç gelmez), 3) hâlâ eksikse (1. tema) bu temanın henüz görülmemiş kelimeleri. Eski "kolay havuz" (7, 8, 10 … 30. temalardan
+// otobüs, elma gibi) artık kullanılmıyor. Colors, Shapes ve düzey 4'te eskisi gibi yalnızca bu temadan.
 function celdiriciler(hedef, kac) {
   const uygun = w => w.s !== hedef.s && w.en.toLowerCase() !== hedef.en.toLowerCase() && RESIM[w.s];
-  const ayni = karistir(bilinenler().filter(uygun)).slice(0, kac);
-  const havuz = (AYNI_TEMADAN_TAMAMLA.includes(BOLGE_NO) || BOLGE.duzey >= 4) ? bolgeKelimeleri(BOLGE_NO) : kolayHavuz;
-  const dis = karistir(havuz.filter(w => uygun(w) && !ayni.some(a => a.s === w.s))).slice(0, kac - ayni.length);
-  return ayni.concat(dis);
+  const secilen = karistir(bilinenler().filter(uygun)).slice(0, kac);
+  const ekle = liste => { for (const w of liste) { if (secilen.length >= kac) break; if (uygun(w) && !secilen.some(a => a.s === w.s || a.en.toLowerCase() === w.en.toLowerCase())) secilen.push(w); } };
+  if (!(AYNI_TEMADAN_TAMAMLA.includes(BOLGE_NO) || BOLGE.duzey >= 4)) {
+    // önceki temalar: yakınlığa göre öbekler (1 önceki, 2 önceki, 3 önceki, daha eski), öbek içinde karışık
+    const onceki = VERI.filter(b => b.no < BOLGE_NO).map(b => ({ uzak: Math.min(BOLGE_NO - b.no, 4), w: b.dersler.slice(0, 3).flatMap(d => d.yeni) }));
+    for (let u = 1; u <= 4 && secilen.length < kac; u++) ekle(karistir(onceki.filter(o => o.uzak === u).flatMap(o => o.w)));
+  }
+  ekle(karistir(bolgeKelimeleri(BOLGE_NO)));
+  return secilen;
 }
 
 // ---------- ilerleme ve seri ----------
@@ -1044,6 +1062,10 @@ async function sonrakiSoru() {
   const sahne = $('#sahne'); sahne.innerHTML = '';
   let tur = yuva.tur;
   if (D.mod !== 'yazili' && YAZILI_TUR.includes(tur)) tur = 1;              // güvenlik: yazısız modda yazılı tür olmaz
+  // 4 Aralık 2026, kullanıcı: "Ses ve resim eşleştirmeleri yazılı formatta da olsun. Ayrıca Ya sadece resim ses eşleştirmesi olsun ya da resim ve yazı
+  // eşleştirmesi çıksın, aynı anda ses ve yazı çıktığından çok fazla kolay oluyor." → eşleştirme yalnızca iki biçimde: ses–resim (3) ve resim–yazı (8, sessiz).
+  // Ses–yazı eşleştirmesi (7) yazılı kolda ses–resim olarak oynanır (ders verisi değişmedi; geri almak için bu satır silinir).
+  if (tur === 7) tur = 3;
   // eksik harf ve dikte yalnızca uygun kelimede (tek sözcük; eksik harf 3–9, dikte 3–6 harf); değilse 11 → 10 → 9
   if (tur === 11 && !DIKTE_UYGUN(hedef)) tur = 10;
   if (tur === 10 && !EKSIK_UYGUN(hedef)) tur = 9;
@@ -1201,7 +1223,8 @@ function tur4(hedef, sahne) {
 // Eşleştirme türleri (3, 7, 8): sol sütun çocuğun duyduğu taraf, sağ sütun tanıması gereken taraf.
 //   3 Ses–resim eşleştir: sol hoparlörler (dokununca kelimesini söyler), sağ resimler (sessiz)
 //   7 Kelime–ses eşleştir (yazılı): sol hoparlörler, sağ yazılar (sessiz; okuma burada)
-//   8 Kelime–resim eşleştir (yazılı): sol resimler (dokununca adını söyler), sağ yazılar (sessiz)
+//   8 Kelime–resim eşleştir (yazılı): sol resimler, sağ yazılar; ikisi de sessiz (4 Aralık 2026'ya kadar resim adını söylüyordu)
+//   (4 Aralık 2026'dan beri 7 oynanmaz, yerine 3 gelir: soruGoster)
 // Yanlış eşleşmede ikisi sallanır, sağdaki kendi kelimesini söyler (öğretici); aynı sol öğe iki kez yanlışsa eşi parlar. Hoparlörler renkleriyle ayrılır.
 function eslestirme(hedef, sahne, sol, sag) {
   return new Promise(bitti => {
@@ -1240,7 +1263,8 @@ function eslestirme(hedef, sahne, sol, sag) {
     }
     solar.forEach(b => b.addEventListener('click', async () => {
       if (D.kilit) return; solar.forEach(x => x.classList.remove('secili')); b.classList.add('secili'); seciliSol = b;
-      if (sol === 'ses') { b.classList.add('calar'); soyle(kelime(b.dataset.s)).then(() => b.classList.remove('calar')); } else soyle(kelime(b.dataset.s));
+      // resim–yazı eşleştirmesinde resim sessiz (4 Aralık 2026: söylenirse yazı okunmadan eşleşiyordu)
+      if (sol === 'ses') { b.classList.add('calar'); soyle(kelime(b.dataset.s)).then(() => b.classList.remove('calar')); } else if (sag !== 'yazi') soyle(kelime(b.dataset.s));
       dene();
     }));
     saglar.forEach(b => b.addEventListener('click', () => {
@@ -2317,8 +2341,12 @@ async function konusmaAc(b) {
   const kucuk2 = sorular.map(w => { const k = el('div', 'konus-k'); k.appendChild(resimEl(w)); serit.appendChild(k); return k; });
   tanimaCoz();                                                                   // dilbilgisi yenilenir: 10 + 3 kelime
   const kart2 = w => { kart.innerHTML = ''; kart.appendChild(resimEl(w)); kart.classList.remove('tamam', 'gir'); void kart.offsetWidth; kart.classList.add('gir'); };
+  // 4 Aralık 2026, kullanıcı: "tekrar etme ve soru sorma aşamaları birbirine karıştı galiba". Önce 2. bölüm yalnızca "Great job! Let's go!" ile başlıyordu;
+  // çocuk kelimenin söylenmesini bekliyordu. Artık Lila "Now it's your turn! What is this?" der (konus-sira.m4a) ve kartın köşesinde büyük, sallanan
+  // bir soru işareti durur (bölüm boyunca): dinle-tekrar et bitti, şimdi soru.
+  kart.classList.add('soru-modu');
   kart2(sorular[0]); kucuk2[0].classList.add('simdi');
-  await soz('lets-go'); if (!canli()) { mikrofonKapat(); return; }
+  await soz('konus-sira'); if (!canli()) { mikrofonKapat(); return; }
   const sonuc = {}; let kendi = 0, yardim = 0;
   const gos = g => mom.style.setProperty('--d', g.toFixed(2));
   const indir = () => { mom.classList.remove('uzat'); mom.style.setProperty('--d', 0); };
@@ -2472,7 +2500,7 @@ function basla() {
   ton([[1, 0, .01]]);                                                        // ilk dokunuşta ses bağlamını aç
   $('#sahne').innerHTML = ''; $('#ust').hidden = false; veriyiHazirla(); dersiKur();
   // resimleri önceden yükle
-  for (const w of bilinenler().concat(yeniKelimeler, kolayHavuz.slice(0, 12))) { const i = new Image(); i.src = resimYolu(w); }
+  for (const w of bilinenler().concat(yeniKelimeler, VERI.filter(b => b.no < BOLGE_NO && b.no >= BOLGE_NO - 2).flatMap(b => b.dersler.slice(0, 3).flatMap(d => d.yeni)))) { const i = new Image(); i.src = resimYolu(w); }
   // "Let's go!" (dosyası yoksa hemen başlar). 2 Aralık 2026, kullanıcı: "yönerge olan yerlerde (ki sadece ilk kısımlarda kaldı) başta cesaretlendirme
   // ifadesi olmasın": ilk sorunun yönergesi bu cihazda ilk kez söylenecekse "Let's go!" atlanır, ders doğrudan yönergeyle başlar.
   (yonergeGelecek(D.kuyruk[0]) ? Promise.resolve() : soz('lets-go')).then(() => sonrakiSoru());

@@ -81,6 +81,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 /* 3 Aralık 2026: 2B CSS kemer yerine Flow'da üretilen 3B ahşap kapı (gorseller/harita/kapi.webp, kapi-kes.ps1). Kullanıcı: "kapı tabelaları çok basit
    ve dioramaya hiç uygun değil ve 2B", "sağdaki daha şık ve üstten görünüme daha uygun", "haritaya gerçekçi bir şekilde göm".
    Gömme: direk diplerinde yere değen koyu gölge (::before), sağ alta düşen yumuşak gölge (drop-shadow), dioramanın sıcak ışığına yakın ton. */
+#dersCerceve{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60000;background:#FFF8EC}
 .kemer{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:8}
 /* 4 Aralık 2026, kullanıcı: "bu çok sade oldu aynı zamanda haritaya da gömmen gerekiyor", "ayakları çim/toprağın içine girmeli", "direkler arası mesafe uzak
    olsun yani daha büyük bir gate olsun" → geniş kapı: direkler kapının iki ucunda, diplerinde çim tutamı ve toprak (resmin kendisinde). Yere değen koyu gölge
@@ -325,7 +326,9 @@ const SVGS = {
   yildiz: d => `<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${d ? '#FFD23F' : '#FFF6DD'}" stroke="${d ? '#B8730C' : '#C9A56A'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
   ok: '<svg id="ok" viewBox="0 0 44 52"><path d="M14 3h16v22h11L22 49 3 25h11z" fill="#FFD23F" stroke="#B8730C" stroke-width="3" stroke-linejoin="round"/><path d="M18 7v20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>'
 };
-function resimYolu(s) { const f = window.KELIME_3B && KELIME_3B[s]; return f ? RESIM_KOK + f : null; }
+// 4 Aralık 2026: mom, dad, brother, sister oklu aile resmi yerine karakterin kendi resmiyle (ders sayfasıyla aynı; kullanıcı: "Oka gerek yok sadece karakter çıksın")
+const AILE_KARAKTER = { mom: 'biscomom', dad: 'biscodad', brother: 'biscobrother', sister: 'biscosister' };
+function resimYolu(s) { if (AILE_KARAKTER[s]) return KAR_KOK + AILE_KARAKTER[s] + '.png'; const f = window.KELIME_3B && KELIME_3B[s]; return f ? RESIM_KOK + f : null; }
 // bölge simgesi kelime resmi değilse (30 Kasım 2026, kullanıcı: "colorsta ana ekrana kırmızı koymayalım ana haritada olmayan bir renk topundan koyalım"):
 // Colors'un 10 rengi haritada zaten duruyor; simgesi aynı boya lekesi şeklinin haritada olmayan turkuaz hali
 // (kullanıcı: "aynı şeklin başka rengi var ya onu kullan"; gorseller/simge/renk-lekesi-ciz.ps1). ders/index.html'de de aynı liste var.
@@ -555,8 +558,24 @@ async function durakTik(d) {
   BiscoSes.tik();
   await yuru(d.g);
   kaydet(d.g); $('#perde').classList.remove('ac');                             // son: oynanmaya gidilen durak (dönüşte Kid bir üstünde bekler)
-  setTimeout(() => { location.href = `../ders/?bolge=${b.no}&ders=${d.ders}&harita=dunya`; }, 450);
+  setTimeout(() => dersAc(`../ders/?bolge=${b.no}&ders=${d.ders}&harita=dunya`), 450);
 }
+// 4 Aralık 2026, kullanıcı: "Her oyun girişinde tıklanacak bir hoparlör simgesi çıkıyor o çıkmasın."
+// Neden: ders ayrı bir sayfa olarak açılıyordu; tarayıcı yeni sayfada dokunuş olmadan ses çaldırmıyor, ders de "dokun ve dinle" hoparlörünü gösteriyordu.
+// Artık ders haritanın içinde tam ekran çerçevede açılır: durağa dokunuş bu sayfada olduğu için ses izni çerçeveye geçer (allow="autoplay").
+// Dersten dönüş (ders sayfası postMessage ile haber verir) ve telefonun geri tuşu harita sayfasını yeniden yükler; harita eskisi gibi kayıttan kurulur.
+function dersAc(url) {
+  const f = el('iframe'); f.id = 'dersCerceve'; f.title = 'Lesson'; f.allow = 'autoplay; microphone'; f.src = url;
+  document.body.appendChild(f);
+  if (BiscoSes.videoModu) BiscoSes.videoModu(true);                             // harita müziği susar
+  try { history.pushState({ ders: 1 }, ''); } catch (e) {}
+}
+const haritayaGeriYukle = () => location.replace(location.pathname);           // ?giris=1 gibi açılış ekleri düşer
+addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data || e.data.bisco !== 'harita') return;
+  if (history.state && history.state.ders) history.back(); else haritayaGeriYukle();
+});
+addEventListener('popstate', () => { if (document.getElementById('dersCerceve')) haritayaGeriYukle(); });
 // gorulen: kutlaması yapılmış ilerleme; kid: Kid'in durduğu durak; son: derse gidilen durak (yalnızca derse giderken yazılır, dönüşte okunup silinir)
 function kaydet(son) { try { const v = { v: KAYIT_V, gorulen: S.n, kid: S.kidG }; if (typeof son === 'number') v.son = son; localStorage.setItem(ANAHTAR, JSON.stringify(v)); } catch (e) {} }
 function kivilcim(x, y) {
@@ -774,7 +793,7 @@ function bolgeyeGit(bi) {
   const ke = kemerEl[bi]; if (ke) { ke.classList.remove('parla'); void ke.offsetWidth; ke.classList.add('parla'); setTimeout(() => ke.classList.remove('parla'), 3200); }
 }
 $('#bolumD').addEventListener('click', bolumHaritasi);
-$('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').classList.remove('ac'); setTimeout(() => location.href = '../ders/?album=1&harita=dunya', 400); });
+$('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').classList.remove('ac'); setTimeout(() => dersAc('../ders/?album=1&harita=dunya'), 400); });
 (async function basla() {
   if (ADRES.has('sifirla')) try { localStorage.removeItem(ANAHTAR); } catch (e) {}
   S.n = ilerlemeHesapla();
