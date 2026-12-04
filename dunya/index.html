@@ -21,6 +21,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#4E7A26;font-family:"A
 .alan{position:absolute;left:0;width:100%;background:linear-gradient(var(--cim1),var(--cim2))}
 .alan img{display:block;width:100%;height:100%;object-fit:cover}
 .alan.bos{background:radial-gradient(circle at 18% 30%,rgba(255,255,255,.07),transparent 28%),radial-gradient(circle at 80% 70%,rgba(0,0,0,.06),transparent 30%),linear-gradient(var(--cim1),var(--cim2))}
+.alan.baslangic img{object-position:50% 100%;transform:scaleY(-1)}
 .alan.uste{-webkit-mask-image:linear-gradient(to top,transparent 0,#000 11%);mask-image:linear-gradient(to top,transparent 0,#000 11%)}
 .gecis{position:absolute;left:0;width:100%;pointer-events:none;z-index:1}
 #hava{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(100vw,520px);height:100%;pointer-events:none;z-index:14000}
@@ -344,12 +345,16 @@ function resimYolu(s) { if (AILE_KARAKTER[s]) return KAR_KOK + AILE_KARAKTER[s] 
 const SIMGE_RESIM = { 3: '../gorseller/simge/renk-lekesi-turkuaz.png' };
 // alan k'nın (0 = en alttaki bölge) dünya içindeki üst kenarı
 const alanUst = k => S.tepe + (N - 1 - k) * S.adim;
+// Başlangıç çimi (5 Aralık 2026, kullanıcı: "biscokid önce gatein aşağı kısmında beklesin, gerekirse oraya bir harita alanı daha ekleyelim. kullanıcı ilk adıma
+// tıklayınca ilk adıma gitsin"): 1. alanın altına alan boyunun bu kesri kadar çim şeridi eklenir. Resim 1. alanın düz çimli alt kısmının aynası (01.jpg,
+// ters çevrili), ek yeri dikişsiz. Yol bu şeritten başlar (YOL.P[0]); Kid ilk dokunuşa kadar orada, 1. kapının altında bekler (S.kidG = -1).
+const BASLANGIC = 0.28;
 const nokta = (k, fx, fy) => ({ x: fx * S.W, y: alanUst(k) + fy * S.H });
 
 let durakEl = [], kemerEl = [], figEl = [], alanEl = [], kidEl = null, okEl = null, YOL = [];
 function kur() {
   S.W = kaydir.clientWidth; S.H = S.W * ORAN; S.adim = S.H * ADIM; S.tepe = S.H * 0.55;
-  const boy = S.tepe + (N - 1) * S.adim + S.H;
+  const boy = S.tepe + (N - 1) * S.adim + S.H * (1 + BASLANGIC);
   dunya.style.height = boy + 'px';
   $('#bulutTepe').style.height = (S.tepe + S.H * 0.25) + 'px';
   // alanlar: alttan yukarı; üstteki alan alttakinin üstüne biner ve alt kenarı yumuşakça kaybolur
@@ -358,6 +363,12 @@ function kur() {
     const no = BOLGELER[k].no, a = el('div', 'alan' + (k > 0 ? ' uste' : '') + (ALAN_HAZIR.has(no) ? '' : ' bos'));
     a.style.top = alanUst(k) + 'px'; a.style.height = S.H + 'px'; a.style.zIndex = 1;
     if (ALAN_HAZIR.has(no)) { const im = el('img'); im.alt = ''; im.decoding = 'async'; im.loading = Math.abs(k - bolgeOf(S.n)) < 3 ? 'eager' : 'lazy'; im.src = ALAN_KOK + String(no).padStart(2, '0') + '.jpg'; a.appendChild(im); }
+    dunya.insertBefore(a, yolSvg); alanEl.push(a);
+  }
+  {  // başlangıç çimi: 1. alanın altında
+    const a = el('div', 'alan baslangic'), no = BOLGELER[0].no;
+    a.style.top = (alanUst(0) + S.H - 1) + 'px'; a.style.height = (S.H * BASLANGIC + 1) + 'px'; a.style.zIndex = 1;
+    if (ALAN_HAZIR.has(no)) { const im = el('img'); im.alt = ''; im.decoding = 'async'; im.src = ALAN_KOK + String(no).padStart(2, '0') + '.jpg'; a.appendChild(im); }
     dunya.insertBefore(a, yolSvg); alanEl.push(a);
   }
   bulutlar(); gecisKur();
@@ -372,7 +383,7 @@ function bulutlar() {
 }
 // Yol: başlangıç noktası (ilk alanın altı) + bütün duraklar; Catmull-Rom eğrisi, Bezier parçalarına çevrilir
 function yolKur() {
-  const P = [nokta(0, .5, 1.0)];
+  const P = [nokta(0, .5, 1 + BASLANGIC * .62)];   // yolun başı: kapının altındaki başlangıç çiminde (Kid burada bekler)
   DUGUM.forEach(d => P.push(nokta(d.k, (d.alti ? DX6 : DX)[d.j], (d.alti ? (d.k ? DY6 : DY6_ILK) : DY)[d.j])));
   const son = P[P.length - 1]; P.push({ x: son.x, y: son.y - S.H * .25 });
   YOL = [];
@@ -449,7 +460,7 @@ function kapiYeri(k) {
   const p = durakBoy(), ilk = DUGUM.findIndex(d => d.k === k);
   // k ≥ 1: ayaklar bu alanın alt kenarında (iki alanın ek yeri, düz zemin); önceki bölgenin son durağı (YOL.P[ilk]) kapının önünde kalır. 1. bölge: yolun başı.
   // KAPI_YUKARI: alanın üst kenarında ev ya da ağaç olan geçişlerde kapı biraz daha yukarıda ve küçük durur (alan boyunun kesri).
-  const alt = k ? Math.min(YOL.P[ilk].y - 20, nokta(k, .5, 1).y + 2) - (KAPI_YUKARI[BOLGELER[k].no] || 0) * S.H : YOL.P[0].y - 2;
+  const alt = k ? Math.min(YOL.P[ilk].y - 20, nokta(k, .5, 1).y + 2) - (KAPI_YUKARI[BOLGELER[k].no] || 0) * S.H : nokta(0, .5, 1).y - 2;   // 1. kapı: alanın alt kenarında (altında başlangıç çimi)
   const ust = YOL.P[ilk + 1].y + p * .25 + 3;   // bu bölgenin ilk durağının platform alt kenarı
   const w = Math.max(150, Math.min(S.W * .92, 380, (alt - ust) / kapiOran(BOLGELER[k].no)));
   return { x: S.W / 2, y: alt, w };
@@ -490,9 +501,27 @@ function kidYeri(g) {   // g: durak sırası; -1 = başlangıç. Kid durağın d
   if (g < 0) return { x: pt.x, y: pt.y - S.H * .02 };
   const yon = pt.x >= S.W / 2 ? 1 : -1; return { x: pt.x + yon * p * .78, y: pt.y + p * .12 };
 }
+// 5 Aralık 2026, kullanıcı: "gösteri modunda her 20 yıldız birikiminde sırayla yeni karakterleri aç ve açılan son yeni karakterle devam et".
+// Haritada yürüyen karakter: gösteri modu (ortak/gosteri.js) window.BISCO_AVATAR ile son açılan karakteri verir; yoksa BiscoKid.
+// Kid'in yürüme ve düşünme pozları var; öteki karakterler duruş resmiyle yürür (adım sallanması aynı). Boy aile ölçüsünden, harita için en çok Kid'in 1,45 katı.
+const AVATAR_BOY = { biscocousin: 60, biscobrother: 76, biscosister: 88, biscouncle: 90, biscograndma: 90, biscoaunt: 92, biscograndpa: 92, biscomom: 94, biscodad: 100 };
+function avatar() { const k = window.BISCO_AVATAR && BISCO_AVATAR(); return (k && k !== 'biscokid' && window.BiscoKarakter && BiscoKarakter.LISTE.find(c => c.k === k)) || null; }
+function kidResim(poz) { const a = avatar(); return a ? BiscoKarakter.resim(a) : KAR_KOK + 'biscokid' + (poz ? '-' + poz : '') + '.png'; }
+function kidBoyla() {
+  const kw = Math.min(S.W * .125, 60), a = avatar(), img = kidEl.querySelector('img');   // Kid en küçük karakter (boy 58; Dad 100)
+  if (!a) { kidEl.style.width = kw + 'px'; return; }
+  const h = kw * 640 / 546 * Math.min(1.45, (AVATAR_BOY[a.k] || 70) / 58);              // biscokid.png 546×640; arkadaşların boyu 70 sayılır
+  const boyla = () => { if (img.naturalHeight) kidEl.style.width = (h * img.naturalWidth / img.naturalHeight).toFixed(1) + 'px'; };
+  if (img.complete && img.naturalHeight) boyla(); else img.addEventListener('load', boyla, { once: true });
+}
+function kidAvatarYenile() {
+  if (!kidEl) return;
+  kidEl.querySelector('img').src = kidResim(); kidBoyla();
+  const d = $('#kidD img'); if (d) d.src = kidResim();
+}
 function kidKur() {
-  if (!kidEl) { kidEl = el('div'); kidEl.id = 'kid'; kidEl.innerHTML = `<img alt="" src="${KAR_KOK}biscokid.png">`; dunya.appendChild(kidEl); }
-  kidEl.style.width = Math.min(S.W * .125, 60) + 'px';   // Kid en küçük karakter (boy 58; Dad 100)
+  if (!kidEl) { kidEl = el('div'); kidEl.id = 'kid'; kidEl.innerHTML = `<img alt="" src="${kidResim()}">`; dunya.appendChild(kidEl); if (avatar()) kidAvatarYenile(); }
+  kidBoyla();
   kidKoy(kidYeri(S.kidG));
 }
 function kidKoy(p) { kidEl.style.left = p.x + 'px'; kidEl.style.top = p.y + 'px'; }
@@ -540,7 +569,7 @@ function yuru(hedef) {   // hedef: durak sırası; yol parçaları boyunca yür�
     // her parçanın uzunluğu (örnekleyerek)
     let toplam = 0; parcalar.forEach(p => { let l = 0, q = p.c[0]; for (let t = 1; t <= 16; t++) { const r = bez(p.c, t / 16); l += Math.hypot(r.x - q.x, r.y - q.y); q = r; } p.l = l; toplam += l; });
     const bas = kidYeri(a), bit = kidYeri(b), hiz = Math.max(260, toplam / 2.6), sure = toplam / hiz * 1000, t0 = performance.now();
-    S.yuruyor = true; kidEl.classList.add('yuru'); kidEl.querySelector('img').src = KAR_KOK + 'biscokid-walk.png';
+    S.yuruyor = true; kidEl.classList.add('yuru'); kidEl.querySelector('img').src = kidResim('walk');
     let onceX = bas.x;
     (function kare(now) {
       const u = Math.min(1, (now - t0) / sure), uz = u * toplam; let kalan = uz, p = parcalar[parcalar.length - 1], t = 1;
@@ -553,7 +582,7 @@ function yuru(hedef) {   // hedef: durak sırası; yol parçaları boyunca yür�
       onceX = x; kidKoy({ x, y }); kidEl.style.zIndex = 9500;
       odakla(y, false);
       if (u < 1) requestAnimationFrame(kare);
-      else { S.kidG = b; S.yuruyor = false; kidEl.classList.remove('yuru'); kidEl.querySelector('img').src = KAR_KOK + 'biscokid.png'; res(); }
+      else { S.kidG = b; S.yuruyor = false; kidEl.classList.remove('yuru'); kidEl.querySelector('img').src = kidResim(); res(); }
     })(t0);
   });
 }
@@ -572,7 +601,7 @@ async function durakTik(d) {
   const e = durakEl[d.g], b = BOLGELER[d.k];
   if (!KILITSIZ && (!ulasilir(d.g) || b.no > acikSinir())) {
     BiscoSes.bip(); e.classList.remove('salla'); void e.offsetWidth; e.classList.add('salla');
-    kidEl.querySelector('img').src = KAR_KOK + 'biscokid-think.png'; setTimeout(() => { if (!S.yuruyor) kidEl.querySelector('img').src = KAR_KOK + 'biscokid.png'; }, 1200);
+    kidEl.querySelector('img').src = kidResim('think'); setTimeout(() => { if (!S.yuruyor) kidEl.querySelector('img').src = kidResim(); }, 1200);
     return;
   }
   BiscoSes.tik(); dersAciliyor = true;
@@ -834,6 +863,8 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
   // orada bekler; sonraki açılışlarda da yerini hatırlar (kid). Yeni bir durak bittiyse eskisi gibi kutlama ve sıradakine yürüyüş.
   const geriOynandi = yeniBiten === 0 && son != null && son < S.n && durakBitti(DUGUM[son], dersKaydi());
   S.kidG = Math.min(yeniBiten > 0 ? g : geriOynandi ? son : (kidKayit != null && kidKayit <= S.n ? kidKayit : S.n), DUGUM.length - 1);
+  // 5 Aralık 2026: hiç başlanmamış oyunda Kid 1. kapının altında (başlangıç çimi) bekler; ilk durağa dokununca oraya yürür (yuru(-1 → 0))
+  if (S.n === 0 && kidKayit == null && son == null) S.kidG = -1;
   const gercekN = S.n; if (yeniBiten > 0) S.n = g;   // kutlamaya kadar yeni duraklar bitmemiş görünür
   kur();
   let resizeT = 0; addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { const o = kaydir.scrollTop / dunya.offsetHeight; kur(); kaydir.scrollTop = o * dunya.offsetHeight; }, 150); });
