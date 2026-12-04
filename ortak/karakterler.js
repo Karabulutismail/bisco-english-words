@@ -15,15 +15,22 @@ window.BiscoKarakter = (function () {
   // [anahtar, görünen ad, kelime (ses)]; aile resimleri eski uygulamanın karakter klasöründe, arkadaşlar gorseller/arkadaslar
   const AILE = [['biscokid', 'BiscoKid', ''], ['biscocousin', 'BiscoCousin', 'cousin'], ['biscomom', 'BiscoMom', 'mom'], ['biscodad', 'BiscoDad', 'dad'],
     ['biscosister', 'BiscoSister', 'sister'], ['biscobrother', 'BiscoBrother', 'brother'], ['biscouncle', 'BiscoUncle', 'uncle'], ['biscoaunt', 'BiscoAunt', 'aunt']];
-  const ARKADAS = [['cook', 'Cook'], ['astronaut', 'Astronaut'], ['doctor', 'Doctor'], ['firefighter', 'Firefighter'], ['farmer', 'Farmer'], ['gardener', 'Gardener'],
-    ['pilot', 'Pilot'], ['police-officer', 'Police Officer'], ['builder', 'Builder'], ['mail-carrier', 'Mail Carrier'], ['scientist', 'Scientist'], ['baker', 'Baker'],
-    ['vet', 'Vet'], ['dentist', 'Dentist'], ['driver', 'Driver'], ['fisherman', 'Fisherman'], ['lifeguard', 'Lifeguard'], ['zookeeper', 'Zookeeper'],
-    ['mechanic', 'Mechanic'], ['plumber', 'Plumber'], ['baby', 'Baby'], ['hairdresser', 'Hairdresser'], ['waiter', 'Waiter'], ['cashier', 'Cashier'],
-    ['tailor', 'Tailor'], ['nurse', 'Nurse'], ['dancer', 'Dancer'], ['singer', 'Singer'], ['camper', 'Camper'], ['king', 'King'], ['queen', 'Queen'],
-    ['prince', 'Prince'], ['princess', 'Princess'], ['robot', 'Robot'], ['ski', 'Skier'], ['surfboard', 'Surfer'], ['skateboard', 'Skater'],
-    ['football', 'Football Player'], ['basketball', 'Basketball Player'], ['tennis', 'Tennis Player'], ['grandma', 'Grandma'], ['grandpa', 'Grandpa']];
+  // 4 Aralık 2026, kullanıcı: "biscodoctor biscoteacher gibi mesleklerden de üretelim", sonra "biscochef, biscodoctor, biscotroaut gibi isimler bulalım".
+  // Görünen ad Bisco ile kurulur (çoğu Bisco + meslek, uyanlarda kaynaştırma: Biscotronaut, Biscientist). Söylenen ses kelimenin kendisi (anahtar: doctor).
+  // Kullanıcı: "biscoflower çiçek şeklinde bisco karakteri mesela", "böyle beyin fırtınası yap", "biscohero"; sonra "önerdiğin 42 ile devam et".
+  // Kadro (ARŞİVLER\KARAKTERLER\Arkadaşlar\Beyin fırtınası - Bisco arkadaş adları.md): 14 meslek, 10 kurabiye kalıbı biçimi, 10 hayvan biçimi,
+  // 8 hayal ve macera. Biçim karakterlerinde gövdenin kendisi o biçimde bisküvidir. Üçüncü öğe söylenen kelimedir (yoksa anahtar; hero'nun sesi yok).
+  const ARKADAS = [['cook', 'BiscoChef'], ['astronaut', 'Biscotronaut'], ['doctor', 'BiscoDoctor'], ['firefighter', 'BiscoFirefighter'], ['farmer', 'BiscoFarmer'],
+    ['pilot', 'BiscoPilot'], ['police-officer', 'BiscoPolice'], ['builder', 'BiscoBuilder'], ['scientist', 'Biscientist'], ['vet', 'BiscoVet'],
+    ['teacher', 'BiscoTeacher'], ['painter', 'BiscoPainter'], ['dancer', 'BiscoDancer'], ['singer', 'BiscoSinger'],
+    ['flower', 'BiscoFlower'], ['star', 'BiscoStar'], ['heart', 'BiscoHeart'], ['sun', 'BiscoSun'], ['moon', 'BiscoMoon'], ['cloud', 'BiscoCloud'],
+    ['snowflake', 'BiscoSnowflake'], ['apple', 'BiscoApple'], ['shell', 'BiscoShell'], ['cupcake', 'BiscoCupcake'],
+    ['bear', 'BiscoBear'], ['cat', 'BiscoCat'], ['dog', 'BiscoDog'], ['rabbit', 'BiscoRabbit'], ['owl', 'BiscoOwl'], ['turtle', 'BiscoTurtle'],
+    ['bee', 'BiscoBee'], ['butterfly', 'BiscoButterfly'], ['penguin', 'BiscoPenguin'], ['octopus', 'Biscopus'],
+    ['hero', 'BiscoHero', ''], ['robot', 'BiscoRobot'], ['dragon', 'BiscoDragon'], ['alien', 'BiscoAlien'], ['snowman', 'BiscoSnowman'],
+    ['king', 'BiscoKing'], ['queen', 'BiscoQueen'], ['rocket', 'BiscoRocket']];
   let KAR_KOK = '/BISCOENGLISH APP/gorseller/karakterler/', ARK_KOK = '../gorseller/arkadaslar/';
-  const LISTE = AILE.map(([k, ad, ses]) => ({ k, ad, ses, aile: true })).concat(ARKADAS.map(([k, ad]) => ({ k, ad, ses: k, aile: false })));
+  const LISTE = AILE.map(([k, ad, ses]) => ({ k, ad, ses, aile: true })).concat(ARKADAS.map(([k, ad, ses]) => ({ k, ad, ses: ses == null ? k : ses, aile: false })));
   const resim = c => c.aile ? KAR_KOK + c.k + '.png' : ARK_KOK + c.k + '.webp';
 
   function oku() { try { const k = JSON.parse(localStorage.getItem(KAYIT)) || {}; if (!Array.isArray(k.acik)) k.acik = []; if (!k.acik.includes('biscokid')) k.acik.unshift('biscokid'); return k; } catch (e) { return { acik: ['biscokid'] }; } }

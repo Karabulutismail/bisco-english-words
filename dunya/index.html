@@ -549,8 +549,12 @@ function odakla(y, yumusak) { const hedef = y - kaydir.clientHeight * 0.6; if (y
 // =====================================================================
 // 5. Dokunma: durak açılır (bitmiş ya da sıradaki), ilerideki durak sallanır
 // =====================================================================
+// 4 Aralık 2026, kullanıcı: "letgo ile tap the right button ses aynı anda çıkıyor üst üste biniyor, biri olunca diğeri olmasın".
+// Neden: durağa iki kez dokununca (Kid yürüyüşü bitip çerçeve açılmadan önceki 450 ms'de) ders iki çerçevede açılıyordu; biri yönergeyi,
+// öteki (yönerge artık söylenmiş sayıldığı için) "Let's go!" söylüyordu. Artık ders açılırken ikinci dokunuş yok sayılır, ikinci çerçeve açılmaz.
+let dersAciliyor = false;
 async function durakTik(d) {
-  if (S.yuruyor) return;
+  if (S.yuruyor || dersAciliyor || document.getElementById('dersCerceve')) return;
   window.BiscoRehber && BiscoRehber.iptal();
   const e = durakEl[d.g], b = BOLGELER[d.k];
   if (!KILITSIZ && (!ulasilir(d.g) || b.no > acikSinir())) {
@@ -558,7 +562,7 @@ async function durakTik(d) {
     kidEl.querySelector('img').src = KAR_KOK + 'biscokid-think.png'; setTimeout(() => { if (!S.yuruyor) kidEl.querySelector('img').src = KAR_KOK + 'biscokid.png'; }, 1200);
     return;
   }
-  BiscoSes.tik();
+  BiscoSes.tik(); dersAciliyor = true;
   await yuru(d.g);
   kaydet(d.g); $('#perde').classList.remove('ac');                             // son: oynanmaya gidilen durak (dönüşte Kid bir üstünde bekler)
   setTimeout(() => dersAc(`../ders/?bolge=${b.no}&ders=${d.ders}&harita=dunya`), 450);
@@ -568,6 +572,7 @@ async function durakTik(d) {
 // Artık ders haritanın içinde tam ekran çerçevede açılır: durağa dokunuş bu sayfada olduğu için ses izni çerçeveye geçer (allow="autoplay").
 // Dersten dönüş (ders sayfası postMessage ile haber verir) ve telefonun geri tuşu harita sayfasını yeniden yükler; harita eskisi gibi kayıttan kurulur.
 function dersAc(url) {
+  if (document.getElementById('dersCerceve')) return;                         // tek çerçeve: iki ders aynı anda konuşmasın
   const f = el('iframe'); f.id = 'dersCerceve'; f.title = 'Lesson'; f.allow = 'autoplay; microphone'; f.src = url;
   document.body.appendChild(f);
   if (BiscoSes.videoModu) BiscoSes.videoModu(true);                             // harita müziği susar
