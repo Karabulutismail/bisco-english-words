@@ -1,17 +1,20 @@
 // Bisco English Words · BiscoKid geri bildirim animasyonları (2 Aralık 2026).
 // Kullanıcı: "doğru ve yanlış cevapta ya da bir bölüm tamamlandığında ekrana giren ve feedback veren bisco kid animasyonları yapabilir miyiz" → "3d olmaz mı?"
-// Kaynak: Flow, Omni 1.2 Flash, 9:16 720p, BiscoKid karakteri, yeşil zemin (gorseller/kid-animasyon/kid-dogru-asil.mp4; istem ARŞİVLER\FLOW SAHNELERİ).
-// ffmpeg ile zemin silindi ve parçalar kare şeridine (sprite) çevrildi: 15 kare/sn, kare 236×300, 6 sütun. Animasyonlu resim yerine şerit:
+// Kaynak: Flow, Omni 1.2 Flash, 9:16 720p, yeşil zemin (gorseller/kid-animasyon/kid-dogru-asil-2.mp4, kid-yanlis-asil-2.mp4; istem ARŞİVLER\FLOW SAHNELERİ).
+// ffmpeg ile zemin silindi ve parçalar kare şeridine (sprite) çevrildi: 15 kare/sn, kare yüksekliği 300, 6 sütun. Animasyonlu resim yerine şerit:
 // her seferinde baştan oynar ve iPhone/Android'de aynı çalışır.
 // Akışı durdurmaz: ekrana kayarak girer, oynar, çıkar; dokunuşları engellemez (pointer-events: none).
 window.BiscoKidAnim = (function () {
   'use strict';
   const KOK = ((document.currentScript && document.currentScript.src) || '').replace(/ortak\/kid-animasyon\.js.*$/, '') + 'gorseller/kid-animasyon/';
   const W = 236, H = 300, KOL = 6, FPS = 15;
-  // dusun: 2. klip ("yanlış cevap", kid-yanlis-asil.mp4) 1,0–2,8 sn, çenesine dokunup düşünür. silk: aynı klip 5,5–7,0 sn, avuçlar açık omuz silkme
-  // (kullanıcı: "omuz silkmeyi de kullanabilirsin çeşitlilik olur"; kollar açıldığı için kare daha geniş: 270×300). Klibin 2. hareketi (baş parmak) küçük ve
-  // yarı gizli, "OK" işaretine benziyordu: kullanılmadı (2 Aralık 2026). w, h: kare boyu (verilmezse 236×300).
-  const PARCA = { zipla: { n: 24 }, alkis: { n: 23 }, hopla: { n: 19 }, dusun: { n: 28 }, silk: { n: 23, w: 270 } };
+  // 4 Aralık 2026: klipler yenilendi. Kullanıcı: "yıldızlar çıkınca beliren biscokid karakteri orijinaline benzemiyor, kısım denemede bu kim diye sordu".
+  // Eski klipte kep öne dönüktü, yüz küçük, gövde inceydi. Yeni klipler asıl BiscoKid resmiyle başlar (Flow Frames → Start: kid-baslangic-kare.png,
+  // Omni 1.2 Flash). Eskiler gorseller/kid-animasyon/eski/ içinde. Kesim: gorseller/kid-animasyon/kid-serit.ps1 (kırpma y 250–1000, kare yüksekliği 300).
+  // kid-dogru-asil-2.mp4: zipla 1,0–2,6 sn (büyük zıplama, kollar havada), alkis 2,9–4,4 sn, hopla 1,0–2,8 sn (bitiş ekranı: aynı büyük zıplama,
+  // gözü açık gülümseyerek biter; klibin sonundaki küçük hop zayıf kaldı). kid-yanlis-asil-2.mp4: dusun 1,0–2,8 sn (çenesine dokunup yukarı bakar),
+  // silk 5,0–6,6 sn (avuçlar açık, geniş gülümsemeli omuz silkme). w, h: kare boyu (verilmezse 236×300); kollar açılan parçalarda kare daha geniş.
+  const PARCA = { zipla: { n: 24, w: 274 }, alkis: { n: 23 }, hopla: { n: 28, w: 274 }, dusun: { n: 28 }, silk: { n: 24, w: 264 } };
   const boyut = p => ({ pw: p.w || W, ph: p.h || H });
   let stil = false, sira = 0;
   function stilKur() {
