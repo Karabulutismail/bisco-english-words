@@ -61,6 +61,7 @@ window.BiscoKarakter = (function () {
     </svg>`;
   }
   const GOLGE = '<svg viewBox="0 0 100 120" aria-hidden="true"><ellipse cx="50" cy="112" rx="26" ry="5" fill="rgba(0,0,0,.12)"/><circle cx="50" cy="52" r="34" fill="#E9D7B5" stroke="#CDB48A" stroke-width="3" stroke-dasharray="7 6"/><path d="M38 108l6-24M62 108l-6-24" stroke="#CDB48A" stroke-width="7" stroke-linecap="round"/><text x="50" y="66" text-anchor="middle" font-size="40" font-weight="900" fill="#BFA377" font-family="Arial Rounded MT Bold,Nunito,sans-serif">?</text></svg>';
+  const FIYAT = `<span class="kr-fiyat" aria-hidden="true">${BEDEL}<svg viewBox="0 0 24 24"><path d="${YILDIZ_YOL}" fill="#FFD23F" stroke="#B8730C" stroke-width="1.8"/></svg></span>`;
   const KILIT = '<svg class="kr-kl" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3" fill="#8A6A44" stroke="#fff" stroke-width="1.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#8A6A44" stroke-width="2.6" fill="none"/></svg>';
   const EVET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const HAYIR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#5B2F1C" stroke-width="3" stroke-linecap="round"/></svg>';
@@ -90,6 +91,8 @@ window.BiscoKarakter = (function () {
 .kr-b.yok{background:#FBF4E6;box-shadow:0 4px 0 #EADBC0;cursor:default}
 .kr-b.yok>svg{opacity:.75}
 .kr-b .kr-kl{position:absolute;right:5px;bottom:5px;width:24px;height:24px}
+.kr-b .kr-fiyat{position:absolute;right:4px;top:4px;display:flex;align-items:center;gap:1px;background:#5B2F1C;color:#fff;border:2px solid #fff;border-radius:12px;padding:0 4px 0 6px;font:800 12px/18px "Arial Rounded MT Bold","Nunito",system-ui,sans-serif;box-shadow:0 2px 3px rgba(0,0,0,.2);pointer-events:none}
+.kr-b .kr-fiyat svg{width:14px;height:14px}
 .kr-b.secilebilir{box-shadow:0 4px 0 #E2CFA8,0 0 0 3px #FFD23F;animation:krSecilir 1.6s ease-in-out infinite}
 @keyframes krSecilir{0%,100%{box-shadow:0 4px 0 #E2CFA8,0 0 0 3px rgba(255,210,63,.5)}50%{box-shadow:0 4px 0 #E2CFA8,0 0 0 5px #FFD23F}}
 .kr-b:not(.yok):active{transform:translateY(3px)}
@@ -157,14 +160,16 @@ window.BiscoKarakter = (function () {
       const acik = oku().acik;
       LISTE.forEach(c => { const b = kartlar[c.k]; if (!b) return; const kilit = !acik.includes(c.k); b.classList.toggle('kilit', kilit);
         b.classList.toggle('secilebilir', kilit && e >= BEDEL && !b.classList.contains('yok'));
-        const kl = b.querySelector('.kr-kl'); if (kilit && !kl && !b.classList.contains('yok')) b.insertAdjacentHTML('beforeend', KILIT); if (!kilit && kl) kl.remove(); });
+        const kl = b.querySelector('.kr-kl'); if (kilit && !kl && !b.classList.contains('yok')) b.insertAdjacentHTML('beforeend', KILIT); if (!kilit && kl) kl.remove();
+        // 4 Aralık 2026, kullanıcı: "kilitli karakterlerin sağ üst köşesinde 20 ve yıldız işareti olsun (fiyatı yani)"
+        const fy = b.querySelector('.kr-fiyat'); if (kilit && !fy && !b.classList.contains('yok')) b.insertAdjacentHTML('beforeend', FIYAT); if (!kilit && fy) fy.remove(); });
       guncelle();
     };
     const adGoster = yazili();
     LISTE.forEach(c => {
       const b = el('button', 'kr-b'); b.type = 'button'; b.setAttribute('aria-label', c.ad);
       const img = new Image(); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
-      img.onerror = () => { b.classList.add('yok'); b.classList.remove('secilebilir', 'kilit'); img.remove(); b.insertAdjacentHTML('afterbegin', GOLGE); const kl = b.querySelector('.kr-kl'); if (kl) kl.remove(); };
+      img.onerror = () => { b.classList.add('yok'); b.classList.remove('secilebilir', 'kilit'); img.remove(); b.insertAdjacentHTML('afterbegin', GOLGE); b.querySelectorAll('.kr-kl,.kr-fiyat').forEach(x => x.remove()); };
       img.src = resim(c); b.appendChild(img);
       if (adGoster) b.appendChild(el('span', 'kr-ad', c.ad));
       b.addEventListener('click', () => dokun(c, b, img));
