@@ -1,6 +1,6 @@
 // Bisco English Words · pul hikâyesi videosu ve veli kapısı (30 Kasım 2026).
 // Kullanıcı: "video uygulama ilk açıldığında çıkacak, onun dışında ise sadece bir butona basınca çıkacak oyun ekranındaki."
-// - BiscoHikaye.oynat(kok, sonra): tam ekran oynatır; 2 sn sonra köşede "geç" düğmesi çıkar; bitince ya da geçilince sonra() çağrılır.
+// - BiscoHikaye.oynat(kok, sonra): tam ekran oynatır; köşede baştan "geç" düğmesi durur (4 Aralık 2026'ya kadar 2 sn sonra çıkardı); bitince ya da geçilince sonra() çağrılır.
 // - BiscoHikaye.izlendi(): video bu cihazda bir kez izlendi mi (localStorage, veri cihazda kalır).
 // - BiscoVeli.kapi(): yetişkin sorusu (Türkçe yazıyla çarpma, rakamla cevap). Uygulama dışına giden bağlantılar (YouTube) bunun arkasındadır.
 // Videoda yazı yok; geç düğmesi simgedir. Video dosyası: <kok>hikaye/pul-hikayesi.mp4 (ses henüz geçici).
@@ -57,7 +57,9 @@ html.bh-oynuyor body>*:not(.bh-ortu),html.bh-oynuyor body>*:not(.bh-ortu) *,html
     };
     v.addEventListener('ended', bitir); v.addEventListener('error', bitir);
     g.addEventListener('click', bitir);
-    setTimeout(() => g.classList.add('var'), 2000);
+    // 4 Aralık 2026, kullanıcı: "Video sadece ilk kez indirilip oynarken çıkacak sonrasında isteyen butona basıp tekrar izleyebilecek, isteyen de atlayabilecek"
+    // → geç düğmesi 2 sn beklemeden, videoyla birlikte görünür. Geçilen video da izlendi sayılır (ilk açılışta bir kez çıkar).
+    requestAnimationFrame(() => g.classList.add('var'));
     const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(bitir); });   // otomatik oynatma engellenirse sessiz dener
   }
   window.BiscoHikaye = { oynat, izlendi, kapali: KAPALI };

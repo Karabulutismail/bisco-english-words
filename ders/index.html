@@ -171,6 +171,15 @@ img{-webkit-user-drag:none;user-select:none}
 .devam{width:92px;height:92px;border-radius:50%;background:var(--yesil);box-shadow:0 6px 0 var(--yesil-koyu);display:grid;place-items:center;animation:gir .3s ease-out}
 .devam svg{width:46px;height:46px;fill:#fff}
 .kivilcim{position:fixed;width:12px;height:12px;border-radius:3px;pointer-events:none;z-index:30;animation:kivil 1s ease-out forwards}
+/* pul anı (4 Aralık 2026): konfeti yağmuru, damga vuruşunda şok halkası, pulun arkasında ikinci (ters dönen) ışın katmanı ve sıcak parıltı */
+.konfeti{position:fixed;top:-24px;width:10px;height:15px;border-radius:2px;pointer-events:none;z-index:31;opacity:.95;animation:konfetiDus var(--t) cubic-bezier(.3,.1,.6,1) var(--d) forwards}
+@keyframes konfetiDus{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--x),55vh) rotate(calc(var(--r) / 2))}100%{transform:translate(calc(var(--x) * -.5),110vh) rotate(var(--r))}}
+.sok{position:fixed;width:20px;height:20px;margin:-10px 0 0 -10px;border:6px solid #FFE27A;border-radius:50%;pointer-events:none;z-index:31;animation:sok .75s ease-out forwards}
+@keyframes sok{from{transform:scale(1);opacity:1}to{transform:scale(18);opacity:0;border-width:1px}}
+.isik.ters{width:560px;height:560px;background:repeating-conic-gradient(rgba(255,245,200,.18) 0 7deg,transparent 7deg 22deg);animation:don 14s linear infinite reverse}
+.isik.sicak{width:360px;height:360px;background:radial-gradient(closest-side,rgba(255,236,150,.75),rgba(255,210,90,.3) 55%,rgba(255,210,90,0));animation:nabizIsik 1.6s ease-in-out infinite}
+@keyframes nabizIsik{0%,100%{transform:scale(.92)}50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.konfeti,.isik.ters,.isik.sicak{animation:none}.konfeti{display:none}}
 
 /* tür 2: resme bak, sesi seç */
 .dy-resim{max-width:40vh}
@@ -741,6 +750,53 @@ const tonYanlis = () => ton([[300, 0, .16, 'sine', .12], [240, .1, .26, 'sine', 
 const tonKart = () => ton([[523, 0, .14], [659, .1, .14], [784, .2, .14], [1047, .3, .4]]);
 const tonBitis = () => ton([[523, 0, .2], [659, .15, .2], [784, .3, .2], [1047, .45, .5], [784, .62, .14], [1047, .72, .6]]);
 const tonEs = () => ton([[880, 0, .12], [1175, .06, .18]]);
+// ---------- pul anı sesleri (4 Aralık 2026, kullanıcı: "Her pul kazandığında ses ve görselin çok iyi olması lazım") ----------
+// Hepsi Web Audio ile burada üretilir (dosya yok, çevrimdışı çalışır): trampet tremolosu (kutu sallanırken), zil ve davul vuruşu (kutu açılınca),
+// boru fanfarı (testere dişi iki osilatör + açılıp kapanan alçak geçiren süzgeç), damga vuruşu.
+function acSes() { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+let GURULTU = null;
+function gurultu(bas, sure, ses, tip, frek) {   // beyaz gürültü parçası: tip 'bandpass' trampet, 'highpass' zil, 'lowpass' davul
+  try {
+    const a = acSes(), t0 = a.currentTime + .02 + bas;
+    if (!GURULTU) { GURULTU = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const d = GURULTU.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const k = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    k.buffer = GURULTU; f.type = tip; f.frequency.value = frek; f.Q.value = tip === 'bandpass' ? 1.2 : .7;
+    g.gain.setValueAtTime(SESSIZ ? 0.00001 : ses, t0); g.gain.exponentialRampToValueAtTime(0.00001, t0 + sure);
+    k.connect(f); f.connect(g); g.connect(a.destination); k.start(t0, Math.random()); k.stop(t0 + sure + .05);
+  } catch (e) { }
+}
+function davulSesi(sure) {   // sıklaşan ve yükselen trampet vuruşları
+  for (let t = 0; t < sure;) { const o = t / sure; gurultu(t, .06, .05 + .16 * o, 'bandpass', 1900); t += Math.max(.04, .12 - .08 * o); }
+}
+function zilSesi() { gurultu(0, 1.6, .2, 'highpass', 6000); gurultu(0, .9, .12, 'bandpass', 3200); gurultu(0, .35, .5, 'lowpass', 150); ton([[60, 0, .4, 'sine', .4]]); }
+function boru(notalar) {   // [frekans, başlangıç, süre, ses]
+  try {
+    const a = acSes(), t0 = a.currentTime + .03;
+    for (const [fr, bas, sure, ses] of notalar) {
+      const f = a.createBiquadFilter(), g = a.createGain(), t = t0 + bas, v = SESSIZ ? 0.00001 : (ses || .07);
+      f.type = 'lowpass'; f.Q.value = 2; f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(2600, t + .06); f.frequency.exponentialRampToValueAtTime(1100, t + Math.min(sure, .5));
+      g.gain.setValueAtTime(0.00001, t); g.gain.exponentialRampToValueAtTime(v, t + .03); g.gain.setValueAtTime(v * .8, t + sure * .7); g.gain.exponentialRampToValueAtTime(0.00001, t + sure);
+      f.connect(g); g.connect(a.destination);
+      for (const dt of [-5, 5]) { const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fr; o.detune.value = dt; o.connect(f); o.start(t); o.stop(t + sure + .05); }
+    }
+  } catch (e) { }
+}
+// fanfar: Sol–Do–Mi–Sol, Mi, sonra Do majör akorla uzun Sol (yaklaşık 2 sn)
+const fanfar = () => boru([[392, 0, .16], [523, .16, .16], [659, .32, .16], [784, .48, .36], [659, .86, .14], [784, 1.0, 1.1, .08], [523, 1.0, 1.1, .05], [659, 1.0, 1.1, .05], [262, 1.0, 1.1, .05]]);
+const damgaSesi = () => { gurultu(0, .12, .35, 'lowpass', 400); ton([[140, 0, .12, 'sine', .3], [90, .02, .16, 'sine', .25]]); };
+// konfeti yağmuru: ekranın üstünden dönerek ve salınarak düşen renkli kâğıtlar
+function konfetiYagdir(adet) {
+  const renk = ['#FFC93C', '#3DB46D', '#E8557A', '#4FA3E8', '#9C6ADE', '#F29B38', '#FFFFFF'];
+  for (let i = 0; i < adet; i++) {
+    const k = el('i', 'konfeti'), t = 2.2 + Math.random() * 1.8;
+    k.style.left = (Math.random() * 100) + 'vw'; k.style.background = sec(renk);
+    k.style.setProperty('--t', t + 's'); k.style.setProperty('--x', (Math.random() * 120 - 60) + 'px'); k.style.setProperty('--d', (Math.random() * 1.2) + 's');
+    k.style.setProperty('--r', (360 + Math.random() * 720) * (Math.random() < .5 ? -1 : 1) + 'deg');
+    if (Math.random() < .35) k.style.borderRadius = '50%';
+    document.body.appendChild(k); setTimeout(() => k.remove(), (t + 1.3) * 1000);
+  }
+}
+function sokDalgasi(x, y, renk) { const s = el('i', 'sok'); s.style.left = x + 'px'; s.style.top = y + 'px'; if (renk) s.style.borderColor = renk; document.body.appendChild(s); setTimeout(() => s.remove(), 800); }
 
 // ---------- ders durumu ----------
 const D = {
@@ -1818,19 +1874,24 @@ async function odul(yukselt) {                                                  
   const sahne = $('#sahne'); sahne.innerHTML = '';
   const ortu = $('#ortu'); ortu.innerHTML = ''; ortu.hidden = false;
   const once = sayfaSayisi() - (sayfaVar(BOLGE_NO) && !yukselt ? 1 : 0);          // pul bitişte kaydedildi; sayaç bir önceki sayıdan başlar
-  const isik = el('div', 'isik'); ortu.appendChild(isik);
+  // 4 Aralık 2026, kullanıcı: "Her pul kazandığında ses ve görselin çok iyi olması lazım hatta orada bir konuşma ekleyebiliriz. Örneğin 'you got Family stamp!'".
+  // Kutu sallanırken trampet; açılınca zil, fanfar ve konfeti yağmuru; pulun arkasında iki kat dönen ışın ve parıltı; damga vuruşunda şok halkası;
+  // pul parlarken Lila: "You got the <tema> stamp!" (pul-<bölge>.m4a, ARŞİVLER\SES ARŞİVİ\Bisco English Words sözleri\Lila; liste: Pul sözleri listesi.csv).
+  const isik2 = el('div', 'isik ters'), isik3 = el('div', 'isik sicak'), isik = el('div', 'isik'); ortu.append(isik2, isik3, isik);
   const kutu = el('div', 'kutu buyuk', '<div class="govde"></div><div class="serit-d"></div><div class="kapak"></div><div class="fiyonk"></div>');
   kutu.style.setProperty('--kutu', KUTU_RENK[BOLGE_NO % KUTU_RENK.length]); ortu.appendChild(kutu);
-  await bekle(520); kutu.classList.add('salla'); await bekle(720); kutu.classList.add('salla2'); await bekle(600);
-  kutu.classList.add('acik'); tonBitis(); { const [x, y] = merkez(kutu); kivilcim(x, y - 30, 34); }
-  await bekle(380); kutu.remove(); isik.classList.add('var');
+  await bekle(520); kutu.classList.add('salla'); davulSesi(1.3); await bekle(720); kutu.classList.add('salla2'); await bekle(600);
+  kutu.classList.add('acik'); zilSesi(); fanfar(); { const [x, y] = merkez(kutu); kivilcim(x, y - 30, 40); sokDalgasi(x, y - 30, '#FFFFFF'); }
+  konfetiYagdir(90);
+  await bekle(380); kutu.remove(); isik.classList.add('var'); isik2.classList.add('var'); isik3.classList.add('var');
   // pul çıkar, damga aleti iner ve posta damgasını basar, sonra pul albüme uçar
   const kart = pulEl(BOLGE_NO, false, 'buyuk'); kart.querySelector('.pul').classList.remove('silik'); ortu.appendChild(kart);
   if (altinPul(BOLGE_NO)) kart.querySelector('.pul').classList.add('altin');      // 3 yıldız: altın kenarlı pul
   await bekle(800);
   const damgaci = el('div', 'damgaci', SVG.damgaci); kart.appendChild(damgaci);
-  await bekle(420); ton([[140, 0, .12, 'sine', .3], [90, .02, .16, 'sine', .25]]);
+  await bekle(420); damgaSesi();
   kart.querySelector('.pul').appendChild(el('span', 'damga yeni', DAMGA_SVG)); kart.classList.add('basildi');
+  { const [x, y] = merkez(kart); sokDalgasi(x, y); }
   await bekle(700); damgaci.remove();
   // 2 Aralık 2026, kullanıcı: "pul defterimiz bizim için çok önemli olduğu için her pul kazanımından sonra defter açılsın ve pul önce büyük bir şekilde
   // ekranda parlasın, sonra yerine gitsin ve defterdeki yeri net bir şekilde görülsün ki defteri tamamlama hissi ve başarma hissi oluşsun çocukta".
@@ -1838,14 +1899,14 @@ async function odul(yukselt) {                                                  
   // 3) pul yuvasının tam boyuna küçülerek oraya uçar ve yapışır; yuva parlar, sayaç artar; 4) defter açık kalır, büyük yeşil ▶ ile devam edilir.
   kart.classList.add('parlak'); ton([[784, 0, .18], [1047, .12, .22], [1319, .26, .5]]);
   { const [x, y] = merkez(kart); kivilcim(x, y, 26); }
-  await bekle(1500);
+  await Promise.all([soz('pul-' + BOLGE_NO), bekle(1500)]); await bekle(250);   // "You got the Family stamp!"
   const al = rafAc({ no: BOLGE_NO, sayac: once, yukselt });                     // defter arkada açılır (örtü hâlâ üstte)
   const yuva = al.yuva;
   if (yuva) {
     const yaprak = yuva.closest('.album-yaprak'), album = yuva.closest('.album');
     if (album && yaprak) album.scrollTop = Math.max(0, yaprak.offsetTop - album.offsetTop - (album.clientHeight - yaprak.offsetHeight) / 2);   // pulun sayfası ortada
   }
-  ortu.classList.add('saydam'); isik.classList.remove('var');                   // örtü açılır, defter görünür
+  ortu.classList.add('saydam'); [isik, isik2, isik3].forEach(i => i.classList.remove('var'));   // örtü açılır, defter görünür
   await bekle(650);
   if (yuva) {
     const hp = yuva.querySelector('.pul-yuva'), r1 = kart.getBoundingClientRect(), r2 = (hp || yuva).getBoundingClientRect();
@@ -1868,7 +1929,10 @@ async function odul(yukselt) {                                                  
   const devam = el('button', 'devam pul-devam', SVG.ileri); devam.setAttribute('aria-label', 'Next'); devam.hidden = true; al.kok.appendChild(devam);
   devam.addEventListener('click', sonra);
   al.geri.onclick = null; al.geri.replaceWith(al.geri.cloneNode(true)); al.kok.querySelector('.ikon-dugme').addEventListener('click', sonra);
-  await soz('great-job'); if (!yukselt) await soz('new-page');                    // "Great job! A new page for your book!" (altına dönüşte yalnızca "Great job!")
+  // pul yuvaya yapışınca: "A new page for your book!" (altına dönüşte "Great job!"). 4 Aralık 2026'ya kadar burada önce "Great job!" da vardı;
+  // pulun adı artık pul parlarken söylendiği için tek söz kaldı (konuşma uzamasın).
+  { const [x, y] = yuva ? merkez(yuva) : [innerWidth / 2, innerHeight / 2]; sokDalgasi(x, y, '#FFD23F'); }
+  await soz(yukselt ? 'great-job' : 'new-page');
   if (devam.isConnected) { devam.hidden = false; devam.classList.add('parla'); }
 }
 
