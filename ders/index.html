@@ -1223,7 +1223,7 @@ function tur4(hedef, sahne) {
 // Eşleştirme türleri (3, 7, 8): sol sütun çocuğun duyduğu taraf, sağ sütun tanıması gereken taraf.
 //   3 Ses–resim eşleştir: sol hoparlörler (dokununca kelimesini söyler), sağ resimler (sessiz)
 //   7 Kelime–ses eşleştir (yazılı): sol hoparlörler, sağ yazılar (sessiz; okuma burada)
-//   8 Kelime–resim eşleştir (yazılı): sol resimler, sağ yazılar; ikisi de sessiz (4 Aralık 2026'ya kadar resim adını söylüyordu)
+//   8 Kelime–resim eşleştir (yazılı): sol resimler, sağ yazılar; ikisi de sessiz (4 Aralık 2026'ya kadar resim adını söylüyordu); doğru eşleşmeden sonra kelime söylenir
 //   (4 Aralık 2026'dan beri 7 oynanmaz, yerine 3 gelir: soruGoster)
 // Yanlış eşleşmede ikisi sallanır, sağdaki kendi kelimesini söyler (öğretici); aynı sol öğe iki kez yanlışsa eşi parlar. Hoparlörler renkleriyle ayrılır.
 function eslestirme(hedef, sahne, sol, sag) {
@@ -1252,6 +1252,10 @@ function eslestirme(hedef, sahne, sol, sag) {
         r.classList.remove('secili', 'ipucu', 'calar'); y.classList.remove('secili', 'ipucu'); r.classList.add('tamam'); y.classList.add('tamam'); tonEs();
         if (sag === 'yazi') ceviriEkle(y, kelime(y.dataset.s));                     // eşleşen yazının altında çevirisi
         kalan--; D.kilit = false;
+        // 4 Aralık 2026, kullanıcı: "resim-yazı eşleştirmelerini bilince kelimenin sesi çıksın her kelime eşleşmesini bildikten sonra"
+        // (eşleşmeden önce sessiz kalır; ses ancak doğru eşleşmeden sonra gelir, böylece yazı yine okunarak eşleştirilir)
+        const ses = sag === 'yazi' ? soyle(kelime(y.dataset.s)) : null;
+        if (!kalan && ses) { D.kilit = true; await ses; await bekle(250); }
         if (!kalan) { seriArtir(hatasiz); tonDogru(D.seri); await dogruSozu(hatasiz); await bekle(500); bitti({ ilk: hatasiz }); }
         return;
       }
