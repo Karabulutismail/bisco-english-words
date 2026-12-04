@@ -215,6 +215,15 @@ const KEMER = { x: .5, y: 1.035 };   // kemer iki alanın ek yerinde durur; tabe
 // Kapı: geniş ahşap kapı, direk diplerinde çim; resim 720 × 276 (kapi-kes.ps1, macenta zemin). 4 Aralık 2026, kullanıcı: "direkler arası mesafe uzak olsun".
 // Önceki kapılar duruyor: kapi-3-sade.png (sade, 3 Aralık), kapi-2-cicekli.png (gül sarmaşıklı, fenerli, çitli).
 const KAPI_RESIM = '../gorseller/harita/kapi.webp', KAPI_ORAN = 276 / 720;
+// Temalı kapılar (4 Aralık 2026, deneme). Kullanıcı: "Evet, birkaç tane dene" (her temaya ayrı kapı). Flow, Nano Banana 2.1, ortak kapının ham resmi
+// (kapi-ham.jpg) referans; macenta zeminden kapi-kes.ps1 ile kesildi. r: resim, o: boy/en, t: boş tabelanın yeri (%: sol, en, üst, boy; tabela-olc.ps1 ölçer).
+// Listede olmayan bölge ortak kapıyı kullanır.
+const KAPI_TEMA = {
+  7: { r: 'kapi-07.webp', o: 386 / 720, t: [25.7, 48.5, 28.5, 17.6] },    // Yummy Fruit: meyve salkımları, çilekli sarmaşık
+  11: { r: 'kapi-11.webp', o: 369 / 720, t: [19.7, 59.0, 46.9, 18.7] },   // Farm Animals: kırmızı ahır tahtası, horozlu rüzgârgülü, saman
+  34: { r: 'kapi-34.webp', o: 342 / 720, t: [23.2, 56.5, 34.5, 25.1] },   // At the Beach: dalga odunu, halat, deniz kabuğu, kum
+  88: { r: 'kapi-88.webp', o: 397 / 720, t: [23.5, 53.6, 37.8, 23.2] } }; // Winter Fun: kar, buz sarkıtı, kırmızı atkı
+const kapiOran = no => (KAPI_TEMA[no] || {}).o || KAPI_ORAN;
 // 2. kapı: 1. alanın üst kenarında ev ve ağaç var; direkler onlara basmasın diye kapı biraz yukarıda (bölge no → alan boyunun kesri).
 const KAPI_YUKARI = { 2: .045 };
 // durak eni: 4 Aralık 2026, kullanıcı: "stand leri de küçültelim yüzde 20 oranında" (önce S.W × .2, en çok 92)
@@ -422,10 +431,11 @@ function kemerlerKur() {
   kemerEl.forEach(e => e.remove()); kemerEl = [];
   const sinir = acikSinir();
   BOLGELER.forEach((b, k) => {
-    const pt = kapiYeri(k), w = pt.w, e = el('div', 'kemer' + (b.no > sinir ? ' kapali' : ''));
-    e.style.cssText = `left:${pt.x}px;top:${pt.y}px;width:${w}px;height:${w * KAPI_ORAN}px;z-index:${5 + Math.round(pt.y / 10)}`;   // boy sabit: yazı, resim yüklenmeden de doğru ölçülür
+    const pt = kapiYeri(k), w = pt.w, e = el('div', 'kemer' + (b.no > sinir ? ' kapali' : '')), tk = KAPI_TEMA[b.no];
+    e.style.cssText = `left:${pt.x}px;top:${pt.y}px;width:${w}px;height:${w * kapiOran(b.no)}px;z-index:${5 + Math.round(pt.y / 10)}`;   // boy sabit: yazı, resim yüklenmeden de doğru ölçülür
     const src = SIMGE_RESIM[b.no] || resimYolu(b.simge.replace(/ /g, '-')) || resimYolu(b.kelimeler[0].s);
-    e.innerHTML = `<img alt="" src="${KAPI_RESIM}"><div class="tabela">${src ? `<img alt="" loading="lazy" src="${src}">` : ''}<b>${temaAdi(b)}</b></div>`;
+    const tYer = tk ? ` style="left:${tk.t[0]}%;width:${tk.t[1]}%;top:${tk.t[2]}%;height:${tk.t[3]}%"` : '';
+    e.innerHTML = `<img alt="" src="${tk ? '../gorseller/harita/' + tk.r : KAPI_RESIM}"><div class="tabela"${tYer}>${src ? `<img alt="" loading="lazy" src="${src}">` : ''}<b>${temaAdi(b)}</b></div>`;
     dunya.appendChild(e); kemerEl.push(e);
     yaziSigdir(e.querySelector('.tabela'), w);
   });
@@ -438,7 +448,7 @@ function kapiYeri(k) {
   // KAPI_YUKARI: alanın üst kenarında ev ya da ağaç olan geçişlerde kapı biraz daha yukarıda ve küçük durur (alan boyunun kesri).
   const alt = k ? Math.min(YOL.P[ilk].y - 20, nokta(k, .5, 1).y + 2) - (KAPI_YUKARI[BOLGELER[k].no] || 0) * S.H : YOL.P[0].y - 2;
   const ust = YOL.P[ilk + 1].y + p * .25 + 3;   // bu bölgenin ilk durağının platform alt kenarı
-  const w = Math.max(150, Math.min(S.W * .92, 380, (alt - ust) / KAPI_ORAN));
+  const w = Math.max(150, Math.min(S.W * .92, 380, (alt - ust) / kapiOran(BOLGELER[k].no)));
   return { x: S.W / 2, y: alt, w };
 }
 // tema adı tabelaya sığana kadar yazı küçülür (en uzun adlar üç satıra iner)
