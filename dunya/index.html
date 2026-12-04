@@ -232,12 +232,10 @@ const durakBoy = () => Math.min(S.W * .16, 74);
 // 3B figürler (kelime resimleri). x, y: ayakların yeri (alan kesri); w: genişlik (alan genişliğinin kesri); k: karakter resmi.
 // Kullanıcı: küçük figürse hepsi, büyük figürse 4–5 tanesi. Durakta görünen 3 kelime (ders 1–3'ün ilk kelimesi) figür olarak tekrarlanmaz.
 // Figürler resme bakılarak boş çime konur; yol şeridi (x .36–.64) ve kemer boş kalır.
+// 5 Aralık 2026, kullanıcı: "oyunda haritada 1.bölgede görünen aunt dad sister uncle ve cousini de kaldır". 1. bölgede figür yok (boş liste: karşılayan da konmaz).
+// Eski liste: dad (.17, .84, w .2), sister (.83, .85, w .19), aunt (.22, .655, w .19), uncle (.71, .66, w .19).
 const FIGUR = {
-  1: [ // aile bahçesi: aile karakterleri (büyük figür, 4)
-    { s: 'dad', k: 'biscodad', x: .17, y: .84, w: .2 },
-    { s: 'sister', k: 'biscosister', x: .83, y: .85, w: .19 },
-    { s: 'aunt', k: 'biscoaunt', x: .22, y: .655, w: .19 },   // 3 Aralık 2026: .3'teydi; altı duraklı bölgede Ders 2 durağına değiyordu
-    { s: 'uncle', k: 'biscouncle', x: .71, y: .66, w: .19 }]
+  1: []
 };
 // 3 Aralık 2026, kullanıcı: "haritamız bana biraz karmaşık geliyor, dioramada zaten temalara ait görseller olduğu için kelime öğretirken seçtiğimiz resimleri de
 // oradan silsek mi? sadece yer yer karakterlerimiz olur … bazen bu kalabalıkta üst üste bile biniyor resimler" → "Evet, uygula".
@@ -363,7 +361,8 @@ function kur() {
     dunya.insertBefore(a, yolSvg); alanEl.push(a);
   }
   bulutlar(); gecisKur();
-  yolKur(); duraklarKur(); kemerlerKur(); figurlerKur(); kidKur(); kuzenKur();
+  yolKur(); duraklarKur(); kemerlerKur(); figurlerKur(); kidKur();
+  // kuzenKur(): 5 Aralık 2026'da kaldırıldı (kullanıcı: "1.bölgede görünen … cousini de kaldır"); kuzenEl yokken kuzenOyna hiçbir şey yapmaz.
 }
 const bolgeOf = g => g >= DUGUM.length ? N - 1 : Math.max(0, DUGUM[Math.max(0, g)].k);
 function bulutlar() {
