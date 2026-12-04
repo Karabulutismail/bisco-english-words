@@ -32,6 +32,9 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .durak .platform{position:absolute;left:0;bottom:0;width:100%;height:50%;border-radius:50%;background:radial-gradient(ellipse at 50% 32%,#FFF6DA,#EBC985 62%,#C48A42);border:3px solid #A86E2E;box-shadow:0 calc(var(--p)*.085) 0 #7D4B1C,0 calc(var(--p)*.13) calc(var(--p)*.12) rgba(0,0,0,.38)}
 .durak .ikon{position:absolute;left:14%;width:72%;bottom:24%;height:74%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35));transition:transform .2s}
 .durak svg.ikon{height:66%}
+/* kesik insan resmi (vücut parçası) kaide üstünde ayakta duruyormuş gibi değil, yuvarlak resim kartı içinde (4 Aralık 2026, kullanıcı: "my body de spot üzerindeki yarım çocuk resimleri creepy") */
+.durak .ikon.rozet{left:16%;width:68%;height:auto;aspect-ratio:1;bottom:30%;border-radius:50%;background:#FFF6DD;border:3px solid #C9893F;overflow:hidden;box-sizing:border-box}
+.durak .ikon.rozet img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
 .durak.bitti .platform{border-color:var(--altin);background:radial-gradient(ellipse at 50% 32%,#FFFBE6,#FFE07A 60%,#E0A100);box-shadow:0 calc(var(--p)*.085) 0 #A8730A,0 calc(var(--p)*.13) calc(var(--p)*.12) rgba(0,0,0,.38)}
 .durak.siradaki .platform{border-color:#2FB6F5;background:radial-gradient(ellipse at 50% 32%,#F2FBFF,#9EDDFB 60%,#3C9FD8);box-shadow:0 calc(var(--p)*.085) 0 #1E6E9C,0 0 0 calc(var(--p)*.06) rgba(47,182,245,.35),0 calc(var(--p)*.13) calc(var(--p)*.12) rgba(0,0,0,.38)}
 .durak.siradaki{transform:translate(-50%,calc(-100% + var(--p)*.25)) scale(1.14);transform-origin:50% 82%}
@@ -184,6 +187,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 <script src="../yol-plani/bolgeler-ek-veri.js"></script>
 <script src="../app/kelime/liste.js"></script>
 <script src="../gorseller/harita/liste.js"></script>
+<script src="../gorseller/harita/kapilar.js"></script>
 <script src="../ortak/muzik.js"></script>
 <script src="../ortak/gelistirme.js"></script>
 <script src="../ortak/hikaye.js"></script>
@@ -215,14 +219,11 @@ const KEMER = { x: .5, y: 1.035 };   // kemer iki alanın ek yerinde durur; tabe
 // Kapı: geniş ahşap kapı, direk diplerinde çim; resim 720 × 276 (kapi-kes.ps1, macenta zemin). 4 Aralık 2026, kullanıcı: "direkler arası mesafe uzak olsun".
 // Önceki kapılar duruyor: kapi-3-sade.png (sade, 3 Aralık), kapi-2-cicekli.png (gül sarmaşıklı, fenerli, çitli).
 const KAPI_RESIM = '../gorseller/harita/kapi.webp', KAPI_ORAN = 276 / 720;
-// Temalı kapılar (4 Aralık 2026, deneme). Kullanıcı: "Evet, birkaç tane dene" (her temaya ayrı kapı). Flow, Nano Banana 2.1, ortak kapının ham resmi
-// (kapi-ham.jpg) referans; macenta zeminden kapi-kes.ps1 ile kesildi. r: resim, o: boy/en, t: boş tabelanın yeri (%: sol, en, üst, boy; tabela-olc.ps1 ölçer).
+// Temalı kapılar (4 Aralık 2026). Kullanıcı: "Evet, birkaç tane dene" → "örnek temalı kapılara baktım beğendim, tüm temalar için üret".
+// Flow, Nano Banana 2.1, ortak kapının ham resmi (kapi-ham.jpg) referans; macenta zeminden kapi-kes.ps1 ile kesildi. İstemler kapi-istemleri.json.
+// Liste ../gorseller/harita/kapilar.js (kapi-toplu.ps1 -Sec yazar). r: resim, o: boy/en, t: boş tabelanın yeri (%: sol, en, üst, boy).
 // Listede olmayan bölge ortak kapıyı kullanır.
-const KAPI_TEMA = {
-  7: { r: 'kapi-07.webp', o: 386 / 720, t: [25.7, 48.5, 28.5, 17.6] },    // Yummy Fruit: meyve salkımları, çilekli sarmaşık
-  11: { r: 'kapi-11.webp', o: 369 / 720, t: [19.7, 59.0, 46.9, 18.7] },   // Farm Animals: kırmızı ahır tahtası, horozlu rüzgârgülü, saman
-  34: { r: 'kapi-34.webp', o: 342 / 720, t: [23.2, 56.5, 34.5, 25.1] },   // At the Beach: dalga odunu, halat, deniz kabuğu, kum
-  88: { r: 'kapi-88.webp', o: 397 / 720, t: [23.5, 53.6, 37.8, 23.2] } }; // Winter Fun: kar, buz sarkıtı, kırmızı atkı
+const KAPI_TEMA = window.KAPI_TEMA_LISTE || {};
 const kapiOran = no => (KAPI_TEMA[no] || {}).o || KAPI_ORAN;
 // 2. kapı: 1. alanın üst kenarında ev ve ağaç var; direkler onlara basmasın diye kapı biraz yukarıda (bölge no → alan boyunun kesri).
 const KAPI_YUKARI = { 2: .045 };
@@ -396,6 +397,8 @@ function yolCiz() {
     `<path d="${tum}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="${w * .14}" stroke-linecap="round" stroke-dasharray="${w * .3} ${w * .75}" transform="translate(-${w * .18} -${w * .1})"/>` +
     (biten ? `<path d="${biten}" fill="none" stroke="#FFE27A" stroke-width="${w * .2}" stroke-linecap="round" stroke-dasharray="0.1 ${w * .55}"/>` : '');
 }
+// yarım (kesik) insan çocuk resmi olan durak kelimeleri: yuvarlak kart içinde gösterilir (tüm durak resimleri kenar taramasıyla bulundu, 4 Aralık 2026)
+const DURAK_ROZET = new Set(['hand', 'leg', 'cheek', 'shoulder', 'wrist']);
 function duraklarKur() {
   durakEl.forEach(e => e.remove()); durakEl = [];
   const kay = dersKaydi(), sinir = acikSinir(), p = durakBoy();
@@ -404,7 +407,8 @@ function duraklarKur() {
     e.style.cssText = `left:${pt.x}px;top:${pt.y}px;--p:${p}px;z-index:${5 + Math.round(pt.y / 10)}`;
     e.setAttribute('aria-label', d.ders === 5 ? `${temaAdi(b)}, picture page` : d.ders === 4 ? `${temaAdi(b)}, region lesson` : d.ders === 6 ? `${temaAdi(b)}, say the words` : `${temaAdi(b)}, lesson ${d.ders}`);
     let ikon;
-    if (d.ders <= 3) { const w = b.kelimeler[DURAK_KELIME[d.ders - 1]], src = resimYolu(w.s); ikon = src ? `<img class="ikon" alt="" loading="lazy" src="${src}">` : SVGS.kupa; }
+    if (d.ders <= 3) { const w = b.kelimeler[DURAK_KELIME[d.ders - 1]], src = resimYolu(w.s);
+      ikon = !src ? SVGS.kupa : DURAK_ROZET.has(w.s) ? `<span class="ikon rozet"><img alt="" loading="lazy" src="${src}"></span>` : `<img class="ikon" alt="" loading="lazy" src="${src}">`; }
     else if (d.ders === 6) ikon = SVGS.mikrofon;                                   // konuşma durağı (2 Aralık 2026)
     // 30 Kasım 2026, kullanıcı: "son adımda kupa değil pul resmi kullanalım o adımda pul kazanacağı için"
     else ikon = d.ders === 4 ? SVGS.pul : SVGS.sayfa;
