@@ -409,6 +409,21 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 .pul-dugme.yapisti{animation:yapis .6s cubic-bezier(.3,1.6,.5,1);z-index:2}
 .pul-dugme.yapisti .pul-yuva{filter:drop-shadow(0 0 10px rgba(255,210,60,.95)) drop-shadow(0 2px 1.5px rgba(74,46,20,.25))}
 @keyframes yapis{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+/* tek hediye kutusu (6 Aralık 2026): kutudan pulla birlikte yapboz parça(lar)ı çıkar; damgadan sonra tahta(lar) belirir, parçalar sırayla yuvalarına uçar */
+.hd-yapboz{display:flex;flex-direction:column;align-items:center;gap:16px;width:min(92vw,420px);z-index:22;overflow:visible;transition:opacity .45s,height .55s ease-in-out}
+.hd-parcalar{display:flex;gap:22px;justify-content:center}
+.hd-parcalar>div{width:min(22vw,92px);height:min(22vw,92px);animation:hdCik .75s cubic-bezier(.3,1.6,.5,1) both}
+.hd-parcalar>div:nth-child(2){animation-delay:.16s}
+@keyframes hdCik{from{transform:translateY(-90px) scale(.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+.hd-parcalar svg{width:100%;height:100%;display:block}
+.hd-tahtalar{display:flex;gap:14px;align-items:center;justify-content:center;width:100%;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s}
+.hd-tahtalar.var{opacity:1;transform:none}
+.hd-tahtalar .yp-tahta{width:min(46vw,190px)}
+.hd-tahtalar .yp-tahta.t20{width:min(34vw,140px)}
+.hd-kilitli{position:relative}
+.hd-kilitli .yp-tahta{opacity:.8}
+.hd-kilitli .kilit{position:absolute;left:50%;top:50%;width:34%;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.hd-kilitli .kilit svg{width:100%;height:auto;display:block}
 /* konuşma durağı (2 Aralık 2026): üstte 10 küçük kart şeridi, ortada büyük kart, altta mikrofon uzatan BiscoMom; dinlerken dalgalar sese göre büyür */
 .konus-ekran{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;padding-bottom:14px;animation:gir .35s ease-out}
 .konus-atla{margin-left:auto;height:50px;padding:0 12px 0 8px;border-radius:18px;background:var(--kart);box-shadow:0 4px 0 var(--kart-golge);display:flex;align-items:center;gap:2px;color:#5B2F1C}
@@ -546,6 +561,7 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 <script src="../ortak/rehber.js"></script>
 <script src="../ortak/kid-animasyon.js"></script>
 <script src="../ortak/karakter-hareket.js"></script>
+<script src="../ortak/yapboz.js"></script>
 <script src="../gorseller/sayfalar/sahneler.js"></script>
 <script src="../cumleler/cumleler.js"></script>
 <script>
@@ -812,6 +828,25 @@ function boru(notalar) {   // [frekans, başlangıç, süre, ses]
 }
 // fanfar: Sol–Do–Mi–Sol, Mi, sonra Do majör akorla uzun Sol (yaklaşık 2 sn)
 const fanfar = () => boru([[392, 0, .16], [523, .16, .16], [659, .32, .16], [784, .48, .36], [659, .86, .14], [784, 1.0, 1.1, .08], [523, 1.0, 1.1, .05], [659, 1.0, 1.1, .05], [262, 1.0, 1.1, .05]]);
+// sihir sesi (6 Aralık 2026). Kullanıcı: "boru sesini sevmedim hediye açılışındaki, daha böyle hediyeye uygun sesler olmalı, sihir efektinde çalınan
+// sesler gibi mesela". Kutu açılınca fanfar ve zil yerine: yumuşak bir hışırtı yükselir, çan gibi tınılar pentatonik dizide hızla yukarı tırmanır
+// (sihirli değnek), arkada yumuşak bir akor açılır, üstünde rastgele tiz pırıltılar dağılır (yaklaşık 2 sn).
+function sihirSesi() {
+  try {
+    const a = acSes(), t0 = a.currentTime + .02, sus = SESSIZ ? 0.00001 : 1;
+    // hışırtı: süzgeç frekansı yükselen gürültü
+    if (!GURULTU) { GURULTU = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const d = GURULTU.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const k = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    k.buffer = GURULTU; f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(800, t0); f.frequency.exponentialRampToValueAtTime(7000, t0 + .7);
+    g.gain.setValueAtTime(0.00001, t0); g.gain.exponentialRampToValueAtTime(.09 * sus + 0.00001, t0 + .25); g.gain.exponentialRampToValueAtTime(0.00001, t0 + .9);
+    k.connect(f); f.connect(g); g.connect(a.destination); k.start(t0); k.stop(t0 + 1);
+  } catch (e) { }
+  const dizi = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093, 2349, 2637];
+  ton(dizi.map((fr, i) => [fr, i * .045, .55, 'sine', .07]).concat(dizi.map((fr, i) => [fr * 2, i * .045 + .01, .3, 'triangle', .018])));
+  ton([[523, .45, 1.5, 'sine', .035], [659, .45, 1.5, 'sine', .03], [784, .45, 1.5, 'sine', .03], [1047, .5, 1.4, 'sine', .025]]);
+  const piril = []; for (let i = 0; i < 12; i++) piril.push([2200 + Math.random() * 2400, .6 + Math.random() * 1.3, .18, 'sine', .028]);
+  ton(piril);
+}
 const damgaSesi = () => { gurultu(0, .12, .35, 'lowpass', 400); ton([[140, 0, .12, 'sine', .3], [90, .02, .16, 'sine', .25]]); };
 // konfeti yağmuru: ekranın üstünden dönerek ve salınarak düşen renkli kâğıtlar
 function konfetiYagdir(adet) {
@@ -1933,7 +1968,7 @@ function acilis() {
 }
 
 // ---------- ödül: hediye kutusu açılır, sesli sayfa kitaba uçar, sayaç ilerler, sayfa açılır ----------
-// Sözler (great-job, new-page) Puck dosyası varsa çalar; yoksa yalnızca tınılar.
+// Sözler (great-job; new-page 6 Aralık 2026'da kalktı) Puck dosyası varsa çalar; yoksa yalnızca tınılar.
 // Pul koleksiyonu (kullanıcı, 29 Kasım 2026: "bir de pul koleksiyonu toplar gibi yapalım sayfaları"): her sesli sayfa bir pul.
 // Pul: tırtıklı kenar, bölge renginde çerçeve, içinde bölgenin simge resmi; kazanılınca üstüne yazısız bir posta damgası basılır.
 const DAMGA_SVG = '<svg viewBox="0 0 64 40"><circle cx="19" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="19" cy="20" r="10.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m19 13 2 4.3 4.6.5-3.4 3.1.9 4.6-4.1-2.4-4.1 2.4.9-4.6-3.4-3.1 4.6-.5z" fill="currentColor"/><path d="M37 11q4.5-4 9 0t9 0 9 0M37 20q4.5-4 9 0t9 0 9 0M37 29q4.5-4 9 0t9 0 9 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -1976,6 +2011,48 @@ function pulSevinc(kok) {
   };
   setTimeout(tur, 250);
 }
+// Tek hediye kutusu (6 Aralık 2026). Kullanıcı: "aynı hediye kutusundan hem pul hem de puzzle çıksın ve bunlar aynı animasyonun içinde olsun, şu anda
+// 2 hediye kutusu açılıyor gibi oluyor", "puzzle parçaları da sırayla uçarak yerlerine gitsinler çok da hızlı olmadan".
+// Önceden pul burada, yapboz parçası haritaya dönünce ikinci bir kutudan çıkıyordu. Artık kutu açılınca pulun altında parça(lar) belirir
+// (1–20. bölge: 20'lik + 100'lük, sonra 100'lük; ortak/yapboz.js). Damgadan sonra tahta(lar) belirir ve parçalar birer birer yuvalarına süzülür;
+// ücretsiz sürümde 100'lük tahta kilitlidir ama parça yine yerine oturur. Haritanın kaydına "görüldü" yazılır; harita kutuyu yeniden açmaz.
+function hediyeYapboz(ortu) {
+  const Y = window.BiscoYapboz; if (!Y) return null;
+  const sirali = [...VERI].sort((a, b) => a.no - b.no), k = sirali.findIndex(v => v.no === BOLGE_NO);
+  if (k < 0) return null;
+  const parcalar = Y.parcalarOf(k); if (!parcalar.length) return null;
+  Y.goruldu(k);
+  const sayfa = kayitOku().sayfalar || {}, bitenK = sirali.map((v, i) => sayfa[v.no] ? i : -1).filter(i => i >= 0);
+  if (!bitenK.includes(k)) bitenK.push(k);
+  const prem = tamSurum() && !ADRES.has('ucretsiz');
+  const kap = el('div', 'hd-yapboz'), sira = el('div', 'hd-parcalar'), tahtalar = el('div', 'hd-tahtalar');
+  const ucanlar = parcalar.map(p => { const d = el('div', '', Y.parcaSvg(p.tur, p.i)); sira.appendChild(d); return d; });
+  const tahtaOf = {};
+  [20, 100].filter(t => parcalar.some(p => p.tur === t)).forEach(t => {
+    const yeni = new Set(parcalar.filter(p => p.tur === t).map(p => p.i)), th = Y.tahta(t, Y.dolu(t, bitenK), yeni);
+    tahtaOf[t] = th;
+    if (t === 100 && !prem) { const s = el('div', 'hd-kilitli'); s.appendChild(th); s.appendChild(el('span', 'kilit', SVG.kilit)); tahtalar.appendChild(s); }
+    else tahtalar.appendChild(th);
+  });
+  kap.append(sira, tahtalar); ortu.appendChild(kap);
+  return {
+    async yerlestir() {
+      tahtalar.classList.add('var'); await bekle(HIZLI ? 50 : 650);
+      for (let n = 0; n < parcalar.length; n++) {
+        const p = parcalar[n];
+        ton([[660 + n * 120, 0, .12, 'triangle', .07]]);
+        await Y.parcaUcur(ucanlar[n], tahtaOf[p.tur], p.i, HIZLI ? 150 : 1400);
+        ton([[1047 + n * 120, 0, .18], [1319 + n * 120, .08, .25]]);
+        { const yv = tahtaOf[p.tur].yuva(p.i); kivilcim(yv.x, yv.y, 14); }
+        await bekle(HIZLI ? 50 : 450);
+      }
+      await bekle(HIZLI ? 100 : 1300);
+      kap.style.height = kap.offsetHeight + 'px'; void kap.offsetHeight;
+      kap.style.opacity = '0'; kap.style.height = '0px'; kap.style.marginTop = '-22px';   // #ortu gap'i de kapanır, pul ortaya süzülür
+      await bekle(HIZLI ? 50 : 600); kap.remove();
+    }
+  };
+}
 async function odul(yukselt) {                                                   // yukselt: var olan pul altın kenarlı oldu (sayaç artmaz)
   bostaDur(); sesDur(); $('#ust').hidden = true; ton([[1, 0, .01]]); window.BiscoRehber && BiscoRehber.iptal();
   const sahne = $('#sahne'); sahne.innerHTML = '';
@@ -1988,18 +2065,21 @@ async function odul(yukselt) {                                                  
   const kutu = el('div', 'kutu buyuk', '<div class="govde"></div><div class="serit-d"></div><div class="kapak"></div><div class="fiyonk"></div>');
   kutu.style.setProperty('--kutu', KUTU_RENK[BOLGE_NO % KUTU_RENK.length]); ortu.appendChild(kutu);
   await bekle(520); kutu.classList.add('salla'); davulSesi(1.3); await bekle(720); kutu.classList.add('salla2'); await bekle(600);
-  kutu.classList.add('acik'); zilSesi(); fanfar(); { const [x, y] = merkez(kutu); kivilcim(x, y - 30, 40); sokDalgasi(x, y - 30, '#FFFFFF'); }
+  // 6 Aralık 2026: kutu açılırken zil + boru fanfarı yerine sihir sesi (zilSesi, fanfar kodda duruyor)
+  kutu.classList.add('acik'); sihirSesi(); { const [x, y] = merkez(kutu); kivilcim(x, y - 30, 40); sokDalgasi(x, y - 30, '#FFFFFF'); }
   konfetiYagdir(90);
   await bekle(380); kutu.remove(); isik.classList.add('var'); isik2.classList.add('var'); isik3.classList.add('var');
   // pul çıkar, damga aleti iner ve posta damgasını basar, sonra pul albüme uçar
   const kart = pulEl(BOLGE_NO, false, 'buyuk'); kart.querySelector('.pul').classList.remove('silik'); ortu.appendChild(kart);
   if (altinPul(BOLGE_NO)) kart.querySelector('.pul').classList.add('altin');      // 3 yıldız: altın kenarlı pul
+  const yb = yukselt ? null : hediyeYapboz(ortu);                                 // aynı kutudan yapboz parça(lar)ı da çıkar (6 Aralık 2026)
   await bekle(800);
   const damgaci = el('div', 'damgaci', SVG.damgaci); kart.appendChild(damgaci);
   await bekle(420); damgaSesi();
   kart.querySelector('.pul').appendChild(el('span', 'damga yeni', DAMGA_SVG)); kart.classList.add('basildi');
   { const [x, y] = merkez(kart); sokDalgasi(x, y); }
   await bekle(700); damgaci.remove();
+  if (yb) await yb.yerlestir();                                                   // tahta(lar) belirir, parçalar sırayla yuvalarına uçar, sonra tahtalar çekilir
   // 2 Aralık 2026, kullanıcı: "pul defterimiz bizim için çok önemli olduğu için her pul kazanımından sonra defter açılsın ve pul önce büyük bir şekilde
   // ekranda parlasın, sonra yerine gitsin ve defterdeki yeri net bir şekilde görülsün ki defteri tamamlama hissi ve başarma hissi oluşsun çocukta".
   // 1) damgalı pul ekranın ortasında büyür ve parlar; 2) arkada pul defteri açılır, pulun yuvası (boş, kesik çizgili, parlayan) ortaya kaydırılır;
@@ -2019,9 +2099,13 @@ async function odul(yukselt) {                                                  
     const hp = yuva.querySelector('.pul-yuva'), r1 = kart.getBoundingClientRect(), r2 = (hp || yuva).getBoundingClientRect();
     const olcek = r2.width / r1.width, dx = (r2.left + r2.width / 2) - (r1.left + r1.width / 2), dy = (r2.top + r2.height / 2) - (r1.top + r1.height / 2);
     kart.classList.remove('parlak'); kart.style.animation = 'none';
-    kart.style.transition = 'transform 1s cubic-bezier(.45,-0.15,.3,1.1)';
-    kart.style.transform = `translate(${dx}px,${dy}px) scale(${olcek}) rotate(${(((BOLGE_NO * 37) % 7) - 3)}deg)`;
-    await bekle(1000);
+    // 6 Aralık 2026, kullanıcı: "pul yerine gidiyor ama biraz hızlı ışınlanıyor gibi şu anda, biraz daha yavaş gitsin": 1 sn → 1,9 sn, hafif yay çizerek süzülür
+    const don = ((BOLGE_NO * 37) % 7) - 3;
+    await kart.animate([
+      { transform: 'translate(0,0) scale(1) rotate(0deg)' },
+      { transform: `translate(${dx * .35}px,${dy * .35 - 40}px) scale(${1 - (1 - olcek) * .3}) rotate(${don - 8}deg)`, offset: .35 },
+      { transform: `translate(${dx}px,${dy}px) scale(${olcek}) rotate(${don}deg)` }
+    ], { duration: HIZLI ? 200 : 1900, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards' }).finished.catch(() => {});
     // pul yuvaya yapışır: yuvadaki boş pulun yerine kazanılmış (damgalı, gerekirse altın) pul
     if (hp) hp.replaceWith(pulEl(BOLGE_NO, true)); yuva.classList.add('kazanildi', 'yapisti'); yuva.classList.remove('hedef');
     kart.remove(); ton([[140, 0, .12, 'sine', .3], [90, .02, .16, 'sine', .25]]); tonEs();
@@ -2036,10 +2120,10 @@ async function odul(yukselt) {                                                  
   const devam = el('button', 'devam pul-devam', SVG.ileri); devam.setAttribute('aria-label', 'Next'); devam.hidden = true; al.kok.appendChild(devam);
   devam.addEventListener('click', sonra);
   al.geri.onclick = null; al.geri.replaceWith(al.geri.cloneNode(true)); al.kok.querySelector('.ikon-dugme').addEventListener('click', sonra);
-  // pul yuvaya yapışınca: "A new page for your book!" (altına dönüşte "Great job!"). 4 Aralık 2026'ya kadar burada önce "Great job!" da vardı;
-  // pulun adı artık pul parlarken söylendiği için tek söz kaldı (konuşma uzamasın).
+  // pul yuvaya yapışınca söz yok; altına dönüşte "Great job!". 6 Aralık 2026, kullanıcı: "a new page for your book sesi çok gereksiz, onu iptal edelim"
+  // (pulun adı zaten pul parlarken söyleniyor: "You got the … stamp!"). Dosya (new-page) arşivde kalır.
   { const [x, y] = yuva ? merkez(yuva) : [innerWidth / 2, innerHeight / 2]; sokDalgasi(x, y, '#FFD23F'); }
-  await soz(yukselt ? 'great-job' : 'new-page');
+  if (yukselt) await soz('great-job'); else await bekle(HIZLI ? 50 : 900);
   if (devam.isConnected) { devam.hidden = false; devam.classList.add('parla'); }
 }
 

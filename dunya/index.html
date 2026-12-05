@@ -155,14 +155,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .yildizUc{position:absolute;width:40px;height:40px;z-index:9950;pointer-events:none;animation:yildizUc 1s ease-out forwards}
 @keyframes yildizUc{0%{transform:translate(-50%,-50%) scale(.2)}40%{transform:translate(-50%,-140%) scale(1.4)}100%{transform:translate(-50%,-120%) scale(1);opacity:0}}
 /* Yapboz (5 Aralık 2026): her bölge sonunda hediye kutusundan bir pul ve bir yapboz parçası çıkar; kazanılmamış yuvalar boştur (resim görünmez), kazanılan parça yerine oturur */
-/* yapboz tahtası (SVG, girintili-çıkıntılı parçalar; 5 Aralık 2026) */
-.yp-tahta{position:relative;border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px #7A4A1E;background:#EDE3D2}
-.yp-tahta svg{display:block;width:100%;height:100%;overflow:visible}
-.yp-p{transition:opacity 1s;transform-box:fill-box;transform-origin:center}
-.yp-p.gri{opacity:0}
-.yp-p.yeni{animation:ypYeni 1.6s ease-out both}
-@keyframes ypYeni{0%{opacity:0;transform:scale(1)}40%{opacity:1;transform:scale(1.25);filter:brightness(1.4)}100%{opacity:1;transform:scale(1);filter:none}}
-.yp-cizgi path{fill:none;stroke:rgba(70,40,15,.4);stroke-width:.7;stroke-linejoin:round;vector-effect:non-scaling-stroke}   /* 5 Aralık 2026, kullanıcı: "çizgiler daha ince olsun ki resim bütününe bakınca gözü rahatsız etmesin" (1,6 → 0,7) */
+/* yapboz tahtası ve parçanın kendi stili (SVG, girintili-çıkıntılı parçalar; 5 Aralık 2026): ortak/yapboz.js (6 Aralık 2026) */
 /* yapboz defteri (üst çubuktaki düğme): tam ekran, kaydırılabilir; her yapboz bir sayfa */
 .yp-defter{align-items:flex-start;overflow-y:auto;background:#3C6FB0}
 .yp-defter .yp-kart{width:min(100vw,520px);min-height:100%;border-radius:0;padding:64px 18px 28px;gap:22px;box-shadow:none;background:#FFF8EA repeating-linear-gradient(transparent 0 31px,#F0E2C4 31px 32px)}
@@ -204,7 +197,6 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .yp-kart .yp-tahtalar .yp-teaser .yp-tahta{width:100%}
 .yp-cikan svg.ikon.pul{width:100%;height:100%}
 @keyframes ypCik{from{transform:translateY(70px) scale(.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
-.yp-parca{overflow:visible;filter:drop-shadow(0 5px 4px rgba(0,0,0,.35))}
 .yp-isik{position:absolute;width:12px;height:12px;border-radius:3px;pointer-events:none;animation:kivil 1s ease-out forwards}
 /* BiscoWorld adı (yolun başı) ve BiscoWorld 2 kapısı (yolun sonu) */
 /* 5 Aralık 2026, kullanıcı: "biscoworld tabelası da daha gerçekçi dursun gateler gibi": iki direkli, tahta dokulu tabela (geçici CSS çizimi; Flow sınırı
@@ -301,6 +293,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 <script src="../ortak/ayarlar.js"></script>
 <script src="../ortak/karakterler.js"></script>
 <script src="../ortak/karakter-hareket.js"></script>
+<script src="../ortak/yapboz.js"></script>
 <script>
 'use strict';
 // =====================================================================
@@ -624,78 +617,15 @@ function figurlerKur() {
 //  → Premium'un 20 hediye parçası kalktı. k. bölge (0'dan) 100'lükte k. parçayı verir (1–100. bölge = 100 parça); 1–20. bölgeler ayrıca 20'liğin bir
 //    parçasını verir. Ücretsiz kullanıcı da ilk 20 bölgede 100'lüğün 20 parçasını toplar; 100'lük sayfası kilitli kalır ama toplanan parçalar görünür.
 // =====================================================================
-const YP = { 20: { r: '../gorseller/yapboz/yapboz-20.jpg', sut: 4, sat: 5 }, 100: { r: '../gorseller/yapboz/yapboz-100.jpg', sut: 10, sat: 10 } };
-const YP_UCRETSIZ = 20;   // ücretsiz bölge sayısı = küçük yapbozun parça sayısı (bu bölgeler 20'lik + 100'lük parça verir)
+// 6 Aralık 2026: tahta, parça çizimi ve parça sırası ortak/yapboz.js'e taşındı (ders sayfasındaki hediye kutusu da aynı yapbozu çizer).
+const { YP, UCRETSIZ: YP_UCRETSIZ, sira: ypSira, parcalarOf: ypParcalarOf, tahta: ypTahtaEl, parcaSvg: ypParcaSvg } = window.BiscoYapboz;
 const KAPAT_SVG = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#5B2F1C" stroke-width="3" stroke-linecap="round"/></svg>';
-let ypSiraOnbellek = null;
-function ypSira() {
-  if (!ypSiraOnbellek) {
-    const kar = (n, t) => { const a = [...Array(n).keys()], r = rastgele(t); for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    ypSiraOnbellek = { 20: kar(20, 20261205), 100: kar(100, 5122026) };
-  }
-  return ypSiraOnbellek;
-}
 // premium: tam sürüm. Geliştirmede (kilitsiz) premium sayılır; ücretsiz görünümü denemek için adrese ?ucretsiz eklenir.
 const ypPremium = () => !!(dersKaydi().tamSurum || ADRES.has('hepsi') || (KILITSIZ && !ADRES.has('ucretsiz')));
 const ypBitenler = () => { const p = dersKaydi().sayfalar || {}; return BOLGELER.map((b, k) => p[b.no] ? k : -1).filter(k => k >= 0); };
-// k. bölgenin hediye kutusundaki parçalar: 1–20. bölgede [20'lik, 100'lük], 21. bölgeden sonra [100'lük]
-const ypParcalarOf = k => (k < YP_UCRETSIZ ? [{ tur: 20, i: ypSira()[20][k] }] : []).concat(k < 100 ? [{ tur: 100, i: ypSira()[100][k] }] : []);
-function ypDolu(tur) {
-  const s = new Set(), bit = ypBitenler();
-  if (tur === 20) bit.filter(k => k < YP_UCRETSIZ).forEach(k => s.add(ypSira()[20][k]));
-  else bit.filter(k => k < 100).forEach(k => s.add(ypSira()[100][k]));
-  return s;
-}
-// 5 Aralık 2026, kullanıcı: "puzzle parçaları kare kare olmasın gerçek ama basit puzzle gibi olsun". Parçalar girintili-çıkıntılı (klasik yapboz):
-// her iç kenarda bir yuvarlak çıkıntı, komşusunda aynı yerde girinti. Çıkıntının yönü tohumlu (yapboz başına sabit); dış kenarlar düz.
-// Tahta SVG: altta resmin gri hali, üstte kazanılan parçalar renkli (parça biçiminde kırpılmış resim), en üstte bütün parçaların çizgisi.
-const YP_DUGUM = [[37, 0], [40, 0, 42, 3, 40, 7], [36, 15, 42, 22, 50, 22], [58, 22, 64, 15, 60, 7], [58, 3, 60, 0, 63, 0]];   // çıkıntı: (kenar boyunca, dışa doğru) %
-let ypKenarOnbellek = {}, ypKimlik = 0;
-function ypKenarlar(tur) {   // y[r][c]: r. ve r+1. satır arasındaki kenarda çıkıntı aşağı mı (+1) yukarı mı (-1); x[r][c]: c. ve c+1. sütun arası, sağa mı (+1)
-  if (!ypKenarOnbellek[tur]) {
-    const t = YP[tur], r = rastgele(tur === 20 ? 7712 : 9100), s = () => r() < .5 ? 1 : -1;
-    ypKenarOnbellek[tur] = { y: [...Array(t.sat - 1)].map(() => [...Array(t.sut)].map(s)), x: [...Array(t.sat)].map(() => [...Array(t.sut - 1)].map(s)) };
-  }
-  return ypKenarOnbellek[tur];
-}
-function ypYol(tur, i) {   // parçanın yolu (tahta koordinatında, hücre 100 birim), saat yönünde
-  const t = YP[tur], c = i % t.sut, r = Math.floor(i / t.sut), k = ypKenarlar(tur), x0 = c * 100, y0 = r * 100;
-  const kenar = (ax, ay, ux, uy, s) => {   // (ax,ay)'dan u yönünde 100 birim; s: +1 dışa çıkıntı, -1 içe girinti, 0 düz
-    if (!s) return ` L${ax + ux * 100} ${ay + uy * 100}`;
-    const nx = uy * s, ny = -ux * s, p = (a, d) => `${(ax + ux * a + nx * d).toFixed(1)} ${(ay + uy * a + ny * d).toFixed(1)}`;
-    return ` L${p(37, 0)}` + YP_DUGUM.slice(1).map(q => ` C${p(q[0], q[1])} ${p(q[2], q[3])} ${p(q[4], q[5])}`).join('') + ` L${ax + ux * 100} ${ay + uy * 100}`;
-  };
-  const ust = r === 0 ? 0 : -k.y[r - 1][c], alt = r === t.sat - 1 ? 0 : k.y[r][c];
-  const sol = c === 0 ? 0 : -k.x[r][c - 1], sag = c === t.sut - 1 ? 0 : k.x[r][c];
-  return `M${x0} ${y0}` + kenar(x0, y0, 1, 0, ust) + kenar(x0 + 100, y0, 0, 1, sag) + kenar(x0 + 100, y0 + 100, -1, 0, alt) + kenar(x0, y0 + 100, 0, -1, sol) + 'Z';
-}
-// 5 Aralık 2026, kullanıcı: "açılmayan puzzle parçaları hiç görünmesin yuvalarında". Resmin gri katmanı kaldırıldı: kazanılmamış yuva boştur
-// (yalnızca tahta zemini ve parça çizgisi); resim yalnızca kazanılan parçalarda görünür.
-function ypTahtaEl(tur, dolu, yeni) {
-  const t = YP[tur], W = t.sut * 100, H = t.sat * 100, n = ++ypKimlik, img = `href="${t.r}" width="${W}" height="${H}" preserveAspectRatio="none"`;
-  let tanim = '';
-  let renkli = '', cizgi = '';
-  for (let i = 0; i < t.sut * t.sat; i++) {
-    const yol = ypYol(tur, i);
-    tanim += `<clipPath id="ypk${n}-${i}"><path d="${yol}"/></clipPath>`;
-    const gri = !dolu.has(i) || (yeni && yeni.has(i));
-    renkli += `<g class="yp-p${gri ? ' gri' : ''}" data-i="${i}"><image ${img} clip-path="url(#ypk${n}-${i})"/></g>`;
-    cizgi += `<path d="${yol}"/>`;
-  }
-  const d = el('div', 'yp-tahta t' + tur); d.style.aspectRatio = `${t.sut} / ${t.sat}`;
-  d.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs>${tanim}</defs>${renkli}` +
-    `<g class="yp-cizgi">${cizgi}</g></svg>`;
-  d.parca = i => d.querySelector(`.yp-p[data-i="${i}"]`);
-  return d;
-}
-// hediye kutusundan çıkan yapboz parçası: tahtadaki biçimin aynısı (çıkıntılarda komşu parçanın resmi görünür)
-function ypParcaSvg(tur, i, bos) {   // bos: resimsiz düz parça (sayaçta henüz parça kazanılmamışsa; resmin hiçbir yeri görünmesin)
-  const t = YP[tur], c = i % t.sut, r = Math.floor(i / t.sut), id = 'ypt' + (++ypKimlik), yol = ypYol(tur, i);
-  if (bos) return `<svg class="yp-parca" viewBox="${c * 100 - 26} ${r * 100 - 26} 152 152"><path d="${yol}" fill="#E2A253" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>`;
-  return `<svg class="yp-parca" viewBox="${c * 100 - 26} ${r * 100 - 26} 152 152"><defs><clipPath id="${id}"><path d="${yol}"/></clipPath></defs>` +
-    `<image href="${t.r}" width="${t.sut * 100}" height="${t.sat * 100}" preserveAspectRatio="none" clip-path="url(#${id})"/>` +
-    `<path d="${yol}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>`;
-}
+// k. bölgenin hediye kutusundaki parçalar (ypParcalarOf): 1–20. bölgede [20'lik, 100'lük], 21. bölgeden sonra [100'lük]; dolu yuvalar pulu alınmış bölgelerden
+const ypDolu = tur => window.BiscoYapboz.dolu(tur, ypBitenler());
+// (5 Aralık 2026: girintili-çıkıntılı parçalar; kazanılmamış yuva boş, resim yalnızca kazanılan parçalarda: ortak/yapboz.js)
 function ypIsiklar(kap) {
   const renk = ['#FFD23F', '#FF8FB8', '#7CC6F2', '#8FD16A', '#FFB347'];
   for (let i = 0; i < 18; i++) { const s = el('i', 'yp-isik'), a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 90;
@@ -743,19 +673,22 @@ async function hediyeAc(yeniK) {
   const turler = [20, 100].filter(t => tum.some(p => p.tur === t));
   const cik = el('div', 'yp-cikan' + (sonParca.length > 1 ? ' uc' : ''));
   if (yeniK.length) cik.insertAdjacentHTML('beforeend', `<div>${SVGS.pul}</div>`);
-  sonParca.forEach(p => cik.insertAdjacentHTML('beforeend', `<div>${ypParcaSvg(p.tur, p.i)}</div>`));
+  const ucanEl = sonParca.map(p => { const d = el('div'); d.innerHTML = ypParcaSvg(p.tur, p.i); cik.appendChild(d); return d; });
   k.appendChild(cik);
   await bekle(1300);
   const sira = el('div', 'yp-tahtalar'); k.appendChild(sira);
-  const tahtalar = turler.map(t => {
+  const tahtaOf = {};
+  turler.forEach(t => {
     const yeni = new Set(tum.filter(p => p.tur === t).map(p => p.i)), tahta = ypTahtaEl(t, ypDolu(t), yeni);
     if (t === 100 && !prem) { const kap = el('div', 'yp-teaser'); kap.appendChild(tahta); kap.insertAdjacentHTML('beforeend', SVGS.kilit); sira.appendChild(kap); }
     else sira.appendChild(tahta);
-    return { tahta, yeni };
+    tahtaOf[t] = { tahta, yeni };
   });
-  await bekle(350);
-  tahtalar.forEach(({ tahta, yeni }) => [...yeni].forEach((i, n) => setTimeout(() => { const p = tahta.parca(i); p.classList.remove('gri'); p.classList.add('yeni'); }, n * 70)));
-  setTimeout(() => BiscoSes.parilti(), 300);
+  await bekle(500);
+  // 6 Aralık 2026: kutudan çıkan parçalar sırayla, yavaşça yuvalarına uçar (ortak/yapboz.js parcaUcur); birden çok bölgenin parçası birikmişse ötekiler yerinde belirir
+  turler.forEach(t => { const { tahta, yeni } = tahtaOf[t]; [...yeni].filter(i => !sonParca.some(p => p.tur === t && p.i === i)).forEach((i, n) => setTimeout(() => { const p = tahta.parca(i); p.classList.remove('gri'); p.classList.add('yeni'); }, n * 70)); });
+  for (let n = 0; n < sonParca.length; n++) { const p = sonParca[n];
+    await window.BiscoYapboz.parcaUcur(ucanEl[n], tahtaOf[p.tur].tahta, p.i, 1400); BiscoSes.parilti(); await bekle(450); }
   k.insertAdjacentHTML('afterbegin', `<button class="bo-kapat" aria-label="Close">${KAPAT_SVG}</button>`);
   return ypKapanis(o, k);
 }
@@ -932,19 +865,27 @@ addEventListener('message', e => {
 addEventListener('popstate', () => { if (document.getElementById('dersCerceve')) haritayaGeriYukle(); });
 // gorulen: kutlaması yapılmış ilerleme; kid: Kid'in durduğu durak; son: derse gidilen durak (yalnızca derse giderken yazılır, dönüşte okunup silinir)
 // yp: hediye kutusu açılmış bölgeler; yph: premium 20 hediye parça verildi (5 Aralık 2026)
-function kaydet(son) { try { const v = { v: KAYIT_V, gorulen: S.n, kid: S.kidG, yp: S.yp ? [...S.yp] : undefined, yph: S.yph ? 1 : 0 }; if (typeof son === 'number') v.son = son; localStorage.setItem(ANAHTAR, JSON.stringify(v)); } catch (e) {} }
+// ys: kavanoza uçtuğu görülmüş yıldız (6 Aralık 2026). Ders sayfası hediye kutusunu açınca yp'ye kendisi ekler (ortak/yapboz.js goruldu); harita kayıttakini korur.
+function kaydet(son) { try { const ek = (() => { try { return JSON.parse(localStorage.getItem(ANAHTAR) || 'null') || {}; } catch (e) { return {}; } })();
+  if (S.yp && Array.isArray(ek.yp)) ek.yp.forEach(k => S.yp.add(k));
+  const v = { v: KAYIT_V, gorulen: S.n, kid: S.kidG, yp: S.yp ? [...S.yp] : undefined, yph: S.yph ? 1 : 0, ys: typeof S.ys === 'number' ? S.ys : undefined }; if (typeof son === 'number') v.son = son; localStorage.setItem(ANAHTAR, JSON.stringify(v)); } catch (e) {} }
 function kivilcim(x, y) {
   const R = ['#FDD835', '#FFFFFF', '#E53935', '#43A047', '#1E88E5', '#FB8C00'];
   for (let i = 0; i < 24; i++) { const s = el('i', 'kivilcim'), a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 90;
     s.style.cssText = `left:${x}px;top:${y}px;--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r - 40}px;background:${R[i % R.length]};animation-delay:${Math.random() * .1}s`; dunya.appendChild(s); setTimeout(() => s.remove(), 1200); }
 }
+// durağın dersinde kazanılan (en iyi) yıldız sayısı; sesli sayfanın yıldızı yok
+const durakYildiz = d => ((dersKaydi().dersler || {})[BOLGELER[d.k].no + '-' + d.ders] || {}).yildiz || 0;
+const durakEkran = g => { const e = durakEl[g]; if (!e) return [innerWidth / 2, innerHeight / 2]; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .3]; };
 async function kutla(g0, g1) {   // derste yeni biten duraklar: yıldız ve kıvılcım, sonra Kid yürür
   for (let g = g0; g < g1; g++) {
     if (istegeBagli(DUGUM[g]) && !durakBitti(DUGUM[g], dersKaydi())) { durakEl[g].classList.remove('uzak', 'siradaki'); continue; }   // atlanan konuşma durağı kutlanmaz
     const pt = YOL.P[g + 1]; odakla(pt.y, true); await bekle(500);
     durakEl[g].classList.add('bitti'); durakEl[g].classList.remove('uzak', 'siradaki'); kivilcim(pt.x, pt.y - 20); BiscoSes.parilti(); kuzenOyna('tezahurat'); if (kidEl) BiscoHareket.oyna(kidEl, 'sevin');
-    const y = el('div', 'yildizUc'); y.innerHTML = SVGS.yildiz(true); y.style.left = pt.x + 'px'; y.style.top = (pt.y - 30) + 'px'; dunya.appendChild(y); setTimeout(() => y.remove(), 1000);
-    await bekle(650);
+    // 6 Aralık 2026, kullanıcı: "kazanılan yıldızların kavanoza gittiğini gösteren bir animasyon ekleyelim": dersin yıldızları duraktan sol alttaki kavanoza uçar
+    const n = durakYildiz(DUGUM[g]);
+    if (n && window.BiscoKarakter && BiscoKarakter.yildizUcur) { await bekle(300); const [x, y] = durakEkran(g); await BiscoKarakter.yildizUcur(x, y, n); await bekle(250); }
+    else await bekle(650);
   }
   await yuru(Math.min(g1, DUGUM.length - 1));                                    // sıradaki duraya
 }
@@ -1162,7 +1103,14 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
     if (k && typeof k.son === 'number' && k.son >= 0 && k.son < DUGUM.length) son = k.son;
     if (k && typeof k.kid === 'number' && k.kid >= 0 && k.kid < DUGUM.length) kidKayit = k.kid;
     if (k && Array.isArray(k.yp)) S.yp = new Set(k.yp);
-    S.yph = !!(k && k.yph); } catch (e) {}
+    S.yph = !!(k && k.yph);
+    if (k && typeof k.ys === 'number') S.ys = k.ys; } catch (e) {}
+  // 6 Aralık 2026: kavanoz yıldızları. ys = kavanoza uçtuğu görülmüş toplam kazanılan yıldız; fazlası haritada kavanoza uçarak eklenir.
+  // Kaydında ys olmayan (bu özellikten önceki) oyuncunun yıldızları uçmaz, kavanozda hazır durur.
+  const kazY = window.BiscoKarakter ? BiscoKarakter.kazanilan() : 0;
+  if (typeof S.ys !== 'number' || S.ys > kazY) S.ys = kazY;
+  const yeniYildiz = kazY - S.ys;
+  if (yeniYildiz > 0 && window.BiscoKarakter) BiscoKarakter.bekletYildiz(yeniYildiz);
   // yapboz: kaydında yp olmayan (bu özellikten önceki) oyuncunun şimdiye kadarki pulları için kutu açılmaz; yalnızca bundan sonraki pullar için açılır
   if (!S.yp) S.yp = new Set(ypBitenler());
   const yeniBiten = S.n - g;
@@ -1185,7 +1133,15 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
   requestAnimationFrame(canli);
   await bekle(250); odakla(kp.y, true);
   if (yeniBiten > 0) { await bekle(700); S.n = gercekN; await kutla(g, gercekN); durumBoya(); }
-  else if (geriOynandi) { await bekle(600); await yuru(Math.min(son + 1, DUGUM.length - 1)); }   // geri dönülüp oynanan duraktan bir üstüne
+  else if (geriOynandi) { await bekle(600);
+    if (son != null && yeniYildiz > 0 && window.BiscoKarakter) { const [x, y] = durakEkran(son); await BiscoKarakter.yildizUcur(x, y, yeniYildiz); await bekle(250); }   // yeniden oynanıp artan yıldızlar
+    await yuru(Math.min(son + 1, DUGUM.length - 1)); }   // geri dönülüp oynanan duraktan bir üstüne
+  // kalan yeni yıldızlar (örneğin kutlanmayan bir durağın ya da yolun başka yerinin dersi) Kid'in üstünden kavanoza
+  if (window.BiscoKarakter && BiscoKarakter.yildizUcur && yeniYildiz > 0) {
+    const r = kidEl ? kidEl.getBoundingClientRect() : null; await BiscoKarakter.yildizUcur(r ? r.left + r.width / 2 : innerWidth / 2, r ? r.top + r.height * .3 : innerHeight / 2, yeniYildiz);
+    BiscoKarakter.bekletYildiz(0);
+  }
+  S.ys = kazY;
   kaydet();
   await ypYenilikler();   // yeni pul: hediye kutusundan pul ve yapboz parça(lar)ı (1–20. bölge: 20'lik + 100'lük; sonra 100'lük)
   // ilk açılış: video bitip harita göründükten sonra "okuyabiliyor mu?" bir kez sorulur (okuyorsa ana dil de seçilir). Sonra yalnızca kitap düğmesiyle değişir.

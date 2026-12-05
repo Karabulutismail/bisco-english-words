@@ -128,16 +128,20 @@ window.BiscoKarakter = (function () {
 .kr-hayir svg{width:28px;height:28px}
 .kr-evet:active,.kr-hayir:active{transform:translateY(4px)}
 .kr-ucan{position:fixed;width:26px;height:26px;z-index:32000;pointer-events:none;transition:transform .7s cubic-bezier(.5,0,.6,1),opacity .2s .6s}
+.kr-yildiz{position:fixed;width:64px;height:64px;z-index:20500;pointer-events:none;filter:drop-shadow(0 0 6px rgba(255,220,80,.9)) drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.kr-yildiz svg{width:100%;height:100%;display:block}
+#kumbaraD.kr-yut{animation:krYut .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes krYut{0%{transform:none}35%{transform:scale(1.18,.86) translateY(4px)}70%{transform:scale(.94,1.08)}100%{transform:none}}
 .kr-kv{position:fixed;width:12px;height:12px;border-radius:3px;z-index:32000;pointer-events:none;animation:kivil 1.1s ease-out forwards}
 @media (prefers-reduced-motion:reduce){#kumbaraD.dolu,.kr-kavanoz.dolu,.kr-b.secilebilir,.kr-evet{animation:none}}`;
     document.head.appendChild(s);
   }
 
   // ---- harita düğmesi ----
-  let dugme = null, sesCal = null, sozCal = null;
+  let dugme = null, sesCal = null, sozCal = null, bekleyen = 0;   // bekleyen: kazanılmış ama kavanoza henüz uçmamış yıldız (kavanoz onları saymaz)
   function guncelle() {
     if (!dugme) return;
-    const e = elde(), n = Math.min(e, BEDEL);
+    const e = Math.max(0, elde() - bekleyen), n = Math.min(e, BEDEL);
     dugme.innerHTML = kavanoz(n) + `<span class="kr-sayi">${e}</span>`;
     dugme.classList.toggle('dolu', e >= BEDEL && LISTE.some(c => !acikMi(c.k)));
     dugme.setAttribute('aria-label', 'Characters: ' + e + ' stars');
@@ -153,6 +157,35 @@ window.BiscoKarakter = (function () {
     dugme.addEventListener('click', () => { if (sesCal) sesCal.tik(); oda(); });
     document.body.appendChild(dugme); guncelle();
     return dugme;
+  }
+  // ---- yıldızlar kavanoza uçar (6 Aralık 2026) ----
+  // Kullanıcı: "kazanılan yıldızların kavanoza gittiğini gösteren bir animasyon ekleyelim". Harita, dersten dönünce yeni yıldız sayısını bekletir
+  // (kavanoz eski sayıyı gösterir); her yıldız durağın üstünden yay çizerek sol alttaki kavanoza süzülür, kavanoz yutar ve sayı birer artar.
+  function bekletYildiz(n) { bekleyen = Math.max(0, n | 0); guncelle(); }
+  function yildizUcur(x, y, adet) {
+    adet = Math.min(adet | 0, bekleyen || 0);
+    if (!dugme || adet <= 0) return Promise.resolve();
+    const yol = `<svg viewBox="0 0 24 24"><path d="${YILDIZ_YOL}" fill="#FFD23F" stroke="#B8730C" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+    const uc = i => new Promise(res => setTimeout(() => {
+      const h = dugme.getBoundingClientRect(), hx = h.left + h.width / 2, hy = h.top + h.height * .55;
+      // 6 Aralık 2026, kullanıcı (gösterimden sonra): "Yes, bigger": yıldız 40 → 64 piksel; kavanoza girerken küçülür
+      const s = el('div', 'kr-yildiz', yol); s.style.left = (x - 32) + 'px'; s.style.top = (y - 32) + 'px'; document.body.appendChild(s);
+      const dx = hx - x, dy = hy - y, yay = Math.min(140, Math.max(70, Math.abs(dy) * .35));
+      const an = s.animate([
+        { transform: 'translate(0,0) scale(.3) rotate(0deg)', opacity: 0 },
+        { transform: 'translate(0,-46px) scale(1.35) rotate(40deg)', opacity: 1, offset: .2 },
+        { transform: `translate(${dx * .5}px,${dy * .5 - yay}px) scale(1.05) rotate(200deg)`, opacity: 1, offset: .6 },
+        { transform: `translate(${dx}px,${dy}px) scale(.35) rotate(340deg)`, opacity: 1 }
+      ], { duration: 1500, easing: 'ease-in-out', fill: 'forwards' });
+      if (sesCal && sesCal.ton) sesCal.ton(660 + i * 90, .1, 'triangle', .05);
+      an.finished.catch(() => {}).then(() => {
+        s.remove(); bekleyen = Math.max(0, bekleyen - 1); guncelle();
+        dugme.classList.remove('kr-yut'); void dugme.offsetWidth; dugme.classList.add('kr-yut');
+        if (sesCal && sesCal.ton) sesCal.ton(1047 + i * 60, .14, 'sine', .07);
+        res();
+      });
+    }, i * 380));
+    return Promise.all(Array.from({ length: adet }, (_, i) => uc(i)));
   }
 
   // ---- karakter odası ----
@@ -244,5 +277,5 @@ window.BiscoKarakter = (function () {
     ustBoya();
     if (sesCal && elde() >= BEDEL && LISTE.some(c => !acikMi(c.k))) setTimeout(() => sesCal.soz('kimi-secersin'), 350);
   }
-  return { kur, guncelle, oda, elde, kazanilan, resim, secili, LISTE, BEDEL };
+  return { kur, guncelle, oda, elde, kazanilan, resim, secili, bekletYildiz, yildizUcur, LISTE, BEDEL };
 })();
