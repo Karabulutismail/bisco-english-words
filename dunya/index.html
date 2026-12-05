@@ -195,7 +195,16 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .bw-tabela{position:absolute;transform:translate(-50%,-100%);z-index:8;pointer-events:none;display:flex;flex-direction:column;align-items:center}
 .bw-tabela b{display:block;padding:.28em .7em .32em;border-radius:14px;background:linear-gradient(#F7D9A0,#E6B66C);border:3px solid #8A5A2B;box-shadow:0 4px 0 #6B4220,0 8px 12px rgba(0,0,0,.28);color:#5A3210;font-weight:900;letter-spacing:.02em;white-space:nowrap;text-shadow:0 1px 0 rgba(255,250,235,.7)}
 .bw-tabela i{display:block;width:9%;min-width:8px;height:var(--direk);background:linear-gradient(90deg,#8A5A2B,#B98048,#8A5A2B);border-radius:0 0 4px 4px}
-.kemer.bw2 .kl2{position:absolute;left:50%;top:62%;width:16%;transform:translateX(-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+/* BiscoWorld 2 kapısı (5 Aralık 2026, görkemli kapı): tabela resimdeki boş levhada (x %31–69, y %12–31); kilit kapıların ortasındaki yıldız madalyonun üstünde */
+.kemer.bw2::before,.kemer.bw2::after{display:none}
+.kemer.bw2>img{filter:drop-shadow(0 0 10px rgba(255,214,110,.7)) drop-shadow(4px 8px 6px rgba(25,35,5,.32));animation:bw2Isil 3s ease-in-out infinite}
+@keyframes bw2Isil{0%,100%{filter:drop-shadow(0 0 8px rgba(255,214,110,.55)) drop-shadow(4px 8px 6px rgba(25,35,5,.32))}50%{filter:drop-shadow(0 0 20px rgba(255,214,110,.95)) drop-shadow(4px 8px 6px rgba(25,35,5,.32))}}
+.kemer.bw2 .tabela{left:32.5%;width:35%;top:13.5%;height:16.5%;padding:0 2%;justify-content:center}
+.kemer.bw2 .tabela b{color:#6B3A0E;white-space:nowrap;overflow-wrap:normal;font-size:var(--bw2-yazi)}
+.kemer.bw2 .kl2{position:absolute;left:50%;top:65%;width:11%;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.bw2-pirilti{position:absolute;width:4.5%;aspect-ratio:1;transform:translate(-50%,-50%) scale(0);background:radial-gradient(closest-side,#fff,#FFE27A 45%,rgba(255,226,122,0));clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:bw2Pir 2.6s ease-in-out infinite}
+@keyframes bw2Pir{0%,100%{transform:translate(-50%,-50%) scale(0) rotate(0)}45%{transform:translate(-50%,-50%) scale(1) rotate(45deg)}70%{transform:translate(-50%,-50%) scale(.2) rotate(70deg)}}
+@media (prefers-reduced-motion:reduce){.kemer.bw2>img,.bw2-pirilti{animation:none}.bw2-pirilti{display:none}}
 @media (prefers-reduced-motion:reduce){.fig img,#golgeler i,.durak.siradaki .ikon,.durak .ikon.pul,#kid.bul img,.yp-kutu{animation:none}}
 </style>
 </head>
@@ -267,6 +276,7 @@ const KEMER = { x: .5, y: 1.035 };   // kemer iki alanın ek yerinde durur; tabe
 // Kapı: geniş ahşap kapı, direk diplerinde çim; resim 720 × 276 (kapi-kes.ps1, macenta zemin). 4 Aralık 2026, kullanıcı: "direkler arası mesafe uzak olsun".
 // Önceki kapılar duruyor: kapi-3-sade.png (sade, 3 Aralık), kapi-2-cicekli.png (gül sarmaşıklı, fenerli, çitli).
 const KAPI_RESIM = '../gorseller/harita/kapi.webp', KAPI_ORAN = 276 / 720;
+const BW2_RESIM = '../gorseller/harita/bw2-kapi.webp', BW2_ORAN = 712 / 900;   // haritanın sonundaki görkemli BiscoWorld 2 kapısı (5 Aralık 2026)
 // Temalı kapılar (4 Aralık 2026). Kullanıcı: "Evet, birkaç tane dene" → "örnek temalı kapılara baktım beğendim, tüm temalar için üret".
 // Flow, Nano Banana 2.1, ortak kapının ham resmi (kapi-ham.jpg) referans; macenta zeminden kapi-kes.ps1 ile kesildi. İstemler kapi-istemleri.json.
 // Liste ../gorseller/harita/kapilar.js (kapi-toplu.ps1 -Sec yazar). r: resim, o: boy/en, t: boş tabelanın yeri (%: sol, en, üst, boy).
@@ -401,7 +411,7 @@ const nokta = (k, fx, fy) => ({ x: fx * S.W, y: alanUst(k) + fy * S.H });
 let durakEl = [], kemerEl = [], figEl = [], alanEl = [], kidEl = null, okEl = null, YOL = [];
 function kur() {
   // S.tepe: en üstteki bölgenin üstündeki gökyüzü. 5 Aralık 2026'da 0,55'ten 0,8'e çıktı: yolun sonunda BiscoWorld 2 kapısı ve üstünde yapboz tahtası var
-  S.W = kaydir.clientWidth; S.H = S.W * ORAN; S.adim = S.H * ADIM; S.tepe = S.H * 0.55;
+  S.W = kaydir.clientWidth; S.H = S.W * ORAN; S.adim = S.H * ADIM; S.tepe = S.H * 0.62;
   const boy = S.tepe + (N - 1) * S.adim + S.H * (1 + BASLANGIC);
   dunya.style.height = boy + 'px';
   $('#bulutTepe').style.height = (S.tepe + S.H * 0.25) + 'px';
@@ -666,11 +676,14 @@ function sonKur() {
   [bw2El, bwEl].forEach(e => e && e.remove());
   const P = YOL.P, son = P[P.length - 1];
   // BiscoWorld 2 kapısı: yolun sonunda, kapalı (ikinci dünya henüz yok; BiscoEnglish.md: "Birinci haritanın sonundaki kapı ikinci dünyaya açılır")
-  const w = Math.min(S.W * .7, 330), h = w * KAPI_ORAN;
-  bw2El = el('div', 'kemer kapali bw2');
-  bw2El.style.cssText = `left:${son.x}px;top:${son.y}px;width:${w}px;height:${h}px;z-index:${5 + Math.round(son.y / 10)}`;
-  bw2El.innerHTML = `<img alt="" src="${KAPI_RESIM}"><div class="tabela"><b>BiscoWorld 2</b></div>` + SVGS.kilit.replace('class="kilit"', 'class="kl2"');
-  dunya.appendChild(bw2El); yaziSigdir(bw2El.querySelector('.tabela'), w);
+  // 5 Aralık 2026, kullanıcı: "harita sonu bisco english için çok görkemli gösterişli bir kapı oluştur": kuleli, kemerli, kapalı altın kapılı
+  // ayrı resim (gorseller/harita/bw2-kapi.webp; Flow, macenta zeminden kapi-kes.ps1 ile kesildi). Gri değil; altın ışıltı ve parıltılar CSS'te.
+  const w = Math.min(S.W * .84, 430), h = w * BW2_ORAN;
+  bw2El = el('div', 'kemer bw2');
+  bw2El.style.cssText = `left:${son.x}px;top:${son.y}px;width:${w}px;height:${h}px;z-index:${5 + Math.round(son.y / 10)};--bw2-yazi:${(w * .047).toFixed(1)}px`;   // "BiscoWorld 2" tek satır
+  bw2El.innerHTML = `<img alt="" src="${BW2_RESIM}"><div class="tabela"><b>BiscoWorld 2</b></div>` + SVGS.kilit.replace('class="kilit"', 'class="kl2"') +
+    [[8, 4], [90, 3], [50, 2], [20, 42], [80, 40], [3, 70], [97, 66]].map(([x, y], i) => `<i class="bw2-pirilti" style="left:${x}%;top:${y}%;animation-delay:${i * .37}s"></i>`).join('');
+  dunya.appendChild(bw2El);   // yazı boyu --bw2-yazi ile (yaziSigdir iki satıra bölüyordu)
   // (5 Aralık 2026: kapının üstündeki yapboz tahtası kaldırıldı; yapboz yalnızca üst çubuktaki düğmeyle açılan defterde)
   // BiscoWorld adı: yolun başında, başlangıç çiminde, yolun solunda direkli tabela
   const b0 = P[0], fs = Math.min(S.W * .06, 28);
