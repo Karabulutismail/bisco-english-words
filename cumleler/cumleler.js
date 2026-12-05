@@ -59,7 +59,8 @@ window.BISCO_CUMLE = {
   ]
 };
 // 6–50 (1 Aralık 2026, kullanıcı: "6. bölgeden itibaren devam et"). Kısa yazım: [metin, 'şerit parçaları boşlukla', h, çekirdek]; kimlik sıradan üretilir (r6-01 …).
-// Yeni simge: 'degil' = ✗ (don't / can't), 14. bölgeden başlar. Kalıplar sırayla: has (6), are (7), can (9), … please (10, 2. bölgeden), This is (13),
+// 5 Aralık 2026 takas: Big and Small 10'a, Nature 13'e, At the Playground 18'e; Drinks 24'e, My Home 26'ya, How Do I Feel? 28'e. Kalıp sırası buna göre: am/is + nitelik (10), I am (10), please (2. bölgeden), This is (26), I am + duygu (28).
+// Yeni simge: 'degil' = ✗ (don't / can't), 14. bölgeden başlar. Eski kalıp sırası: has (6), are (7), can (9), … please (10, 2. bölgeden), This is (13),
 // don't like (14), renk + isim (15), can't (16), I am (18), a/an (19), am/is + nitelik (24), fiil + nesne (25), yer edatları (41), emir (39), meslek (50).
 (function () {
   const C = (b, L) => { window.BISCO_CUMLE[b] = L.map(([en, s, h, c], i) => ({ id: 'r' + b + '-' + String(i + 1).padStart(2, '0'), en, serit: s.split(' '), h, c: c || 0 })); };
@@ -72,16 +73,15 @@ window.BISCO_CUMLE = {
     ['I have two balloons.', 'ben two balloon', 2], ['The doll is pink.', 'doll pink', 0], ['My sister loves puzzles.', 'sister kalp puzzle', 2], ['I have ten blocks.', 'ben ten blocks', 2]]);
   C(9, [['I can run.', 'ben run', 1, 1], ['I can jump.', 'ben jump', 1, 1], ['Fish can swim.', 'fish swim', 1], ['Birds can fly.', 'bird fly', 1], ['My cat can climb.', 'cat climb', 1],
     ['My dog can sit.', 'dog sit', 1], ['I can hop.', 'ben hop', 1], ['My dad can swim.', 'dad swim', 1], ['My turtle can walk.', 'turtle walk', 1]]);
-  C(10, [['Water, please!', 'water please', 0, 1], ['I like milk.', 'ben gulen milk', 2, 1], ['Juice, please!', 'juice please', 0], ['Dad likes coffee.', 'dad gulen coffee', 2],
-    ['Grandma likes tea.', 'grandma gulen tea', 2], ['My cup is blue.', 'cup blue', 0], ['I have a glass of water.', 'ben glass water', 1], ['Lemonade, please!', 'lemonade please', 0],
-    ['I have a red straw.', 'ben red straw', 2]]);
+  C(10, [['The dog is big.', 'dog big', 1, 1], ['The kitten is small.', 'kitten small', 1, 1], ['Dad is tall.', 'dad tall', 1], ['I am short.', 'ben short', 1], ['I jump in the day.', 'ben jump day', 2],
+    ['The robot is strong.', 'robot strong', 1], ['My brother is strong.', 'brother strong', 1], ['I sleep at night.', 'ben sleep night', 2], ['The balloon is big.', 'balloon big', 1]]);   // 5 Aralık 2026: 24. bölgeden buraya taşındı
   C(11, [['Ducks can swim.', 'duck swim', 0, 1], ['The chick is yellow.', 'chick yellow', 0, 1], ['I have two rabbits.', 'ben two rabbit', 2], ['The sheep is white.', 'sheep white', 0],
     ['The goat can climb.', 'goat climb', 0], ['I love the lamb.', 'ben kalp lamb', 2], ['The donkey is brown.', 'donkey brown', 0], ['The goose can fly.', 'goose fly', 0],
     ['I have three chickens.', 'ben three chicken', 2]]);
   C(12, [['I have two hands.', 'ben two hand', 2, 1], ['I have ten fingers.', 'ben ten finger', 2, 1], ['I have ten toes.', 'ben ten toe', 2], ['I have two legs.', 'ben two leg', 2],
     ['I have two arms.', 'ben two arm', 2], ['I have two feet.', 'ben two foot', 2], ['I have two knees.', 'ben two knee', 2], ['Birds have two legs.', 'bird two leg', 2]]);
-  C(13, [['This is my house.', 'ben house', 1, 1], ['The door is red.', 'door red', 0, 1], ['I have a key.', 'ben key', 1], ['My house has four windows.', 'house four window', 2],
-    ['The roof is brown.', 'roof brown', 0], ['I love my garden.', 'ben kalp garden', 2], ['The wall is white.', 'wall white', 0], ['My cat can climb the stairs.', 'cat climb stairs', 2]]);
+  C(13, [['The sky is blue.', 'sky blue', 0, 1], ['The grass is green.', 'grass green', 0, 1], ['I like flowers.', 'ben gulen flower', 2], ['The tree is tall.', 'tree tall', 0],
+    ['The leaf is yellow.', 'leaf yellow', 0], ['The mountain is big.', 'mountain big', 0], ['I love the moon.', 'ben kalp moon', 2], ['The lake is blue.', 'lake blue', 0]]);   // 5 Aralık 2026: 26. bölgeden buraya taşındı
   C(14, [['I like the sun.', 'ben gulen sun', 2, 1], ["I don't like rain.", 'ben degil gulen rain', 3, 1], ['The snow is white.', 'snow white', 0], ['My umbrella is red.', 'umbrella red', 0],
     ['I love the rainbow.', 'ben kalp rainbow', 2], ['Ducks like rain.', 'duck gulen rain', 2], ["I don't like the wind.", 'ben degil gulen wind', 3], ['I like snow.', 'ben gulen snow', 2]]);
   C(15, [['Mom has a red dress.', 'mom red dress', 2, 1], ['My T-shirt is blue.', 't-shirt blue', 0, 1], ['Dad has a white shirt.', 'dad white shirt', 2], ['I like my green jacket.', 'ben gulen green jacket', 3],
@@ -89,29 +89,31 @@ window.BISCO_CUMLE = {
   C(16, [['Monkeys can climb.', 'monkey climb', 0, 1], ['I like elephants.', 'ben gulen elephant', 2, 1], ['The zebra is black and white.', 'zebra black white', 0], ["Snakes can't walk.", 'snake degil walk', 0],
     ['The bear is brown.', 'bear brown', 0], ['Crocodiles can swim.', 'crocodile swim', 0], ['I love tigers.', 'ben kalp tiger', 2], ['Hippos can swim.', 'hippo swim', 0]]);
   C(17, [['I like eggs.', 'ben gulen egg', 2, 1], ['Cheese, please!', 'cheese please', 0, 1], ['I like bread and honey.', 'ben gulen bread honey', 3], ['Dad likes olives.', 'dad gulen olives', 2],
-    ['Toast and butter, please!', 'toast butter please', 0], ["I don't like jam.", 'ben degil gulen jam', 3], ['Milk and cereal, please!', 'milk cereal please', 1], ['I love breakfast.', 'ben kalp breakfast', 2]]);
-  C(18, [['I am happy.', 'ben happy', 1, 1], ['I am hungry.', 'ben hungry', 1, 1], ['I am thirsty. Water, please!', 'ben thirsty water please', 1], ['My brother is sad.', 'brother sad', 1],
-    ['The baby is tired.', 'baby tired', 1], ['Dad is angry.', 'dad angry', 1], ['My cat is scared.', 'cat scared', 1], ['Grandma is surprised.', 'grandma surprised', 1]]);
-  C(19, [['I have a red circle.', 'ben red circle', 2, 1], ['I like stars.', 'ben gulen star', 2, 1], ['The window is a square.', 'window square', 1], ['My kite is a diamond.', 'kite diamond', 1],
-    ['I have a blue triangle.', 'ben blue triangle', 2], ['The door is a rectangle.', 'door rectangle', 1], ['I have a pink heart.', 'ben pink heart', 2], ['The egg is an oval.', 'egg oval', 1]]);
+    ['Toast and butter, please!', 'toast butter please', 0], ["I don't like jam.", 'ben degil gulen jam', 3], ['Eggs and cereal, please!', 'egg cereal please', 1], ['I love breakfast.', 'ben kalp breakfast', 2]]);
+  C(18, [['I can ride a bike.', 'ben ride bike', 2, 1], ['I like the slide.', 'ben gulen slide', 2, 1], ['My sister likes the swing.', 'sister gulen swing', 2], ['The park is big.', 'park big', 0],
+    ['My brother has a skateboard.', 'brother skateboard', 1], ['I love the seesaw.', 'ben kalp seesaw', 2], ['I can jump rope.', 'ben jump-rope', 1], ['The sandbox is small.', 'sandbox small', 0]]);   // 5 Aralık 2026: 28. bölgeden buraya taşındı
+  C(19, [['I have a red circle.', 'ben red circle', 2, 1], ['I like stars.', 'ben gulen star', 2, 1], ['The cheese is a square.', 'cheese square', 1], ['My kite is a diamond.', 'kite diamond', 1],
+    ['I have a blue triangle.', 'ben blue triangle', 2], ['The puzzle is a rectangle.', 'puzzle rectangle', 1], ['I have a pink heart.', 'ben pink heart', 2], ['The egg is an oval.', 'egg oval', 1]]);
   C(20, [['The bus is yellow.', 'bus yellow', 0, 1], ['Dad has a blue car.', 'dad blue car', 2, 1], ['I like fire trucks.', 'ben gulen fire-truck', 2], ['The taxi is yellow.', 'taxi yellow', 0],
     ['I like police cars.', 'ben gulen police-car', 2], ['My uncle has a red truck.', 'uncle red truck', 2], ['My brother has a motorbike.', 'brother motorbike', 1], ['The van is white.', 'van white', 0]]);
-  C(21, [['I am a boy.', 'ben boy', 1, 1], ['The girl is happy.', 'girl happy', 0, 1], ['The man has a red car.', 'man red car', 0], ['The woman likes tea.', 'woman gulen tea', 0],
-    ['I love my friends.', 'ben kalp friend', 2], ['My cousin can swim.', 'cousin swim', 0], ['I have two cousins.', 'ben two cousin', 2], ['The twins are happy.', 'twins happy', 0]]);
+  // 5 Aralık 2026: People teması iptal, Fairy Tales 87'den buraya taşındı (kullanıcı: "şu anki 21.temayı iptal edip … peri masalı temasını taşıyalım"). Yalnızca 1–21 kelimeleri.
+  C(21, [['The king has a crown.', 'king crown', 0, 1], ['The princess is tall.', 'princess tall', 0, 1], ['The dragon can fly.', 'dragon fly', 0], ['The queen sits on the throne.', 'queen sit throne', 2],
+    ['I like castles.', 'ben gulen castle', 2], ['The prince is strong.', 'prince strong', 0], ['The giant is big.', 'giant big', 0], ['The castle has two towers.', 'castle two tower', 2]]);
   C(22, [['Bees are yellow and black.', 'bee yellow black', 0, 1], ['I like butterflies.', 'ben gulen butterfly', 2, 1], ['Frogs can jump.', 'frog jump', 0], ['The ladybug is red and black.', 'ladybug red black', 0],
     ["I don't like spiders.", 'ben degil gulen spider', 3], ["Snails can't run.", 'snail degil run', 0], ['The caterpillar is green.', 'caterpillar green', 0], ['Ants can climb.', 'ant climb', 0]]);
   C(23, [['I have red shoes.', 'ben red shoes', 2, 1], ['My hat is blue.', 'hat blue', 0, 1], ['Grandpa has glasses.', 'grandpa glasses', 1], ['I like my yellow boots.', 'ben gulen yellow boots', 3],
     ['Mom has a pink bag.', 'mom pink bag', 2], ['My socks are white.', 'socks white', 0], ['I have a red cap.', 'ben red cap', 2], ['Grandma has a green scarf.', 'grandma green scarf', 2]]);
-  C(24, [['The elephant is big.', 'elephant big', 1, 1], ['The ant is small.', 'ant small', 1, 1], ['Dad is tall.', 'dad tall', 1], ['I am short.', 'ben short', 1], ['My cup is full.', 'cup full', 1],
-    ['The glass is empty.', 'glass empty', 1], ['Lions are strong.', 'lion strong', 1], ['I sleep at night.', 'ben sleep night', 2], ['The giraffe is tall.', 'giraffe tall', 1]]);
+  C(24, [['Water, please!', 'water please', 0, 1], ['I like milk.', 'ben gulen milk', 2, 1], ['Juice, please!', 'juice please', 0], ['Dad likes coffee.', 'dad gulen coffee', 2],
+    ['Grandma likes tea.', 'grandma gulen tea', 2], ['My cup is blue.', 'cup blue', 0], ['I have a glass of water.', 'ben glass water', 1], ['Lemonade, please!', 'lemonade please', 0],
+    ['I have a red straw.', 'ben red straw', 2]]);   // 5 Aralık 2026: 10. bölgeden buraya taşındı
   C(25, [['I eat apples.', 'ben eat apple', 1, 1], ['I drink milk.', 'ben drink milk', 1, 1], ['Mom can cook.', 'mom cook-25', 1], ['Dad can bake bread.', 'dad bake bread', 1],
     ['I peel a banana.', 'ben peel banana', 1], ['I share my toys.', 'ben share toy', 1], ['Grandma can pour tea.', 'grandma pour tea', 1], ['Cats drink milk.', 'cat drink milk', 1]]);
-  C(26, [['The sky is blue.', 'sky blue', 0, 1], ['The grass is green.', 'grass green', 0, 1], ['I like flowers.', 'ben gulen flower', 2], ['The tree is tall.', 'tree tall', 0],
-    ['The leaf is yellow.', 'leaf yellow', 0], ['The mountain is big.', 'mountain big', 0], ['I love the moon.', 'ben kalp moon', 2], ['The lake is blue.', 'lake blue', 0]]);
+  C(26, [['This is my house.', 'ben house', 1, 1], ['The door is red.', 'door red', 0, 1], ['I have a key.', 'ben key', 1], ['My house has four windows.', 'house four window', 2],
+    ['The roof is brown.', 'roof brown', 0], ['I love my garden.', 'ben kalp garden', 2], ['The wall is white.', 'wall white', 0], ['My cat can climb the stairs.', 'cat climb stairs', 2]]);   // 5 Aralık 2026: 13. bölgeden buraya taşındı
   C(27, [['I like bubbles.', 'ben gulen bubbles', 2, 1], ['My towel is blue.', 'towel blue', 0, 1], ['My toothbrush is red.', 'toothbrush red', 0], ['I like my bath.', 'ben gulen bath', 2],
     ['The soap is pink.', 'soap pink', 0], ["I don't like the shower.", 'ben degil gulen shower', 3], ['The sink is white.', 'sink white', 0], ['I have a green comb.', 'ben green comb', 2]]);
-  C(28, [['I can ride a bike.', 'ben ride bike', 2, 1], ['I like the slide.', 'ben gulen slide', 2, 1], ['My sister likes the swing.', 'sister gulen swing', 2], ['The park is big.', 'park big', 0],
-    ['My brother has a skateboard.', 'brother skateboard', 1], ['I love the seesaw.', 'ben kalp seesaw', 2], ['I can jump rope.', 'ben jump-rope', 1], ['The sandbox is small.', 'sandbox small', 0]]);
+  C(28, [['I am happy.', 'ben happy', 1, 1], ['I am hungry.', 'ben hungry', 1, 1], ['I am thirsty. Water, please!', 'ben thirsty water please', 1], ['My brother is sad.', 'brother sad', 1],
+    ['The baby is tired.', 'baby tired', 1], ['Dad is angry.', 'dad angry', 1], ['My cat is scared.', 'cat scared', 1], ['Grandma is surprised.', 'grandma surprised', 1]]);   // 5 Aralık 2026: 18. bölgeden buraya taşındı
   C(29, [['I like carrots.', 'ben gulen carrot', 2, 1], ['The tomato is red.', 'tomato red', 0, 1], ['I eat peas.', 'ben eat peas', 2], ['Rabbits eat carrots.', 'rabbit eat carrot', 2],
     ['The cucumber is green.', 'cucumber green', 0], ["I don't like onions.", 'ben degil gulen onion', 3], ['Mom can cook potatoes.', 'mom cook-25 potato', 2], ['The corn is yellow.', 'corn yellow', 0]]);
   C(30, [['Planes can fly.', 'plane fly', 0, 1], ['I like trains.', 'ben gulen train', 2, 1], ["Boats can't fly.", 'boat degil fly', 0], ['The helicopter is red.', 'helicopter red', 0],
@@ -157,7 +159,7 @@ window.BISCO_CUMLE = {
     ['I go to school.', 'ben go-to-school', 1], ['I take a bath.', 'ben take-a-bath', 1], ['I go to bed at night.', 'ben go-to-bed night', 1], ['I get up.', 'ben get-up', 1]]);
   C(50, [['My mom is a doctor.', 'mom doctor', 1, 1], ['The firefighter has a fire truck.', 'firefighter fire-truck', 0, 1], ['The pilot can fly a plane.', 'pilot fly plane', 0],
     ['My dad is a driver.', 'dad driver', 1], ['The baker can bake bread.', 'baker bake bread', 0], ['The nurse is at the hospital.', 'nurse hospital', 0],
-    ['The police officer has a police car.', 'police-officer police-car', 0], ['My uncle is a vet.', 'uncle vet', 1], ['The cook can cook pasta.', 'cook-49 cook-25 pasta', 0]]);
+    ['The police officer has a police car.', 'police-officer police-car', 0], ['My uncle is a vet.', 'uncle vet', 1], ['The chef can cook pasta.', 'chef cook-25 pasta', 0]]);   // 5 Aralık 2026: cook (meslek) yerine chef
 
   // 51–100 (3 Aralık 2026, kullanıcı: "Tamamlamak için yapılacakları yapalım ama 10 cümle çok değil mi her tema için?"). Tema başına 6 cümle: 2 çekirdek + 4.
   // Derste 3 cümle çıkar; son gösterilenler bir sonraki oyunda önce gelmez (ders\index.html cumleSec), böylece 6'lık havuz iki oyunda tekrarsız döner.
@@ -217,7 +219,7 @@ window.BISCO_CUMLE = {
     ['The photographer has a camera.', 'photographer camera', 0], ['The gardener has a rake.', 'gardener rake', 0], ['My aunt is a scientist.', 'aunt scientist', 1]]);
   C(76, [['The kite is high.', 'kite high', 1, 1], ['The cat is asleep.', 'cat asleep', 1, 1], ['The baby is awake.', 'baby awake', 1],
     ['The book is thick.', 'book thick', 1], ['The duck is last.', 'duck last', 1], ['The fence is low.', 'fence low', 1]]);
-  C(77, [['I am excited.', 'ben excited', 1, 1], ['I am proud.', 'ben proud', 1, 1], ['My cousin is shy.', 'cousin shy', 1],
+  C(77, [['I am excited.', 'ben excited', 1, 1], ['I am proud.', 'ben proud', 1, 1], ['My sister is shy.', 'sister shy', 1],
     ['I am brave.', 'ben brave', 1], ['Grandpa is grumpy.', 'grandpa grumpy', 1], ['My cat is curious.', 'cat curious', 1]]);
   C(78, [['The lemon is sour.', 'lemon sour', 1, 1], ['The cake is sweet.', 'cake sweet', 1, 1], ['The fries are salty.', 'fries salty', 1],
     ['The pepper is spicy.', 'pepper spicy', 1], ['The watermelon is juicy.', 'watermelon juicy', 1], ['The carrot is crunchy.', 'carrot crunchy', 1]]);
@@ -236,15 +238,15 @@ window.BISCO_CUMLE = {
   C(85, [['We have a tent.', 'family tent', 1, 1], ['We like picnics.', 'family gulen picnic', 2, 1], ['I have a sleeping bag.', 'ben sleeping-bag', 1],
     ['The campfire is hot.', 'campfire hot', 0], ['Dad has a fishing rod.', 'dad fishing-rod', 1], ['I can see a deer with binoculars.', 'ben see deer binoculars', 3]]);
   C(86, [["Let's play hide-and-seek!", 'play hide-and-seek', 1, 1], ["Let's play tag!", 'play tag', 1, 1], ['I like hopscotch.', 'ben gulen hopscotch', 2],
-    ['We play musical chairs.', 'friend play musical-chairs', 2], ['I play peekaboo with the baby.', 'ben play peekaboo baby', 2], ['My friends like tug of war.', 'friend gulen tug-of-war', 2]]);
-  C(87, [['The king has a crown.', 'king crown', 0, 1], ['The princess is in the tower.', 'princess tower', 0, 1], ['The castle is big.', 'castle big', 0],
-    ['The dragon can fly.', 'dragon fly', 0], ['The queen sits on the throne.', 'queen sit throne', 2], ['The giant is tall.', 'giant tall', 0]]);
+    ['We play musical chairs.', 'family play musical-chairs', 2], ['I play peekaboo with the baby.', 'ben play peekaboo baby', 2], ['My brother likes tug of war.', 'brother gulen tug-of-war', 2]]);   // 5 Aralık 2026: friend listeden çıktı
+  C(87, [['The hero is brave.', 'hero brave', 0, 1], ['The fairy has a wand.', 'fairy wand', 1, 1], ['The knight has a shield.', 'knight shield', 1],
+    ['The mermaid can swim.', 'mermaid swim', 0], ['The magic carpet can fly.', 'magic-carpet fly', 0], ['I can see the treasure.', 'ben see treasure', 2]]);   // 5 Aralık 2026: Hero Tales 90'dan buraya; Fairy Tales bölge 21'e
   C(88, [['I have a sled.', 'ben sled', 1, 1], ['The snowman can melt.', 'snowman melt', 1, 1], ['The igloo is cold.', 'igloo cold', 0],
     ['I have pink earmuffs.', 'ben pink earmuffs', 2], ['I shiver in the snow.', 'ben shiver snow', 1], ['The fireplace is hot.', 'fireplace hot', 0]]);
   C(89, [['The sunflower is tall.', 'sunflower tall', 0, 1], ['I like roses.', 'ben gulen rose', 2, 1], ['The tulip is red.', 'tulip red', 0],
     ['The cactus is prickly.', 'cactus prickly', 0], ['Squirrels like acorns.', 'squirrel gulen acorn', 2], ['The bird is on the branch.', 'bird branch', 1]]);
-  C(90, [['The grasshopper can jump.', 'grasshopper jump', 0, 1], ['The dragonfly can fly.', 'dragonfly fly', 0, 1], ["Slugs can't run.", 'slug degil run', 0],
-    ['The beetle is black.', 'beetle black', 0], ["I don't like mosquitoes.", 'ben degil gulen mosquito', 3], ['I can see a firefly at night.', 'ben see firefly night', 2]]);
+  C(90, [['I have a blue vest.', 'ben blue vest', 2, 1], ['My brother has a watch.', 'brother watch', 1, 1], ['The baby has red mittens.', 'baby red mittens', 2],
+    ['My uniform is blue.', 'uniform blue', 0], ['Dad has a green tracksuit.', 'dad green tracksuit', 2], ['I like my flip-flops.', 'ben gulen flip-flops', 2]]);   // 5 Aralık 2026: yeni What I Wear teması (kullanıcı: "boşalan 90. tema yerine de yeni bir clothes teması oluştur")
   C(91, [['The peacock has big feathers.', 'peacock big feather', 0, 1], ['The flamingo is pink.', 'flamingo pink', 0, 1], ['The eagle can fly high.', 'eagle fly high', 0],
     ['The swan is white.', 'swan white', 0], ["Ostriches can't fly.", 'ostrich degil fly', 0], ['The seagull is at the beach.', 'seagull beach', 0]]);
   C(92, [['The cheetah can run fast.', 'cheetah run fast', 0, 1], ['The koala is in the tree.', 'koala tree', 0, 1], ['The gorilla is strong.', 'gorilla strong', 0],

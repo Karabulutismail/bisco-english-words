@@ -57,6 +57,27 @@
     if (HARITA_MODU && ss) ss.setItem(AYAR_ANAHTAR, JSON.stringify(ayar));
   }
 
+  // ---- 1b) karakterler (5 Aralık 2026) ----
+  // Kullanıcı: "gösteri modunda her 20 yıldız birikiminde sırayla yeni karakterleri aç ve açılan son yeni karakterle devam et".
+  // Haritada eldeki yıldız 20 olunca parmak kumbaraya dokunur, karakter odasında sıradaki kilitli karakteri (odadaki sırayla: Cousin, Mom, Dad …) açar,
+  // odayı kapatır; haritada artık o karakter yürür (dunya: kidResim). Karakter kilitleri gösteride geliştirme anahtarına (BISCO_KILITSIZ) bakmaz.
+  // Baştan açılışta önceki bölgelerin yıldızına düşen karakterler (her 20 yıldıza bir) aynı sırayla açılmış sayılır: temalar ayrı ayrı kaydedilse de
+  // sayım videodan videoya sürer, her video bir önceki videonun son karakteriyle başlar.
+  const KAR_KAYIT = 'bisco-words-karakter';
+  const acikListe = () => { try { return (JSON.parse(sahte.getItem(KAR_KAYIT)) || {}).acik || []; } catch (e) { return []; } };
+  window.BISCO_AVATAR = () => { const a = acikListe(); return a.length ? a[a.length - 1] : 'biscokid'; };   // açılış sırasıyla tutulur: sonuncusu en son açılan
+  if (BAS) {
+    // karakterler.js bu dosyadan sonra yüklenir; window.BiscoKarakter atanınca (harita kurulmadan önce) önceden açılacaklar yazılır
+    let bk;
+    Object.defineProperty(window, 'BiscoKarakter', { configurable: true, enumerable: true, get: () => bk, set: v => {
+      bk = v;
+      try {
+        const n = Math.floor(v.kazanilan() / v.BEDEL);
+        sahte.setItem(KAR_KAYIT, JSON.stringify({ acik: ['biscokid'].concat(v.LISTE.filter(c => c.k !== 'biscokid').slice(0, n).map(c => c.k)) }));
+      } catch (e) { }
+    } });
+  }
+
   const YANLIS = ayar.yanlis || 0;
   const HIZ = ayar.hiz || 1;   // düşünme ve parmak hızları (sesler değişmez)
   const w = ms => new Promise(r => setTimeout(r, ms / HIZ));
@@ -194,6 +215,34 @@
     const t = Date.now(); let dv; while (!gorunur(dv = kok.querySelector('.sayfa-devam')) && Date.now() - t < 4000) await w(60);
     await w(900); await dokun(dv, 400);
   }
+  // haritada 20 yıldız birikti mi (ve açılacak karakter kaldı mı)
+  let karakterDeneme = 0;
+  const karakterSirada = () => {
+    const K = window.BiscoKarakter; if (!K || karakterDeneme >= 3) return false;
+    const a = acikListe(); return K.elde() >= K.BEDEL && K.LISTE.some(c => !a.includes(c.k));
+  };
+  async function karakterAc() {
+    karakterDeneme++;
+    const kum = $('#kumbaraD'); if (!kum) return;
+    await duraksa(900, 1300);
+    if (!await dokun(kum, 1900)) return;                                        // oda açılır, Lila: "Who will be your new friend?"
+    const oda = $('.bo-ortu'), kapat = () => dokun(oda && oda.querySelector('.bo-kapat'), 500);
+    if (!oda) return;
+    const kart = $$('.kr-izgara .kr-b.kilit', oda).find(b => !b.classList.contains('yok'));   // odadaki sırayla ilk kilitli karakter
+    if (!kart) { karakterDeneme = 3; await kapat(); return; }
+    kart.scrollIntoView({ block: 'center', behavior: 'smooth' }); await w(900);
+    await dokun(kart, 700);
+    let t = Date.now(), evet; while (!gorunur(evet = $('.kr-sec .kr-evet')) && Date.now() - t < 4000) await w(60);
+    if (!gorunur(evet)) { await kapat(); return; }
+    await duraksa(500, 800); await dokun(evet, 200);
+    t = Date.now(); while ($('.kr-sec') && Date.now() - t < 20000) await w(100);   // yıldızlar uçar, karakter renklenir, "Yay! You have a new friend!" ve adı
+    await w(1400);
+    await kapat();
+    karakterDeneme = 0;
+    // haritada artık yeni karakter yürür: kamera ona kayar, bir kez zıplar
+    try { kidAvatarYenile(); odakla(kidYeri(S.kidG).y, true); kidEl.classList.remove('bul'); void kidEl.offsetWidth; kidEl.classList.add('bul'); } catch (e) { }
+    await w(1600);
+  }
   // harita: izleyici önce haritayı görür; parmak parlayan durağa dokunur, ders biter, Kid yürür … bölgenin pulu kazanılıp Kid sonraki bölgeye varınca biter
   async function haritaSurucu() {
     const t0 = Date.now(); let sonImza = '', imzaZaman = Date.now();
@@ -217,8 +266,11 @@
         const kapat = soru.querySelector('.bd-kapat'); if (kapat) await dokun(kapat, 300);
         continue;
       }
+      // ders haritanın üstünde bir çerçevede (#dersCerceve) oynar: o sürerken harita bekler (dersin kendi sürücüsü var; takılırsa iletisi aşağıda stüdyoya geçer)
+      if (document.getElementById('dersCerceve')) { imzaZaman = Date.now(); continue; }
       if (yuruyor || document.querySelector('.bo-ortu')) continue;
       if (kidG !== Math.min(n, DUGUM.length - 1)) continue;
+      if (karakterSirada()) { await karakterAc(); imzaZaman = Date.now(); continue; }   // bölgenin sonunda da (pul kazanıldıktan sonra) açılır, sonra video biter
       if (pulVar) { await w(3200); if (parmak) parmak.style.opacity = '0'; ilet('bitti', { sn: Math.round((Date.now() - t0) / 1000) }); return; }
       const e = durakEl[n]; if (!e) continue;
       await duraksa(900, 1300);
@@ -273,5 +325,10 @@
     }
   }
   const haritada = location.pathname.includes('/dunya/');
+  // haritanın içindeki ders çerçevesi takılırsa (60 sn değişmezse) ileti stüdyoya geçer: kayıt kesilir, sıradaki temaya geçilir
+  if (haritada) addEventListener('message', e => {
+    const m = e.data, c = document.getElementById('dersCerceve');
+    if (m && m.bisco === 'gosteri' && c && e.source === c.contentWindow && m.durum === 'takildi') ilet('takildi', { sn: m.sn, yer: 'ders ' + (m.yer || '') });
+  });
   addEventListener('load', () => setTimeout(haritada ? haritaSurucu : surucu, 300));
 })();

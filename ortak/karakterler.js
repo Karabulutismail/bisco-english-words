@@ -18,18 +18,18 @@ window.BiscoKarakter = (function () {
     // 4 Aralık 2026, kullanıcı: "5 kişilik çekirdek ailemiz var + 3 kişilik yan aile ile 8 oldu + grandpa ve grandma ile 10 oldu. grandpa ve grandma olsun mutlaka"
     ['biscograndma', 'BiscoGrandma', 'grandma'], ['biscograndpa', 'BiscoGrandpa', 'grandpa']];
   // 4 Aralık 2026, kullanıcı: "biscodoctor biscoteacher gibi mesleklerden de üretelim", sonra "biscochef, biscodoctor, biscotroaut gibi isimler bulalım".
-  // Görünen ad Bisco ile kurulur (çoğu Bisco + meslek, uyanlarda kaynaştırma: Biscotronaut, Biscientist). Söylenen ses kelimenin kendisi (anahtar: doctor).
+  // Görünen ad Bisco ile kurulur (çoğu Bisco + meslek, uyanlarda kaynaştırma: Biscientist; 5 Aralık 2026: Biscotronaut yerine BiscoAstronaut). Söylenen ses kelimenin kendisi (anahtar: doctor).
   // Kullanıcı: "biscoflower çiçek şeklinde bisco karakteri mesela", "böyle beyin fırtınası yap", "biscohero"; sonra "önerdiğin 42 ile devam et".
   // Kadro (ARŞİVLER\KARAKTERLER\Arkadaşlar\Beyin fırtınası - Bisco arkadaş adları.md): 14 meslek, 10 kurabiye kalıbı biçimi, 10 hayvan biçimi,
-  // 8 hayal ve macera. Biçim karakterlerinde gövdenin kendisi o biçimde bisküvidir. Üçüncü öğe söylenen kelimedir (yoksa anahtar; hero'nun sesi yok).
-  const ARKADAS = [['cook', 'BiscoChef'], ['astronaut', 'Biscotronaut'], ['doctor', 'BiscoDoctor'], ['firefighter', 'BiscoFirefighter'], ['farmer', 'BiscoFarmer'],
+  // 8 hayal ve macera. Biçim karakterlerinde gövdenin kendisi o biçimde bisküvidir. Üçüncü öğe söylenen kelimedir (yoksa anahtar). 5 Aralık 2026: hero kelimesi 90 Hero Tales'e girdi, BiscoHero artık "hero" der (kullanıcı: "bisco hero karakterine tıklayınca da o hero sesi çalsın"); hero aynı gün 87. temaya taşındı. BiscoChef "chef" der (cook mesleği chef oldu; resim anahtarı cook kaldı).
+  const ARKADAS = [['cook', 'BiscoChef', 'chef'], ['astronaut', 'BiscoAstronaut'], ['doctor', 'BiscoDoctor'], ['firefighter', 'BiscoFirefighter'], ['farmer', 'BiscoFarmer'],
     ['pilot', 'BiscoPilot'], ['police-officer', 'BiscoPolice'], ['builder', 'BiscoBuilder'], ['scientist', 'Biscientist'], ['vet', 'BiscoVet'],
     ['teacher', 'BiscoTeacher'], ['painter', 'BiscoPainter'], ['dancer', 'BiscoDancer'], ['singer', 'BiscoSinger'],
     ['flower', 'BiscoFlower'], ['star', 'BiscoStar'], ['heart', 'BiscoHeart'], ['sun', 'BiscoSun'], ['moon', 'BiscoMoon'], ['cloud', 'BiscoCloud'],
     ['snowflake', 'BiscoSnowflake'], ['apple', 'BiscoApple'], ['shell', 'BiscoShell'], ['cupcake', 'BiscoCupcake'],
     ['bear', 'BiscoBear'], ['cat', 'BiscoCat'], ['dog', 'BiscoDog'], ['rabbit', 'BiscoRabbit'], ['owl', 'BiscoOwl'], ['turtle', 'BiscoTurtle'],
     ['bee', 'BiscoBee'], ['butterfly', 'BiscoButterfly'], ['penguin', 'BiscoPenguin'], ['octopus', 'Biscopus'],
-    ['hero', 'BiscoHero', ''], ['robot', 'BiscoRobot'], ['dragon', 'BiscoDragon'], ['alien', 'BiscoAlien'], ['snowman', 'BiscoSnowman'],
+    ['hero', 'BiscoHero'], ['robot', 'BiscoRobot'], ['dragon', 'BiscoDragon'], ['alien', 'BiscoAlien'], ['snowman', 'BiscoSnowman'],
     ['king', 'BiscoKing'], ['queen', 'BiscoQueen']];
   // 4 Aralık 2026, kullanıcı: "uzay gemisi gibi bir karakter olmaz bence" → BiscoRocket çıktı. Kadro: 10 aile + 41 arkadaş.
   let KAR_KOK = '/BISCOENGLISH APP/gorseller/karakterler/', ARK_KOK = '../gorseller/arkadaslar/';
@@ -44,7 +44,16 @@ window.BiscoKarakter = (function () {
   // 4 Aralık 2026, kullanıcı: "şu anda karakterleri kullanıma aç ki ben görebileyim, paketlemeden önce kilitleriz unutma."
   // Geliştirme anahtarı (ortak/gelistirme.js BISCO_KILITSIZ) açıkken bütün karakterler açık görünür; kayıt ve yıldızlar değişmez.
   // !!! PAKETLEMEDEN ÖNCE BISCO_KILITSIZ = false: karakter kilitleri de geri gelir !!!
-  const acikMi = k => !!window.BISCO_KILITSIZ || oku().acik.includes(k);
+  // Gösteri modunda (ortak/gosteri.js) anahtara bakılmaz: video, kilitleri 20 yıldızda bir sırayla açar (5 Aralık 2026).
+  const acikMi = k => (!!window.BISCO_KILITSIZ && !window.BISCO_GOSTERI) || oku().acik.includes(k);
+  // 5 Aralık 2026, kullanıcı: "yıldız ile açılan ve seçilen karakter eşlik edecek harita adımlarında ve oyun içi animasyon feedbacklerde (sesli değil)".
+  // Eşlikçi: odada açık bir karaktere dokununca seçilir; yeni açılan karakter kendiliğinden seçilir. Kayıt: secili. Haritada yürür, derste sessiz
+  // hareketlerle tepki verir (ortak/karakter-hareket.js → eslikci, esTepki, esYerinde).
+  const secili = () => { const s = oku().secili; return s && acikMi(s) ? s : 'biscokid'; };
+  function seciliYap(k) {
+    const kay = oku(); if (kay.secili === k) return; kay.secili = k; yaz(kay);
+    if (typeof window.kidAvatarYenile === 'function') try { window.kidAvatarYenile(); } catch (e) {}   // haritadaki yürüyen karakter hemen değişir
+  }
 
   // ---- çizimler ----
   const YILDIZ_YOL = 'M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z';
@@ -101,6 +110,8 @@ window.BiscoKarakter = (function () {
 @keyframes krSecilir{0%,100%{box-shadow:0 4px 0 #E2CFA8,0 0 0 3px rgba(255,210,63,.5)}50%{box-shadow:0 4px 0 #E2CFA8,0 0 0 5px #FFD23F}}
 .kr-b:not(.yok):active{transform:translateY(3px)}
 .kr-b.hop img{animation:krHop .55s cubic-bezier(.3,1.5,.5,1)}
+.kr-b.secili{box-shadow:0 4px 0 #2A8A1C,0 0 0 4px #3FBF2A}
+.kr-b.secili::before{content:'';position:absolute;left:5px;top:5px;width:24px;height:24px;border-radius:50%;z-index:2;border:2px solid #fff;box-shadow:0 2px 3px rgba(0,0,0,.2);background:#3FBF2A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
 @keyframes krHop{0%,100%{transform:none}45%{transform:translateY(-14%) scale(1.06)}}
 .kr-ad{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:700 10.5px/1.1 "Arial Rounded MT Bold","Nunito",system-ui,sans-serif;color:#5B2F1C;opacity:.75;padding:0 3px;pointer-events:none}
 .kr-sec{position:fixed;inset:0;z-index:31000;background:rgba(30,40,60,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;animation:boGir .2s ease-out}
@@ -161,7 +172,9 @@ window.BiscoKarakter = (function () {
       // kavanozun yanında: dolu kavanoz başına küçük bir kavanoz (= açılabilecek karakter sayısı); 5'ten fazlası sayıyla
       const m = Math.max(0, dolu - 1);
       mini.innerHTML = m ? Array.from({ length: Math.min(m, 5) }, () => kavanoz(BEDEL)).join('') + (m > 5 ? `<b>+${m - 5}</b>` : '') : '';
+      const sk = secili();
       LISTE.forEach(c => { const b = kartlar[c.k]; if (!b) return; const kilit = !acikMi(c.k); b.classList.toggle('kilit', kilit);
+        b.classList.toggle('secili', c.k === sk);                                      // eşlikçi: yeşil çerçeve ve onay işareti
         b.classList.toggle('secilebilir', kilit && e >= BEDEL && !b.classList.contains('yok'));
         const kl = b.querySelector('.kr-kl'); if (kilit && !kl && !b.classList.contains('yok')) b.insertAdjacentHTML('beforeend', KILIT); if (!kilit && kl) kl.remove();
         // 4 Aralık 2026, kullanıcı: "kilitli karakterlerin sağ üst köşesinde 20 ve yıldız işareti olsun (fiyatı yani)"
@@ -180,7 +193,11 @@ window.BiscoKarakter = (function () {
     });
     function dokun(c, b, img) {
       if (b.classList.contains('yok')) { if (sesCal) sesCal.tik(); salla(b); return; }
-      if (acikMi(c.k)) { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); if (sesCal && c.ses) sesCal.kelime(c.ses); else if (sesCal) sesCal.parilti(); return; }
+      if (acikMi(c.k)) { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop');
+        // 5 Aralık 2026: hoplarken varsa sevinme pozu (ortak/karakter-hareket.js; kartın kendi hoplaması kalır)
+        if (window.BiscoHareket && !b.classList.contains('bh')) BiscoHareket.kur(b, c.k, { bekle: false });
+        if (window.BiscoHareket) BiscoHareket.oyna(b, 'zipla', { sinif: false }); if (sesCal && c.ses) sesCal.kelime(c.ses); else if (sesCal) sesCal.parilti();
+        seciliYap(c.k); ustBoya(); return; }                                          // dokunulan açık karakter eşlikçi olur
       if (elde() < BEDEL) { if (sesCal) { sesCal.bip(); sesCal.soz('daha-yildiz'); } salla(b); salla(kv); return; }
       if (sesCal) sesCal.tik(); sec(c, img.src);
     }
@@ -193,7 +210,7 @@ window.BiscoKarakter = (function () {
       evet.addEventListener('click', async () => {
         if (elde() < BEDEL) { p.remove(); return; }
         evet.disabled = hayir.disabled = true; evet.style.animation = 'none';
-        const kay = oku(); if (!kay.acik.includes(c.k)) kay.acik.push(c.k); yaz(kay);
+        const kay = oku(); if (!kay.acik.includes(c.k)) kay.acik.push(c.k); yaz(kay); seciliYap(c.k);   // yeni açılan karakter eşlikçi olur
         // 20 yıldız kavanozdan karaktere uçar (her biri bir notayla), sonra karakter renklenir
         const a = kv.getBoundingClientRect(), h = buyuk.getBoundingClientRect();
         for (let i = 0; i < BEDEL; i++) {
@@ -208,6 +225,8 @@ window.BiscoKarakter = (function () {
         }
         await new Promise(r => setTimeout(r, 650));
         buyuk.classList.add('renkli'); ustBoya();
+        // 5 Aralık 2026: yeni arkadaş renklenince sevinir (iki hop; varsa sevinme pozu)
+        if (window.BiscoHareket) { BiscoHareket.kur(buyuk, c.k, { bekle: false }); setTimeout(() => BiscoHareket.oyna(buyuk, 'sevin'), 500); }
         if (sesCal) sesCal.parilti();
         const renk = ['#FFD23F', '#3FBF2A', '#3C8DDE', '#FF8A3D', '#E0392B', '#9C6ADE'];
         for (let i = 0; i < 40; i++) { const q = el('div', 'kr-kv'); q.style.left = (h.left + h.width / 2) + 'px'; q.style.top = (h.top + h.height * .45) + 'px'; q.style.background = renk[i % renk.length];
@@ -225,5 +244,5 @@ window.BiscoKarakter = (function () {
     ustBoya();
     if (sesCal && elde() >= BEDEL && LISTE.some(c => !acikMi(c.k))) setTimeout(() => sesCal.soz('kimi-secersin'), 350);
   }
-  return { kur, guncelle, oda, elde, kazanilan, LISTE, BEDEL };
+  return { kur, guncelle, oda, elde, kazanilan, resim, secili, LISTE, BEDEL };
 })();

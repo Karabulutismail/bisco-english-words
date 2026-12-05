@@ -40,6 +40,9 @@ body:not(.hazir) #sahne, body:not(.hazir) #sahne *, body:not(.hazir) #sahne *::b
 #aile{position:absolute;left:4%;right:4%;bottom:-1%;height:20.5%;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
 .kisi{position:relative;height:calc(var(--b)*1%);margin:0 -3.2%;pointer-events:auto;cursor:pointer;animation:kisiGir .7s cubic-bezier(.3,1.5,.5,1) both;-webkit-tap-highlight-color:transparent}
 .kisi img{height:100%;display:block;transform-origin:50% 100%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.3));animation:salin 3s ease-in-out infinite}
+/* 5 Aralık 2026: hareketler ortak/karakter-hareket.js'te (bekle, dokununca zıplama pozu). Kişinin eni ilk resimle sabitlenir; poz resmi ortada taşar, komşular kaymaz */
+.kisi.bh{display:flex;justify-content:center;align-items:flex-end}
+.kisi.bh img{flex:none;width:auto;max-width:none}
 .kisi.zipla img{animation:zipla .65s cubic-bezier(.3,1.4,.5,1)}
 @keyframes kisiGir{from{transform:translateY(120%)}to{transform:none}}
 @keyframes salin{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg) scaleY(1.02)}}
@@ -107,10 +110,12 @@ body:not(.hazir) #sahne, body:not(.hazir) #sahne *, body:not(.hazir) #sahne *::b
 <script src="ortak/dil.js"></script>
 <script src="ortak/hikaye.js"></script>
 <script src="ortak/ayarlar.js"></script>
+<script src="ortak/karakter-hareket.js"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
 const KAR_KOK = 'app/karakter/';
+if (window.BiscoHareket) BiscoHareket.kok(KAR_KOK);
 // soldan sağa: Sister, Mom, Kid (önde, ortada), Dad, Brother. b: boy (KARAKTER KİTABI), s: dokununca söylenen kelime
 const AILE = [
   { k: 'biscosister', b: 88, s: 'sister' }, { k: 'biscomom', b: 94, s: 'mom' }, { k: 'biscokid', b: 58, s: 'hello', on: 1 },
@@ -119,7 +124,13 @@ AILE.forEach((a, i) => {
   const d = document.createElement('div'); d.className = 'kisi'; d.style.setProperty('--b', a.b); d.style.animationDelay = (1.5 + i * .12) + 's';
   if (a.on) d.style.zIndex = 2;
   d.innerHTML = `<img alt="" src="${KAR_KOK}${a.k}.png" style="animation-delay:${-i * .6}s">`;
-  d.addEventListener('click', () => { BiscoSes.kelime(a.s); d.classList.remove('zipla'); void d.offsetWidth; d.classList.add('zipla'); });
+  if (window.BiscoHareket) {
+    BiscoHareket.kur(d, a.k, { boy: true });
+    const im = d.querySelector('img'), sabitle = () => { if (im.offsetWidth) d.style.width = im.offsetWidth + 'px'; };
+    if (im.complete) requestAnimationFrame(sabitle); else im.addEventListener('load', sabitle, { once: true });
+  }
+  d.addEventListener('click', () => { BiscoSes.kelime(a.s);
+    if (window.BiscoHareket) { BiscoHareket.oyna(d, 'zipla'); return; } d.classList.remove('zipla'); void d.offsetWidth; d.classList.add('zipla'); });
   $('#aile').appendChild(d);
 });
 // açılış animasyonu arka plan, logo ve karakter resimleri çözülünce başlar (en çok 1,5 sn beklenir); yoksa ilk saniyede takılıyordu

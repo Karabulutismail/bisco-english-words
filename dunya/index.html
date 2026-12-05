@@ -25,8 +25,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#4E7A26;font-family:"A
 .alan.uste{-webkit-mask-image:linear-gradient(to top,transparent 0,#000 11%);mask-image:linear-gradient(to top,transparent 0,#000 11%)}
 .gecis{position:absolute;left:0;width:100%;pointer-events:none;z-index:1}
 #hava{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(100vw,520px);height:100%;pointer-events:none;z-index:14000}
-#bulutTepe{position:absolute;left:0;top:0;width:100%;background:linear-gradient(#BFE6FF,#E8F6FF 55%,rgba(232,246,255,0));pointer-events:none}
-#bulutTepe i{position:absolute;border-radius:50%;background:#fff;filter:blur(2px);opacity:.95}
+#bulutTepe{position:absolute;left:0;top:0;width:100%;background:linear-gradient(#BFE6FF,#E8F6FF 50%,#E8F6FF 92%,rgba(232,246,255,0));pointer-events:none}
+#bulutTepe i,.bulut-ek{position:absolute;border-radius:50%;background:#fff;filter:blur(2px);opacity:.95}
+/* 5 Aralık 2026, kullanıcı: "son harita zemininden biscoworld 2 zeminine yumuşak bir geçiş olsun": en üstteki alanın üst kenarı da gökyüzüne doğru
+   yavaşça kaybolur (altında #bulutTepe opak kalır), ek yerinin iki yanında önde birkaç yumuşak bulut durur (yolun ve durakların üstüne gelmez) */
+.alan.en-ust{-webkit-mask-image:linear-gradient(to top,transparent 0,#000 11%,#000 76%,transparent 100%);mask-image:linear-gradient(to top,transparent 0,#000 11%,#000 76%,transparent 100%)}
+.bulut-ek{z-index:2;pointer-events:none;filter:blur(5px);opacity:.85}
 svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 /* duraklar: yerde duran 3B kaide, üstünde sesli sayfa simgesi, dersin kelimesi (ders 1–3) ya da kupa (bölge dersi) */
 .durak{position:absolute;width:var(--p);height:calc(var(--p)*1.3);transform:translate(-50%,calc(-100% + var(--p)*.25));border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:5}
@@ -63,14 +67,11 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .fig.zipla img{animation:figZipla .6s ease-out}
 @keyframes nefes{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.035)}}
 @keyframes figZipla{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-22%) scale(1.06,.96)}60%{transform:translateY(0) scale(1.08,.9)}100%{transform:none}}
-#kid{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:9500}
-#kid img{display:block;width:100%;transform-origin:50% 100%}
-#kid.ayna img{transform:scaleX(-1)}
-#kid.yuru img{animation:adim .32s ease-in-out infinite}
-#kid.ayna.yuru img{animation:adimAyna .32s ease-in-out infinite}
-@keyframes adim{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8%) rotate(3deg)}}
-@keyframes adimAyna{0%,100%{transform:scaleX(-1) translateY(0) rotate(-3deg)}50%{transform:scaleX(-1) translateY(-8%) rotate(3deg)}}
-#kid::after{content:'';position:absolute;left:14%;right:14%;bottom:-4%;height:10%;border-radius:50%;background:radial-gradient(rgba(20,40,0,.5),rgba(20,40,0,0) 70%);z-index:-1}
+/* 5 Aralık 2026: yürüyen karakterin hareketleri ortak/karakter-hareket.js'te (bekle, yuru, zipla, sevin, dusun; aynalama --bh-sx).
+   Kap yüksekliğe göre boylanır, eni 0: resim ayak noktasının ortasında durur; poz resmi daha uzunsa (kollar havada) yukarı taşar. */
+#kid{position:absolute;width:0;transform:translateY(-100%);display:flex;justify-content:center;align-items:flex-end;pointer-events:none;z-index:9500}
+#kid img{display:block;flex:none;height:100%;width:auto;max-width:none}
+#kid::after{content:'';position:absolute;left:50%;width:calc(var(--kh,70px) * .55);transform:translateX(-50%);bottom:-4%;height:10%;border-radius:50%;background:radial-gradient(rgba(20,40,0,.5),rgba(20,40,0,0) 70%);z-index:-1}
 /* BiscoCousin başlangıçta bekler ve tezahürat eder (kullanıcı, 30 Kasım 2026: "biscocousin oyunun giriş sahnesinde olsun ve giriş kısmında beklesin tüm oyun boyunca … arada zıplayıp alkışlasın, tezahürat hareketleri etsin") */
 #kuzen{position:absolute;transform:translate(-50%,-100%);z-index:9400;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #kuzen img{display:block;height:100%;width:auto;transform-origin:50% 100%;animation:kuzenNefes 2.4s ease-in-out infinite;pointer-events:none}
@@ -153,7 +154,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 @keyframes kivil{0%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.4) rotate(540deg);opacity:0}}
 .yildizUc{position:absolute;width:40px;height:40px;z-index:9950;pointer-events:none;animation:yildizUc 1s ease-out forwards}
 @keyframes yildizUc{0%{transform:translate(-50%,-50%) scale(.2)}40%{transform:translate(-50%,-140%) scale(1.4)}100%{transform:translate(-50%,-120%) scale(1);opacity:0}}
-/* Yapboz (5 Aralık 2026): her bölge sonunda hediye kutusundan bir pul ve bir yapboz parçası çıkar; resim önce siyah-beyazdır, kazanılan parça renklenir */
+/* Yapboz (5 Aralık 2026): her bölge sonunda hediye kutusundan bir pul ve bir yapboz parçası çıkar; kazanılmamış yuvalar boştur (resim görünmez), kazanılan parça yerine oturur */
 /* yapboz tahtası (SVG, girintili-çıkıntılı parçalar; 5 Aralık 2026) */
 .yp-tahta{position:relative;border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px #7A4A1E;background:#EDE3D2}
 .yp-tahta svg{display:block;width:100%;height:100%;overflow:visible}
@@ -161,7 +162,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .yp-p.gri{opacity:0}
 .yp-p.yeni{animation:ypYeni 1.6s ease-out both}
 @keyframes ypYeni{0%{opacity:0;transform:scale(1)}40%{opacity:1;transform:scale(1.25);filter:brightness(1.4)}100%{opacity:1;transform:scale(1);filter:none}}
-.yp-cizgi path{fill:none;stroke:rgba(70,40,15,.55);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.yp-cizgi path{fill:none;stroke:rgba(70,40,15,.4);stroke-width:.7;stroke-linejoin:round;vector-effect:non-scaling-stroke}   /* 5 Aralık 2026, kullanıcı: "çizgiler daha ince olsun ki resim bütününe bakınca gözü rahatsız etmesin" (1,6 → 0,7) */
 /* yapboz defteri (üst çubuktaki düğme): tam ekran, kaydırılabilir; her yapboz bir sayfa */
 .yp-defter{align-items:flex-start;overflow-y:auto;background:#3C6FB0}
 .yp-defter .yp-kart{width:min(100vw,520px);min-height:100%;border-radius:0;padding:64px 18px 28px;gap:22px;box-shadow:none;background:#FFF8EA repeating-linear-gradient(transparent 0 31px,#F0E2C4 31px 32px)}
@@ -190,14 +191,56 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .yp-cikan{display:flex;gap:26px;align-items:center;justify-content:center}
 .yp-cikan>*{width:min(30vw,128px);height:min(30vw,128px);animation:ypCik .75s cubic-bezier(.3,1.6,.5,1) both}
 .yp-cikan>*:nth-child(2){animation-delay:.18s}
+.yp-cikan>*:nth-child(3){animation-delay:.36s}
+.yp-cikan.uc{gap:14px}
+.yp-cikan.uc>*{width:min(25vw,108px);height:min(25vw,108px)}
+/* hediye kutusunun altındaki tahta(lar): 1–20. bölgede 20'lik ve 100'lük yan yana (5 Aralık 2026 akşam) */
+.yp-tahtalar{display:flex;gap:14px;align-items:center;justify-content:center;width:100%}
+.yp-kart .yp-tahtalar .yp-tahta{width:88%}
+.yp-kart .yp-tahtalar .yp-tahta.t20{width:66%}
+.yp-kart .yp-tahtalar:has(> :nth-child(2)) > .yp-tahta.t20{width:40%}
+.yp-kart .yp-tahtalar:has(> :nth-child(2)) > .yp-tahta.t100{width:50%}
+.yp-kart .yp-tahtalar .yp-teaser{width:44%}
+.yp-kart .yp-tahtalar .yp-teaser .yp-tahta{width:100%}
 .yp-cikan svg.ikon.pul{width:100%;height:100%}
 @keyframes ypCik{from{transform:translateY(70px) scale(.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
 .yp-parca{overflow:visible;filter:drop-shadow(0 5px 4px rgba(0,0,0,.35))}
 .yp-isik{position:absolute;width:12px;height:12px;border-radius:3px;pointer-events:none;animation:kivil 1s ease-out forwards}
 /* BiscoWorld adı (yolun başı) ve BiscoWorld 2 kapısı (yolun sonu) */
-.bw-tabela{position:absolute;transform:translate(-50%,-100%);z-index:8;pointer-events:none;display:flex;flex-direction:column;align-items:center}
-.bw-tabela b{display:block;padding:.28em .7em .32em;border-radius:14px;background:linear-gradient(#F7D9A0,#E6B66C);border:3px solid #8A5A2B;box-shadow:0 4px 0 #6B4220,0 8px 12px rgba(0,0,0,.28);color:#5A3210;font-weight:900;letter-spacing:.02em;white-space:nowrap;text-shadow:0 1px 0 rgba(255,250,235,.7)}
-.bw-tabela i{display:block;width:9%;min-width:8px;height:var(--direk);background:linear-gradient(90deg,#8A5A2B,#B98048,#8A5A2B);border-radius:0 0 4px 4px}
+/* 5 Aralık 2026, kullanıcı: "biscoworld tabelası da daha gerçekçi dursun gateler gibi": iki direkli, tahta dokulu tabela (geçici CSS çizimi; Flow sınırı
+   açılınca kapılar gibi 3B resim gelecek: istem "BW tabela", gorseller/harita/bw-tabela.webp). Resim varsa .resimli sınıfıyla resim kullanılır. */
+.bw-tabela{position:absolute;transform:translate(-50%,-100%);z-index:8;pointer-events:none;width:var(--tw)}
+.bw-tabela .levha{position:relative;z-index:2;margin:0 auto;padding:.32em .5em .36em;border-radius:.42em;text-align:center;
+  background:repeating-linear-gradient(176deg,rgba(120,70,25,0) 0 .55em,rgba(120,70,25,.09) .55em .6em,rgba(120,70,25,0) .6em 1.1em),
+    linear-gradient(#FBEBC8,#EFD29C 55%,#DDB574);
+  border:.16em solid #9A6633;box-shadow:inset 0 0 0 .1em #F8E2B4,inset 0 -.18em .3em rgba(110,60,20,.22),0 .16em 0 #6B4220,0 .35em .5em rgba(20,30,0,.35)}
+.bw-tabela .levha::before,.bw-tabela .levha::after{content:'';position:absolute;top:50%;width:.26em;height:.26em;margin-top:-.13em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#E9D3A8,#7A5530 70%)}
+.bw-tabela .levha::before{left:.32em}.bw-tabela .levha::after{right:.32em}
+.bw-tabela b{display:block;color:#5A3210;font-weight:900;letter-spacing:.02em;white-space:nowrap;text-shadow:0 1px 0 rgba(255,250,235,.8)}
+.bw-tabela .direk{position:absolute;z-index:1;top:-.35em;width:.42em;height:calc(100% + .35em);border-radius:.12em .12em .08em .08em;
+  background:linear-gradient(90deg,#F2EDE2,#FFFFFF 40%,#D9D0BE);box-shadow:inset -.06em 0 0 rgba(0,0,0,.12),0 .2em .3em rgba(20,30,0,.3)}
+.bw-tabela .direk::before{content:'';position:absolute;left:50%;top:-.42em;width:.95em;height:.55em;transform:translateX(-50%);clip-path:polygon(50% 0,100% 72%,100% 100%,0 100%,0 72%);background:linear-gradient(#D9483B,#A52D24)}
+.bw-tabela .direk.sol{left:12%}.bw-tabela .direk.sag{right:12%}
+.bw-tabela .ayak{position:relative;height:var(--direk)}
+.bw-tabela .ayak .direk{top:0;height:100%;border-radius:0 0 .08em .08em}.bw-tabela .ayak .direk::before{display:none}
+.bw-tabela .ayak i{position:absolute;bottom:-.12em;width:.9em;height:.42em;border-radius:50% 50% 0 0;background:radial-gradient(ellipse at 50% 100%,#5E9A2E,#3F7A1E 70%)}
+.bw-tabela .ayak i.g1{left:calc(12% - .24em)}.bw-tabela .ayak i.g2{right:calc(12% - .24em)}
+.bw-tabela .gul{position:absolute;z-index:3;width:.34em;height:.34em;border-radius:50%;background:radial-gradient(circle at 40% 40%,#FF8A7A,#D63A2E 60%,#9E2018);box-shadow:.22em .12em 0 -.04em #3E8A2A}
+.bw-tabela .gul.s{background:radial-gradient(circle at 40% 40%,#FFF0A0,#F2C230 60%,#C28E10)}
+.bw-tabela.resimli{width:var(--tw)}.bw-tabela.resimli>img{display:block;width:100%;filter:drop-shadow(3px 6px 5px rgba(25,35,5,.3))}
+.bw-tabela.resimli .yazi{position:absolute;display:flex;align-items:center;justify-content:center}
+/* yolun başlangıç noktası (5 Aralık 2026, kullanıcı: "haritanın en başında da bir spot oluşturalım yolun başlangıç noktası olarak, karakterimiz en başta
+   o spotun yanında dursun"): durak platformundan geniş, taş döşeli, altın halkalı yuvarlak meydan; arka kenarında küçük kırmızı flama */
+.bas-spot{position:absolute;width:var(--sp);height:calc(var(--sp)*.46);transform:translate(-50%,-50%);z-index:4;pointer-events:none}
+.bas-spot .zemin{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 38%,#FFF8E2 0 22%,rgba(255,248,226,0) 23%),
+    repeating-conic-gradient(from 8deg at 50% 50%,#F3E3BF 0 14deg,#E6D0A2 14deg 15deg),
+    radial-gradient(ellipse,#F1DDB1,#D9BC84);
+  border:calc(var(--sp)*.045) solid #E8B84A;box-shadow:inset 0 0 0 calc(var(--sp)*.012) #FFF1C2,inset 0 calc(var(--sp)*-.02) calc(var(--sp)*.04) rgba(120,70,10,.3),
+    0 calc(var(--sp)*.035) 0 #B07D1C,0 calc(var(--sp)*.06) calc(var(--sp)*.06) rgba(20,40,0,.35)}
+.bas-spot .ic{position:absolute;left:30%;top:28%;width:40%;height:44%;border-radius:50%;border:calc(var(--sp)*.014) solid rgba(214,160,40,.75);background:radial-gradient(ellipse at 50% 35%,#FFF9E6,#F6E6BE)}
+.bas-spot svg{position:absolute;left:68%;bottom:42%;width:22%;overflow:visible;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.3))}
+.bas-spot.resimli{height:auto;transform:translate(-50%,-62%)}.bas-spot.resimli>img{display:block;width:100%;filter:drop-shadow(2px 4px 4px rgba(25,35,5,.28))}
 /* BiscoWorld 2 kapısı (5 Aralık 2026, görkemli kapı): tabela resimdeki boş levhada (x %31–69, y %12–31); kilit kapıların ortasındaki yıldız madalyonun üstünde */
 .kemer.bw2::before,.kemer.bw2::after{display:none}
 .kemer.bw2>img{filter:drop-shadow(0 0 10px rgba(255,214,110,.7)) drop-shadow(4px 8px 6px rgba(25,35,5,.32));animation:bw2Isil 3s ease-in-out infinite}
@@ -257,6 +300,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 <script src="../ortak/rehber.js"></script>
 <script src="../ortak/ayarlar.js"></script>
 <script src="../ortak/karakterler.js"></script>
+<script src="../ortak/karakter-hareket.js"></script>
 <script>
 'use strict';
 // =====================================================================
@@ -269,6 +313,7 @@ const N = BOLGELER.length;
 const ALAN_KOK = '../gorseller/harita/';
 const RESIM_KOK = '../app/kelime/';
 const KAR_KOK = '../app/karakter/';
+BiscoHareket.kok(KAR_KOK);                                                      // karakter hareketleri (ortak/karakter-hareket.js) aynı klasörü kullanır
 // Flow'da alanı üretilmiş bölgeler (gorseller/harita/NN.jpg). Liste ../gorseller/harita/liste.js (alan-al.ps1 yazar).
 const ALAN_HAZIR = new Set(window.HARITA_ALAN || [1, 2, 3]);
 const ORAN = 1376 / 768;   // Flow alan resmi 768×1376
@@ -397,7 +442,7 @@ const SVGS = {
   ok: '<svg id="ok" viewBox="0 0 44 52"><path d="M14 3h16v22h11L22 49 3 25h11z" fill="#FFD23F" stroke="#B8730C" stroke-width="3" stroke-linejoin="round"/><path d="M18 7v20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>'
 };
 // 4 Aralık 2026: mom, dad, brother, sister oklu aile resmi yerine karakterin kendi resmiyle (ders sayfasıyla aynı; kullanıcı: "Oka gerek yok sadece karakter çıksın")
-const AILE_KARAKTER = { mom: 'biscomom', dad: 'biscodad', brother: 'biscobrother', sister: 'biscosister' };
+const AILE_KARAKTER = { mom: 'biscomom', dad: 'biscodad', brother: 'biscobrother', sister: 'biscosister', grandma: 'biscograndma', grandpa: 'biscograndpa', aunt: 'biscoaunt', uncle: 'biscouncle' };   // ders/index.html ile aynı (5 Aralık 2026: dört akraba eklendi)
 function resimYolu(s) { if (AILE_KARAKTER[s]) return KAR_KOK + AILE_KARAKTER[s] + '.png'; const f = window.KELIME_3B && KELIME_3B[s]; return f ? RESIM_KOK + f : null; }
 // bölge simgesi kelime resmi değilse (30 Kasım 2026, kullanıcı: "colorsta ana ekrana kırmızı koymayalım ana haritada olmayan bir renk topundan koyalım"):
 // Colors'un 10 rengi haritada zaten duruyor; simgesi aynı boya lekesi şeklinin haritada olmayan turkuaz hali
@@ -417,11 +462,11 @@ function kur() {
   S.W = kaydir.clientWidth; S.H = S.W * ORAN; S.adim = S.H * ADIM; S.tepe = S.H * 0.62;
   const boy = S.tepe + (N - 1) * S.adim + S.H * (1 + BASLANGIC);
   dunya.style.height = boy + 'px';
-  $('#bulutTepe').style.height = (S.tepe + S.H * 0.25) + 'px';
+  $('#bulutTepe').style.height = (S.tepe + S.H * 0.3) + 'px';   // en üst alanın kaybolan üst kenarının (alanın %24'ü) altında opak gökyüzü kalsın
   // alanlar: alttan yukarı; üstteki alan alttakinin üstüne biner ve alt kenarı yumuşakça kaybolur
   alanEl.forEach(e => e.remove()); alanEl = [];
   for (let k = 0; k < N; k++) {
-    const no = BOLGELER[k].no, a = el('div', 'alan' + (k > 0 ? ' uste' : '') + (ALAN_HAZIR.has(no) ? '' : ' bos'));
+    const no = BOLGELER[k].no, a = el('div', 'alan' + (k > 0 ? ' uste' : '') + (k === N - 1 ? ' en-ust' : '') + (ALAN_HAZIR.has(no) ? '' : ' bos'));
     a.style.top = alanUst(k) + 'px'; a.style.height = S.H + 'px'; a.style.zIndex = 1;
     if (ALAN_HAZIR.has(no)) { const im = el('img'); im.alt = ''; im.decoding = 'async'; im.loading = Math.abs(k - bolgeOf(S.n)) < 3 ? 'eager' : 'lazy'; im.src = ALAN_KOK + String(no).padStart(2, '0') + '.jpg'; a.appendChild(im); }
     dunya.insertBefore(a, yolSvg); alanEl.push(a);
@@ -441,6 +486,11 @@ function bulutlar() {
   const t = $('#bulutTepe'); t.innerHTML = '';
   for (let i = 0; i < 14; i++) { const c = el('i'), w = S.W * (.25 + Math.random() * .3);
     c.style.cssText = `width:${w}px;height:${w * .55}px;left:${Math.random() * S.W - w / 2}px;top:${S.tepe * (.35 + Math.random() * .75)}px`; t.appendChild(c); }
+  // ek yerinin önündeki bulutlar: yalnızca kenarlarda (merkezleri genişliğin %12'sinden içeride değil), en üst alanın kaybolan kenarı boyunca
+  dunya.querySelectorAll('.bulut-ek').forEach(e => e.remove());
+  [[-.04, .02], [.06, .1], [.96, .04], [1.03, .12], [-.02, .17], [.99, .19]].forEach(([x, y]) => {
+    const c = el('i', 'bulut-ek'), w = S.W * (.26 + Math.random() * .1);
+    c.style.cssText = `width:${w}px;height:${w * .5}px;left:${x * S.W - w / 2}px;top:${S.tepe + S.H * y - w * .25}px`; dunya.appendChild(c); });
 }
 // Yol: başlangıç noktası (ilk alanın altı) + bütün duraklar; Catmull-Rom eğrisi, Bezier parçalarına çevrilir
 function yolKur() {
@@ -550,7 +600,9 @@ function figurlerKur() {
       const pt = f.px || nokta(k, f.x, f.y), e = el('div', 'fig');
       e.style.cssText = `left:${pt.x}px;top:${pt.y}px;width:${f.w * S.W}px;--fw:${f.w * S.W}px;z-index:${5 + Math.round(pt.y / 10)}`;
       e.innerHTML = `<img alt="" loading="lazy" src="${src}" style="animation-delay:${-((k + i) * 0.7 % 4).toFixed(1)}s">`;
-      e.addEventListener('click', () => { if (f.s) BiscoSes.kelime(f.s); else BiscoSes.parilti(); e.classList.remove('zipla'); void e.offsetWidth; e.classList.add('zipla'); });
+      if (f.k) BiscoHareket.kur(e, f.k);                                          // karakter figürü: ortak bekleme ve zıplama (karakter-hareket.js)
+      e.addEventListener('click', () => { if (f.s) BiscoSes.kelime(f.s); else BiscoSes.parilti();
+        if (f.k) { BiscoHareket.oyna(e, 'zipla'); return; } e.classList.remove('zipla'); void e.offsetWidth; e.classList.add('zipla'); });
       dunya.appendChild(e); figEl.push(e);
     });
   });
@@ -567,9 +619,13 @@ function figurlerKur() {
 //  - Büyük yapboz (10 × 10 = 100, on kişilik aile): premiumda açılır; 20 parçası hemen hediye, 21–100. bölgelerin her biri bir parça.
 //  - Parça bölge pulu (bölge dersi, kay.sayfalar) alınınca kazanılır; haritaya dönünce hediye kutusu açılır: içinden pul ve parça çıkar, parça renklenir.
 //  - Parçaların resimdeki yeri sabit bir karışık sırayla (resim yavaş yavaş, her yerinden belirir). Resimler: gorseller/yapboz/ (yapboz-resim.ps1).
+// 5 Aralık 2026 akşam, kullanıcı (düzeltme): "ilk başta ya da premium satın alınca puzzle parçalarının hiçbiri baştan verilmeyecek, ilk 20 temadaki hediye
+// paketlerinden 1 pul ile birlikte 1 100lik ve bir de 20 lik puzzle parçası çıkacak. 21. temadan itibaren ise 1 pul ve bir 100lik parça çıkacak sadece."
+//  → Premium'un 20 hediye parçası kalktı. k. bölge (0'dan) 100'lükte k. parçayı verir (1–100. bölge = 100 parça); 1–20. bölgeler ayrıca 20'liğin bir
+//    parçasını verir. Ücretsiz kullanıcı da ilk 20 bölgede 100'lüğün 20 parçasını toplar; 100'lük sayfası kilitli kalır ama toplanan parçalar görünür.
 // =====================================================================
 const YP = { 20: { r: '../gorseller/yapboz/yapboz-20.jpg', sut: 4, sat: 5 }, 100: { r: '../gorseller/yapboz/yapboz-100.jpg', sut: 10, sat: 10 } };
-const YP_UCRETSIZ = 20;   // ücretsiz bölge sayısı = küçük yapbozun parça sayısı = premiumda hemen verilen hediye parça
+const YP_UCRETSIZ = 20;   // ücretsiz bölge sayısı = küçük yapbozun parça sayısı (bu bölgeler 20'lik + 100'lük parça verir)
 const KAPAT_SVG = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#5B2F1C" stroke-width="3" stroke-linecap="round"/></svg>';
 let ypSiraOnbellek = null;
 function ypSira() {
@@ -582,14 +638,12 @@ function ypSira() {
 // premium: tam sürüm. Geliştirmede (kilitsiz) premium sayılır; ücretsiz görünümü denemek için adrese ?ucretsiz eklenir.
 const ypPremium = () => !!(dersKaydi().tamSurum || ADRES.has('hepsi') || (KILITSIZ && !ADRES.has('ucretsiz')));
 const ypBitenler = () => { const p = dersKaydi().sayfalar || {}; return BOLGELER.map((b, k) => p[b.no] ? k : -1).filter(k => k >= 0); };
-const ypParcaOf = k => k < YP_UCRETSIZ ? { tur: 20, i: ypSira()[20][k] } : { tur: 100, i: ypSira()[100][k] };
+// k. bölgenin hediye kutusundaki parçalar: 1–20. bölgede [20'lik, 100'lük], 21. bölgeden sonra [100'lük]
+const ypParcalarOf = k => (k < YP_UCRETSIZ ? [{ tur: 20, i: ypSira()[20][k] }] : []).concat(k < 100 ? [{ tur: 100, i: ypSira()[100][k] }] : []);
 function ypDolu(tur) {
   const s = new Set(), bit = ypBitenler();
   if (tur === 20) bit.filter(k => k < YP_UCRETSIZ).forEach(k => s.add(ypSira()[20][k]));
-  else {
-    if (ypPremium()) for (let i = 0; i < YP_UCRETSIZ; i++) s.add(ypSira()[100][i]);   // premium hediyesi: ilk 20 parça
-    bit.filter(k => k >= YP_UCRETSIZ).forEach(k => s.add(ypSira()[100][k]));
-  }
+  else bit.filter(k => k < 100).forEach(k => s.add(ypSira()[100][k]));
   return s;
 }
 // 5 Aralık 2026, kullanıcı: "puzzle parçaları kare kare olmasın gerçek ama basit puzzle gibi olsun". Parçalar girintili-çıkıntılı (klasik yapboz):
@@ -615,9 +669,11 @@ function ypYol(tur, i) {   // parçanın yolu (tahta koordinatında, hücre 100 
   const sol = c === 0 ? 0 : -k.x[r][c - 1], sag = c === t.sut - 1 ? 0 : k.x[r][c];
   return `M${x0} ${y0}` + kenar(x0, y0, 1, 0, ust) + kenar(x0 + 100, y0, 0, 1, sag) + kenar(x0 + 100, y0 + 100, -1, 0, alt) + kenar(x0, y0 + 100, 0, -1, sol) + 'Z';
 }
+// 5 Aralık 2026, kullanıcı: "açılmayan puzzle parçaları hiç görünmesin yuvalarında". Resmin gri katmanı kaldırıldı: kazanılmamış yuva boştur
+// (yalnızca tahta zemini ve parça çizgisi); resim yalnızca kazanılan parçalarda görünür.
 function ypTahtaEl(tur, dolu, yeni) {
   const t = YP[tur], W = t.sut * 100, H = t.sat * 100, n = ++ypKimlik, img = `href="${t.r}" width="${W}" height="${H}" preserveAspectRatio="none"`;
-  let tanim = `<filter id="ypgri${n}"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope=".82" intercept=".12"/><feFuncG type="linear" slope=".82" intercept=".12"/><feFuncB type="linear" slope=".82" intercept=".12"/></feComponentTransfer></filter>`;
+  let tanim = '';
   let renkli = '', cizgi = '';
   for (let i = 0; i < t.sut * t.sat; i++) {
     const yol = ypYol(tur, i);
@@ -627,14 +683,15 @@ function ypTahtaEl(tur, dolu, yeni) {
     cizgi += `<path d="${yol}"/>`;
   }
   const d = el('div', 'yp-tahta t' + tur); d.style.aspectRatio = `${t.sut} / ${t.sat}`;
-  d.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs>${tanim}</defs><image ${img} filter="url(#ypgri${n})"/>${renkli}` +
+  d.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs>${tanim}</defs>${renkli}` +
     `<g class="yp-cizgi">${cizgi}</g></svg>`;
   d.parca = i => d.querySelector(`.yp-p[data-i="${i}"]`);
   return d;
 }
 // hediye kutusundan çıkan yapboz parçası: tahtadaki biçimin aynısı (çıkıntılarda komşu parçanın resmi görünür)
-function ypParcaSvg(tur, i) {
+function ypParcaSvg(tur, i, bos) {   // bos: resimsiz düz parça (sayaçta henüz parça kazanılmamışsa; resmin hiçbir yeri görünmesin)
   const t = YP[tur], c = i % t.sut, r = Math.floor(i / t.sut), id = 'ypt' + (++ypKimlik), yol = ypYol(tur, i);
+  if (bos) return `<svg class="yp-parca" viewBox="${c * 100 - 26} ${r * 100 - 26} 152 152"><path d="${yol}" fill="#E2A253" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>`;
   return `<svg class="yp-parca" viewBox="${c * 100 - 26} ${r * 100 - 26} 152 152"><defs><clipPath id="${id}"><path d="${yol}"/></clipPath></defs>` +
     `<image href="${t.r}" width="${t.sut * 100}" height="${t.sat * 100}" preserveAspectRatio="none" clip-path="url(#${id})"/>` +
     `<path d="${yol}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>`;
@@ -653,24 +710,27 @@ function ypKapanis(o, k) {
 }
 // yapboz defteri: yalnızca üst çubuktaki düğmeyle açılır, pul defteri gibi ayrı tam ekran (kullanıcı, 5 Aralık 2026: "yapboz haritanın sonunda olmayacak artık,
 // aynı pul defteri mantığında ayrı bir yerde olacak ve butona basınca görülebilecek puzzlen son hali"). Her yapbozun son hali ve sayacı; üstte sürmekte olan yapboz.
-// Premium: önce 100'lük, altında 20'lik. Ücretsiz: önce 20'lik, altında kilitli gri 100'lük.
+// Üstte her zaman 20'lik, altında 100'lük (ücretsizde kilitli ve yuvaları boş, premiumda açık).
 function ypEkran() {
   const o = el('div', 'yp-ortu yp-defter'), k = el('div', 'yp-kart'), prem = ypPremium();
   k.innerHTML = `<button class="bo-kapat" aria-label="Close">${KAPAT_SVG}</button>`;
   const sayfa = (tur, kilitli) => {
-    const s = el('div', 'yp-sayfa' + (kilitli ? ' kilitli' : '')), dolu = kilitli ? new Set() : ypDolu(tur), top = YP[tur].sut * YP[tur].sat;
-    s.innerHTML = `<div class="yp-sayac">${ypParcaSvg(tur, ypSira()[tur][0]).replace('class="yp-parca"', 'class="yp-parca kucuk"')}<b>${dolu.size} / ${top}</b></div>`;
+    const s = el('div', 'yp-sayfa' + (kilitli ? ' kilitli' : '')), dolu = ypDolu(tur), top = YP[tur].sut * YP[tur].sat;   // kilitliyken de ilk 20 bölgeden toplananlar görünür
+    const ilk = dolu.size ? [...dolu][0] : ypSira()[tur][0];
+    s.innerHTML = `<div class="yp-sayac">${ypParcaSvg(tur, ilk, !dolu.size).replace('class="yp-parca"', 'class="yp-parca kucuk"')}<b>${dolu.size} / ${top}</b></div>`;
     const t = ypTahtaEl(tur, dolu); s.appendChild(t);
     if (kilitli) s.insertAdjacentHTML('beforeend', SVGS.kilit);
     else if (dolu.size === top) s.classList.add('tamam');
     return s;
   };
-  (prem ? [sayfa(100), sayfa(20)] : [sayfa(20), sayfa(100, true)]).forEach(s => k.appendChild(s));
+  // 5 Aralık 2026, kullanıcı: "20 lik puzzle üstte olsun ilk girince ona bakılır çünkü, 100lük altta dursun" (premiumda da sıra aynı)
+  [sayfa(20), sayfa(100, !prem)].forEach(s => k.appendChild(s));
   o.appendChild(k); document.body.appendChild(o);
   return ypKapanis(o, k);
 }
-// hediye kutusu: yeniK = pulu yeni alınan bölgeler (k); hediye20 = premiumun 20 hediye parçası
-async function hediyeAc(yeniK, hediye20) {
+// hediye kutusu: yeniK = pulu yeni alınan bölgeler (k). İçinden pul ve son bölgenin parçaları çıkar (1–20. bölgede 20'lik + 100'lük, sonra 100'lük);
+// altında ilgili tahta(lar) belirir, yeni parçalar yerine oturur. Ücretsizde 100'lük tahta küçük ve kilitli (yp-teaser).
+async function hediyeAc(yeniK) {
   const o = el('div', 'yp-ortu'), k = el('div', 'yp-kart'), prem = ypPremium();
   const kutu = el('button', 'yp-kutu'); kutu.setAttribute('aria-label', 'Open the gift');
   kutu.innerHTML = `<img alt="" src="${resimYolu('present') || ''}">`;
@@ -679,30 +739,32 @@ async function hediyeAc(yeniK, hediye20) {
   await new Promise(res => { let t = 0; const ac = () => { kutu.removeEventListener('click', ac); clearTimeout(t); res(); }; kutu.addEventListener('click', ac); t = setTimeout(ac, 2600); });
   kutu.classList.add('acil'); BiscoSes.parilti(); ypIsiklar(k);
   await bekle(430); kutu.remove();
-  const parcalar = yeniK.map(ypParcaOf), son = parcalar[parcalar.length - 1];
-  const tur = hediye20 ? 100 : son ? son.tur : (prem ? 100 : 20);
-  const yeni = new Set(hediye20 ? ypSira()[100].slice(0, YP_UCRETSIZ) : parcalar.filter(p => p.tur === tur).map(p => p.i));
-  const cik = el('div', 'yp-cikan');
+  const tum = yeniK.flatMap(ypParcalarOf), sonParca = yeniK.length ? ypParcalarOf(yeniK[yeniK.length - 1]) : [];
+  const turler = [20, 100].filter(t => tum.some(p => p.tur === t));
+  const cik = el('div', 'yp-cikan' + (sonParca.length > 1 ? ' uc' : ''));
   if (yeniK.length) cik.insertAdjacentHTML('beforeend', `<div>${SVGS.pul}</div>`);
-  const goster = hediye20 ? ypSira()[100][0] : son && son.i;
-  if (goster != null) cik.insertAdjacentHTML('beforeend', `<div>${ypParcaSvg(tur, goster)}</div>`);
+  sonParca.forEach(p => cik.insertAdjacentHTML('beforeend', `<div>${ypParcaSvg(p.tur, p.i)}</div>`));
   k.appendChild(cik);
   await bekle(1300);
-  const tahta = ypTahtaEl(tur, ypDolu(tur), yeni); k.appendChild(tahta);
+  const sira = el('div', 'yp-tahtalar'); k.appendChild(sira);
+  const tahtalar = turler.map(t => {
+    const yeni = new Set(tum.filter(p => p.tur === t).map(p => p.i)), tahta = ypTahtaEl(t, ypDolu(t), yeni);
+    if (t === 100 && !prem) { const kap = el('div', 'yp-teaser'); kap.appendChild(tahta); kap.insertAdjacentHTML('beforeend', SVGS.kilit); sira.appendChild(kap); }
+    else sira.appendChild(tahta);
+    return { tahta, yeni };
+  });
   await bekle(350);
-  [...yeni].forEach((i, n) => setTimeout(() => { const p = tahta.parca(i); p.classList.remove('gri'); p.classList.add('yeni'); }, n * 70));
+  tahtalar.forEach(({ tahta, yeni }) => [...yeni].forEach((i, n) => setTimeout(() => { const p = tahta.parca(i); p.classList.remove('gri'); p.classList.add('yeni'); }, n * 70)));
   setTimeout(() => BiscoSes.parilti(), 300);
   k.insertAdjacentHTML('afterbegin', `<button class="bo-kapat" aria-label="Close">${KAPAT_SVG}</button>`);
   return ypKapanis(o, k);
 }
-// haritaya dönünce: yeni pul(lar) için hediye kutusu; premiumda bir kez 20 hediye parça. Görülenler kayıtta (yp, yph).
+// haritaya dönünce: yeni pul(lar) için hediye kutusu. Görülenler kayıtta (yp). Premium'un 20 hediye parçası 5 Aralık 2026 akşam kalktı (yph artık kullanılmıyor).
 async function ypYenilikler() {
   const bit = ypBitenler(), yeniK = bit.filter(k => !S.yp.has(k));
-  if (yeniK.length) { await hediyeAc(yeniK, false); yeniK.forEach(k => S.yp.add(k)); kaydet(); }
-  let h20 = false;
-  if (ypPremium() && !S.yph) { await hediyeAc([], true); S.yph = true; h20 = true; kaydet(); }
+  if (yeniK.length) { await hediyeAc(yeniK); yeniK.forEach(k => S.yp.add(k)); kaydet(); }
 }
-let bw2El = null, bwEl = null;
+let bw2El = null, bwEl = null, spotEl = null;
 function sonKur() {
   [bw2El, bwEl].forEach(e => e && e.remove());
   const P = YOL.P, son = P[P.length - 1];
@@ -718,10 +780,19 @@ function sonKur() {
   // (5 Aralık 2026: kapının üstündeki yapboz tahtası kaldırıldı; yapboz yalnızca üst çubuktaki düğmeyle açılan defterde)
   // BiscoWorld adı: yolun başında, başlangıç çiminde, yolun solunda direkli tabela
   const b0 = P[0], fs = Math.min(S.W * .06, 28);
-  bwEl = el('div', 'bw-tabela');
-  bwEl.style.cssText = `left:${S.W * .23}px;top:${b0.y - S.H * .012}px;font-size:${fs}px;--direk:${fs * 1.5}px`;
-  bwEl.innerHTML = '<b>BiscoWorld</b><i></i>';
+  // 5 Aralık 2026: Flow'da üretilen 3B tabela (istem "BW tabela", Nano Banana Pro, b adayı; macenta kesildi). Krem levhanın yeri tabela-olc.ps1 ile ölçüldü.
+  bwEl = el('div', 'bw-tabela resimli');
+  bwEl.style.cssText = `left:${S.W * .23}px;top:${b0.y - S.H * .004}px;font-size:${fs * .72}px;--tw:${fs * 6.6}px`;
+  bwEl.innerHTML = `<img alt="" src="${ALAN_KOK}bw-tabela.webp"><div class="yazi" style="left:9.7%;width:70.3%;top:18.9%;height:40.4%"><b>BiscoWorld</b></div>`;
   dunya.appendChild(bwEl);
+  // başlangıç noktası: yolun başında (YOL.P[0]); karakter ilk dokunuşa kadar yanında bekler (kidYeri(-1))
+  if (spotEl) spotEl.remove();
+  const sp = durakBoy() * 1.9;
+  // 5 Aralık 2026: Flow'da üretilen 3B taş halka ve bayrak (istem "Baslangic spotu", a adayı); eski CSS sürümü .bas-spot .zemin/.ic/svg olarak duruyor.
+  spotEl = el('div', 'bas-spot resimli');
+  spotEl.style.cssText = `left:${b0.x}px;top:${b0.y}px;--sp:${sp}px`;
+  spotEl.innerHTML = `<img alt="" src="${ALAN_KOK}bas-spot.webp">`;
+  dunya.appendChild(spotEl);
 }
 
 // =====================================================================
@@ -729,29 +800,30 @@ function sonKur() {
 // =====================================================================
 function kidYeri(g) {   // g: durak sırası; -1 = başlangıç. Kid durağın dış yanında durur.
   const pt = YOL.P[g + 1], p = durakBoy();
-  if (g < 0) return { x: pt.x, y: pt.y - S.H * .02 };
+  if (g < 0) return { x: pt.x + p * 1.25, y: pt.y + p * .05 };   // başlangıç noktasının sağ yanında (5 Aralık 2026)
   const yon = pt.x >= S.W / 2 ? 1 : -1; return { x: pt.x + yon * p * .78, y: pt.y + p * .12 };
 }
 // 5 Aralık 2026, kullanıcı: "gösteri modunda her 20 yıldız birikiminde sırayla yeni karakterleri aç ve açılan son yeni karakterle devam et".
 // Haritada yürüyen karakter: gösteri modu (ortak/gosteri.js) window.BISCO_AVATAR ile son açılan karakteri verir; yoksa BiscoKid.
 // Kid'in yürüme ve düşünme pozları var; öteki karakterler duruş resmiyle yürür (adım sallanması aynı). Boy aile ölçüsünden, harita için en çok Kid'in 1,45 katı.
 const AVATAR_BOY = { biscocousin: 60, biscobrother: 76, biscosister: 88, biscouncle: 90, biscograndma: 90, biscoaunt: 92, biscograndpa: 92, biscomom: 94, biscodad: 100 };
-function avatar() { const k = window.BISCO_AVATAR && BISCO_AVATAR(); return (k && k !== 'biscokid' && window.BiscoKarakter && BiscoKarakter.LISTE.find(c => c.k === k)) || null; }
+// 5 Aralık 2026: yürüyen karakter eşlikçidir (karakter odasında seçilen; gösteri modunda BISCO_AVATAR: son açılan). ortak/karakter-hareket.js → eslikci
+function avatar() { const k = window.BiscoHareket ? BiscoHareket.eslikci() : window.BISCO_AVATAR && BISCO_AVATAR(); return (k && k !== 'biscokid' && window.BiscoKarakter && BiscoKarakter.LISTE.find(c => c.k === k)) || null; }
 function kidResim(poz) { const a = avatar(); return a ? BiscoKarakter.resim(a) : KAR_KOK + 'biscokid' + (poz ? '-' + poz : '') + '.png'; }
+const kidAnahtar = () => { const a = avatar(); return a ? a.k : 'biscokid'; };
+// 5 Aralık 2026: boy yükseklikten verilir (pozların eni farklı; poz resmi kollar havadayken daha uzun, karakter-hareket.js boy katsayısıyla uzatır)
 function kidBoyla() {
-  const kw = Math.min(S.W * .125, 60), a = avatar(), img = kidEl.querySelector('img');   // Kid en küçük karakter (boy 58; Dad 100)
-  if (!a) { kidEl.style.width = kw + 'px'; return; }
-  const h = kw * 640 / 546 * Math.min(1.45, (AVATAR_BOY[a.k] || 70) / 58);              // biscokid.png 546×640; arkadaşların boyu 70 sayılır
-  const boyla = () => { if (img.naturalHeight) kidEl.style.width = (h * img.naturalWidth / img.naturalHeight).toFixed(1) + 'px'; };
-  if (img.complete && img.naturalHeight) boyla(); else img.addEventListener('load', boyla, { once: true });
+  const kw = Math.min(S.W * .125, 60), a = avatar();                                      // Kid en küçük karakter (boy 58; Dad 100)
+  const h = kw * 640 / 546 * (a ? Math.min(1.45, (AVATAR_BOY[a.k] || 70) / 58) : 1);     // biscokid.png 546×640; arkadaşların boyu 70 sayılır
+  kidEl.style.height = h.toFixed(1) + 'px'; kidEl.style.setProperty('--kh', h.toFixed(1) + 'px');
 }
 function kidAvatarYenile() {
   if (!kidEl) return;
-  kidEl.querySelector('img').src = kidResim(); kidBoyla();
+  BiscoHareket.degistir(kidEl, kidAnahtar()); kidBoyla();
   const d = $('#kidD img'); if (d) d.src = kidResim();
 }
 function kidKur() {
-  if (!kidEl) { kidEl = el('div'); kidEl.id = 'kid'; kidEl.innerHTML = `<img alt="" src="${kidResim()}">`; dunya.appendChild(kidEl); if (avatar()) kidAvatarYenile(); }
+  if (!kidEl) { kidEl = el('div'); kidEl.id = 'kid'; kidEl.innerHTML = `<img alt="" src="${kidResim()}">`; dunya.appendChild(kidEl); BiscoHareket.kur(kidEl, kidAnahtar(), { boy: true }); if (avatar()) kidAvatarYenile(); }
   kidBoyla();
   kidKoy(kidYeri(S.kidG));
 }
@@ -793,14 +865,14 @@ function yuru(hedef) {   // hedef: durak sırası; yol parçaları boyunca yür�
     // 3 Aralık 2026, kullanıcı: "kidin durağa yürümesi ... o olsun ama eğer başka bölüme geçecekse oraya yürümesin" → "ya da eğer 5 adımdan fazla
     // gidecekse animasyon olmasın". En çok 5 durak yürür; daha uzaktaki durağa (ör. uzak bir durağa dokununca) Kid doğrudan konur, kamera atlar.
     if (Math.abs(b - a) > 5) {
-      const p = kidYeri(b); S.kidG = b; kidEl.classList.remove('ayna'); kidKoy(p); odakla(p.y, false); return res();
+      const p = kidYeri(b); S.kidG = b; BiscoHareket.ayna(kidEl, false); kidKoy(p); odakla(p.y, false); return res();
     }
     const ileri = b > a, parcalar = [];
     for (let i = ileri ? a + 1 : a; ileri ? i <= b : i > b; i += ileri ? 1 : -1) parcalar.push({ c: YOL[i], ters: !ileri });
     // her parçanın uzunluğu (örnekleyerek)
     let toplam = 0; parcalar.forEach(p => { let l = 0, q = p.c[0]; for (let t = 1; t <= 16; t++) { const r = bez(p.c, t / 16); l += Math.hypot(r.x - q.x, r.y - q.y); q = r; } p.l = l; toplam += l; });
     const bas = kidYeri(a), bit = kidYeri(b), hiz = Math.max(260, toplam / 2.6), sure = toplam / hiz * 1000, t0 = performance.now();
-    S.yuruyor = true; kidEl.classList.add('yuru'); kidEl.querySelector('img').src = kidResim('walk');
+    S.yuruyor = true; BiscoHareket.yuru(kidEl, true);                            // yürüme pozu (varsa) ve adım sallanması
     let onceX = bas.x;
     (function kare(now) {
       const u = Math.min(1, (now - t0) / sure), uz = u * toplam; let kalan = uz, p = parcalar[parcalar.length - 1], t = 1;
@@ -809,11 +881,11 @@ function yuru(hedef) {   // hedef: durak sırası; yol parçaları boyunca yür�
       // durak yanındaki duruş payı yürüyüşün başında ve sonunda yumuşakça kapanır
       const ab = Math.min(1, u * 4), bb = Math.max(0, (u - .75) * 4);
       const x = r.x + (bas.x - YOL.P[a + 1].x) * (1 - ab) + (bit.x - YOL.P[b + 1].x) * bb, y = r.y + (bas.y - YOL.P[a + 1].y) * (1 - ab) + (bit.y - YOL.P[b + 1].y) * bb;
-      if (Math.abs(x - onceX) > 0.6) kidEl.classList.toggle('ayna', x < onceX);
+      if (Math.abs(x - onceX) > 0.6) BiscoHareket.ayna(kidEl, x < onceX);
       onceX = x; kidKoy({ x, y }); kidEl.style.zIndex = 9500;
       odakla(y, false);
       if (u < 1) requestAnimationFrame(kare);
-      else { S.kidG = b; S.yuruyor = false; kidEl.classList.remove('yuru'); kidEl.querySelector('img').src = kidResim(); res(); }
+      else { S.kidG = b; S.yuruyor = false; BiscoHareket.yuru(kidEl, false); res(); }
     })(t0);
   });
 }
@@ -832,11 +904,12 @@ async function durakTik(d) {
   const e = durakEl[d.g], b = BOLGELER[d.k];
   if (!KILITSIZ && (!ulasilir(d.g) || b.no > acikSinir())) {
     BiscoSes.bip(); e.classList.remove('salla'); void e.offsetWidth; e.classList.add('salla');
-    kidEl.querySelector('img').src = kidResim('think'); setTimeout(() => { if (!S.yuruyor) kidEl.querySelector('img').src = kidResim(); }, 1200);
+    BiscoHareket.oyna(kidEl, 'dusun');                                           // düşünme pozu (varsa) ve baş eğme
     return;
   }
   BiscoSes.tik(); dersAciliyor = true;
   await yuru(d.g);
+  BiscoHareket.oyna(kidEl, 'zipla');                                            // durağa varınca zıplar (ders 450 ms sonra açılır)
   kaydet(d.g); $('#perde').classList.remove('ac');                             // son: oynanmaya gidilen durak (dönüşte Kid bir üstünde bekler)
   setTimeout(() => dersAc(`../ders/?bolge=${b.no}&ders=${d.ders}&harita=dunya`), 450);
 }
@@ -869,7 +942,7 @@ async function kutla(g0, g1) {   // derste yeni biten duraklar: yıldız ve kıv
   for (let g = g0; g < g1; g++) {
     if (istegeBagli(DUGUM[g]) && !durakBitti(DUGUM[g], dersKaydi())) { durakEl[g].classList.remove('uzak', 'siradaki'); continue; }   // atlanan konuşma durağı kutlanmaz
     const pt = YOL.P[g + 1]; odakla(pt.y, true); await bekle(500);
-    durakEl[g].classList.add('bitti'); durakEl[g].classList.remove('uzak', 'siradaki'); kivilcim(pt.x, pt.y - 20); BiscoSes.parilti(); kuzenOyna('tezahurat');
+    durakEl[g].classList.add('bitti'); durakEl[g].classList.remove('uzak', 'siradaki'); kivilcim(pt.x, pt.y - 20); BiscoSes.parilti(); kuzenOyna('tezahurat'); if (kidEl) BiscoHareket.oyna(kidEl, 'sevin');
     const y = el('div', 'yildizUc'); y.innerHTML = SVGS.yildiz(true); y.style.left = pt.x + 'px'; y.style.top = (pt.y - 30) + 'px'; dunya.appendChild(y); setTimeout(() => y.remove(), 1000);
     await bekle(650);
   }
@@ -1068,7 +1141,7 @@ function bolgeyeGit(bi) {
   let y = ys.reduce((a, b) => a + b, 0) / ys.length;
   if (!kilitli && kidEl && !S.yuruyor) {
     S.kidG = S.n >= ilk && S.n <= son ? S.n : ilk;
-    const p = kidYeri(S.kidG); kidEl.classList.remove('ayna'); kidKoy(p); kaydet();
+    const p = kidYeri(S.kidG); BiscoHareket.ayna(kidEl, false); kidKoy(p); kaydet();
     y = Math.max(y, p.y - kaydir.clientHeight * 0.2);                              // Kid ekranın alt kenarında kalmasın
   }
   odakla(y, false);                                                              // doğrudan atlar (uzak bölgeye yumuşak kaydırma çok uzun sürüyordu)
@@ -1114,7 +1187,7 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
   if (yeniBiten > 0) { await bekle(700); S.n = gercekN; await kutla(g, gercekN); durumBoya(); }
   else if (geriOynandi) { await bekle(600); await yuru(Math.min(son + 1, DUGUM.length - 1)); }   // geri dönülüp oynanan duraktan bir üstüne
   kaydet();
-  await ypYenilikler();   // yeni pul: hediye kutusundan pul ve yapboz parçası (premiumda bir kez 20 hediye parça)
+  await ypYenilikler();   // yeni pul: hediye kutusundan pul ve yapboz parça(lar)ı (1–20. bölge: 20'lik + 100'lük; sonra 100'lük)
   // ilk açılış: video bitip harita göründükten sonra "okuyabiliyor mu?" bir kez sorulur (okuyorsa ana dil de seçilir). Sonra yalnızca kitap düğmesiyle değişir.
   if (window.BiscoDil && !BiscoDil.secildi()) { await bekle(600); BiscoDil.okumaSor(null); }
   // rehber (30 Kasım 2026, kullanıcı: "ilk başta oyunu tarif etmek için parmak işareti ilk basamağı göstersin"): okuma sorusu kapanınca

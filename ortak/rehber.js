@@ -59,10 +59,13 @@ window.BiscoRehber = (function () {
   }
   const gorunur = e => { if (!e || !e.isConnected) return false; const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight)) return false;
     const c = getComputedStyle(e); return c.visibility !== 'hidden' && +c.opacity > .05; };
-  function yaziGoster(y, hedefY) {
+  function yaziGoster(y, r) {
     if (!y || !ayar().yazi) { yaziEl.classList.remove('var'); return; }
-    yaziEl.classList.toggle('ustte', hedefY > innerHeight * .55);                 // hedef aşağıdaysa yazı üstte durur, hedefi örtmez
+    yaziEl.classList.toggle('ustte', r.top + r.height / 2 > innerHeight * .55);   // hedef aşağıdaysa yazı üstte durur, hedefi örtmez
     yaziEl.innerHTML = EL + '<span></span>'; const sp = yaziEl.querySelector('span'); const [m, d] = yaziMetni(y); sp.textContent = m; sp.lang = d; sp.dir = 'auto';
+    // 5 Aralık 2026 (ses ve görsel denetimi): B2 sesli sayfasında yazı ileri düğmesini (hedefin kendisini) örtüyordu; örterse öbür kenara geçer
+    const y0 = yaziEl.getBoundingClientRect(), orter = b => b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
+    if (orter(y0)) yaziEl.classList.toggle('ustte');
     yaziEl.classList.add('var');
   }
   function elKoy(x, y) { el.style.transform = `translate(${x - UC.x}px,${y - UC.y}px)`; }
@@ -107,7 +110,7 @@ window.BiscoRehber = (function () {
         if (durmali()) { bitir(); return no === sira; }
         const h = a.hedef(); if (!gorunur(h)) continue; gosterildi = true;
         const r = h.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-        yaziGoster(a.yazi, y);
+        yaziGoster(a.yazi, r);
         elKoy(x, y); await bekle(700); if (durmali()) { bitir(); return no === sira; }
         const sk = a.yazi && a.yazi.ses; let sp = null;
         if (sk && soyleFn && !soylendi.has(sk) && (elleMi | birKez(sk))) { soylendi.add(sk); try { sp = Promise.resolve(soyleFn(sk)); } catch (e) { sp = null; } }

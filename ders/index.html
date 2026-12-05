@@ -422,6 +422,22 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 .konus-k.tamam::after{content:"";position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;background:var(--yesil) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2l2 2 4-4.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/100% no-repeat}
 .konus-k.gecti{opacity:.75}
 .konus-k.yardim{opacity:1;background:#FFF1C2}  /* 2. bölüm: BiscoMom söyledikten sonra tekrar etti */
+/* bitiş sonuçları (5 Aralık 2026): ortada büyük kartlar; üst şerit gizlenir */
+.konus-ekran.bitti{position:relative}
+.konus-ekran.bitti .konus-serit{display:none}
+.konus-sonuc{--sut:3;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:min(100%,440px,60vh);flex:none;padding:8px}
+@media (max-height:700px){.konus-sonuc{--sut:4}}
+.konus-es{position:absolute;left:6px;bottom:4px;pointer-events:none}
+.konus-s{width:calc((100% - (var(--sut) - 1) * 12px) / var(--sut));position:relative;aspect-ratio:1/1;border-radius:18px;background:var(--kart);box-shadow:0 4px 0 var(--kart-golge);padding:6px;animation:kartAc .45s cubic-bezier(.3,1.5,.6,1) both}
+.konus-s img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.konus-s:active{transform:translateY(2px)}
+.konus-s.tamam{background:#DDF6E5;box-shadow:0 4px 0 var(--yesil-koyu),0 0 0 3px var(--yesil)}
+.konus-s.yardim{background:#FFF1C2;box-shadow:0 4px 0 #D9A400,0 0 0 3px #FFC93C}
+.konus-s.gecti{background:#FFE4E1;box-shadow:0 4px 0 #C9443A,0 0 0 3px #F26B5E}
+.konus-s.tamam::after,.konus-s.yardim::after,.konus-s.gecti::after{content:"";position:absolute;right:-8px;top:-8px;width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.18);background-position:center;background-size:70%;background-repeat:no-repeat}
+.konus-s.tamam::after{background-color:var(--yesil);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2l2 2 4-4.4' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.konus-s.yardim::after{background-color:#FFB300;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.6h1.8L6.6 2.4v7.2L3.8 7.4H2z' fill='%23fff'/%3E%3Cpath d='M8.2 4.2a2.4 2.4 0 0 1 0 3.6' fill='none' stroke='%23fff' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E")}
+.konus-s.gecti::after{background-color:#E5483B;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.6 3.6l4.8 4.8M8.4 3.6L3.6 8.4' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E")}
 .konus-orta{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative}
 .konus-kart{width:min(58vw,240px,34vh);aspect-ratio:1/1;border-radius:26px;background:var(--kart);box-shadow:0 6px 0 var(--kart-golge);padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:box-shadow .3s}
 .konus-kart.gir{animation:kartAc .45s cubic-bezier(.3,1.5,.6,1)}
@@ -529,6 +545,7 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 <script src="../ortak/veli-yazilari.js"></script>
 <script src="../ortak/rehber.js"></script>
 <script src="../ortak/kid-animasyon.js"></script>
+<script src="../ortak/karakter-hareket.js"></script>
 <script src="../gorseller/sayfalar/sahneler.js"></script>
 <script src="../cumleler/cumleler.js"></script>
 <script>
@@ -545,9 +562,11 @@ const CERCEVEDE = (() => { try { return window.parent !== window && parent.locat
 const haritayaDon = () => { sesDur(); if (CERCEVEDE && ADRES.get('harita') === 'dunya') { parent.postMessage({ bisco: 'harita' }, location.origin); return; } location.href = ADRES.get('harita') === 'dunya' ? '../dunya/' : '../harita/'; };     // yalnızca otomatik sınama için: ses çalınmaz, beklemeler 20 kat kısalır
 const SOZ_KOK = '../arsiv/ses/soz/';
 const SES_RENK = ['#9C6ADE', '#4FA3E8', '#F29B38', '#E8557A', '#3DB46D'];
+const KELIME_RENGI = { red: '#E53935', blue: '#1E88E5', yellow: '#FDD835', green: '#43A047', orange: '#FB8C00', purple: '#8E24AA', pink: '#F48FB1', brown: '#8D5A2B', black: '#222222', white: '#F5F5F5', gray: '#9E9E9E', grey: '#9E9E9E' };   // sesli sayfada renk kelimelerinin işareti
 const SES_KOK = '../arsiv/ses/kelime/';
 const RESIM_KOK = '../app/kelime/';
 const KAR_KOK = '../app/karakter/';
+if (window.BiscoHareket) BiscoHareket.kok(KAR_KOK);                             // karakter hareketleri aynı klasörü kullanır
 const KAYIT = 'bisco-words-ilerleme';
 const KUTU_RENK = ['#E8557A', '#4FA3E8', '#F29B38', '#3DB46D', '#9C6ADE', '#E8C33A'];
 const ESLESTIRME = [3, 7, 8];
@@ -599,7 +618,8 @@ const sec = a => a[Math.random() * a.length | 0];
 function el(etiket, sinif, ic) { const e = document.createElement(etiket); if (sinif) e.className = sinif; if (ic != null) e.innerHTML = ic; return e; }
 // 4 Aralık 2026, kullanıcı: "annenin okla gösterildiği ve babanın okla gösterildiği resim kafa karıştırabiliyor", "Brother sister mother father resimlerinde
 // Oka gerek yok sadece karakter çıksın sorularda" → bu dört kelimede oklu aile resmi yerine yalnızca karakterin kendi resmi (BiscoMom, BiscoDad …).
-const AILE_KARAKTER = { mom: 'biscomom', dad: 'biscodad', brother: 'biscobrother', sister: 'biscosister' };
+// 5 Aralık 2026, kullanıcı (1000 resim denetimi, 0007): "grandma, grandpa, aunt, uncle da ok ve kid olmasın" → bu dört kelime de oklu Kid resmi yerine yalnızca karakterin kendisi
+const AILE_KARAKTER = { mom: 'biscomom', dad: 'biscodad', brother: 'biscobrother', sister: 'biscosister', grandma: 'biscograndma', grandpa: 'biscograndpa', aunt: 'biscoaunt', uncle: 'biscouncle' };
 const resimYolu = w => AILE_KARAKTER[w.s] ? encodeURI(KAR_KOK + AILE_KARAKTER[w.s] + '.png') : RESIM[w.s] ? encodeURI(RESIM_KOK + RESIM[w.s]) : '';
 function resimEl(w) { const i = new Image(); i.alt = ''; i.draggable = false; i.src = resimYolu(w); return i; }
 // bölge simgesi (başlık, pul, sesli sayfa başlığı). 30 Kasım 2026: Colors (3) kırmızı leke yerine aynı şeklin haritada olmayan turkuaz hali; liste dunya/index.html ile aynı.
@@ -755,7 +775,7 @@ function ton(notalar) {
   } catch (e) { }
 }
 const tonDogru = seri => { const k = Math.pow(2, Math.min(seri, 6) / 12); ton([[659 * k, 0, .16], [988 * k, .08, .3]]); };
-const tonYanlis = () => ton([[300, 0, .16, 'sine', .12], [240, .1, .26, 'sine', .1]]);
+const tonYanlis = () => { ton([[300, 0, .16, 'sine', .12], [240, .1, .26, 'sine', .1]]); kidYanlis(); };   // yanlış dokunuş: eşlikçi düşünür (kidTepki yanında)
 const tonKart = () => ton([[523, 0, .14], [659, .1, .14], [784, .2, .14], [1047, .3, .4]]);
 const tonBitis = () => ton([[523, 0, .2], [659, .15, .2], [784, .3, .2], [1047, .45, .5], [784, .62, .14], [1047, .72, .6]]);
 const tonEs = () => ton([[880, 0, .12], [1175, .06, .18]]);
@@ -889,19 +909,29 @@ function tekrarSec() {
 // Renk ve şekil gibi niteliği resimde taşıyan temalarda dışarıdan seçenek gelmez (kırmızı elma "red" sorusunda ikinci doğru olur): eksik kalan, bölgenin henüz görülmemiş kelimelerinden tamamlanır.
 const AYNI_TEMADAN_TAMAMLA = [3, 19];   // Colors, Shapes
 // 4 Aralık 2026, kullanıcı: "İlk müdade alakasız şıklar çıkmasın yani daha ilk üniteden otobüs çeldiricilerde çıkmasın diğer ünite kelimeleri çıksın,
-// ilerledikçe de çeldiriciler hep bir önceki temalardan çıksın". Sıra: 1) bu temada bilinen kelimeler, 2) önceki temaların öğrenilmiş kelimeleri (en yakın
+// ilerledikçe de çeldiriciler hep bir önceki temalardan çıksın". O günkü sıra (5 Aralık'ta değişti, aşağıda): 1) bu temada bilinen kelimeler, 2) önceki temaların öğrenilmiş kelimeleri (en yakın
 // tema önce; sonraki temalardan hiç gelmez), 3) hâlâ eksikse (1. tema) bu temanın henüz görülmemiş kelimeleri. Eski "kolay havuz" (7, 8, 10 … 30. temalardan
 // otobüs, elma gibi) artık kullanılmıyor. Colors, Shapes ve düzey 4'te eskisi gibi yalnızca bu temadan.
+// 5 Aralık 2026, kullanıcı: "soruları genelde kendi aynı tema içinden seçeneklerle soralım, yoksa aşırı kolay oluyor". Yeni sıra: 1) sorulan kelimenin
+// kendi teması (bu bölgenin kelimesiyse önce derste tanıtılanlar, sonra temanın diğer kelimeleri; sesli sayfa hepsini önceden tanıtır; tekrar sorusunda o eski temanın kelimeleri),
+// 2) tema yetmezse önceki temalar (en yakın önce; sonraki temalardan hiç gelmez). Colors, Shapes ve düzey 4'te dışarıdan hiç gelmez.
+// Önceki sıra (4 Aralık) yedekte: index.html.20261205-celdirici.eski
+// Kullanıcı aynı gün önce "çocuk bazen henüz öğrenmediği aynı tema kelimelerini de seçenek olarak görmesin" dedi, ardından: "zaten hepsini ilk adımda
+// öğreniyor ya çocuk. o yüzden bir tema alıştırmalarına başladığında o temayı görmüş oluyor" (sesli sayfa 10 kelimenin hepsini alıştırmadan önce tanıtır).
+// Bu yüzden temanın bütün kelimeleri seçenek olabilir; derste tanıtılmış olanlar önce gelir.
 function celdiriciler(hedef, kac) {
   const uygun = w => w.s !== hedef.s && w.en.toLowerCase() !== hedef.en.toLowerCase() && RESIM[w.s];
-  const secilen = karistir(bilinenler().filter(uygun)).slice(0, kac);
+  const secilen = [];
   const ekle = liste => { for (const w of liste) { if (secilen.length >= kac) break; if (uygun(w) && !secilen.some(a => a.s === w.s || a.en.toLowerCase() === w.en.toLowerCase())) secilen.push(w); } };
+  const hb = kelimeBolgesi(hedef.s) || BOLGE_NO;
+  if (hb === BOLGE_NO) ekle(karistir(bilinenler()));
+  ekle(karistir(bolgeKelimeleri(hb)));
   if (!(AYNI_TEMADAN_TAMAMLA.includes(BOLGE_NO) || BOLGE.duzey >= 4)) {
     // önceki temalar: yakınlığa göre öbekler (1 önceki, 2 önceki, 3 önceki, daha eski), öbek içinde karışık
-    const onceki = VERI.filter(b => b.no < BOLGE_NO).map(b => ({ uzak: Math.min(BOLGE_NO - b.no, 4), w: b.dersler.slice(0, 3).flatMap(d => d.yeni) }));
+    const onceki = VERI.filter(b => b.no < hb).map(b => ({ uzak: Math.min(hb - b.no, 4), w: b.dersler.slice(0, 3).flatMap(d => d.yeni) }));
     for (let u = 1; u <= 4 && secilen.length < kac; u++) ekle(karistir(onceki.filter(o => o.uzak === u).flatMap(o => o.w)));
   }
-  ekle(karistir(bolgeKelimeleri(BOLGE_NO)));
+  if (hb !== BOLGE_NO) ekle(karistir(bilinenler()));
   return secilen;
 }
 
@@ -1109,12 +1139,21 @@ function seriArtir(dogruIlk) {
 // 2 Aralık 2026, kullanıcı: "doğru ve yanlış cevapta ya da bir bölüm tamamlandığında ekrana giren ve feedback veren bisco kid animasyonları" → "derse bağla".
 // BiscoKid (ortak/kid-animasyon.js, Flow klibinden): ilk denemede doğru cevapların ikide birinde sağ alt köşede zıplar; seri 3, 6, 9… olunca alkışlar.
 // Akışı beklemez, dokunuşu engellemez. Yanlış cevap klibi henüz yok (yanlışta animasyon yok). Hızlı turda ve otomatik sınamada (hizli) çıkmaz.
-let kidDogruSay = 0;
+// 5 Aralık 2026, kullanıcı: "yıldız ile açılan ve seçilen karakter eşlik edecek harita adımlarında ve oyun içi animasyon feedbacklerde (sesli değil)".
+// Ders ortasındaki hareketler sessiz olarak geri açıldı (ORTA_ANIM; sözler ORTA_SOZ ile kapalı kalır). Hareket eden karakter eşlikçidir (karakter odasında seçilen);
+// BiscoKid seçiliyse Kid'in Flow klipleri, değilse o karakterin pozları ve ortak hareketleri (ortak/karakter-hareket.js → esTepki).
+// Yanlışta eşlikçi düşünür (en çok 5 sn'de bir; ceza gibi görünmesin).
+const ORTA_ANIM = true;
+let kidDogruSay = 0, kidYanlisSon = 0;
 function kidTepki(dogruIlk) {
-  if (!ORTA_SOZ || !window.BiscoKidAnim || HIZLI || !dogruIlk || D.hizli) return;   // ders ortasında geri bildirim yok (yukarıda ORTA_SOZ); bitişteki hoplama kalır
+  if (!ORTA_ANIM || !window.BiscoHareket || HIZLI || !dogruIlk || D.hizli) return;   // hızlı turda ve otomatik sınamada çıkmaz; bitişteki hoplama ayrı
   kidDogruSay++;
-  if (D.seri >= 3 && D.seri % 3 === 0) BiscoKidAnim.oynat('alkis', { boy: 130 });
-  else if (kidDogruSay % 2 === 0) BiscoKidAnim.oynat('zipla', { boy: 130 });
+  if (D.seri >= 3 && D.seri % 3 === 0) BiscoHareket.esTepki('alkis', { boy: 130 });
+  else if (kidDogruSay % 2 === 0) BiscoHareket.esTepki('zipla', { boy: 130 });
+}
+function kidYanlis() {
+  if (!ORTA_ANIM || !window.BiscoHareket || HIZLI || D.hizli || performance.now() - kidYanlisSon < 5000) return;
+  kidYanlisSon = performance.now(); BiscoHareket.esTepki('dusun', { boy: 130 });
 }
 
 // ortak: dokunulan seçenek doğruysa ilerler, yanlışsa ipucu merdiveni
@@ -1282,6 +1321,26 @@ function eslestirme(hedef, sahne, sol, sag) {
 // 1. ve 2. yanlış: "Try again!" (hoparlör açık kalır). 3. yanlış (IPUCU_HATA): doğru hoparlör parlar; ona dokununca kelimeyi söyler ve kendiliğinden cevaplanır.
 // Bekleme ipucu: resim kıpırdar (hedef kelime söylenmez; söylenirse cevap verilmiş olur).
 // Tür 6 (yakın çekimden tanı) aynı işlevle: resim büyütülmüş, yalnızca bir parçası görünür; her yanlışta biraz uzaklaşır, doğru cevapta tamamı görünür.
+// doluOdak: yakın çekimin odağı (yüzde). Resim object-fit:contain gibi küçük bir tuvale çizilir; çevresinin en az %85'i opak olan noktalar aday olur,
+// merkeze en yakın üçte birinden biri rastgele seçilir. Aday yoksa en yoğun nokta alınır; resim boşsa ya da tuval okunamazsa null: eski rastgele odak kalır.
+function doluOdak(img) {
+  try {
+    const N = 48, Y = 3, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+    const w = img.naturalWidth, h = img.naturalHeight, o = Math.min(N / w, N / h), dw = w * o, dh = h * o;
+    g.drawImage(img, (N - dw) / 2, (N - dh) / 2, dw, dh);
+    const d = g.getImageData(0, 0, N, N).data, dolu = (x, y) => d[(y * N + x) * 4 + 3] > 200, aday = [];
+    let enIyi = null, enN = 0;
+    for (let y = Y; y < N - Y; y++) for (let x = Y; x < N - Y; x++) {
+      let n = 0; for (let j = -Y; j <= Y; j++) for (let i = -Y; i <= Y; i++) if (dolu(x + i, y + j)) n++;
+      if (n >= 42) aday.push([x, y, (x - N / 2) ** 2 + (y - N / 2) ** 2]);
+      if (n > enN) { enN = n; enIyi = [x, y, 0]; }
+    }
+    if (!aday.length && enIyi) aday.push(enIyi);                                   // ince nesne (flüt, örümcek ağı): en yoğun nokta
+    if (!aday.length) return null;
+    aday.sort((a, b) => a[2] - b[2]); const s = aday[Math.floor(Math.random() * Math.ceil(aday.length / 3))];
+    return [Math.round((s[0] + .5) / N * 100), Math.round((s[1] + .5) / N * 100)];
+  } catch (e) { return null; }
+}
 function tur2(hedef, sahne, yakin) {
   return new Promise(bitti => {
     const secenekler = karistir([hedef].concat(celdiriciler(hedef, secenekSayisi - 1)));
@@ -1289,7 +1348,12 @@ function tur2(hedef, sahne, yakin) {
     const kart = el('div', 'dy-resim' + (yakin ? ' yakin' : '')); const rsm = resimEl(hedef); kart.appendChild(rsm); kok.appendChild(kart);
     const yakinlik = o => { if (yakin) rsm.style.transform = `scale(${o})`; };
     // 2,2 kat: 3 katta parça başka bir şeye benzeyebiliyordu (book resmindeki kedi); odak merkeze yakın
-    if (yakin) { rsm.style.transformOrigin = `${40 + Math.random() * 20}% ${40 + Math.random() * 20}%`; yakinlik(2.2); }
+    if (yakin) {
+      rsm.style.transformOrigin = `${40 + Math.random() * 20}% ${40 + Math.random() * 20}%`; yakinlik(2.2);
+      // 5 Aralık 2026 (ses ve görsel denetimi): rastgele odak hilal ayın içindeki boşluğa düşüp ekranı bembeyaz bırakıyordu; resim yüklenince odak dolu bir bölgeden seçilir
+      const odakla = () => { const o = doluOdak(rsm); if (o) rsm.style.transformOrigin = `${o[0]}% ${o[1]}%`; };
+      if (rsm.complete && rsm.naturalWidth) odakla(); else rsm.addEventListener('load', odakla, { once: true });
+    }
     const sira = el('div', 'ses-secenekler'); kok.appendChild(sira);
     const onay = el('button', 'onay', SVG.evet); onay.setAttribute('aria-label', 'Check');
     let secili = null, hata = 0;
@@ -1321,7 +1385,8 @@ function tur2(hedef, sahne, yakin) {
       else { dugmeler.forEach(d => { if (d.dataset.s === hedef.s) d.classList.add('ipucu'); else d.classList.add('soluk'); }); await araSoz('look-here'); }
       D.kilit = false; bostaKur(resimKipir);
     }
-    D.kilit = true; soz('look').then(() => { D.kilit = false; bostaKur(resimKipir); });
+    // 5 Aralık 2026 (ses ve görsel denetimi): "look" tür yönergesini (rehber-tur2/tur6, cihazda bir kez) 2 ms sonra kesiyordu; önce yönerge biter.
+    D.kilit = true; onSozBekle().then(() => soz('look')).then(() => { D.kilit = false; bostaKur(resimKipir); });
   });
 }
 
@@ -1455,7 +1520,8 @@ async function bitis() {
   // ders bitti: BiscoKid hoplar (Flow klibi, bir kez oynar, son karede kalır); yetersizse düşünen poz (resim) yerinde kalır
   // 2 Aralık 2026: yetersizde de animasyon: BiscoKid çenesine dokunup düşünür (2. klip, üzgün değil). Ders ortasında geri bildirim olmadığı için yalnızca sonda.
   // yetersizde çeşitlilik (kullanıcı: "omuz silkmeyi de kullanabilirsin çeşitlilik olur"): düşünme ya da omuz silkme, rastgele
-  if (window.BiscoKidAnim && !HIZLI) BiscoKidAnim.yerinde(yetersiz ? (Math.random() < .5 ? 'dusun' : 'silk') : 'hopla', kok, 220);   // kare boşluk payı içerir; görünen boy eski resme yakın
+  // 5 Aralık 2026: hoplayan eşlikçidir (karakter odasında seçilen; BiscoKid'se Flow klibi). ortak/karakter-hareket.js → esYerinde
+  if (window.BiscoHareket && !HIZLI) BiscoHareket.esYerinde(yetersiz ? (Math.random() < .5 ? 'dusun' : 'silk') : 'hopla', kok, 220);   // kare boşluk payı içerir; görünen boy eski resme yakın
   else { const kid = new Image(); kid.className = 'kid'; kid.alt = ''; kid.src = encodeURI(KAR_KOK + (yetersiz ? 'biscokid-think.png' : 'biscokid-jump.png')); kok.appendChild(kid); }
   const yk = el('div', 'yildizlar'); kok.appendChild(yk);
   const yildizlar = [0, 1, 2].map(i => { const s = el('span', '', SVG.yildiz(i < yildiz)); yk.appendChild(s); return s.firstChild; });
@@ -1765,7 +1831,9 @@ function hizliBitis(dogru, sonra) {
   k.dersler[an] = { yildiz: Math.max(yildiz, (k.dersler[an] || {}).yildiz || 0), son: new Date().toLocaleDateString('sv') }; kayitYaz(k);
   const sahne = $('#sahne'); sahne.innerHTML = '';
   const kok = el('div', 'bitis'); sahne.appendChild(kok);
-  const kid = new Image(); kid.className = 'kid'; kid.alt = ''; kid.src = encodeURI(KAR_KOK + 'biscokid-jump.png'); kok.appendChild(kid);
+  // 5 Aralık 2026: öteki ders bitişleri gibi Flow klibiyle hoplar (eski duruk zıplama resmi yalnızca test hızında)
+  if (window.BiscoHareket && !HIZLI) BiscoHareket.esYerinde('hopla', kok, 220);   // eşlikçi (5 Aralık 2026)
+  else { const kid = new Image(); kid.className = 'kid'; kid.alt = ''; kid.src = encodeURI(KAR_KOK + 'biscokid-jump.png'); kok.appendChild(kid); }
   kok.appendChild(el('div', 'hizli-sonuc', SVG.saat + `<span>${dogru}</span>`));   // rakam serbest
   const yk = el('div', 'yildizlar'); kok.appendChild(yk);
   const ys = [0, 1, 2].map(i => { const s = el('span', '', SVG.yildiz(i < yildiz)); yk.appendChild(s); return s.firstChild; });
@@ -1810,7 +1878,14 @@ function acilis() {
       if (r > acikSinir() && r <= VERI.length) { ok.innerHTML = SVG.kilit; ok.addEventListener('click', () => veliIcin(tamSurumEkrani)); }
     }
   }
-  const reh = new Image(); reh.className = 'rehber-buyuk'; reh.alt = ''; reh.src = encodeURI(KAR_KOK + (BOLGE.rehber || 'biscomom') + '.png'); kok.appendChild(reh);
+  const reh = new Image(); reh.className = 'rehber-buyuk'; reh.alt = ''; reh.src = encodeURI(KAR_KOK + (BOLGE.rehber || 'biscomom') + '.png');
+  // 5 Aralık 2026: rehber ortak hareketlerle bekler (ortak/karakter-hareket.js), girişte sevinme pozuyla hoplar, dokununca zıplar
+  if (window.BiscoHareket) {
+    const rk = el('div', 'rehber-kap'); rk.appendChild(reh); kok.appendChild(rk);
+    BiscoHareket.kur(rk, BOLGE.rehber || 'biscomom');
+    setTimeout(() => { if (rk.isConnected) BiscoHareket.oyna(rk, 'sevin'); }, 400);
+    rk.addEventListener('click', () => BiscoHareket.oyna(rk, 'zipla'));
+  } else kok.appendChild(reh);
   // 30 Kasım 2026, kullanıcı: "her etkinlik başında okuyor okumuyor diye sormasın". Seçim ilk açılışta haritada bir kez sorulur,
   // sonra haritadaki ve açılış ekranındaki kitap düğmesiyle değişir. Düğmeler kurulmaya devam eder ama ekrana eklenmez (modCiz başlığı yönetir).
   const secim = el('div', 'mod-secim');
@@ -1884,14 +1959,18 @@ function pulSevinc(kok) {
   const boy = Math.round(Math.min(innerHeight * .2, 150));
   const kid = el('div', 'sevinc-kid'), kuzen = el('div', 'sevinc-kuzen');
   kuzen.style.height = Math.round(boy * .8) + 'px';                              // Kid şeridinin karesinde boşluk payı var; görünen boylar yakın kalsın (Cousin 60, Kid 58)
-  const img = new Image(); img.alt = ''; img.draggable = false; img.src = KUZEN_POZ[0]; kuzen.appendChild(img);
+  // 5 Aralık 2026: solda eşlikçi sevinir (karakter odasında seçilen; ortak/karakter-hareket.js → esYerinde). Eşlikçi Cousin'se sağdaki arkadaşı BiscoKid olur.
+  const es = window.BiscoHareket ? BiscoHareket.eslikci() : 'biscokid';
+  const POZLAR = es === 'biscocousin' ? [KAR_KOK + 'biscokid-jump.png', KAR_KOK + 'biscokid.png'] : KUZEN_POZ;
+  const img = new Image(); img.alt = ''; img.draggable = false; img.src = POZLAR[0]; kuzen.appendChild(img);
   kok.append(kid, kuzen);
   const KID_SIRA = ['zipla', 'alkis', 'hopla', 'alkis', 'zipla'];
   let i = 0;
   const tur = () => {
     if (!kid.isConnected || i >= KID_SIRA.length) return;
-    kid.innerHTML = ''; if (window.BiscoKidAnim) BiscoKidAnim.yerinde(KID_SIRA[i], kid, boy);
-    img.src = KUZEN_POZ[i % 2]; kuzen.classList.remove('zipla', 'alkis'); void kuzen.offsetWidth; kuzen.classList.add(i % 2 ? 'alkis' : 'zipla');
+    if (es === 'biscokid') kid.innerHTML = '';                                   // Kid klibi her turda yeniden kurulur; öteki eşlikçinin öğesi kalır, yeniden oynar
+    if (window.BiscoHareket) BiscoHareket.esYerinde(KID_SIRA[i], kid, boy); else if (window.BiscoKidAnim) BiscoKidAnim.yerinde(KID_SIRA[i], kid, boy);
+    img.src = POZLAR[i % 2]; kuzen.classList.remove('zipla', 'alkis'); void kuzen.offsetWidth; kuzen.classList.add(i % 2 ? 'alkis' : 'zipla');
     if (i < 2) { const [x, y] = merkez(kid); kivilcim(x, y - boy * .3, 12); const [a, b] = merkez(kuzen); kivilcim(a, b - boy * .3, 12); }
     i++; setTimeout(tur, 2000);
   };
@@ -2051,7 +2130,8 @@ function sayfaAc(b, yeni) {
       const cEn = !mk && n.length > 4 ? n[4] : gen, cBoy = !mk && n.length > 5 ? n[5] : cEn;
       if (mk || sh.boyut || n.length > 4) e.style.width = cEn + '%';
       if (cBoy !== cEn) { e.style.aspectRatio = cEn + ' / ' + cBoy; e.style.borderRadius = '50%'; }
-      e.style.setProperty('--renk', SES_RENK[i % SES_RENK.length]);
+      // 5 Aralık 2026 (ses ve görsel denetimi, Colors sayfası): dinlenen işaret rastgele renge dönüyordu (kırmızı kovada mor); renk kelimesinde kendi rengini alır
+      e.style.setProperty('--renk', KELIME_RENGI[(w.en || '').toLowerCase()] || SES_RENK[i % SES_RENK.length]);
       // 3 Aralık 2026, kullanıcı (11. tema): "noktaların hayvanların üzerinde olması onları kapatabiliyor. Yanlarına almaya çalışalım."
       // Noktanın 3. ve 4. değeri verilirse görünen işaret oraya (resmin yüzdesi, son konum) konur; dokunma alanı nesnenin üstünde kalır.
       const isaret = el('span', 'isaret'); e.appendChild(isaret);
@@ -2105,7 +2185,8 @@ function sayfaAc(b, yeni) {
     const hdf = e => (e && e.querySelector('.isaret')) || e;
     const ilkDinlenmemis = () => hdf(etiketler.find(e => !e.classList.contains('dinlendi')));
     const adim = [{ hedef: () => ilkDinlenmemis() || hdf(etiketler[0]), yazi: REHBER_YAZI.sayfa }, { hedef: () => hdf(etiketler.filter(e => !e.classList.contains('dinlendi'))[1] || etiketler[1]), yazi: REHBER_YAZI.sayfa }];
-    const kalanAdim = [{ hedef: () => ilkDinlenmemis() || (devam.hidden ? null : devam), yazi: ilkKez ? REHBER_YAZI.sayfaKalan : REHBER_YAZI.sayfa }];
+    // 5 Aralık 2026 (ses ve görsel denetimi): bütün noktalar dinlenince el ileri düğmesini gösterirken yazı hâlâ "Noktalara dokun" diyordu; o zaman "Yeşil düğme: devam et."
+    const kalanAdim = [{ hedef: () => ilkDinlenmemis() || (devam.hidden ? null : devam), get yazi() { return !ilkDinlenmemis() ? REHBER_YAZI.devam : ilkKez ? REHBER_YAZI.sayfaKalan : REHBER_YAZI.sayfa; } }];
     rehberSimdi = () => BiscoRehber.goster(dinlenen.size ? kalanAdim : adim);
     ust.insertBefore(BiscoRehber.dugme('ikon-dugme', () => rehberSimdi()), hepsi);
     const k = BiscoRehber.karar(b, 'sayfa', true);
@@ -2197,12 +2278,15 @@ function tanimaCoz() {
   try { if (Tanima.rec) Tanima.rec.remove(); } catch (e) { }
   Object.assign(Tanima, { rec: null, dugum: null, sifir: null });
 }
-// taniDinle: kelimenin yankısı sönsün diye 250 ms sonra dinlemeye başlar. Kesin sonuçta hedef kelime varsa true; başka bir durak kelimesi
+// taniDinle: ses biter bitmez dinlemeye başlar. Kesin sonuçta hedef kelime varsa true; başka bir durak kelimesi
 // söylenirse hemen false (BiscoMom kelimeyi yeniden söyler). [unk] ya da boş sonuçta dinlemeye devam eder. Süre bitince son sonuç 600 ms beklenir.
+// 5 Aralık 2026, kullanıcı: "kızım uygulamayı deniyor ve mikrofon etkinliğinde ses biter bitmez tekrarlamak istiyor, o yüzden araya hiç bekleme süresi
+// koymayalım … ses biter bitmez mikrofon devreye girsin". Önce yankı için 250 ms bekleniyordu; kelime dosyalarının sonunda zaten ~0,3 sn sessizlik var.
 function taniDinle(ms, oturum, hedef, gosterge) {
   return new Promise(res => {
     if (Mikrofon.ac.state === 'suspended') Mikrofon.ac.resume();
     const t0 = performance.now(); let bitti = false, sondaBekle = false;
+    Tanima.dinliyor = true;
     const uyar = t => (' ' + t + ' ').includes(' ' + hedef + ' ');
     const son = v => {
       if (bitti) return; bitti = true; clearInterval(id); Tanima.dinliyor = false; Tanima.isle = null;
@@ -2217,7 +2301,6 @@ function taniDinle(ms, oturum, hedef, gosterge) {
     const id = setInterval(() => {
       if (oturum !== konusOturum) return son(false);
       const gecen = performance.now() - t0;
-      if (gecen >= 250 && !Tanima.dinliyor && !sondaBekle) Tanima.dinliyor = true;
       if (gosterge) gosterge(Math.min(1, mikDuzey() / .05));
       if (gecen > ms && !sondaBekle) {
         sondaBekle = true; Tanima.dinliyor = false;
@@ -2229,22 +2312,33 @@ function taniDinle(ms, oturum, hedef, gosterge) {
 }
 addEventListener('pagehide', mikrofonKapat);
 const mikDuzey = () => { const { an, buf } = Mikrofon; if (!an) return 0; an.getFloatTimeDomainData(buf); let t = 0; for (let i = 0; i < buf.length; i++) t += buf[i] * buf[i]; return Math.sqrt(t / buf.length); };
+// tabanOlc: bekle(ms) gibi bekler; mikrofon açıksa bu sürede ortam gürültüsünü ölçer (dinle'ye onTaban olarak verilir). Mikrofon yoksa null.
+function tabanOlc(ms) {
+  if (!Mikrofon.an) return bekle(ms).then(() => null);
+  return new Promise(res => {
+    const sure = HIZLI ? ms * .05 : ms, t0 = performance.now(); let top = 0, n = 0;
+    const id = setInterval(() => { top += mikDuzey(); n++; if (performance.now() - t0 >= sure) { clearInterval(id); res(n ? top / n : null); } }, 40);
+  });
+}
 // dinle: önce 200 ms bekler (kelimenin yankısı söner), sonra 400 ms ortam gürültüsü ölçülür; eşik bunun 2,2 katı (en az 0,012).
 // Eşiğin üstünde toplam 180 ms ses = söyledi. Süre dolarsa false.
 // Ayar geçmişi (2 Aralık 2026): ilk sürüm 2,5 kat / 0,02 / 250 ms + otomatik kazanç → her şey duyuldu ("tüm cevaplarımı doğru saydı");
 // 3 kat / 0,03 / 400 ms + kazanç kapalı → doğru söylenen kelimeler kaçtı ("6 kelimenin 2sini doğru söyleyebildim"; telefon mikrofonu kazançsız kısık,
 // "red" gibi tek heceli kelime 400 ms'yi doldurmuyor). Şimdiki ayar arada; kazanç kapalı kalır.
 // Yalnızca SES DÜZEYİ: ne söylendiğini anlamaz; yanlış kelime de duyulmuş sayılır.
-function dinle(ms, oturum, gosterge) {
+// 5 Aralık 2026 (ses biter bitmez mikrofon): `onTaban` verilirse (kelime söylenmeden önceki sessizlikte ölçülen ortam gürültüsü) 200 + 400 ms beklenmez,
+// dinleme hemen başlar.
+function dinle(ms, oturum, gosterge, onTaban) {
   return new Promise(res => {
     if (!Mikrofon.an) return res(false);
     if (Mikrofon.ac.state === 'suspended') Mikrofon.ac.resume();
-    const t0 = performance.now(); let taban = 0, n = 0, ustte = 0, son = t0;
+    const hazir = onTaban != null;
+    const t0 = performance.now(); let taban = hazir ? onTaban : 0, n = hazir ? 1 : 0, ustte = 0, son = t0;
     const id = setInterval(() => {
       if (oturum !== konusOturum) { clearInterval(id); return res(false); }
       const now = performance.now(), d = mikDuzey(), gecen = now - t0;
-      if (gecen < 200) { son = now; return; }
-      if (gecen < 600) { taban += d; n++; son = now; return; }
+      if (!hazir && gecen < 200) { son = now; return; }
+      if (!hazir && gecen < 600) { taban += d; n++; son = now; return; }
       const esik = Math.max(.012, (n ? taban / n : 0) * 2.2);
       if (gosterge) gosterge(Math.min(1, d / (esik * 2)));
       ustte = d > esik ? ustte + (now - son) : Math.max(0, ustte - (now - son) * .5); son = now;
@@ -2304,7 +2398,7 @@ async function konusmaAc(b) {
     const w = kelimeler[i];
     if (i) kartGoster(i);
     mom.classList.remove('uzat');
-    await bekle(350); if (!canli()) return;
+    const taban = await tabanOlc(350); if (!canli()) return;                     // kelimeden önceki sessizlikte gürültü ölçülür: ses bitince dinleme hemen başlar
     await soyle(w); if (!canli()) return;
     let duydu = false, elle = false;
     const elleP = new Promise(r => { kart.onclick = () => { elle = true; r(false); }; });
@@ -2314,7 +2408,7 @@ async function konusmaAc(b) {
       mom.classList.add('uzat');                                                 // BiscoMom mikrofonu uzatır: sıra çocukta
       if (GOSTERI) { await bekle(600); gos(.8); await cal(kelimeSesi(w, 'Puck') || kelimeSesi(w, 'Heart')); gos(0); duydu = canli(); break; }
       if (tani) duydu = await Promise.race([taniDinle(6000, oturum, tanimaSoz(w), gos), elleP]);
-      else if (mikVar) duydu = await Promise.race([dinle(6000, oturum, gos), elleP]);
+      else if (mikVar) duydu = await Promise.race([dinle(6000, oturum, gos, taban), elleP]);
       else { await Promise.race([bekle(3500), elleP]); duydu = !elle; break; }
       if (!duydu && !elle && deneme === 0 && canli()) { mom.classList.remove('uzat'); mom.style.setProperty('--d', 0); await soyle(w); }   // ses gelmedi: kelime bir daha
     }
@@ -2350,16 +2444,18 @@ async function konusmaAc(b) {
   // bir soru işareti durur (bölüm boyunca): dinle-tekrar et bitti, şimdi soru.
   kart.classList.add('soru-modu');
   kart2(sorular[0]); kucuk2[0].classList.add('simdi');
+  const taban0 = await tabanOlc(300); if (!canli()) { mikrofonKapat(); return; }   // gürültü Lila konuşmadan önce ölçülür: soru biter bitmez dinleme başlar
   await soz('konus-sira'); if (!canli()) { mikrofonKapat(); return; }
-  const sonuc = {}; let kendi = 0, yardim = 0;
+  const sonuc = {}, durumlar = []; let kendi = 0, yardim = 0;
   const gos = g => mom.style.setProperty('--d', g.toFixed(2));
   const indir = () => { mom.classList.remove('uzat'); mom.style.setProperty('--d', 0); };
   for (let i = 0; i < sorular.length; i++) {
     if (!canli()) return;
     const w = sorular[i], hedef = tanimaSoz(w);
+    // 5 Aralık 2026: gürültü yeni resim çıkmadan önce ölçülür; resim çıkar çıkmaz mikrofon açıktır (önce resimden sonra 500 ms bekleniyordu)
+    indir(); const taban = i ? await tabanOlc(500) : taban0; if (!canli()) return;
     kucuk2.forEach((k, j) => k.classList.toggle('simdi', j === i));
     if (i) kart2(w);
-    indir(); await bekle(500); if (!canli()) return;
     let elle = false;
     const elleP = new Promise(r => { kart.onclick = () => { elle = true; r(false); }; });
     const tani = mikVar && tanimaBagla(sozler2);
@@ -2375,7 +2471,7 @@ async function konusmaAc(b) {
       }
       if (!elle) sonuc[w.s] = durum;
     } else {                                                                     // tanıma yok: düşünme süresi, sonra doğrusu söylenir
-      await Promise.race(mikVar ? [dinle(6000, oturum, gos), elleP] : [bekle(3500), elleP]);
+      await Promise.race(mikVar ? [dinle(6000, oturum, gos, taban), elleP] : [bekle(3500), elleP]);
       if (!elle && canli()) { indir(); await soyle(w); }
       durum = 'bilinmez';
     }
@@ -2384,6 +2480,7 @@ async function konusmaAc(b) {
     if (durum === 'kendi') { kendi++; kart.classList.add('tamam'); kucuk2[i].classList.add('tamam'); tonEs(); const [x, y] = merkez(kart); kivilcim(x, y, 14); }
     else if (durum === 'yardim') { yardim++; kucuk2[i].classList.add('yardim'); }
     else kucuk2[i].classList.add('gecti');
+    durumlar[i] = elle ? 'gecti' : durum;
     await bekle(750);
   }
   mikrofonKapat();
@@ -2399,7 +2496,19 @@ async function konusmaAc(b) {
   if (!canli()) return;
   // bitiş: BiscoKid hoplar, "Well done!", büyük yeşil ▶ haritaya (pul durağı açıldı)
   orta.innerHTML = ''; kucuk.forEach(k => k.classList.remove('simdi'));
-  if (window.BiscoKidAnim) BiscoKidAnim.yerinde('hopla', orta, 220);
+  // 5 Aralık 2026, kullanıcı: "mikrofon etkinliğinden sonra sonuçlar ekranda çıkıyor ama çok küçük çıkıyor, daha büyük çıksın ki kullanıcı nerede hata
+  // yaptığını daha net görsün". Sonuç artık üstteki küçük şeritte değil, ortada büyük kartlarda: yeşil ✓ kendi söyledi, sarı (hoparlör) BiscoMom'dan
+  // duyup tekrar etti, kırmızı ✗ söyleyemedi; tanıma yoksa (bilinmez) işaretsiz. Karta dokununca kelime söylenir. Telefonda 3 sütun (alçak ekranda 4),
+// son sıra ortalı; BiscoKid sol altta, ileri düğmesinin yanında hoplar.
+  kok.classList.add('bitti');
+  const izgara = el('div', 'konus-sonuc'); orta.appendChild(izgara);
+  sorular.forEach((w, i) => {
+    const d = durumlar[i] === 'kendi' ? 'tamam' : durumlar[i] === 'yardim' ? 'yardim' : durumlar[i] === 'gecti' ? 'gecti' : '';
+    const s = el('button', 'konus-s' + (d ? ' ' + d : '')); s.setAttribute('aria-label', w.en); s.appendChild(resimEl(w));
+    s.style.animationDelay = (i * 45) + 'ms';
+    s.addEventListener('click', () => soyle(w)); izgara.appendChild(s);
+  });
+  if (window.BiscoHareket) { const es = el('div', 'konus-es'); kok.appendChild(es); BiscoHareket.esYerinde('hopla', es, 96); }   // eşlikçi: sol altta, ileri düğmesinin yanında
   tonBitis(); { const [x, y] = merkez(orta); kivilcim(x, y, 26); }
   const devam = el('button', 'devam pul-devam', SVG.ileri); devam.setAttribute('aria-label', 'Next'); devam.hidden = true; kok.appendChild(devam);
   devam.addEventListener('click', cik); atla.remove();
