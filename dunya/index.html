@@ -159,8 +159,18 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .yp-p.gri{filter:grayscale(1) brightness(1.06) contrast(.82)}
 .yp-p.yeni{animation:ypYeni 1.6s ease-out both;z-index:2}
 @keyframes ypYeni{0%{filter:grayscale(1) brightness(1.06) contrast(.82);transform:scale(1)}45%{filter:brightness(1.45);transform:scale(1.35);box-shadow:0 0 16px 6px #FFE066}100%{filter:none;transform:scale(1)}}
-.yp-harita{position:absolute;transform:translate(-50%,-100%);padding:7px;border-radius:14px;background:linear-gradient(#E2AC6E,#B57A3C);box-shadow:0 6px 0 #7A4A1E,0 12px 20px rgba(0,0,0,.3);border:0;cursor:pointer;z-index:9;-webkit-tap-highlight-color:transparent}
-.yp-harita:active{transform:translate(-50%,calc(-100% + 3px))}
+/* yapboz defteri (üst çubuktaki düğme): tam ekran, kaydırılabilir; her yapboz bir sayfa */
+.yp-defter{align-items:flex-start;overflow-y:auto;background:#3C6FB0}
+.yp-defter .yp-kart{width:min(100vw,520px);min-height:100%;border-radius:0;padding:64px 18px 28px;gap:22px;box-shadow:none;background:#FFF8EA repeating-linear-gradient(transparent 0 31px,#F0E2C4 31px 32px)}
+.yp-defter .bo-kapat{position:fixed;right:max(12px,calc(50vw - 248px));top:12px}
+.yp-sayfa{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 12px 16px;border-radius:18px;background:#fff;box-shadow:0 4px 0 #E3D2AE,0 8px 18px rgba(90,60,20,.12)}
+.yp-sayfa .yp-tahta{width:92%}
+.yp-sayfa .yp-tahta.t20{width:72%}
+.yp-sayac{display:flex;align-items:center;gap:8px;font:800 22px/1 system-ui,sans-serif;color:#5B2F1C}
+.yp-parca.kucuk{width:40px;height:40px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.yp-sayfa.kilitli .yp-tahta{opacity:.75}
+.yp-sayfa.kilitli .kilit{position:absolute;left:50%;top:55%;width:30%;height:30%;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.yp-sayfa.tamam{box-shadow:0 4px 0 #E8B931,0 0 0 4px #FFD23F,0 8px 22px rgba(255,190,40,.45)}
 .yp-ortu{position:fixed;inset:0;z-index:30500;background:rgba(25,35,60,.62);display:flex;justify-content:center;align-items:center;animation:boGir .25s ease-out}
 .yp-kart{position:relative;width:min(92vw,440px);background:#FFF8EA;border-radius:26px;padding:18px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;gap:14px;animation:boKay .3s cubic-bezier(.3,1.2,.6,1)}
 .yp-kart .bo-kapat{position:absolute;right:10px;top:10px;z-index:3}
@@ -391,7 +401,7 @@ const nokta = (k, fx, fy) => ({ x: fx * S.W, y: alanUst(k) + fy * S.H });
 let durakEl = [], kemerEl = [], figEl = [], alanEl = [], kidEl = null, okEl = null, YOL = [];
 function kur() {
   // S.tepe: en üstteki bölgenin üstündeki gökyüzü. 5 Aralık 2026'da 0,55'ten 0,8'e çıktı: yolun sonunda BiscoWorld 2 kapısı ve üstünde yapboz tahtası var
-  S.W = kaydir.clientWidth; S.H = S.W * ORAN; S.adim = S.H * ADIM; S.tepe = S.H * 0.8;
+  S.W = kaydir.clientWidth; S.H = S.W * ORAN; S.adim = S.H * ADIM; S.tepe = S.H * 0.55;
   const boy = S.tepe + (N - 1) * S.adim + S.H * (1 + BASLANGIC);
   dunya.style.height = boy + 'px';
   $('#bulutTepe').style.height = (S.tepe + S.H * 0.25) + 'px';
@@ -600,12 +610,21 @@ function ypKapanis(o, k) {
     o.addEventListener('click', e => { if (e.target === o) kapat(); });
   });
 }
-// yapboz ekranı (üst çubuktaki düğme ve haritanın sonundaki tahta): premiumda 100'lük; ücretsizde 20'lik ve altında kilitli, gri 100'lük
+// yapboz defteri: yalnızca üst çubuktaki düğmeyle açılır, pul defteri gibi ayrı tam ekran (kullanıcı, 5 Aralık 2026: "yapboz haritanın sonunda olmayacak artık,
+// aynı pul defteri mantığında ayrı bir yerde olacak ve butona basınca görülebilecek puzzlen son hali"). Her yapbozun son hali ve sayacı; üstte sürmekte olan yapboz.
+// Premium: önce 100'lük, altında 20'lik. Ücretsiz: önce 20'lik, altında kilitli gri 100'lük.
 function ypEkran() {
-  const o = el('div', 'yp-ortu'), k = el('div', 'yp-kart'), prem = ypPremium(), tur = prem ? 100 : 20;
+  const o = el('div', 'yp-ortu yp-defter'), k = el('div', 'yp-kart'), prem = ypPremium();
   k.innerHTML = `<button class="bo-kapat" aria-label="Close">${KAPAT_SVG}</button>`;
-  k.appendChild(ypTahtaEl(tur, ypDolu(tur)));
-  if (!prem) { const t = el('div', 'yp-teaser'); t.appendChild(ypTahtaEl(100, new Set())); t.insertAdjacentHTML('beforeend', SVGS.kilit); k.appendChild(t); }
+  const sayfa = (tur, kilitli) => {
+    const s = el('div', 'yp-sayfa' + (kilitli ? ' kilitli' : '')), dolu = kilitli ? new Set() : ypDolu(tur), top = YP[tur].sut * YP[tur].sat;
+    s.innerHTML = `<div class="yp-sayac">${ypParcaSvg(tur, ypSira()[tur][0]).replace('class="yp-parca"', 'class="yp-parca kucuk"')}<b>${dolu.size} / ${top}</b></div>`;
+    const t = ypTahtaEl(tur, dolu); s.appendChild(t);
+    if (kilitli) s.insertAdjacentHTML('beforeend', SVGS.kilit);
+    else if (dolu.size === top) s.classList.add('tamam');
+    return s;
+  };
+  (prem ? [sayfa(100), sayfa(20)] : [sayfa(20), sayfa(100, true)]).forEach(s => k.appendChild(s));
   o.appendChild(k); document.body.appendChild(o);
   return ypKapanis(o, k);
 }
@@ -641,11 +660,10 @@ async function ypYenilikler() {
   if (yeniK.length) { await hediyeAc(yeniK, false); yeniK.forEach(k => S.yp.add(k)); kaydet(); }
   let h20 = false;
   if (ypPremium() && !S.yph) { await hediyeAc([], true); S.yph = true; h20 = true; kaydet(); }
-  if (yeniK.length || h20) sonKur();   // haritanın sonundaki tahta da güncellenir
 }
-let ypHaritaEl = null, bw2El = null, bwEl = null;
+let bw2El = null, bwEl = null;
 function sonKur() {
-  [ypHaritaEl, bw2El, bwEl].forEach(e => e && e.remove());
+  [bw2El, bwEl].forEach(e => e && e.remove());
   const P = YOL.P, son = P[P.length - 1];
   // BiscoWorld 2 kapısı: yolun sonunda, kapalı (ikinci dünya henüz yok; BiscoEnglish.md: "Birinci haritanın sonundaki kapı ikinci dünyaya açılır")
   const w = Math.min(S.W * .7, 330), h = w * KAPI_ORAN;
@@ -653,13 +671,7 @@ function sonKur() {
   bw2El.style.cssText = `left:${son.x}px;top:${son.y}px;width:${w}px;height:${h}px;z-index:${5 + Math.round(son.y / 10)}`;
   bw2El.innerHTML = `<img alt="" src="${KAPI_RESIM}"><div class="tabela"><b>BiscoWorld 2</b></div>` + SVGS.kilit.replace('class="kilit"', 'class="kl2"');
   dunya.appendChild(bw2El); yaziSigdir(bw2El.querySelector('.tabela'), w);
-  // yapboz tahtası: kapının üstünde (premiumda 100'lük, ücretsizde 20'lik); dokununca yapboz ekranı
-  const tur = ypPremium() ? 100 : 20, tw = tur === 100 ? Math.min(S.W * .6, 300) : Math.min(S.W * .46, 230);
-  ypHaritaEl = el('button', 'yp-harita'); ypHaritaEl.setAttribute('aria-label', 'Puzzle');
-  ypHaritaEl.style.cssText = `left:${son.x}px;top:${son.y - h - 18}px;width:${tw + 14}px`;
-  ypHaritaEl.appendChild(ypTahtaEl(tur, ypDolu(tur)));
-  ypHaritaEl.addEventListener('click', () => { BiscoSes.tik(); ypEkran(); });
-  dunya.appendChild(ypHaritaEl);
+  // (5 Aralık 2026: kapının üstündeki yapboz tahtası kaldırıldı; yapboz yalnızca üst çubuktaki düğmeyle açılan defterde)
   // BiscoWorld adı: yolun başında, başlangıç çiminde, yolun solunda direkli tabela
   const b0 = P[0], fs = Math.min(S.W * .06, 28);
   bwEl = el('div', 'bw-tabela');
