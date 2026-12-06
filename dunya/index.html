@@ -23,6 +23,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#4E7A26;font-family:"A
 .alan.bos{background:radial-gradient(circle at 18% 30%,rgba(255,255,255,.07),transparent 28%),radial-gradient(circle at 80% 70%,rgba(0,0,0,.06),transparent 30%),linear-gradient(var(--cim1),var(--cim2))}
 .alan.baslangic img{object-position:50% 100%;transform:scaleY(-1)}
 .alan.baslangic.duz img{transform:none}
+.alan .ara-bant{overflow:hidden}.alan .ara-bant img{height:100%;object-position:50% 100%}.alan .ara-bant.ayna img{transform:scaleY(-1)}
 .alan.uste{-webkit-mask-image:linear-gradient(to top,transparent 0,#000 11%);mask-image:linear-gradient(to top,transparent 0,#000 11%)}
 .gecis{position:absolute;left:0;width:100%;pointer-events:none;z-index:1}
 #hava{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(100vw,520px);height:100%;pointer-events:none;z-index:14000}
@@ -339,7 +340,11 @@ BiscoHareket.kok(KAR_KOK);                                                      
 // Flow'da alanı üretilmiş bölgeler (gorseller/harita/NN.jpg). Liste ../gorseller/harita/liste.js (alan-al.ps1 yazar).
 const ALAN_HAZIR = new Set(window.HARITA_ALAN || [1, 2, 3]);
 const ORAN = 1376 / 768;   // Flow alan resmi 768×1376
-const ADIM = 0.9;          // alanlar %10 üst üste biner; resimlerin alt ve üst %7'si bölgenin düz zeminidir, ek yerinde iki zemin karışır
+const ADIM = 0.9;          // (6 Aralık 2026'ya kadar) alanlar %10 üst üste binerdi; resimlerin alt ve üst %7'si bölgenin düz zeminidir
+// 6 Aralık 2026, kullanıcı: "dioramalar arasında biraz plain boşluk bırak ki burada olduğu gibi gateler ile bir dioramanın en üst kısmı üst üste binmesin"
+// → üstteki her alanın altına kendi düz çiminden ARA_E boyunda bir bant eklenir (alt %6'nın aynası ve düz hali; şerit gibi dikişsiz), alttaki alanla
+// yalnızca ARA_F kadar biner ve orada yumuşakça kaybolur. Kapı bu bandın içinde durur; alttaki dioramanın üst kısmı kapının altında açıkta kalır.
+const ARA_E = 0.12, ARA_F = 0.06;
 // Durakların alan içindeki yeri (genişlik ve yüksekliğin kesri). Yol ortadaki boş çim şeritten kıvrılarak çıkar.
 const DY = [.85, .68, .51, .34, .185], DX = [.455, .545, .45, .55, .5];
 const KEMER = { x: .5, y: 1.035 };   // kemer iki alanın ek yerinde durur; tabela ilk durağın altında kalır
@@ -354,7 +359,8 @@ const BW2_RESIM = '../gorseller/harita/bw2-kapi.webp', BW2_ORAN = 712 / 900;   /
 const KAPI_TEMA = window.KAPI_TEMA_LISTE || {};
 const kapiOran = no => (KAPI_TEMA[no] || {}).o || KAPI_ORAN;
 // 2. kapı: 1. alanın üst kenarında ev ve ağaç var; direkler onlara basmasın diye kapı biraz yukarıda (bölge no → alan boyunun kesri).
-const KAPI_YUKARI = { 2: .045 };
+// 6 Aralık 2026: alanlar arasına düz çim bandı (ARA_E) gelince gereksiz kaldı; 2. kapının altında boşluk bırakıyordu (önce { 2: .045 }).
+const KAPI_YUKARI = {};
 // durak eni: 4 Aralık 2026, kullanıcı: "stand leri de küçültelim yüzde 20 oranında" (önce S.W × .2, en çok 92)
 const durakBoy = () => Math.min(S.W * .16, 74);
 // 3B figürler (kelime resimleri). x, y: ayakların yeri (alan kesri); w: genişlik (alan genişliğinin kesri); k: karakter resmi.
@@ -492,7 +498,7 @@ const nokta = (k, fx, fy) => ({ x: fx * S.W, y: alanUst(k) + fy * S.H });
 let durakEl = [], kemerEl = [], figEl = [], alanEl = [], kidEl = null, okEl = null, YOL = [];
 function kur() {
   // S.tepe: en üstteki bölgenin üstündeki gökyüzü. 5 Aralık 2026'da 0,55'ten 0,8'e çıktı: yolun sonunda BiscoWorld 2 kapısı ve üstünde yapboz tahtası var
-  S.W = kaydir.clientWidth; S.H = S.W * ORAN; S.adim = S.H * ADIM; S.tepe = S.H * 0.62;
+  S.W = kaydir.clientWidth; S.H = S.W * ORAN; S.adim = S.H * (1 + ARA_E - ARA_F); S.tepe = S.H * 0.62;
   const boy = S.tepe + (N - 1) * S.adim + S.H * (1 + BASLANGIC);
   dunya.style.height = boy + 'px';
   $('#bulutTepe').style.height = (S.tepe + S.H * 0.3) + 'px';   // en üst alanın kaybolan üst kenarının (alanın %24'ü) altında opak gökyüzü kalsın
@@ -500,8 +506,17 @@ function kur() {
   alanEl.forEach(e => e.remove()); alanEl = [];
   for (let k = 0; k < N; k++) {
     const no = BOLGELER[k].no, a = el('div', 'alan' + (k > 0 ? ' uste' : '') + (k === N - 1 ? ' en-ust' : '') + (ALAN_HAZIR.has(no) ? '' : ' bos'));
-    a.style.top = alanUst(k) + 'px'; a.style.height = S.H + 'px'; a.style.zIndex = 1;
-    if (ALAN_HAZIR.has(no)) { const im = el('img'); im.alt = ''; im.decoding = 'async'; im.loading = Math.abs(k - bolgeOf(S.n)) < 3 ? 'eager' : 'lazy'; im.src = ALAN_KOK + String(no).padStart(2, '0') + '.jpg'; a.appendChild(im); }
+    const E = k > 0 ? S.H * ARA_E : 0, F = S.H * ARA_F;   // üstteki alanlarda altta düz çim bandı (ARA_E), alttakiyle ARA_F kadar biner
+    a.style.top = alanUst(k) + 'px'; a.style.height = (S.H + E) + 'px'; a.style.zIndex = 1;
+    if (k > 0) {
+      const m = k === N - 1 ? `linear-gradient(to top,transparent 0,#000 ${F}px,#000 ${E + S.H * .76}px,transparent 100%)` : `linear-gradient(to top,transparent 0,#000 ${F}px)`;
+      a.style.webkitMaskImage = m; a.style.maskImage = m;
+    }
+    if (ALAN_HAZIR.has(no)) {
+      const src = ALAN_KOK + String(no).padStart(2, '0') + '.jpg', yuk = Math.abs(k - bolgeOf(S.n)) < 3 ? 'eager' : 'lazy';
+      const im = el('img'); im.alt = ''; im.decoding = 'async'; im.loading = yuk; im.src = src; im.style.height = S.H + 'px'; a.appendChild(im);
+      if (E) ['ara-bant ayna', 'ara-bant'].forEach(s => { const b = el('div', s), bi = el('img'); b.style.height = (E / 2 + .5) + 'px'; bi.alt = ''; bi.decoding = 'async'; bi.loading = yuk; bi.src = src; b.appendChild(bi); a.appendChild(b); });
+    }
     dunya.insertBefore(a, yolSvg); alanEl.push(a);
   }
   [['alan baslangic', 0], ['alan baslangic duz', BAS_BANT], ['alan baslangic', BAS_BANT * 2]].forEach(([sinif, ust]) => {   // başlangıç çimi: 1. alanın altında
@@ -611,7 +626,8 @@ function kapiYeri(k) {
   // 1. kapı: 6 Aralık 2026'ya kadar alanın alt kenarındaydı (ekranın yaklaşık üçte ikisi). BiscoWorld tabelası kalkınca kullanıcı: "Evet, büyüt" →
   // ayaklar başlangıç çiminin içine (çim boyunun %25'i kadar aşağı) indi; kapı büyüyüp genişlik sınırına (%92, 380 px) ulaşır, başlangıç halkası altta kalır.
   // Aynı gün, kullanıcı: "biraz daha büyütelim" → ayaklar çim boyunun %36'sına indi, 1. kapının sınırı ekranın tamamı ve 420 px.
-  const alt = k ? Math.min(YOL.P[ilk].y - 20, nokta(k, .5, 1).y + 2) - (KAPI_YUKARI[BOLGELER[k].no] || 0) * S.H : nokta(0, .5, 1 + KAPI1_ALT).y - 2;
+  // 6 Aralık 2026: k ≥ 1 kapının ayakları alanın altındaki düz çim bandında, alttaki alanın üst kenarının biraz üstünde (ARA_E, ARA_F).
+  const alt = k ? Math.min(YOL.P[ilk].y - 20, nokta(k, .5, 1 + ARA_E - ARA_F - .01).y) - (KAPI_YUKARI[BOLGELER[k].no] || 0) * S.H : nokta(0, .5, 1 + KAPI1_ALT).y - 2;
   const ust = YOL.P[ilk + 1].y + p * .25 + 3;   // bu bölgenin ilk durağının platform alt kenarı
   const w = Math.max(150, Math.min(k ? S.W * .92 : S.W, k ? 380 : 420, (alt - ust) / kapiOran(BOLGELER[k].no)));
   return { x: S.W / 2, y: alt, w };
@@ -1047,7 +1063,7 @@ function gecisKur() {
   for (let k = 0; k < N - 1; k++) {
     const alt = zeminOf(k), ust = zeminOf(k + 1); if (alt === ust) continue;
     // ek yeri: üstteki alanın alt kenarının ortası (alanlar %10 biner)
-    const ek = alanUst(k) + S.H * (1 - ADIM) / 2, bant = S.H * .34, W = S.W, rnd = rastgele(k * 7919 + 17);
+    const ek = alanUst(k) + S.H * (ARA_F - ARA_E / 2), bant = S.H * .34, W = S.W, rnd = rastgele(k * 7919 + 17);
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'gecis');
     svg.style.top = (ek - bant) + 'px'; svg.style.height = (bant * 2) + 'px'; svg.setAttribute('viewBox', `0 0 ${W} ${bant * 2}`);
     let ic = '';
