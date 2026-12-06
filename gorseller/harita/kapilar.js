@@ -90,7 +90,7 @@ window.KAPI_TEMA_LISTE = {
   87: { r: 'kapi-87.webp', o: 0.4514, t: [22.9, 53.5, 47.1, 17.5], s: 'dio-b' },   // 5 Aralık 2026: Hero Tales kapısı (fasulye sırığı direkler), Flow Nano Banana Pro
   88: { r: 'kapi-88.webp', o: 0.4694, t: [23.3, 52.1, 38.2, 19.5], s: 'dio-b' },
   89: { r: 'kapi-89.webp', o: 0.5569, t: [25.6, 47.4, 32.4, 13.5], s: 'dio-a' },
-  90: { r: 'kapi-90.webp', o: 0.4306, t: [23.5, 52.6, 37.4, 17.4], s: 'dio-b' },   // 5 Aralık 2026: What I Wear kapısı (askılık), Flow Nano Banana Pro; tabela elle ölçüldü (direkler de krem)
+  90: { r: 'kapi-90.webp', o: 0.4417, t: [22.6, 52.9, 38.1, 17.0], s: 'kapi-b' },   // 6 Aralık 2026: kullanıcının Flow'da kalp koyduğu b adayı (askılık); tabela elle ölçüldü. Önceki a adayı kapi-90.*.20261206-kalp-a.eski
   91: { r: 'kapi-91.webp', o: 0.4444, t: [24.2, 50.4, 45.9, 16.9], s: 'dio-b' },
   92: { r: 'kapi-92.webp', o: 0.4903, t: [23.8, 50.8, 34.8, 15.0], s: 'dio-b' },
   93: { r: 'kapi-93.webp', o: 0.4889, t: [23.8, 51.4, 40.9, 15.3], s: 'dio-b' },
