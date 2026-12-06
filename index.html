@@ -48,9 +48,10 @@ body:not(.hazir) #sahne, body:not(.hazir) #sahne *, body:not(.hazir) #sahne *::b
 @keyframes salin{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg) scaleY(1.02)}}
 @keyframes zipla{0%{transform:none}35%{transform:translateY(-28%) scale(1.04,.97)}70%{transform:translateY(0) scale(1.08,.9)}100%{transform:none}}
 /* oyna düğmesi */
-#oyna{position:absolute;left:50%;bottom:21.5%;width:118px;height:118px;margin-left:-59px;border-radius:50%;border:7px solid #fff;padding:0;cursor:pointer;background:radial-gradient(circle at 38% 30%,#9BF06E,#3FBF2A 55%,#22891A);box-shadow:0 9px 0 #176312,0 16px 22px rgba(0,0,0,.35),inset 0 -6px 10px rgba(0,0,0,.15);animation:oynaGir .8s 1.3s cubic-bezier(.3,1.7,.5,1) both,oynaAtim 1.4s 2.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
-#oyna svg{width:56%;height:56%;margin-left:8%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}
-#oyna:active{transform:translateY(6px);box-shadow:0 3px 0 #176312,0 8px 12px rgba(0,0,0,.3)}
+/* 6 Aralık 2026: Play düğmesi ders içindeki tekrar ve ileri düğmeleriyle aynı parlak 3B dokuda (gorseller/simge/oynat.png, Flow Nano Banana 2.1) */
+#oyna{position:absolute;left:50%;bottom:21.5%;width:118px;height:118px;margin-left:-59px;border-radius:50%;border:0;padding:0;cursor:pointer;background:url(gorseller/simge/oynat.png) center/100% 100% no-repeat;filter:drop-shadow(0 9px 8px rgba(0,0,0,.32));animation:oynaGir .8s 1.3s cubic-bezier(.3,1.7,.5,1) both,oynaAtim 1.4s 2.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+#oyna svg{display:none}
+#oyna:active{transform:translateY(6px)}
 #oyna::before,#oyna::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:5px solid rgba(255,255,255,.8);animation:dalga 1.8s 2.2s ease-out infinite;pointer-events:none}
 #oyna::after{animation-delay:3.1s}
 @keyframes oynaGir{from{transform:scale(0)}to{transform:scale(1)}}

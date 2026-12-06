@@ -24,7 +24,10 @@ window.BiscoKidAnim = (function () {
     biscocousin: { kok: TABAN + 'gorseller/karakter-klip/biscocousin-', w: 292, olcek: .97, parca: { zipla: { n: 24 }, alkis: { n: 21 }, hopla: { n: 30 }, dusun: { n: 28 }, silk: { n: 24 } } },
     // BiscoMom (5 Aralık 2026, aynı gün 2. karakter): mom-dogru.mp4 zipla 1,0–2,6, alkis 3,1–4,5, hopla 1,0–3,0; mom-yanlis.mp4 dusun 1,0–2,8, silk 5,0–6,6.
     // Kesim X 110, Gen 540 (ince gövde; kare 219×300). Flow kredisi burada bitti; öteki karakterler 24 Aralık 2026'dan sonra.
-    biscomom: { kok: TABAN + 'gorseller/karakter-klip/biscomom-', w: 219, olcek: 1.22, parca: { zipla: { n: 24 }, alkis: { n: 22 }, hopla: { n: 30 }, dusun: { n: 28 }, silk: { n: 24 } } }
+    biscomom: { kok: TABAN + 'gorseller/karakter-klip/biscomom-', w: 219, olcek: 1.22, parca: { zipla: { n: 24 }, alkis: { n: 22 }, hopla: { n: 30 }, dusun: { n: 28 }, silk: { n: 24 } } },
+    // BiscoDad (6 Aralık 2026; kullanıcı: "yettiği kadar üretiriz", 60 kredinin 48'i): dad-dogru.mp4 zipla 1,0–2,6, alkis 3,0–4,4, hopla 1,0–3,0;
+    // dad-yanlis.mp4 dusun 1,0–2,8, silk 5,0–6,6. Kesim X 0, Gen 720 (geniş kollar; kare 292×300). Karede ~%74 dolu → olcek 1.26 (görünen boy Kid'in 1,3 katı).
+    biscodad: { kok: TABAN + 'gorseller/karakter-klip/biscodad-', w: 292, olcek: 1.26, parca: { zipla: { n: 24 }, alkis: { n: 21 }, hopla: { n: 30 }, dusun: { n: 28 }, silk: { n: 24 } } }
   };
   // olcek: karede karakter Kid'den daha dolu (Kid ~%72, Cousin ve Mom ~%77); görünen boy KARAKTER KİTABI oranına göre ayarlanır (en çok Kid'in 1,3 katı, karakter-hareket.js ile aynı)
   const olcekOf = k => kar(k).olcek || 1;

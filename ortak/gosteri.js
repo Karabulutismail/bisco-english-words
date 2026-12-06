@@ -30,6 +30,11 @@
   }
   if (!ayar) return;
   window.BISCO_GOSTERI = true;
+  // 6 Aralık 2026, kullanıcı: "gösteri modunda premium hesap kullanıcısı gibi hareket edeceğiz". Video, gerçek bir premium kullanıcının gördüğünü gösterir:
+  //  - tam sürüm açık: kayıtta tamSurum: true (100 bölge, 100 sesli sayfa, hediye kutusunda 100'lük yapboz açık; aşağıda her sayfa açılışında da korunur);
+  //  - geliştirme anahtarı (ortak/gelistirme.js BISCO_KILITSIZ) gösteride kapalı: ilerideki bölge ve duraklar sırası gelince açılır,
+  //    karakterler 20 yıldızla açılır. gelistirme.js bu dosyadan sonra yüklenir; atamasını yok saymak için özellik salt okunur false yapılır.
+  try { Object.defineProperty(window, 'BISCO_KILITSIZ', { configurable: true, get: () => false, set: () => { } }); } catch (e) { }
   const HARITA_MODU = !!ayar.harita, BAS = A.has('gosteri') && (A.has('bas') || !HARITA_MODU);
 
   // ---- 1) geçici kayıt: gerçek ilerleme korunur. Harita biçiminde sessionStorage'da (sayfalar arası), tek sayfada bellekte. ----
@@ -55,6 +60,9 @@
     sahte.setItem('bisco-words-ilerleme', JSON.stringify(k));
     sahte.setItem('bisco-words-hikaye', t);
     if (HARITA_MODU && ss) ss.setItem(AYAR_ANAHTAR, JSON.stringify(ayar));
+  } else {
+    // sayfalar arası geçişte de premium kalır (kayıt başka bir yerde yeniden yazılıp tamSurum düşerse)
+    try { const k = JSON.parse(sahte.getItem('bisco-words-ilerleme') || 'null'); if (k && !k.tamSurum) { k.tamSurum = true; sahte.setItem('bisco-words-ilerleme', JSON.stringify(k)); } } catch (e) { }
   }
 
   // ---- 1b) karakterler (5 Aralık 2026) ----

@@ -78,13 +78,17 @@ img{-webkit-user-drag:none;user-select:none}
 .durak.kapali{opacity:.4;cursor:default}
 .durak-yildiz{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);display:flex}
 .durak-yildiz svg{width:14px;height:14px}
-.oynat{width:120px;height:120px;border-radius:50%;background:var(--yesil);box-shadow:0 7px 0 var(--yesil-koyu);display:grid;place-items:center}
-.oynat svg{width:56px;height:56px;fill:#fff}
+/* 6 Aralık 2026, kullanıcı: "tekrar butonu ile play butonu aynı tür ve dokuda olsun … next anlamında olan yerlerde next iconu kullanalım play değil".
+   Yeşil düğmeler artık tekrar.png ile aynı parlak 3B dokuda Flow resmi (Nano Banana 2.1): .oynat = oynat.png (▶, yalnızca ders açılışı), .devam = ileri.png (→). */
+.oynat,.devam{border:0;padding:0;border-radius:50%;background:url(../gorseller/simge/ileri.png) center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 5px 4px rgba(0,0,0,.22));display:grid;place-items:center}
+.oynat{width:120px;height:120px;background-image:url(../gorseller/simge/oynat.png)}
+.devam.yeniden-buyuk{background-image:url(../gorseller/simge/tekrar.png)}
+.oynat svg,.devam svg{display:none}
 /* 30 Kasım 2026: bölge dersi durağındaki altın pul hafifçe parlar (haritadakiyle aynı) */
 .pul-altin{overflow:visible;animation:pulParla 2s ease-in-out infinite}
 @keyframes pulParla{0%,100%{filter:drop-shadow(0 0 2px rgba(255,200,40,.5))}50%{filter:drop-shadow(0 0 8px rgba(255,205,40,1)) brightness(1.12)}}
 @media (prefers-reduced-motion:reduce){.pul-altin{animation:none}}
-.oynat:active,.devam:active{transform:translateY(4px);box-shadow:0 3px 0 var(--yesil-koyu)}
+.oynat:active,.devam:active{transform:translateY(3px)}
 
 /* soru */
 .soru{flex:1;display:flex;flex-direction:column;align-items:center;gap:18px;padding:6px 0 18px;min-height:0;animation:gir .35s ease-out}
@@ -168,8 +172,7 @@ img{-webkit-user-drag:none;user-select:none}
 .yeni-kart .yazi{font-size:40px;font-weight:900;line-height:1.1;padding-bottom:4px}
 .yeni-kart .ceviri{margin-top:-6px;padding:4px 14px 6px;border-radius:999px;background:rgba(255,255,255,.7);color:var(--soluk);font-size:20px;font-weight:700;line-height:1.2;text-align:center}
 .yeni-kart.kapan{animation:kartKapan .35s ease-in forwards}
-.devam{width:92px;height:92px;border-radius:50%;background:var(--yesil);box-shadow:0 6px 0 var(--yesil-koyu);display:grid;place-items:center;animation:gir .3s ease-out}
-.devam svg{width:46px;height:46px;fill:#fff}
+.devam{width:92px;height:92px;animation:gir .3s ease-out}   /* görünüş yukarıda (.oynat,.devam; 6 Aralık 2026) */
 .kivilcim{position:fixed;width:12px;height:12px;border-radius:3px;pointer-events:none;z-index:30;animation:kivil 1s ease-out forwards}
 /* pul anı (4 Aralık 2026): konfeti yağmuru, damga vuruşunda şok halkası, pulun arkasında ikinci (ters dönen) ışın katmanı ve sıcak parıltı */
 .konfeti{position:fixed;top:-24px;width:10px;height:15px;border-radius:2px;pointer-events:none;z-index:31;opacity:.95;animation:konfetiDus var(--t) cubic-bezier(.3,.1,.6,1) var(--d) forwards}
@@ -365,7 +368,6 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 .etiket:not(.dinlendi) img{opacity:.55;filter:saturate(.4)}
 .sayfa-devam{align-self:center;flex:none;width:76px;height:76px}
 .sayfa-devam[hidden]{display:none}
-.sayfa-devam svg{width:38px;height:38px}
 .sayfa-devam.parla{animation:gir .3s ease-out,nabiz 1s .3s infinite}
 
 /* pul ve pul albümü */
@@ -493,6 +495,17 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 @keyframes sevincZipla{0%,100%{transform:translateY(0) scale(1,1)}12%{transform:translateY(0) scale(1.06,.9)}50%{transform:translateY(-28%) scale(.97,1.04)}88%{transform:translateY(0) scale(1.05,.92)}}
 @keyframes sevincAlkis{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5%) rotate(-2deg)}}
 @media (prefers-reduced-motion:reduce){.sevinc-kid,.sevinc-kuzen,.sevinc-kuzen img{animation:none!important}}
+/* 6 Aralık 2026, kullanıcı: "en altta büyük şekilde çıkan play ve tekrar butonları dans eden karakter animasyonuyla üst üste biniyor, yerlerini düzeltelim".
+   Alt sıra: karakterler artık köşede sabit (fixed/absolute) değil, düğmelerle aynı sırada kendi ayrılmış hücrelerinde durur; hiçbir ekran boyunda düğmeye binmez.
+   Pul ekranı: [eşlikçi] [ileri] [arkadaş]. Konuşma bitişi: [eşlikçi] [tekrar] [ileri]. Gizli ileri düğmesi yerini korur (sıra kaymaz). */
+.alt-sira{flex:none;align-self:stretch;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;column-gap:10px;margin-bottom:max(8px,env(safe-area-inset-bottom))}
+.alt-sira>.orta{display:flex;align-items:center;gap:18px}
+.alt-sira .pul-devam{margin-bottom:0}
+.alt-sira .pul-devam[hidden]{display:grid;visibility:hidden}
+.alt-sira .sevinc-kid,.alt-sira .sevinc-kuzen,.alt-sira .konus-es{position:relative;left:auto;right:auto;bottom:auto;z-index:1;min-width:0;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
+.alt-sira .sevinc-kid,.alt-sira .konus-es{justify-self:end}
+.alt-sira .sevinc-kuzen{justify-self:start}
+.konus-sira{display:flex;justify-content:center;align-items:flex-end;column-gap:14px}   /* sağ hücre boş: eşlikçi + iki düğme ortada tek sıra */
 @keyframes damgaBas{0%{transform:translate(-50%,-120px);opacity:0}35%{opacity:1}50%{transform:translate(-50%,40%)}62%{transform:translate(-50%,46%) scaleY(.92)}100%{transform:translate(-50%,-140px);opacity:0}}
 @keyframes damgaGel{from{opacity:0;transform:rotate(-14deg) scale(1.3)}to{opacity:1;transform:rotate(-14deg) scale(1)}}
 
@@ -1565,12 +1578,14 @@ async function bitis() {
   for (const s of yildizlar) { await bekle(320); s.classList.add('gel'); }
   const [x, y] = merkez(yk);
   // geri bildirim her seferinde; düğme yönergesi ("Green button: go on." / "Orange button: play this game again.") cihazda yalnızca bir kez
-  if (yetersiz) soz('try-again').then(() => kok.isConnected && yonergeBirKez('rehber-devam'));
+  // 6 Aralık 2026: yetersizde büyük düğme artık turuncu tekrar resmi (yeşil ▶ değil), yönerge de "Orange button: play this game again."
+  if (yetersiz) soz('try-again').then(() => kok.isConnected && yonergeBirKez('rehber-tekrar'));
   // 2 Aralık 2026, kullanıcı: "'you did it' sesi güzel değil, onun yerine well done koyabiliriz" → bitişte "Well done!"
   else { kivilcim(x, y, 30); soz('well-done').then(() => kok.isConnected && yonergeBirKez('rehber-devam')); }
   // yetersizse büyük yeşil düğme "yeniden", küçük düğme çıkış; değilse küçük "yeniden", büyük "ileri"
   // 2 Aralık 2026 (yorum: "tekrar işareti anlaşılmıyor", ikinci kez): turuncu "bir daha oyna" düğmesi kalktı. Geçince yalnızca büyük yeşil ▶ (devam);
   // yetersizde büyük yeşil ▶ aynı dersi yeniden başlatır, küçük harita düğmesi çıkar. Çocuk için iki durumda da "yeşil = oyna".
+  // 6 Aralık 2026: yeşil düğme → (ileri.png), yetersizdeki büyük düğme turuncu tekrar resmi (CSS .devam.yeniden-buyuk); ▶ yalnızca ders açılışında.
   const yeniden = el('button', 'devam yeniden-buyuk', SVG.ileri); yeniden.setAttribute('aria-label', 'Play again');
   const ileri = el('button', yetersiz ? 'ikon-dugme' : 'devam', yetersiz ? SVG.harita : SVG.ileri); ileri.setAttribute('aria-label', yetersiz ? 'Map' : 'Next');
   if (yetersiz) dug.append(ileri, yeniden); else dug.append(ileri);
@@ -1595,7 +1610,7 @@ async function bitis() {
   }
   // rehber: bitiş ekranındaki düğmeler (yeşil = devam, turuncu = bir daha oyna); ilk temalarda ve yeni olduğunda
   if (window.BiscoRehber) {
-    const adim = yetersiz ? [{ hedef: () => yeniden, yazi: REHBER_YAZI.devam }, { hedef: () => ileri, yazi: REHBER_YAZI.cikis }]
+    const adim = yetersiz ? [{ hedef: () => yeniden, yazi: REHBER_YAZI.tekrar }, { hedef: () => ileri, yazi: REHBER_YAZI.cikis }]
                           : [{ hedef: () => ileri, yazi: REHBER_YAZI.devam }];
     rehberSimdi = () => BiscoRehber.goster(adim);
     const k = BiscoRehber.karar(BOLGE_NO, 'bitis', true);
@@ -1989,16 +2004,19 @@ function pulEl(b, kazanildi, sinif) {
 // 5 tur (yaklaşık 10 sn) sırayla sevinirler, ilk iki turda kıvılcım saçılır. Defter ekranı kapanınca kendiliğinden durur.
 const KUZEN_POZ = ['../gorseller/karakterler/biscocousin-cheer.png', '../gorseller/karakterler/biscocousin-clap.png'];
 KUZEN_POZ.forEach(s => { const i = new Image(); i.src = s; });
+// 6 Aralık 2026: karakterler alt sırada (.alt-sira), ileri düğmesinin iki yanındaki hücrelerde; sıra döner, odul() ileri düğmesini ortaya koyar.
+// Boy hücreye sığacak kadar: (genişlik − 92 px düğme − aralıklar) / 2.
 function pulSevinc(kok) {
-  if (!kok) return;
-  const boy = Math.round(Math.min(innerHeight * .2, 150));
+  if (!kok) return null;
+  const sira = el('div', 'alt-sira pul-sira'), orta = el('div', 'orta');
+  const boy = Math.round(Math.max(64, Math.min(innerHeight * .2, 150, ((kok.clientWidth || innerWidth) - 92 - 28) / 2)));
   const kid = el('div', 'sevinc-kid'), kuzen = el('div', 'sevinc-kuzen');
   kuzen.style.height = Math.round(boy * .8) + 'px';                              // Kid şeridinin karesinde boşluk payı var; görünen boylar yakın kalsın (Cousin 60, Kid 58)
   // 5 Aralık 2026: solda eşlikçi sevinir (karakter odasında seçilen; ortak/karakter-hareket.js → esYerinde). Eşlikçi Cousin'se sağdaki arkadaşı BiscoKid olur.
   const es = window.BiscoHareket ? BiscoHareket.eslikci() : 'biscokid';
   const POZLAR = es === 'biscocousin' ? [KAR_KOK + 'biscokid-jump.png', KAR_KOK + 'biscokid.png'] : KUZEN_POZ;
   const img = new Image(); img.alt = ''; img.draggable = false; img.src = POZLAR[0]; kuzen.appendChild(img);
-  kok.append(kid, kuzen);
+  sira.append(kid, orta, kuzen); kok.appendChild(sira);
   const KID_SIRA = ['zipla', 'alkis', 'hopla', 'alkis', 'zipla'];
   let i = 0;
   const tur = () => {
@@ -2010,6 +2028,7 @@ function pulSevinc(kok) {
     i++; setTimeout(tur, 2000);
   };
   setTimeout(tur, 250);
+  return sira;
 }
 // Tek hediye kutusu (6 Aralık 2026). Kullanıcı: "aynı hediye kutusundan hem pul hem de puzzle çıksın ve bunlar aynı animasyonun içinde olsun, şu anda
 // 2 hediye kutusu açılıyor gibi oluyor", "puzzle parçaları da sırayla uçarak yerlerine gitsinler çok da hızlı olmadan".
@@ -2114,10 +2133,11 @@ async function odul(yukselt) {                                                  
   ortu.hidden = true; ortu.innerHTML = ''; ortu.classList.remove('saydam');
   const sayi = al.sayacEl.querySelector('span'); if (sayi) sayi.textContent = `${sayfaSayisi()}/${VERI.length}`;
   al.sayacEl.classList.remove('zipla'); void al.sayacEl.offsetWidth; al.sayacEl.classList.add('zipla');
-  pulSevinc(al.kok);
+  const sira = pulSevinc(al.kok);
   // 29 Kasım 2026: sesli sayfa artık bölgenin başında; pulun ardından haritaya (Kid sıradaki bölgeye yürür) ya da sıradaki bölgeye geçilir
   const sonra = () => { if (HARITA) { haritayaDon(); return; } const s = BOLGE_NO < acikSinir() ? BOLGE_NO + 1 : BOLGE_NO; dersAyarla(s, siradakiDers(s)); acilis(); };
-  const devam = el('button', 'devam pul-devam', SVG.ileri); devam.setAttribute('aria-label', 'Next'); devam.hidden = true; al.kok.appendChild(devam);
+  const devam = el('button', 'devam pul-devam', SVG.ileri); devam.setAttribute('aria-label', 'Next'); devam.hidden = true;
+  (sira ? sira.querySelector('.orta') : al.kok).appendChild(devam);                 // 6 Aralık 2026: alt sıranın ortası (karakterlerin arasında)
   devam.addEventListener('click', sonra);
   al.geri.onclick = null; al.geri.replaceWith(al.geri.cloneNode(true)); al.kok.querySelector('.ikon-dugme').addEventListener('click', sonra);
   // pul yuvaya yapışınca söz yok; altına dönüşte "Great job!". 6 Aralık 2026, kullanıcı: "a new page for your book sesi çok gereksiz, onu iptal edelim"
@@ -2592,9 +2612,17 @@ async function konusmaAc(b) {
     s.style.animationDelay = (i * 45) + 'ms';
     s.addEventListener('click', () => soyle(w)); izgara.appendChild(s);
   });
-  if (window.BiscoHareket) { const es = el('div', 'konus-es'); kok.appendChild(es); BiscoHareket.esYerinde('hopla', es, 96); }   // eşlikçi: sol altta, ileri düğmesinin yanında
+  // 6 Aralık 2026, kullanıcı: "telaffuz alıştırmasına tekrar butonu koymamışız onu koyalım" ve "… dans eden karakter animasyonuyla üst üste biniyor".
+  // Alt sıra: [eşlikçi] [tekrar · ileri] [boş]. Eşlikçi kendi hücresinde hoplar (eskiden mutlak konumla sol altta, düğmelere biniyordu).
+  // Tekrar: konuşma alıştırması baştan başlar (konusmaAc yeni oturum açar; bu ekranın beklemeleri canli() ile durur).
+  const sira = el('div', 'alt-sira konus-sira'), dOrta = el('div', 'orta');
+  const es = el('div', 'konus-es'); sira.append(es, dOrta); kok.appendChild(sira);
+  if (window.BiscoHareket) BiscoHareket.esYerinde('hopla', es, Math.round(Math.max(64, Math.min(110, (kok.clientWidth || innerWidth) - 76 - 92 - 18 - 28 - 20))));
   tonBitis(); { const [x, y] = merkez(orta); kivilcim(x, y, 26); }
-  const devam = el('button', 'devam pul-devam', SVG.ileri); devam.setAttribute('aria-label', 'Next'); devam.hidden = true; kok.appendChild(devam);
+  const tk = el('button', 'tekrar-resim', `<img src="${TEKRAR_RESIM}" alt="" draggable="false">`); tk.setAttribute('aria-label', 'Play again');
+  tk.addEventListener('click', () => { mikrofonKapat(); sesDur(); konusmaAc(b); });
+  const devam = el('button', 'devam pul-devam', SVG.ileri); devam.setAttribute('aria-label', 'Next'); devam.hidden = true;
+  dOrta.append(tk, devam);
   devam.addEventListener('click', cik); atla.remove();
   await soz('well-done');
   if (devam.isConnected) { devam.hidden = false; devam.classList.add('parla'); }
