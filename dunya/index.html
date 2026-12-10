@@ -751,6 +751,8 @@ async function hediyeAc(yeniK) {
   turler.forEach(t => { const { tahta, yeni } = tahtaOf[t]; [...yeni].filter(i => !sonParca.some(p => p.tur === t && p.i === i)).forEach((i, n) => setTimeout(() => { const p = tahta.parca(i); p.classList.remove('gri'); p.classList.add('yeni'); }, n * 70)); });
   for (let n = 0; n < sonParca.length; n++) { const p = sonParca[n];
     await window.BiscoYapboz.parcaUcur(ucanEl[n], tahtaOf[p.tur].tahta, p.i, 1400); BiscoSes.parilti(); await bekle(450); }
+  // 11 Aralık 2026 (ödül vitrini, "C · Yapboz tamamlandı"): yapboz bittiyse çizgiler silinir, parıltı geçer, tahta büyüyüp döner
+  for (const t of turler) if (ypDolu(t).size === YP[t].sut * YP[t].sat && window.BiscoYapboz.tamamla) { BiscoSes.parilti(); await window.BiscoYapboz.tamamla(tahtaOf[t].tahta); await bekle(700); }
   k.insertAdjacentHTML('afterbegin', `<button class="bo-kapat" aria-label="Close">${KAPAT_SVG}</button>`);
   return ypKapanis(o, k);
 }

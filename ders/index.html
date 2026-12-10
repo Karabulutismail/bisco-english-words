@@ -377,7 +377,39 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 .damgaci{position:absolute;left:50%;top:-10%;width:46%;transform:translateX(-50%);animation:damgaBas .9s ease-in-out forwards;z-index:3}
 .damgaci svg{width:100%;display:block}
 .album{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:14px;padding:4px 2px 12px}
-.album-yaprak{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 9px;padding:14px 12px 16px 18px;border-radius:14px;background:repeating-linear-gradient(#FBF4E4 0 23px,#F1E4C8 23px 24px);box-shadow:0 3px 0 var(--kart-golge),inset 8px 0 0 var(--renk)}
+/* 11 Aralık 2026, ödül vitrininde seçilen "1 · Klasik albüm": krem, ince kareli sayfa; üstte uçak postası şeridi, köşede posta damgası;
+   her pul yeri şeffaf bir cep (kahverengi köşelikler, selofan parıltısı). Soldaki bölge rengi şeridi duruyor. */
+.album-yaprak{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 9px;padding:26px 12px 18px 18px;border-radius:14px;
+  background:linear-gradient(rgba(160,120,60,.09) 1px,transparent 1px) 0 0/12px 12px,linear-gradient(90deg,rgba(160,120,60,.09) 1px,transparent 1px) 0 0/12px 12px,linear-gradient(160deg,#FFFDF5,#FBEFD6);
+  box-shadow:0 3px 0 var(--kart-golge),inset 8px 0 0 var(--renk),inset 0 0 0 2px rgba(160,120,60,.14)}
+.album-yaprak::before{content:"";position:absolute;left:22px;right:66px;top:10px;height:6px;border-radius:2px;opacity:.85;background:repeating-linear-gradient(135deg,#E2483D 0 7px,transparent 7px 11px,#2E6FD1 11px 18px,transparent 18px 22px)}
+.album-yaprak::after{content:"";position:absolute;right:10px;top:3px;width:48px;height:26px;opacity:.75;transform:rotate(-8deg);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 34' fill='none' stroke='rgb(160,110,40)' stroke-width='2'%3E%3Ccircle cx='47' cy='17' r='14'/%3E%3Ccircle cx='47' cy='17' r='9' stroke-width='1.2'/%3E%3Cpath d='M2 9q4-3 8 0t8 0t8 0t8 0M2 17q4-3 8 0t8 0t8 0t8 0M2 25q4-3 8 0t8 0t8 0t8 0'/%3E%3C/svg%3E") center/contain no-repeat}
+.album-yaprak .pul-dugme{padding:5px;border-radius:3px;background:rgba(255,255,255,.65);box-shadow:inset 0 2px 4px rgba(120,80,20,.22),0 1px 0 #fff}
+.album-yaprak .pul-dugme::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3));
+  background:linear-gradient(135deg,#8B5E2B 0 8px,transparent 8px) top left/13px 13px no-repeat,linear-gradient(225deg,#8B5E2B 0 8px,transparent 8px) top right/13px 13px no-repeat,
+    linear-gradient(45deg,#8B5E2B 0 8px,transparent 8px) bottom left/13px 13px no-repeat,linear-gradient(315deg,#8B5E2B 0 8px,transparent 8px) bottom right/13px 13px no-repeat}
+.album-yaprak .pul-dugme::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:3px;background:linear-gradient(125deg,rgba(255,255,255,.5) 0 14%,transparent 30%,transparent 62%,rgba(255,255,255,.18) 70%,transparent 80%)}
+.album-yaprak .pul-dugme .raf-no,.album-yaprak .pul-dugme .kilit{z-index:4}
+/* pul defteri kapağı (albumKapagi): kapalı defter ekranın ortasında görünür, kapağı 3B açılır, sonra solar */
+.album-kapak{position:fixed;left:50%;top:50%;translate:-50% -50%;width:min(80vw,340px);aspect-ratio:270/200;z-index:19;perspective:1200px;pointer-events:none}
+.ak-ic{position:absolute;inset:0;border-radius:6px 14px 14px 6px;background:linear-gradient(rgba(160,120,60,.09) 1px,transparent 1px) 0 0/12px 12px,linear-gradient(90deg,rgba(160,120,60,.09) 1px,transparent 1px) 0 0/12px 12px,linear-gradient(160deg,#FFFDF5,#FBEFD6);box-shadow:inset 0 0 0 2px rgba(160,120,60,.2),0 10px 24px rgba(0,0,0,.3)}
+.ak-kitap{position:absolute;inset:0;transform-origin:0 50%;backface-visibility:hidden;border-radius:6px 16px 16px 6px;box-shadow:0 12px 24px rgba(0,0,0,.35)}
+.ak-yuz{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:linear-gradient(180deg,#26307A,#3A4AAE 70%,#5163C9);box-shadow:inset 0 0 0 3px #1B2360,inset 6px 0 10px rgba(0,0,0,.25)}
+.ak-sirt{position:absolute;left:-4.4%;top:0;bottom:0;width:5.2%;border-radius:6px 0 0 6px;background:linear-gradient(90deg,#1B2360,#34419A 60%,#1B2360)}
+.ak-nokta{position:absolute;aspect-ratio:1;border-radius:50%}
+.ak-yildiz{position:absolute;aspect-ratio:1;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:radial-gradient(circle at 30% 30%,#FFF1A8,#F5C531 55%,#B9800F)}
+.ak-tepe{position:absolute;left:-20%;right:-20%;bottom:-31%;height:55%;border-radius:50%;background:radial-gradient(ellipse at 50% 20%,#FFE58A,#F5C531 50%,#C98A0C);box-shadow:0 -2px 0 rgba(255,255,255,.4)}
+.ak-kar{position:absolute;bottom:9%;transform:translateX(-50%);filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.ak-kar.onde{bottom:5%;z-index:2}
+.ak-parilti{position:absolute;top:-20%;bottom:-20%;width:30%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-15deg);animation:akParla 1.2s ease-in-out .1s}
+@keyframes akParla{to{left:130%}}
+/* hediye kutusu resmi (11 Aralık 2026, vitrin "A · Sallan, patla") */
+.hediye-resim{position:relative;width:min(48vw,190px);transform-origin:50% 80%;animation:kutuGel .5s cubic-bezier(.3,1.5,.6,1);z-index:21}
+.hediye-resim img{width:100%;display:block;filter:drop-shadow(0 8px 6px rgba(0,0,0,.3))}
+.hediye-resim.parliyor img{filter:drop-shadow(0 0 18px #FFD54A) brightness(1.2)}
+#ortu .flas{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:30;animation:flasSon .45s ease-out forwards}
+@keyframes flasSon{from{opacity:.9}to{opacity:0}}
 .pul-dugme{position:relative;padding:0;display:block}
 .pul-dugme .raf-no{bottom:-13px;left:50%;transform:translateX(-50%)}
 .pul-dugme .kilit{position:absolute;top:-4px;right:-4px;width:16px;height:16px}
@@ -2098,6 +2130,13 @@ function hediyeYapboz(ortu) {
         { const yv = tahtaOf[p.tur].yuva(p.i); kivilcim(yv.x, yv.y, 14); }
         await bekle(HIZLI ? 50 : 450);
       }
+      // 11 Aralık 2026 (ödül vitrini, "C · Yapboz tamamlandı"): son parça oturup yapboz bitince çizgiler silinir, resimden parıltı geçer, büyük kutlama
+      for (const t of Object.keys(tahtaOf).map(Number)) {
+        if (Y.dolu(t, bitenK).size !== Y.YP[t].sut * Y.YP[t].sat) continue;
+        ton([[523, 0, .2], [659, .15, .2], [784, .3, .2], [1047, .45, .6]]); konfetiYagdir(70);
+        { const [x, y] = merkez(tahtaOf[t]); kivilcim(x, y, 36); }
+        await Y.tamamla(tahtaOf[t]); await bekle(HIZLI ? 50 : 900);
+      }
       await bekle(HIZLI ? 100 : 1300);
       kap.style.height = kap.offsetHeight + 'px'; void kap.offsetHeight;
       kap.style.opacity = '0'; kap.style.height = '0px'; kap.style.marginTop = '-22px';   // #ortu gap'i de kapanır, pul ortaya süzülür
@@ -2114,18 +2153,49 @@ async function odul(yukselt) {                                                  
   // Kutu sallanırken trampet; açılınca zil, fanfar ve konfeti yağmuru; pulun arkasında iki kat dönen ışın ve parıltı; damga vuruşunda şok halkası;
   // pul parlarken Lila: "You got the <tema> stamp!" (pul-<bölge>.m4a, ARŞİVLER\SES ARŞİVİ\Bisco English Words sözleri\Lila; liste: Pul sözleri listesi.csv).
   const isik2 = el('div', 'isik ters'), isik3 = el('div', 'isik sicak'), isik = el('div', 'isik'); ortu.append(isik2, isik3, isik);
-  const kutu = el('div', 'kutu buyuk', '<div class="govde"></div><div class="serit-d"></div><div class="kapak"></div><div class="fiyonk"></div>');
-  kutu.style.setProperty('--kutu', KUTU_RENK[BOLGE_NO % KUTU_RENK.length]); ortu.appendChild(kutu);
-  await bekle(520); kutu.classList.add('salla'); davulSesi(1.3); await bekle(720); kutu.classList.add('salla2'); await bekle(600);
-  // 6 Aralık 2026: kutu açılırken zil + boru fanfarı yerine sihir sesi (zilSesi, fanfar kodda duruyor)
-  kutu.classList.add('acik'); sihirSesi(); { const [x, y] = merkez(kutu); kivilcim(x, y - 30, 40); sokDalgasi(x, y - 30, '#FFFFFF'); }
-  konfetiYagdir(90);
-  await bekle(380); kutu.remove(); isik.classList.add('var'); isik2.classList.add('var'); isik3.classList.add('var');
+  // 11 Aralık 2026, ödül vitrininde seçilen "A · Sallan, patla": "present" kelime resmi gelir, her seferinde daha çok olmak üzere üç kez sallanır,
+  // parlar, ezilir ve patlar (beyaz parlama, iki şok halkası). Resim yoksa eski CSS kutusu.
+  const hediyeR = resimYolu({ s: 'present' });
+  if (hediyeR) {
+    const kutu = el('div', 'hediye-resim', `<img alt="" src="${hediyeR}">`); ortu.appendChild(kutu);
+    await bekle(HIZLI ? 50 : 520); davulSesi(1.6);
+    for (const g of [4, 8, 13]) {
+      await kutu.animate([0, 1, 2, 3, 4, 5].map(i => ({ transform: `rotate(${(i % 2 ? 1 : -1) * g * (1 - i / 7)}deg) scale(${1 + g / 200})` })).concat([{ transform: 'none' }]), { duration: HIZLI ? 40 : 380 }).finished.catch(() => {});
+      await bekle(HIZLI ? 10 : 160);
+    }
+    kutu.classList.add('parliyor');
+    await kutu.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25,.85)' }], { duration: HIZLI ? 40 : 170, fill: 'forwards' }).finished.catch(() => {});
+    sihirSesi(); { const f = el('i', 'flas'); ortu.appendChild(f); setTimeout(() => f.remove(), 500); }
+    { const [x, y] = merkez(kutu); kivilcim(x, y, 40); sokDalgasi(x, y, '#FFFFFF'); setTimeout(() => sokDalgasi(x, y, '#FFD23F'), 130); }
+    konfetiYagdir(90);
+    await kutu.animate([{ transform: 'scale(1.25,.85)', opacity: 1 }, { transform: 'scale(1.8)', opacity: 0 }], { duration: HIZLI ? 40 : 300, fill: 'forwards' }).finished.catch(() => {});
+    kutu.remove();
+  } else {
+    const kutu = el('div', 'kutu buyuk', '<div class="govde"></div><div class="serit-d"></div><div class="kapak"></div><div class="fiyonk"></div>');
+    kutu.style.setProperty('--kutu', KUTU_RENK[BOLGE_NO % KUTU_RENK.length]); ortu.appendChild(kutu);
+    await bekle(520); kutu.classList.add('salla'); davulSesi(1.3); await bekle(720); kutu.classList.add('salla2'); await bekle(600);
+    // 6 Aralık 2026: kutu açılırken zil + boru fanfarı yerine sihir sesi (zilSesi, fanfar kodda duruyor)
+    kutu.classList.add('acik'); sihirSesi(); { const [x, y] = merkez(kutu); kivilcim(x, y - 30, 40); sokDalgasi(x, y - 30, '#FFFFFF'); }
+    konfetiYagdir(90);
+    await bekle(380); kutu.remove();
+  }
+  isik.classList.add('var'); isik2.classList.add('var'); isik3.classList.add('var');
   // pul çıkar, damga aleti iner ve posta damgasını basar, sonra pul albüme uçar
   const kart = pulEl(BOLGE_NO, false, 'buyuk'); kart.querySelector('.pul').classList.remove('silik'); ortu.appendChild(kart);
   if (altinPul(BOLGE_NO)) kart.querySelector('.pul').classList.add('altin');      // 3 yıldız: altın kenarlı pul
   const yb = yukselt ? null : hediyeYapboz(ortu);                                 // aynı kutudan yapboz parça(lar)ı da çıkar (6 Aralık 2026)
-  await bekle(800);
+  // 11 Aralık 2026, ödül vitrininde seçilen "A · Damga": pul yukarıdan büyük gelir ve "küt" diye basılır; ekran sarsılır, altın halkalar yayılır.
+  // Ardından damga aleti iner ve posta damgasını basar (eskisi gibi).
+  {
+    const aci = ((BOLGE_NO * 37) % 7) - 3;                                         // (CSS kartAc altta sürer; WAAPI onu örter, sonra basildi/parlak sınıfları çalışır)
+    await kart.animate([{ transform: `translateY(-55vh) scale(2.4) rotate(${aci - 25}deg)`, opacity: 0 }, { transform: `translateY(-18vh) scale(1.8) rotate(${aci - 12}deg)`, opacity: 1, offset: .5 }, { transform: `rotate(${aci}deg)` }],
+      { duration: HIZLI ? 60 : 520, easing: 'cubic-bezier(.7,0,1,.6)' }).finished.catch(() => {});
+    damgaSesi();
+    ortu.animate([0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ transform: `translate(${(i % 2 ? 1 : -1) * 9 * (1 - i / 8)}px,${(i % 3 - 1) * 4}px)` })).concat([{ transform: 'none' }]), { duration: 380 });
+    const [x, y] = merkez(kart); sokDalgasi(x, y, '#E0A21A'); setTimeout(() => sokDalgasi(x, y, '#F7C93B'), 120); kivilcim(x, y, 18);
+    kart.animate([{ transform: `scale(1.08,.92) rotate(${aci}deg)` }, { transform: `rotate(${aci}deg)` }], { duration: 260 });
+  }
+  await bekle(HIZLI ? 50 : 450);
   const damgaci = el('div', 'damgaci', SVG.damgaci); kart.appendChild(damgaci);
   await bekle(420); damgaSesi();
   kart.querySelector('.pul').appendChild(el('span', 'damga yeni', DAMGA_SVG)); kart.classList.add('basildi');
@@ -2145,18 +2215,22 @@ async function odul(yukselt) {                                                  
     const yaprak = yuva.closest('.album-yaprak'), album = yuva.closest('.album');
     if (album && yaprak) album.scrollTop = Math.max(0, yaprak.offsetTop - album.offsetTop - (album.clientHeight - yaprak.offsetHeight) / 2);   // pulun sayfası ortada
   }
+  const albumK = HIZLI ? null : albumKapagi();                                     // 11 Aralık 2026: önce kapalı defter görünür, kapağı açılır (Bisco ailesi kapağı)
+  if (albumK) { albumK.style.top = '77%'; document.body.appendChild(albumK); }       // büyük pulun altında görünsün
   ortu.classList.add('saydam'); [isik, isik2, isik3].forEach(i => i.classList.remove('var'));   // örtü açılır, defter görünür
   await bekle(650);
+  if (albumK) await kapakAcil(albumK, 150);
   if (yuva) {
     const hp = yuva.querySelector('.pul-yuva'), r1 = kart.getBoundingClientRect(), r2 = (hp || yuva).getBoundingClientRect();
     const olcek = r2.width / r1.width, dx = (r2.left + r2.width / 2) - (r1.left + r1.width / 2), dy = (r2.top + r2.height / 2) - (r1.top + r1.height / 2);
     kart.classList.remove('parlak'); kart.style.animation = 'none';
     // 6 Aralık 2026, kullanıcı: "pul yerine gidiyor ama biraz hızlı ışınlanıyor gibi şu anda, biraz daha yavaş gitsin": 1 sn → 1,9 sn, hafif yay çizerek süzülür
     const don = ((BOLGE_NO * 37) % 7) - 3;
+    // 11 Aralık 2026 (vitrin, pul defteri A): pul yolda bir tur döner
     await kart.animate([
       { transform: 'translate(0,0) scale(1) rotate(0deg)' },
-      { transform: `translate(${dx * .35}px,${dy * .35 - 40}px) scale(${1 - (1 - olcek) * .3}) rotate(${don - 8}deg)`, offset: .35 },
-      { transform: `translate(${dx}px,${dy}px) scale(${olcek}) rotate(${don}deg)` }
+      { transform: `translate(${dx * .4}px,${dy * .4 - 60}px) scale(${1 - (1 - olcek) * .2}) rotate(${don + 190}deg)`, offset: .45 },
+      { transform: `translate(${dx}px,${dy}px) scale(${olcek}) rotate(${don + 360}deg)` }
     ], { duration: HIZLI ? 200 : 1900, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards' }).finished.catch(() => {});
     // pul yuvaya yapışır: yuvadaki boş pulun yerine kazanılmış (damgalı, gerekirse altın) pul
     if (hp) hp.replaceWith(pulEl(BOLGE_NO, true)); yuva.classList.add('kazanildi', 'yapisti'); yuva.classList.remove('hedef');
@@ -2734,7 +2808,33 @@ function rafAc(odul) {
     yaprak.appendChild(b);
   }
   geri.addEventListener('click', () => { if (HARITA) haritayaDon(); else acilis(); });
+  if (!odul && !HIZLI) { const k = albumKapagi(); document.body.appendChild(k); kapakAcil(k, 300); }   // düğmeyle açılışta da kapak açılır
   return { yuva: hedefYuva, sayacEl: rozetEl, kok, geri };
+}
+// pul defteri kapağı (11 Aralık 2026, ödül vitrininde seçilen "5 · Bisco ailesi"): lacivert gece göğü, yıldızlar, altın tepenin üstünde
+// BiscoFamily (Dad, Mom, Kid, Sister, Brother). Defter açılınca önce kapalı kitap görünür, kapağı 3B açılır, altındaki albüm sayfası belirir.
+// Sticker defteri (Picture Book) bunun kardeşidir: mor gök, öbür aile, gökte altın sticker.
+function albumKapagi() {
+  const k = el('div', 'album-kapak'), ic = el('div', 'ak-ic'), kitap = el('div', 'ak-kitap'), yuz = el('div', 'ak-yuz');
+  k.append(ic, kitap); kitap.append(el('i', 'ak-sirt'), yuz);
+  for (let i = 0; i < 16; i++) { const n = el('i', 'ak-nokta'), b = 3 + (i * 7) % 5;
+    Object.assign(n.style, { left: ((i * 61 + 13) % 250 + 8) / 2.7 + '%', top: ((i * 37 + 9) % 90 + 6) / 2 + '%', width: b / 2.7 + '%', background: i % 3 ? '#FFF6D0' : '#FFD54A', opacity: .55 + (i % 4) * .12 }); yuz.appendChild(n); }
+  for (const [x, y, b] of [[79, 7, 8], [9, 10, 6]]) { const s = el('i', 'ak-yildiz'); Object.assign(s.style, { left: x + '%', top: y + '%', width: b + '%' }); yuz.appendChild(s); }
+  yuz.appendChild(el('i', 'ak-tepe'));
+  for (const [a, h, x] of [['biscodad', 64, 15], ['biscomom', 60, 33], ['biscokid', 37, 50], ['biscosister', 56, 67], ['biscobrother', 48.5, 85]]) {
+    const r = new Image(); r.alt = ''; r.draggable = false; r.src = KAR_KOK + a + '.png'; r.className = 'ak-kar' + (a === 'biscokid' ? ' onde' : '');
+    Object.assign(r.style, { left: x + '%', height: h + '%' }); yuz.appendChild(r);
+  }
+  yuz.appendChild(el('i', 'ak-parilti'));
+  return k;
+}
+async function kapakAcil(k, gecikme) {
+  await bekle(gecikme || 0); if (!k.isConnected) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { k.remove(); return; }
+  ton([[400, 0, .25, 'sine', .05], [700, .08, .25, 'sine', .05], [1000, .16, .2, 'sine', .04]]);
+  await k.querySelector('.ak-kitap').animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(-165deg)' }], { duration: 750, easing: 'cubic-bezier(.4,.1,.3,1)', fill: 'forwards' }).finished.catch(() => {});
+  await k.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(1.08)' }], { duration: 260, fill: 'forwards' }).finished.catch(() => {});
+  k.remove();
 }
 
 // ---------- veli kapısı: satın alma ve ayarlar çocuktan önce bir yetişkin sorusuyla korunur ----------

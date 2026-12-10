@@ -76,23 +76,49 @@ window.BiscoYapboz = (function () {
       `<image href="${t.r}" width="${t.sut * 100}" height="${t.sat * 100}" preserveAspectRatio="none" clip-path="url(#${id})"/>` +
       `<path d="${y}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>`;
   }
-  // parça uçuşu: kutudan çıkan parça (kaynak öğe) yavaşça kendi yuvasına süzülür, yuvanın boyuna küçülür; varınca yuva renklenir.
+  // parça uçuşu: kutudan çıkan parça (kaynak öğe) kendi yuvasına gider, yuvanın boyuna küçülür; varınca yuva renklenir.
   // sure: ms (kullanıcı: "çok da hızlı olmadan")
+  // 11 Aralık 2026, ödül vitrininde seçilen "A · Dönerek gelir, tık": parça para gibi 3B dönerek (iki tur) yay çizer, yuvasının hemen üstünde
+  // bir an asılı kalır, sonra "tık" diye yerine oturur; yuvada altın halka açılır.
   function parcaUcur(kaynak, tahtaEl, i, sure) {
     sure = sure || 1300;
     const a = kaynak.getBoundingClientRect(), y = tahtaEl.yuva(i);
     const hucre = a.width * 100 / 152, olcek = y.w / hucre;
-    const dx = y.x - (a.left + a.width / 2), dy = y.y - (a.top + a.height / 2);
+    const dx = y.x - (a.left + a.width / 2), dy = y.y - (a.top + a.height / 2), ustte = Math.max(14, y.w * .45);
     kaynak.style.animation = 'none';
-    const an = kaynak.animate([
-      { transform: 'translate(0,0) scale(1) rotate(0deg)' },
-      { transform: `translate(${dx * .45}px,${dy * .45 - 50}px) scale(${(1 + olcek) / 2 * 1.15}) rotate(-12deg)`, offset: .45 },
-      { transform: `translate(${dx}px,${dy}px) scale(${olcek}) rotate(0deg)` }
-    ], { duration: sure, easing: 'ease-in-out', fill: 'forwards' });
+    const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const an = kaynak.animate(azHareket ? [
+      { transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx}px,${dy}px) scale(${olcek})` }
+    ] : [
+      { transform: 'perspective(600px) translate(0,0) rotateY(0deg) scale(1)' },
+      { transform: `perspective(600px) translate(${dx * .5}px,${dy * .5 - 60}px) rotateY(540deg) scale(${(1 + olcek) / 2 * 1.35})`, offset: .55 },
+      { transform: `perspective(600px) translate(${dx}px,${dy - ustte}px) rotateY(720deg) scale(${olcek * 1.15})`, offset: .86 },
+      { transform: `perspective(600px) translate(${dx}px,${dy - ustte}px) rotateY(720deg) scale(${olcek * 1.15})`, offset: .94 },
+      { transform: `perspective(600px) translate(${dx}px,${dy}px) rotateY(720deg) scale(${olcek})` }
+    ], { duration: sure, easing: 'cubic-bezier(.4,.1,.3,1)', fill: 'forwards' });
     return an.finished.catch(() => {}).then(() => {
       kaynak.style.visibility = 'hidden';
       const p = tahtaEl.parca(i); if (p) { p.classList.remove('gri'); p.classList.add('yeni'); }
+      halka(y.x, y.y, y.w * 1.6);
     });
+  }
+  // altın halka (yuvaya oturma ve yapboz tamamlama)
+  function halka(x, y, boy) {
+    const h = document.createElement('i'); h.className = 'yp-halka';
+    Object.assign(h.style, { left: x - boy / 2 + 'px', top: y - boy / 2 + 'px', width: boy + 'px', height: boy + 'px' });
+    document.body.appendChild(h); setTimeout(() => h.remove(), 700);
+  }
+  // yapboz tamamlandı (11 Aralık 2026, vitrinde seçilen "C · Yapboz tamamlandı"): parça çizgileri silinir, resimden parıltı geçer,
+  // tahta büyüyüp yerine döner, çevresinde altın halkalar açılır. Ses ve konfeti çağıran sayfada. Söz: kutlama bitince çözülür (yaklaşık 1,6 sn).
+  function tamamla(tahtaEl) {
+    if (!tahtaEl || !tahtaEl.isConnected) return Promise.resolve();
+    tahtaEl.classList.add('bitti');
+    const p = document.createElement('i'); p.className = 'yp-parilti'; tahtaEl.appendChild(p);
+    const r = tahtaEl.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    halka(x, y, Math.max(r.width, r.height) * 1.1); setTimeout(() => halka(x, y, Math.max(r.width, r.height) * 1.5), 180);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return new Promise(res => setTimeout(res, 600));
+    return tahtaEl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.16) rotate(-2deg)', offset: .35 }, { transform: 'scale(1.06) rotate(1.5deg)', offset: .65 }, { transform: 'scale(1)' }],
+      { duration: 1600, easing: 'ease-out' }).finished.catch(() => {});
   }
   // haritanın kaydına "bu bölgenin hediyesi görüldü" yazar. Kayıtta yp yoksa (özellikten önceki oyuncu) dokunulmaz: harita o zaman bütün pulları görülmüş sayar.
   function goruldu(k) {
@@ -110,10 +136,17 @@ window.BiscoYapboz = (function () {
 .yp-p.yeni{animation:ypYeni 1.6s ease-out both}
 @keyframes ypYeni{0%{opacity:0;transform:scale(1)}40%{opacity:1;transform:scale(1.25);filter:brightness(1.4)}100%{opacity:1;transform:scale(1);filter:none}}
 .yp-cizgi path{fill:none;stroke:rgba(70,40,15,.4);stroke-width:.7;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.yp-parca{overflow:visible;filter:drop-shadow(0 5px 4px rgba(0,0,0,.35))}`;
+.yp-parca{overflow:visible;filter:drop-shadow(0 5px 4px rgba(0,0,0,.35))}
+.yp-halka{position:fixed;z-index:60;border-radius:50%;border:5px solid #FFD54A;pointer-events:none;box-shadow:0 0 12px rgba(255,213,74,.8);animation:ypHalka .65s ease-out forwards}
+@keyframes ypHalka{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}
+.yp-tahta.bitti .yp-cizgi{transition:opacity .9s;opacity:0}
+.yp-tahta.bitti{box-shadow:0 0 0 3px #F5C531,0 0 26px 6px rgba(255,213,74,.75)}
+.yp-parilti{position:absolute;top:-10%;bottom:-10%;width:35%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-15deg);pointer-events:none;animation:ypParilti 1s ease-in-out .15s forwards}
+@keyframes ypParilti{to{left:140%}}
+@media (prefers-reduced-motion:reduce){.yp-parilti{display:none}}`;
     // .yp-cizgi: 5 Aralık 2026, kullanıcı: "çizgiler daha ince olsun ki resim bütününe bakınca gözü rahatsız etmesin" (1,6 → 0,7)
     document.head.appendChild(s);
   }
   stil();
-  return { YP, UCRETSIZ, sira, parcalarOf, dolu, yol, tahta, parcaSvg, parcaUcur, goruldu };
+  return { YP, UCRETSIZ, sira, parcalarOf, dolu, yol, tahta, parcaSvg, parcaUcur, tamamla, goruldu };
 })();
