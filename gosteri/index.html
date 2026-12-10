@@ -61,6 +61,10 @@ button.yesil{background:var(--yesil);color:#fff;box-shadow:0 3px 0 #2A8A50}
     <h1>Gösteri stüdyosu<small>Bisco English Words · walkthrough videoları</small></h1>
     <div class="kutu">
       <b>1. Ne kaydedilsin?</b>
+      <!-- 11 Aralık 2026, kullanıcı: tema başına 2 farklı video ("1 interactive picture book + 1 app theme walkthrough") -->
+      <label>Video türü<select id="tur"><option value="uygulama">App Theme Walkthrough (harita ve dersler)</option><option value="kitap">Interactive Picture Book (sayfa ve oyun)</option></select></label>
+      <!-- 11 Aralık 2026, kullanıcı: "kısa olacağı içiin 1 videoda 5 ya da 10 tema olabilir" -->
+      <label id="adetKutu" hidden>Bir videoda kaç tema<select id="adet"><option value="1">1 tema</option><option value="5" selected>5 tema (yaklaşık 9 dk)</option><option value="10">10 tema (yaklaşık 18 dk)</option></select></label>
       <div class="satir">
         <label>İlk tema<input id="ilk" type="number" min="1" value="1"></label>
         <label>Son tema<input id="son" type="number" min="1" value="1"></label>
@@ -101,7 +105,8 @@ button.yesil{background:var(--yesil);color:#fff;box-shadow:0 3px 0 #2A8A50}
       <p class="not">• Kalite için pencereyi büyüt (F11 tam ekran). Video, sahnenin ekrandaki boyunda kaydedilir.</p>
       <p class="not">• Kayıt sürerken bu sekmeyi önde tut; başka sekmeye geçme, pencereyi küçültme (tarayıcı arka plandaki sekmeyi yavaşlatır).</p>
       <p class="not">• Bir tema yaklaşık 10–15 dakika sürer. 100 tema için gece boyu çalıştırılabilir; bilgisayarın uykuya geçmemesi gerekir.</p>
-      <p class="not">• Video haritada, temanın ilk durağında başlar; pul kazanılıp Kid sonraki bölgeye yürüyünce biter.</p>
+      <p class="not">• App Theme Walkthrough: video haritada, temanın ilk durağında başlar; pul kazanılıp Kid sonraki bölgeye yürüyünce biter.</p>
+      <p class="not">• Interactive Picture Book: video kitabın o sayfasında başlar; 10 kelime dinlenir, sonra bul ve söyle oyunu (5 tur) oynanır, "You did it!" ile biter. Dosya adında "kitap" yazar.</p>
       <p class="not">• Videolar WebM olarak kaydedilir (en çok 1920×1080). YouTube WebM'i kabul eder. MP4 gerekirse: gosteri\donustur.ps1 (ffmpeg).</p>
       <p class="not">• Takılan tema listede kırmızı görünür; o temanın videosu yine kaydedilir, sonra yeniden denenebilir.</p>
     </div>
@@ -121,7 +126,12 @@ const TEL = { w: 390, h: 844 };
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 const iki = n => String(n).padStart(3, '0');
 const ad = no => (VERI.find(v => v.no === no) || {}).baslik || ('Tema ' + no);
-const dosyaAdi = (no, mod, uzanti) => `${iki(no)}-${ad(no).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${mod}.${uzanti}`;
+const adParca = no => ad(no).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const dosyaAdi = (no, mod, uzanti) => {
+  if ($('#tur').value !== 'kitap') return `${iki(no)}-${adParca(no)}-${mod}.${uzanti}`;
+  const s = isSon(no);                                                          // kitap: 006-010-Picture-Book-yazisiz.webm (tek temada adıyla)
+  return s === no ? `${iki(no)}-${adParca(no)}-kitap-${mod}.${uzanti}` : `${iki(no)}-${iki(s)}-Picture-Book-${mod}.${uzanti}`;
+};
 
 // ---- ayarlar ----
 $('#ilk').max = $('#son').max = VERI.length;
@@ -130,17 +140,28 @@ for (const [k, a] of (window.BiscoDil ? BiscoDil.DILLER : [['en', 'English'], ['
 dilSec.value = 'tr';
 // 3 Aralık 2026, kullanıcı: "ilk açılışta anadil seçilsin hızlı bir şekilde ben ne seçtiysem. ilk default açılışında da kol: yazılı çıksın, ana dil türkçe çıksın".
 // Stüdyo son seçimleri bu tarayıcıda hatırlar (yalnızca stüdyo ayarları; uygulamanın ilerlemesiyle ilgisi yok). İlk açılış: Yazılı + Türkçe.
-const AYAR_ALANLARI = ['ilk', 'son', 'mod', 'dil', 'bicim', 'yanlis'], STUDYO_KAYIT = 'bisco-gosteri-studyo';
+const AYAR_ALANLARI = ['tur', 'adet', 'ilk', 'son', 'mod', 'dil', 'bicim', 'yanlis'], STUDYO_KAYIT = 'bisco-gosteri-studyo';
 try { const k = JSON.parse(localStorage.getItem(STUDYO_KAYIT) || '{}');
   for (const a of AYAR_ALANLARI) { const e = $('#' + a); if (k[a] == null) continue; if (e.tagName === 'SELECT' && ![...e.options].some(o => o.value === String(k[a]))) continue; e.value = k[a]; } } catch (e) { }
 function ayarSakla() { try { const k = {}; for (const a of AYAR_ALANLARI) k[a] = $('#' + a).value; localStorage.setItem(STUDYO_KAYIT, JSON.stringify(k)); } catch (e) { } }
 for (const a of AYAR_ALANLARI) $('#' + a).addEventListener('change', ayarSakla);
+// kitap videosunda bir video birden çok tema (sayfa) içerebilir: iş = [ilk, son] tema aralığı; uygulama videosunda her iş tek tema
+const kitapMi = () => $('#tur').value === 'kitap';
+const temaBasina = () => kitapMi() ? Math.max(1, +$('#adet').value | 0) : 1;
+function isler() {
+  const a = Math.max(1, +$('#ilk').value | 0), b = Math.min(VERI.length, +$('#son').value | 0), n = temaBasina(), l = [];
+  for (let i = a; i <= b; i += n) l.push([i, Math.min(b, i + n - 1)]);
+  return l;
+}
+const isAdi = ([a, b]) => a === b ? `${a}. ${ad(a)}` : `${a}–${b}. ${ad(a)} … ${ad(b)}`;
 function temaYaz() {
-  const a = +$('#ilk').value, b = +$('#son').value;
-  $('#temaAd').textContent = a && b ? (a === b ? `${a}. ${ad(a)}` : `${a}. ${ad(a)} … ${b}. ${ad(b)} (${Math.max(0, b - a + 1)} video)`) : '';
+  $('#adetKutu').style.display = kitapMi() ? '' : 'none';                     // (label'ın display kuralı hidden'ı ezer)
+  const a = +$('#ilk').value, b = +$('#son').value, n = isler().length;
+  $('#temaAd').textContent = a && b ? (a === b ? `${a}. ${ad(a)}` : `${a}. ${ad(a)} … ${b}. ${ad(b)} (${n} video)`) : '';
 }
 $('#ilk').addEventListener('input', () => { if (+$('#son').value < +$('#ilk').value) $('#son').value = $('#ilk').value; temaYaz(); });
-$('#son').addEventListener('input', temaYaz); temaYaz();
+for (const s of ['#son', '#tur', '#adet']) { $(s).addEventListener('input', temaYaz); $(s).addEventListener('change', temaYaz); }
+temaYaz();
 
 // ---- sahne: 16:9 (telefon ortada) ya da 9:16 (tam ekran) ----
 function sahneKur() {
@@ -176,6 +197,14 @@ function gosteriTemizle() {
 }
 function temaAc(no) {
   gosteriTemizle();
+  // 11 Aralık 2026: Interactive Picture Book videosu kitabın kendi gösterisiyle (PICTURE BOOK APP\UYGULAMA\gosteri.js): sayfa, 10 kelime, bul ve söyle oyunu
+  if ($('#tur').value === 'kitap') {
+    const k = new URLSearchParams({ gosteri: 1, sayfa: no, adet: isSon(no) - no + 1, mod: $('#mod').value, dil: dilSec.value, yanlis: $('#yanlis').value });
+    // kitabın çevrimdışı katmanı (sw.js) bu yerel adreste eski kodu önbellekten verebiliyor (11 Aralık denemesi): kayıttan önce kaldırılır, dosyalar taze gelir
+    const swKaldir = navigator.serviceWorker ? navigator.serviceWorker.getRegistrations()
+      .then(rs => Promise.all(rs.filter(r => r.scope.includes('PICTURE%20BOOK')).map(r => r.unregister()))).catch(() => { }) : Promise.resolve();
+    swKaldir.then(() => { ekran.src = '../../PICTURE%20BOOK%20APP/UYGULAMA/index.html?' + k.toString(); }); return;
+  }
   const p = new URLSearchParams({ gosteri: 1, bas: 1, bolge: no, mod: $('#mod').value, yanlis: $('#yanlis').value });
   p.set('dil', dilSec.value);   // 3 Aralık 2026: ilk açılışta ana dil artık her iki kolda önce sorulur
   ekran.src = '../dunya/?' + p.toString();
@@ -185,7 +214,7 @@ function temaAc(no) {
 const liste = $('#liste'); const satirlar = {};
 function listeKur(temalar) {
   liste.innerHTML = '';
-  for (const no of temalar) { const d = document.createElement('div'); d.innerHTML = `<span>${no}. ${ad(no)}</span><span>bekliyor</span>`; liste.appendChild(d); satirlar[no] = d; }
+  for (const no of temalar) { const d = document.createElement('div'); d.innerHTML = `<span></span><span>bekliyor</span>`; d.firstChild.textContent = isAdi([no, isSon(no)]); liste.appendChild(d); satirlar[no] = d; }
 }
 function satir(no, sinif, yazi) { const d = satirlar[no]; if (!d) return; d.className = sinif || ''; d.lastChild.textContent = yazi; if (sinif === 'simdi') d.scrollIntoView({ block: 'nearest' }); }
 const durumYaz = t => { $('#durum').textContent = t; };
@@ -201,7 +230,7 @@ $('#klasorSec').addEventListener('click', async () => {
 
 // ---- çalıştırma ----
 let calisiyor = false, durdurIstek = false;
-function dugmeler(c) { calisiyor = c; $('#kaydet').disabled = c; $('#onizle').disabled = c; $('#durdur').disabled = !c; for (const s of ['#ilk', '#son', '#mod', '#dil', '#bicim', '#yanlis']) $(s).disabled = c; }
+function dugmeler(c) { calisiyor = c; $('#kaydet').disabled = c; $('#onizle').disabled = c; $('#durdur').disabled = !c; for (const s of ['#tur', '#adet', '#ilk', '#son', '#mod', '#dil', '#bicim', '#yanlis']) $(s).disabled = c; }
 // 2 Aralık 2026, kullanıcı: "durduramıyorum … başa alma ya da durdurma gibi bir buton yok". Durdur artık oynayan temayı da kapatır (çerçeve boşalır);
 // kayıt sürüyorsa o ana kadarki video kaydedilir. Esc tuşu da durdurur. Durdurunca ayarlar açılır, "Önizle" ya da "Kaydı başlat" ile baştan başlanır.
 function durdur() {
@@ -211,7 +240,9 @@ function durdur() {
 }
 $('#durdur').addEventListener('click', durdur);
 addEventListener('keydown', e => { if (e.key === 'Escape') durdur(); });
-const temaListesi = () => { const a = Math.max(1, +$('#ilk').value | 0), b = Math.min(VERI.length, +$('#son').value | 0); const t = []; for (let i = a; i <= b; i++) t.push(i); return t; };
+// her video ilk temasının numarasıyla anılır; kitap videosunda isSon(no) o videonun son teması
+const temaListesi = () => isler().map(i => i[0]);
+const isSon = no => (isler().find(i => i[0] === no) || [no, no])[1];
 
 $('#onizle').addEventListener('click', async () => {
   const t = temaListesi(); if (!t.length) return;
@@ -255,7 +286,7 @@ $('#kaydet').addEventListener('click', async () => {
   let biten = 0;
   for (const no of temalar) {
     if (durdurIstek) break;
-    satir(no, 'simdi', 'açılıyor'); durumYaz(`${no}. ${ad(no)} açılıyor…`);
+    satir(no, 'simdi', 'açılıyor'); durumYaz(`${isAdi([no, isSon(no)])} açılıyor…`);
     temaAc(no);
     const b = await iletiBekle(['basladi'], 30000);
     if (b.durum !== 'basladi') { satir(no, 'hata', b.durum === 'durdu' ? 'durdu' : 'açılmadı'); continue; }

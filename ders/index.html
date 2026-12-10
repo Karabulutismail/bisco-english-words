@@ -340,54 +340,18 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 .etiket img{width:100%;aspect-ratio:1;object-fit:contain;pointer-events:none}
 .etiket span{font-weight:900;font-size:22px;padding:2px 0 4px}
 .etiket.caliyor{transform:rotate(0) scale(1.06);box-shadow:0 4px 0 rgba(0,0,0,.08),0 0 0 5px var(--sari)}
-/* sahneli sesli sayfa */
-/* 9 Aralık 2026, kullanıcı: "telefon ekranı ile uyumuna bak, kişi kaydırmak zorunda kalmasın". Sahne resmi uzun (768×1376) olduğu için
-   resim ekran enine göre büyüyüp sayfanın içinde kaydırma gerektiriyordu. Artık sahne kalan yüksekliğe sığacak kadar daraltılır (sahneSigdir)
-   ve ortalanır; ileri düğmesinin yeri baştan ayrılır ki düğme çıkınca resim zıplamasın. */
-.sayfa.sahneli{flex:1 1 0;padding:0;overflow:hidden;background:transparent;box-shadow:none;border-radius:0;display:flex;align-items:center;justify-content:center}
-.sayfa.sahneli .sahne-cerceve{flex:none;border-radius:26px;overflow:hidden;box-shadow:0 4px 0 var(--kart-golge);container-type:inline-size}
-/* sahne daralınca işaretler ve büyüteç çerçevesi ekran enine (vw) göre değil sahnenin enine (cqw) göre ölçülür; oran eskisiyle aynı kalır */
-.sayfa.sahneli .nokta .isaret{width:calc(clamp(24px,8.7cqw,36px) * var(--isaret-olcek,1))}
-.sayfa.sahneli .buyutec-cam{border-width:clamp(4px,1.9cqw,9px)}
-.sahne-cerceve{position:relative;width:100%}
-.sahne-cerceve img{width:100%;display:block}
-/* 3 Aralık 2026, kullanıcı: "saça değil de saçın yanındaki noktaya tıklayınca açılsın kelime ve telaffuz". Dokunma yalnızca işarette
-   (.nokta dokunmayı geçirir, .isaret yakalar). Nesnenin üstündeki alan yalnızca çalarken görünen çerçevedir. Kullanıcı: "body noktasına tıklandığında
-   vücudun etrafındaki Sarı şerit yanıp sönebilir, ya da diz kelimesine tıkladığımızda dizinin etrafındaki sarı daire yanıp sönebilir" ve
-   "sarı kesik çerçevenin şeritlerin yanıp sönmesi". Çerçevenin boyu noktanın 5. ve 6. değeri (en ve boy, resim eninin yüzdesi). */
-.nokta{position:absolute;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:transparent;display:flex;justify-content:center;pointer-events:none}
-.nokta::before,.nokta::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;pointer-events:none}
-.nokta::before{border:7px solid rgba(60,35,0,.35)}
-.nokta::after{border:4px dashed #FFC93C}
-/* 10 Aralık 2026, kullanıcı (21. tema castle, 46. tema mevsimler): "mevsim isimlerinde sarı çizgi o mevsimin tamamını içeren dikdörtgen sarı çizgi olsun".
-   sh.dikdortgen listesindeki kelimelerin çerçevesi dikdörtgendir. */
-.nokta.kutu,.nokta.kutu::before,.nokta.kutu::after{border-radius:10px}
-.nokta.caliyor::before,.nokta.caliyor::after{animation:seritYanSon .7s ease-in-out infinite}
-@keyframes seritYanSon{0%,100%{opacity:1}50%{opacity:.15}}
-.nokta-yazi{display:none;z-index:2;position:absolute;top:92%;white-space:nowrap;background:rgba(255,255,255,.92);color:var(--murekkep);font-weight:900;font-size:13px;padding:1px 7px;border-radius:9px;box-shadow:0 2px 0 rgba(0,0,0,.15);pointer-events:none}
-.nokta.caliyor .nokta-yazi{display:block;background:#FFC93C}
-.nokta.caliyor{z-index:2}
-/* 29 Kasım 2026 (kullanıcı: "noktalar olsun görülür derecede büyük, başta tıklanmayan noktalar silik kalsın, tıklandıkça canlı renkli olsun"):
-   her nesnenin üst köşesinde büyük bir işaret; dokunulmamışken yarı saydam beyaz ve hafifçe nefes alır, dokununca kelimenin renginde parlar */
-.nokta .isaret{position:absolute;left:80%;top:20%;width:calc(clamp(26px,8vw,36px) * var(--isaret-olcek,1));aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.5);border:3px solid rgba(255,255,255,.95);box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:auto;cursor:pointer;animation:isaretNefes 1.8s ease-in-out infinite}
-.nokta .isaret::before{content:"";position:absolute;inset:-45%;border-radius:50%}   /* parmak için işaretten biraz geniş dokunma alanı */
-/* 3 Aralık 2026: küçük nesne için turuncu büyüteç (BiscoCousin'in büyüteci gibi), asıl yerinde halka ve kesik çizgi */
-.buyutec{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
-.buyutec-cam{position:absolute;inset:0;border-radius:50%;background-repeat:no-repeat;background-color:#fff;border:clamp(5px,1.7vw,9px) solid #F5862A;box-shadow:0 0 0 2px #fff,0 5px 12px rgba(0,0,0,.4)}
-.buyutec-sap{position:absolute;left:50%;top:50%;width:36%;height:14%;background:#C9651A;border:2px solid #fff;border-radius:99px;transform-origin:0 50%;transform:translateY(-50%) rotate(var(--aci,135deg)) translateX(128%);box-shadow:0 3px 6px rgba(0,0,0,.35)}
-.buyutec-halka{position:absolute;width:6.8%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #F5862A;box-shadow:0 0 0 2px rgba(255,255,255,.9),inset 0 0 0 2px rgba(255,255,255,.9);pointer-events:none}
-.buyutec-cizgi{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.buyutec-cizgi line{stroke:#F5862A;stroke-width:.9;stroke-dasharray:2.2 1.6;stroke-linecap:round}
-.buyutec-cizgi line.alt{stroke:#fff;stroke-width:1.9;stroke-dasharray:none}
-.nokta .isaret::after{content:"";position:absolute;inset:30%;border-radius:50%;background:rgba(255,255,255,.95)}
-.nokta.dinlendi .isaret{background:var(--renk);animation:isaretPat .4s cubic-bezier(.3,1.6,.6,1);box-shadow:0 0 0 3px color-mix(in srgb,var(--renk) 40%,transparent),0 3px 7px rgba(0,0,0,.4)}
-.nokta.dinlendi .isaret::after{inset:18% 46% 50% 20%;background:rgba(255,255,255,.75)}
-@keyframes isaretNefes{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.13)}}
-@keyframes isaretPat{0%{transform:translate(-50%,-50%) scale(.5)}100%{transform:translate(-50%,-50%) scale(1)}}
+/* sahneli sesli sayfa: ortak/sahne-sayfa.css (10 Aralık 2026'dan beri Bisco Picture Book ile ortak; sahne, nokta, işaret ve büyüteç kuralları orada) */
 .etiket:not(.dinlendi) img{opacity:.55;filter:saturate(.4)}
 .sayfa-devam{align-self:center;flex:none;width:76px;height:76px}
 .sayfa-devam[hidden]{display:grid;visibility:hidden}   /* yeri ayrılır (9 Aralık 2026): düğme çıkınca sahne küçülüp zıplamasın */
 .sayfa-devam.parla{animation:gir .3s ease-out,nabiz 1s .3s infinite}
+/* 10 Aralık 2026 "Bul ve dokun" düğmesi (deneme): ileri düğmesinin solunda turuncu büyüteç; ileri düğmesi ortada kalır */
+.sayfa-alt{position:relative;flex:none;display:flex;justify-content:center;align-items:center}
+.sayfa-bul{position:absolute;right:calc(50% + 54px);top:50%;margin-top:-31px;width:62px;height:62px;border:3px solid #fff;border-radius:50%;background:#F5862A;box-shadow:0 5px 0 #C9651A;display:grid;place-items:center;animation:gir .3s ease-out}
+.sayfa-bul[hidden]{display:none}
+.sayfa-bul svg{width:34px;height:34px}
+.sayfa-bul.parla{animation:gir .3s ease-out,nabiz 1s .3s 3}
+.sayfa-ekran.bul-suruyor .sayfa-bul,.sayfa-ekran.bul-suruyor .hepsi-kutu,.sayfa-ekran.bul-suruyor .sayfa-ust>.hoparlor{opacity:.35;pointer-events:none}
 
 /* pul ve pul albümü */
 .pul-yuva{position:relative;width:100%;filter:drop-shadow(0 2px 1.5px rgba(74,46,20,.25));transform:rotate(var(--a,0deg))}
@@ -562,6 +526,7 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 @keyframes yildizGel{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
+<link rel="stylesheet" href="../ortak/sahne-sayfa.css"><!-- sesli sayfa sahnesi (Bisco Picture Book ile ortak) -->
 </head>
 <body>
 <div id="uygulama">
@@ -595,6 +560,7 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 <script src="../ortak/karakter-hareket.js"></script>
 <script src="../ortak/yapboz.js"></script>
 <script src="../gorseller/sayfalar/sahneler.js"></script>
+<script src="../ortak/sahne-sayfa.js"></script><!-- sesli sayfa sahnesi: Bisco Picture Book ile ortak (10 Aralık 2026) -->
 <script src="../cumleler/cumleler.js"></script>
 <script>
 'use strict';
@@ -610,7 +576,7 @@ const CERCEVEDE = (() => { try { return window.parent !== window && parent.locat
 const haritayaDon = () => { sesDur(); if (CERCEVEDE && ADRES.get('harita') === 'dunya') { parent.postMessage({ bisco: 'harita' }, location.origin); return; } location.href = ADRES.get('harita') === 'dunya' ? '../dunya/' : '../harita/'; };     // yalnızca otomatik sınama için: ses çalınmaz, beklemeler 20 kat kısalır
 const SOZ_KOK = '../arsiv/ses/soz/';
 const SES_RENK = ['#9C6ADE', '#4FA3E8', '#F29B38', '#E8557A', '#3DB46D'];
-const KELIME_RENGI = { red: '#E53935', blue: '#1E88E5', yellow: '#FDD835', green: '#43A047', orange: '#FB8C00', purple: '#8E24AA', pink: '#F48FB1', brown: '#8D5A2B', black: '#222222', white: '#F5F5F5', gray: '#9E9E9E', grey: '#9E9E9E' };   // sesli sayfada renk kelimelerinin işareti
+// sesli sayfada renk kelimelerinin işareti: ortak/sahne-sayfa.js (KELIME_RENGI, 10 Aralık 2026'dan beri orada)
 const SES_KOK = '../arsiv/ses/kelime/';
 const RESIM_KOK = '../app/kelime/';
 const KAR_KOK = '../app/karakter/';
@@ -664,19 +630,8 @@ const bekle = ms => new Promise(r => setTimeout(r, HIZLI ? ms * .05 : ms));
 const karistir = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const sec = a => a[Math.random() * a.length | 0];
 function el(etiket, sinif, ic) { const e = document.createElement(etiket); if (sinif) e.className = sinif; if (ic != null) e.innerHTML = ic; return e; }
-// 9 Aralık 2026, kullanıcı (28. sayfa): "en alttaki yazılar benim ekranıma sığmıyor". Sesli sayfada çalan noktanın yazısı
-// resmin dışına taşıyorsa (alttaki ya da kenardaki nesneler) resmin içine kaydırılır.
-function yaziSigdir(nokta) {
-  const ny = nokta && nokta.querySelector('.nokta-yazi'), kap = nokta && nokta.parentElement; if (!ny || !kap) return;
-  ny.style.transform = '';
-  const y = ny.getBoundingClientRect(), k = kap.getBoundingClientRect(), pay = 8;   // köşe yuvarlağı yazıyı kesmesin
-  let dx = 0, dy = 0;
-  if (y.bottom > k.bottom - pay) dy = (k.bottom - pay) - y.bottom;
-  if (y.top + dy < k.top + pay) dy = (k.top + pay) - y.top;
-  if (y.right > k.right - pay) dx = (k.right - pay) - y.right;
-  if (y.left + dx < k.left + pay) dx = (k.left + pay) - y.left;
-  if (dx || dy) ny.style.transform = 'translate(' + Math.round(dx) + 'px,' + Math.round(dy) + 'px)';
-}
+// 9 Aralık 2026 (28. sayfa): çalan noktanın yazısı resmin dışına taşıyorsa içine kaydırılır. Kod ortak/sahne-sayfa.js'te (Bisco Picture Book ile ortak).
+const yaziSigdir = nokta => window.BiscoSahne && BiscoSahne.yaziSigdir(nokta);
 // 4 Aralık 2026, kullanıcı: "annenin okla gösterildiği ve babanın okla gösterildiği resim kafa karıştırabiliyor", "Brother sister mother father resimlerinde
 // Oka gerek yok sadece karakter çıksın sorularda" → bu dört kelimede oklu aile resmi yerine yalnızca karakterin kendi resmi (BiscoMom, BiscoDad …).
 // 5 Aralık 2026, kullanıcı (1000 resim denetimi, 0007): "grandma, grandpa, aunt, uncle da ok ve kid olmasın" → bu dört kelime de oklu Kid resmi yerine yalnızca karakterin kendisi
@@ -1165,7 +1120,8 @@ const REHBER_YAZI = {
   cumleBosluk: { tr: 'Dinle, eksik resmi bul.', en: 'Listen and find the missing picture.', ses: 'rehber-cumle-bosluk' },
   // 2 Aralık 2026, kullanıcı: "tap the word yeterli, in order to make the sentence kısmı fazla" → ses dosyası "Tap the words."ta kesildi (aslı: sözleri - yedek)
   cumleDiz: { tr: 'Kelimelere sırayla dokun.', en: 'Tap the words.', ses: 'rehber-cumle-diz' },
-  konus: { tr: 'Dinle ve tekrar et.', en: 'Listen and repeat.', ses: 'rehber-konus' }   // konuşma durağı (2 Aralık 2026; kullanıcı: "listen and repeat diyelim, kısa olsun")
+  konus: { tr: 'Dinle ve tekrar et.', en: 'Listen and repeat.', ses: 'rehber-konus' },   // konuşma durağı (2 Aralık 2026; kullanıcı: "listen and repeat diyelim, kısa olsun")
+  bul: { tr: 'Dinle, resimde bul ve dokun.', en: 'Listen and find it in the picture.', ses: 'rehber-bul' }   // sesli sayfa "Bul ve dokun" (10 Aralık 2026 denemesi; öteki 24 dilde çeviri yok, İngilizce görünür)
 };
 if (window.BiscoRehber && BiscoRehber.sesAyarla) BiscoRehber.sesAyarla(a => soz(a));
 let rehberSimdi = () => {};                                                    // yardım düğmesinin oynatacağı gösterim
@@ -2231,30 +2187,14 @@ const SAHNE_KOK = '../gorseller/sayfalar/';
 // 29 Kasım 2026: sahne ve dokunma noktaları ../gorseller/sayfalar/sahneler.js içinde (50 bölgenin hepsi)
 const SAHNE = window.SAHNE_VERI || {};
 let sayfaCaliyor = 0;
-// 3 Aralık 2026: sesli sayfada küçük nesne için büyüteç (BiscoCousin'in boynundaki gibi turuncu çerçeveli).
-// bu = { kaynak: [x, y], yer: [x, y], cap, olcek, kelimeler }: kaynağın çevresi olcek kat büyütülüp yer'deki camda görünür;
-// asıl yerdeki turuncu halka camda görünen alanın kendisidir (çapı cap / olcek).
-function buyutecKur(cerceve, rsm, bu, oranAl, yuklenince) {
-  const n = bu.kaynak, k = bu.olcek || 4, c = bu.cap || 28, NS = 'http://www.w3.org/2000/svg', hc = Math.max(c / k, 5);
-  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'buyutec-cizgi');
-  const alt = document.createElementNS(NS, 'line'), ust = document.createElementNS(NS, 'line');
-  alt.setAttribute('class', 'alt'); svg.append(alt, ust);
-  const halka = el('div', 'buyutec-halka'); halka.style.left = n[0] + '%'; halka.style.top = n[1] + '%'; halka.style.width = hc + '%';
-  const b = el('div', 'buyutec'); b.style.left = bu.yer[0] + '%'; b.style.top = bu.yer[1] + '%'; b.style.width = c + '%';
-  const cam = el('div', 'buyutec-cam'); cam.style.backgroundImage = `url("${rsm.src}")`;
-  cam.style.backgroundSize = (k / c * 10000) + '% auto';                       // büyütülen resmin eni = k × çerçeve eni
-  b.append(el('div', 'buyutec-sap'), cam); cerceve.append(svg, halka, b);
-  yuklenince(() => {
-    const o = oranAl(), cf = c / 100, sx = n[0] / 100, sy = n[1] / 100;
-    // nesnenin noktası camın ortasına gelsin: background-position yüzdesi = (cam/2 − nokta × büyük) / (cam − büyük)
-    cam.style.backgroundPosition = ((cf / 2 - sx * k) / (cf - k) * 100) + '% ' + ((cf / 2 - sy * k * o) / (cf - k * o) * 100) + '%';
-    svg.setAttribute('viewBox', `0 0 100 ${100 * o}`);
-    const S = [n[0], n[1] * o], M = [bu.yer[0], bu.yer[1] * o], dx = M[0] - S[0], dy = M[1] - S[1], u = Math.hypot(dx, dy) || 1, yx = dx / u, yy = dy / u;
-    const bas = [S[0] + yx * hc / 2, S[1] + yy * hc / 2], son = [M[0] - yx * (c / 2 + 0.5), M[1] - yy * (c / 2 + 0.5)];
-    for (const l of [alt, ust]) { l.setAttribute('x1', bas[0]); l.setAttribute('y1', bas[1]); l.setAttribute('x2', son[0]); l.setAttribute('y2', son[1]); }
-    b.style.setProperty('--aci', (bu.sap != null ? bu.sap : Math.atan2(yy, yx) * 180 / Math.PI) + 'deg');   // sap, nesnenin ters yönünde (sap: elle açı, 0 = sağ, 90 = aşağı)
-  });
-}
+// 10 Aralık 2026 "Bul ve dokun": düğmenin çıktığı temalar. Önce yalnızca 6. temada denendi; aynı gün kullanıcı: "Bütün temalara aç".
+// null = sahne resmi olan bütün temalar; yeniden daraltmak için tema numaraları dizisi yazılır (ör. [6]).
+// 11 Aralık 2026, kullanıcı: "words app te zaten telaffuz adımında hepsini söylüyor ve söyletiyor. o yüzden bu sesli sayfada alıştırma sadece book app te olsun".
+// Words'te kapalı ([] = hiçbir tema); kod duruyor. Sesli sayfadaki alıştırma (bul + söyle) yalnızca Picture Book'ta.
+const BUL_DENEME = [];
+const BUL_SVG = '<svg viewBox="0 0 32 32"><circle cx="13.5" cy="13.5" r="8.5" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="3.6"/><path d="M20 20l7 7" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/></svg>';
+// 10 Aralık 2026, kullanıcı: "biscoenglish ilk çalışma sayfalarımız aynı zamanda bizim picture book umuzu oluşturan 100 sayfamız olacak".
+// Sahne (resim, noktalar, işaretler, büyüteçler, sığdırma) ortak/sahne-sayfa.js ve .css ile çizilir; Bisco Picture Book da aynı dosyaları kullanır.
 function sayfaAc(b, yeni) {
   bostaDur(); sesDur(); $('#ust').hidden = true; sayfaCaliyor++; window.BiscoRehber && BiscoRehber.iptal();
   const x = VERI.find(v => v.no === b); const kelimeler = bolgeKelimeleri(b);
@@ -2291,49 +2231,18 @@ function sayfaAc(b, yeni) {
       devam.hidden = false; devam.classList.add('parla'); tonBitis();
       setTimeout(() => { const [x, y] = merkez(devam); kivilcim(x, y, 24); }, 60);
     }
+    if (dinlenen.size === kelimeler.length && bulDugme && bulDugme.hidden) { bulDugme.hidden = false; bulDugme.classList.add('parla'); }
   };
+  // 10 Aralık 2026 "Bul ve dokun" (deneme; oyun ortak/sahne-sayfa.js BiscoSahne.bul). Kullanıcı: "önerilerin mantıklı, deneyelim".
+  // Düğme sayfa gezildikten sonra (10 nokta dinlenince; sayfa daha önce görüldüyse hemen) ileri düğmesinin solunda çıkar; kendiliğinden başlamaz.
+  // BUL_DENEME null ise sahneli bütün temalarda (kullanıcı: "Bütün temalara aç"). Picture Book'a henüz bağlanmadı.
+  const bulDugme = sh && (!BUL_DENEME || BUL_DENEME.includes(b)) ? el('button', 'sayfa-bul', BUL_SVG) : null;
+  if (bulDugme) { bulDugme.setAttribute('aria-label', 'Find'); bulDugme.hidden = ilkKez; }
   if (sh) {
-    // sahne resmi: temanın 10 kelimesi tek resimde; her kelimenin noktasına dokununca kelime söylenir ve halka parlar; yazılı modda küçük etiketler
-    kagit.classList.add('sahneli');
-    const cerceve = el('div', 'sahne-cerceve'); kagit.appendChild(cerceve);
-    if (sh.isaret) cerceve.style.setProperty('--isaret-olcek', sh.isaret);   // 3 Aralık 2026: sahneye göre işaret büyüklüğü (11: "boyut bir tık büyüyebilir")
-    const rsm = new Image(); rsm.alt = ''; rsm.draggable = false; rsm.src = encodeURI(SAHNE_KOK + sh.resim); cerceve.appendChild(rsm);
-    const oranAl = () => rsm.naturalWidth ? rsm.naturalHeight / rsm.naturalWidth : 1376 / 768;   // resmin boyu / eni
-    const yuklenince = f => { if (rsm.complete && rsm.naturalWidth) f(); else rsm.addEventListener('load', f); };
-    // 9 Aralık 2026 (kaydırmasız sayfa): sahnenin eni, boyu kalan alana sığacak kadar; noktalar ve mercekler yüzde olduğu için birlikte küçülür
-    const sahneSigdir = () => { const en = kagit.clientWidth, boy = kagit.clientHeight; if (en && boy) cerceve.style.width = Math.floor(Math.min(en, boy / oranAl())) + 'px'; };
-    sahneSigdir(); yuklenince(sahneSigdir);
-    if (window.ResizeObserver) new ResizeObserver(sahneSigdir).observe(kagit);
-    // 3 Aralık 2026, kullanıcı (12. tema, toe): "ekranda boş bir alanda biscocousinin boynundaki gibi turuncu çerçeveli bir magnifier içinde
-    // o küçük objeleri gösterebiliriz ve nereye ait olduklarını da belli edebiliriz"; "finger ve hand de yukarıda tek mercek içinde olabilir".
-    // sh.mercekler = [{ kaynak, yer, cap, olcek, boyut, kelimeler }]. Tek kelimeli mercekte dokunma alanı camın tamamı; çok kelimelide
-    // her kelimenin noktası ([x, y], asıl resimde) cama taşınır ve `boyut` çapında dokunma alanı olur.
-    const mercekler = sh.mercekler || [];
-    mercekler.forEach(m => buyutecKur(cerceve, rsm, m, oranAl, yuklenince));
-    etiketler = kelimeler.map((w, i) => {
-      const n = sh.noktalar[w.s] || [50, 50];
-      const mk = mercekler.find(m => m.kelimeler.includes(w.s)), tek = mk && mk.kelimeler.length === 1;
-      const yer = !mk ? n : tek ? mk.yer : [mk.yer[0] + (n[0] - mk.kaynak[0]) * mk.olcek, mk.yer[1] + (n[1] - mk.kaynak[1]) * mk.olcek];
-      const gen = !mk ? (sh.boyut || 13) : tek ? mk.cap : (mk.boyut || 12);
-      const e = el('button', 'nokta' + (mk ? ' nokta-buyutec' : '')); e.style.left = yer[0] + '%'; e.style.top = yer[1] + '%'; e.setAttribute('aria-label', 'word');
-      // 5. ve 6. değer: çalarken yanıp sönen sarı kesik çerçevenin eni ve boyu (resim eninin yüzdesi); genel kelimede (garden, body) bütün alanı sarar
-      const cEn = !mk && n.length > 4 ? n[4] : gen, cBoy = !mk && n.length > 5 ? n[5] : cEn;
-      if (mk || sh.boyut || n.length > 4) e.style.width = cEn + '%';
-      if (cBoy !== cEn) { e.style.aspectRatio = cEn + ' / ' + cBoy; e.style.borderRadius = '50%'; }
-      if (!mk && (sh.dikdortgen || []).includes(w.s)) { e.classList.add('kutu'); e.style.borderRadius = ''; }
-      // 5 Aralık 2026 (ses ve görsel denetimi, Colors sayfası): dinlenen işaret rastgele renge dönüyordu (kırmızı kovada mor); renk kelimesinde kendi rengini alır
-      e.style.setProperty('--renk', KELIME_RENGI[(w.en || '').toLowerCase()] || SES_RENK[i % SES_RENK.length]);
-      // 3 Aralık 2026, kullanıcı (11. tema): "noktaların hayvanların üzerinde olması onları kapatabiliyor. Yanlarına almaya çalışalım."
-      // Noktanın 3. ve 4. değeri verilirse görünen işaret oraya (resmin yüzdesi, son konum) konur; dokunma alanı nesnenin üstünde kalır.
-      const isaret = el('span', 'isaret'); e.appendChild(isaret);
-      if (n.length > 3) yuklenince(() => {
-        isaret.style.left = (50 + (n[2] - yer[0]) / cEn * 100) + '%'; isaret.style.top = (50 + (n[3] - yer[1]) * oranAl() / cBoy * 100) + '%';
-      });
-      // yazılı modda kelime, yalnızca dokunulan ya da okunan noktada görünür (hepsi birden üst üste biniyordu)
-      if (D.mod === 'yazili') { const ny = el('span', 'nokta-yazi', w.en); ceviriEkle(ny, w); e.appendChild(ny); }   // sesli sayfada çeviri hep görünür (soru değil)
-      cerceve.appendChild(e);
-      e.addEventListener('click', async () => { sayfaCaliyor++; etiketler.forEach(t => t.classList.remove('caliyor')); e.classList.add('caliyor'); yaziSigdir(e); dinlendi(i); await soyle(w, 'ikili'); e.classList.remove('caliyor'); });
-      return e;
+    // sahne resmi: temanın 10 kelimesi tek resimde (resim, noktalar, işaretler, büyüteçler, sığdırma): ortak/sahne-sayfa.js, Bisco Picture Book ile aynı kod
+    etiketler = BiscoSahne.kur(kagit, sh, kelimeler, {
+      kok: SAHNE_KOK, yazili: D.mod === 'yazili', ceviriEkle,
+      dokun: async (e, w, i) => { sayfaCaliyor++; etiketler.forEach(t => t.classList.remove('caliyor')); e.classList.add('caliyor'); yaziSigdir(e); dinlendi(i); await soyle(w, 'ikili'); e.classList.remove('caliyor'); }
     });
   } else {
     const izgara = el('div', 'sayfa-izgara'); kagit.appendChild(izgara);
@@ -2345,7 +2254,21 @@ function sayfaAc(b, yeni) {
       return e;
     });
   }
-  kok.appendChild(devam);
+  if (bulDugme) {
+    const alt = el('div', 'sayfa-alt'); alt.append(bulDugme, devam); kok.appendChild(alt);
+    bulDugme.addEventListener('click', async () => {
+      if (kagit._bul) return;
+      sayfaCaliyor++; calSira++; sesDur(); hepsiBitti(true); window.BiscoRehber && BiscoRehber.iptal();
+      bulDugme.classList.remove('parla'); kok.classList.add('bul-suruyor');
+      await BiscoSahne.bul(kagit, etiketler, kelimeler, {
+        soru: 3, bekle, soyle: w => soyle(w),
+        yonerge: () => yonergeBirKez('rehber-bul'),
+        dogru: e => { tonDogru(2); const [x, y] = merkez(e.querySelector('.isaret') || e); kivilcim(x, y, 14); },
+        bitti: async () => { tonBitis(); const [x, y] = merkez(kagit); kivilcim(x, y, 30); await bekle(600); await soz('well-done'); }
+      });
+      kok.classList.remove('bul-suruyor');
+    });
+  } else kok.appendChild(devam);
   // 3 Aralık 2026, kullanıcı: "yukarıdaki mor playa basınca gösteri modundaki gibi çalıyor o güzel ama isteyince durduramıyoruz".
   // Çalarken düğme ■ olur; ikinci dokunuş sesi keser (calSira++: süren söyleyişin Puck tekrarı da gelmez) ve düğme yeniden ▶ olur.
   // Bir noktaya dokunmak da sırayı keser (sayfaCaliyor artar); düğme o zaman da ▶'ye döner.
@@ -2458,45 +2381,106 @@ function tanimaBagla(sozler) {
     const rec = new Tanima.model.KaldiRecognizer(oran, JSON.stringify([...new Set(sozler), '[unk]']));
     rec.on('result', m => { if (Tanima.isle) Tanima.isle((m.result && m.result.text) || ''); });
     const sp = ac.createScriptProcessor(4096, 1, 1), sifir = ac.createGain(); sifir.gain.value = 0;
-    sp.onaudioprocess = e => { if (Tanima.dinliyor) try { rec.acceptWaveformFloat(e.inputBuffer.getChannelData(0).slice(), oran); } catch (x) { } };
+    // 10 Aralık 2026 (yavaş söyleyiş): dinlenen ses bu tur için bellekte de tutulur (Tanima.kayit; kaydedilmez, gönderilmez, tur bitince atılır)
+    sp.onaudioprocess = e => { if (Tanima.dinliyor) { const d = e.inputBuffer.getChannelData(0).slice(); try { rec.acceptWaveformFloat(d, oran); } catch (x) { } if (Tanima.kayit) Tanima.kayit.push(d); } };
     Mikrofon.kaynak.connect(sp); sp.connect(sifir); sifir.connect(ac.destination);   // işlemcinin çalışması için çıkışa bağlı; kazanç 0, hoparlöre ses gitmez
-    Object.assign(Tanima, { rec, dugum: sp, sifir, sozler: new Set(sozler.join(' ').split(' ')) }); return true;
+    Object.assign(Tanima, { rec, dugum: sp, sifir, oran, gramer: JSON.stringify([...new Set(sozler), '[unk]']), sozler: new Set(sozler.join(' ').split(' ')) }); return true;
   } catch (e) { tanimaCoz(); return false; }
 }
 function tanimaCoz() {
   Tanima.dinliyor = false; Tanima.isle = null;
   try { if (Tanima.dugum) { Tanima.dugum.onaudioprocess = null; Tanima.dugum.disconnect(); } if (Tanima.sifir) Tanima.sifir.disconnect(); } catch (e) { }
   try { if (Tanima.rec) Tanima.rec.remove(); } catch (e) { }
-  Object.assign(Tanima, { rec: null, dugum: null, sifir: null });
+  Object.assign(Tanima, { rec: null, dugum: null, sifir: null, kayit: null });
 }
-// taniDinle: ses biter bitmez dinlemeye başlar. Kesin sonuçta hedef kelime varsa true; başka bir durak kelimesi
-// söylenirse hemen false (BiscoMom kelimeyi yeniden söyler). [unk] ya da boş sonuçta dinlemeye devam eder. Süre bitince son sonuç 600 ms beklenir.
+// 10 Aralık 2026, kullanıcı: "kızım doğru ama yavaş telaffuz edince kabul etmiyor". Ölçüm (ARAÇ ARŞİVİ\DENETİM KAPILARI\ses-tanima\yavas.html;
+// Puck kelime sesleri perde bozulmadan yavaşlatıldı): normal hızda 126/126 kabul, 0,6 kat 121/126, 0,45 kat 101/126. Yavaş söyleyişte model
+// çoğunlukla boş ya da [unk] veriyor. Çare: tanınmazsa aynı ses perdesi bozulmadan 1,6 kat hızlandırılıp (WSOLA) ikinci kez tanınır.
+// Denemede en yavaş hızda 49/59 → 58/59; yeni yanlış kabul 0 (zorunlu seçim [unk]'sız dilbilgisi de denendi: 4 yeni yanlış kabul, alınmadı).
+function hizlandir(x, kat) {   // 16 kHz tek kanal; 40 ms pencere, yarı örtüşme, ±10 ms benzerlik araması
+  const N = 640, H = N / 2, ara = 160, Ha = Math.round(H * kat), cikis = new Float32Array(Math.ceil(x.length / kat) + N), w = new Float32Array(N);
+  for (let i = 0; i < N; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+  let yaz = 0, oku = 0, onceki = 0;
+  while (oku + N + ara < x.length && yaz + N < cikis.length) {
+    let en = 0, enD = -Infinity;
+    if (yaz > 0) for (let d = -ara; d <= ara; d += 4) { const p = oku + d; if (p < 0) continue; let s = 0; for (let i = 0; i < H; i += 2) s += x[p + i] * x[onceki + H + i]; if (s > enD) { enD = s; en = d; } }
+    const p = Math.max(0, oku + en); for (let i = 0; i < N; i++) cikis[yaz + i] += x[p + i] * w[i];
+    onceki = p; yaz += H; oku += Ha;
+  }
+  return cikis.subarray(0, yaz + H);
+}
+// ikinci bakış: bu turun sesi 16 kHz'e indirilir, 1,6 kat hızlandırılır, ayrı bir tanıyıcıyla aynı dilbilgisinde tanınır. Kural aynı:
+// ilk kesin sonuçta hedef → true; başka bir durak kelimesi → false. Ses hiç yükselmediyse (çocuk konuşmadı) bakılmaz.
+async function hizliYokla(hedef, kayit) {
+  if (!Tanima.model || !kayit || !kayit.length) return false;
+  const oran = Tanima.oran || 48000, n = kayit.reduce((t, d) => t + d.length, 0), ham = new Float32Array(n); let o = 0;
+  for (const d of kayit) { ham.set(d, o); o += d.length; }
+  let tepe = 0; for (let i = 0; i + 960 <= n; i += 960) { let e = 0; for (let j = i; j < i + 960; j++) e += ham[j] * ham[j]; tepe = Math.max(tepe, Math.sqrt(e / 960)); }
+  if (tepe < .012) return false;
+  const oc = new OfflineAudioContext(1, Math.ceil(n * 16000 / oran), 16000), b = oc.createBuffer(1, n, oran); b.copyToChannel(ham, 0);
+  const kay = oc.createBufferSource(); kay.buffer = b; kay.connect(oc.destination); kay.start();
+  const x = hizlandir((await oc.startRendering()).getChannelData(0), 1.6);
+  return new Promise(res => {
+    let rec, bitti = false, zaman;
+    const son = v => { if (bitti) return; bitti = true; clearTimeout(zaman); try { rec && rec.remove(); } catch (e) { } res(v); };
+    try { rec = new Tanima.model.KaldiRecognizer(16000, Tanima.gramer); } catch (e) { return son(false); }
+    rec.on('result', m => { const t = (m.result && m.result.text) || '';
+      if ((' ' + t + ' ').includes(' ' + hedef + ' ')) return son(true);
+      if (t.split(' ').some(k => k && k !== '[unk]' && Tanima.sozler && Tanima.sozler.has(k))) return son(false); });
+    const tam = new Float32Array(x.length + 6400); tam.set(x, 0);
+    try { for (let i = 0; i < tam.length; i += 4096) rec.acceptWaveformFloat(tam.slice(i, i + 4096), 16000); rec.retrieveFinalResult(); } catch (e) { return son(false); }
+    zaman = setTimeout(() => son(false), 900);
+  });
+}
+// taniDinle: ses biter bitmez dinlemeye başlar. Kesin sonuçta hedef kelime varsa true. [unk] ya da boş sonuçta dinlemeye devam eder.
+// Süre bitince son sonuç 600 ms beklenir; hedef çıkmadıysa ikinci bakış (hizliYokla) yapılır.
+// 10 Aralık 2026 (yavaş söyleyiş): başka bir durak kelimesi duyulunca hemen false değil; çocuk hâlâ söylüyor olabilir ("ball…oon"), 1,2 sn daha
+// dinlenir, hedef gelmezse ikinci bakışla karar verilir (yanlış kelimede BiscoMom'un yeniden söylemesi ~2 sn gecikir).
 // 5 Aralık 2026, kullanıcı: "kızım uygulamayı deniyor ve mikrofon etkinliğinde ses biter bitmez tekrarlamak istiyor, o yüzden araya hiç bekleme süresi
 // koymayalım … ses biter bitmez mikrofon devreye girsin". Önce yankı için 250 ms bekleniyordu; kelime dosyalarının sonunda zaten ~0,3 sn sessizlik var.
 function taniDinle(ms, oturum, hedef, gosterge) {
   return new Promise(res => {
     if (Mikrofon.ac.state === 'suspended') Mikrofon.ac.resume();
-    const t0 = performance.now(); let bitti = false, sondaBekle = false;
-    Tanima.dinliyor = true;
+    const t0 = performance.now(); let bitti = false, sondaBekle = false, yedekte = false, yanlisZaman = null;
+    Tanima.kayit = []; Tanima.dinliyor = true;
     const uyar = t => (' ' + t + ' ').includes(' ' + hedef + ' ');
     const son = v => {
-      if (bitti) return; bitti = true; clearInterval(id); Tanima.dinliyor = false; Tanima.isle = null;
+      if (bitti) return; bitti = true; clearInterval(id); clearTimeout(yanlisZaman); Tanima.dinliyor = false; Tanima.isle = null; Tanima.kayit = null;
       if (!sondaBekle) try { Tanima.rec && Tanima.rec.retrieveFinalResult(); } catch (e) { }   // tanıyıcıyı sıfırlar; sonucu dinlenmez
       res(v);
     };
+    const yedek = async () => {
+      if (bitti || yedekte) return; yedekte = true; clearInterval(id); clearTimeout(yanlisZaman); Tanima.dinliyor = false;
+      const kayit = Tanima.kayit; Tanima.kayit = null;
+      let ok = false; try { ok = await hizliYokla(hedef, kayit); } catch (e) { }
+      son(ok && oturum === konusOturum);
+    };
+    // [unk] ya da boş kesin sonuç (çocuk sustu, model tanımadı): dinleme sürerken ikinci bakış hemen yapılır; böylece yavaş ama doğru
+    // söyleyiş 6 sn'nin sonunu beklemeden kabul edilir. Olmazsa dinleme sürer (çocuk yeniden söyleyebilir). Aynı anda tek bakış.
+    let arada = false;
+    const araBak = () => {
+      if (arada || bitti || yedekte || !Tanima.kayit || !Tanima.kayit.length) return; arada = true;
+      hizliYokla(hedef, Tanima.kayit.slice()).then(ok => { arada = false; if (ok && !yedekte && oturum === konusOturum) son(true); }, () => { arada = false; });
+    };
     Tanima.isle = t => {
       if (uyar(t)) return son(true);
-      if (t && t.split(' ').some(k => k !== '[unk]' && Tanima.sozler && Tanima.sozler.has(k))) return son(false);
-      if (sondaBekle) return son(false);
+      if (t && t.split(' ').some(k => k !== '[unk]' && Tanima.sozler && Tanima.sozler.has(k))) { if (sondaBekle) return yedek(); if (!yanlisZaman) yanlisZaman = setTimeout(yedek, 1200); return; }
+      if (sondaBekle) return yedek();
+      if (!yanlisZaman) araBak();
     };
+    // kendi konuşma sonu bulucumuz: model yavaş söyleyişin [unk] sonucunu ancak ~3 sn sessizlikten sonra veriyor (denemede dad 0,45 kat:
+    // konuşma 2,3 sn'de bitti, sonuç 5,2 sn'de geldi). Ses yükselip 0,7 sn düşük kalınca ikinci bakış hemen yapılır.
+    let sesVar = false, tepeSes = 0, sessizMs = 0, onceki = t0;
     const id = setInterval(() => {
       if (oturum !== konusOturum) return son(false);
-      const gecen = performance.now() - t0;
-      if (gosterge) gosterge(Math.min(1, mikDuzey() / .05));
+      const simdi = performance.now(), gecen = simdi - t0, adim = simdi - onceki, d = mikDuzey(); onceki = simdi;
+      if (gosterge) gosterge(Math.min(1, d / .05));
+      if (d > .03) { sesVar = true; tepeSes = Math.max(tepeSes, d); sessizMs = 0; }
+      else if (sesVar && d < Math.max(.012, tepeSes * .15) && (sessizMs += adim) >= 700) { sesVar = false; tepeSes = 0; sessizMs = 0; if (!yanlisZaman && !sondaBekle) araBak(); }
       if (gecen > ms && !sondaBekle) {
         sondaBekle = true; Tanima.dinliyor = false;
-        try { Tanima.rec.retrieveFinalResult(); } catch (e) { return son(false); }
-        setTimeout(() => son(false), 600);
+        try { Tanima.rec.retrieveFinalResult(); } catch (e) { return yedek(); }
+        setTimeout(yedek, 600);
       }
     }, 40);
   });
