@@ -97,7 +97,7 @@ window.BISCO_CUMLE = {
     ['The bear is brown.', 'bear brown', 0], ['Crocodiles can swim.', 'crocodile swim', 0], ['I love tigers.', 'ben kalp tiger', 2], ['Hippos can swim.', 'hippo swim', 0]]);
   C(17, [['I like eggs.', 'ben gulen egg', 2, 1], ['Cheese, please!', 'cheese please', 0, 1], ['I like bread and honey.', 'ben gulen bread honey', 3], ['Dad likes olives.', 'dad gulen olives', 2],
     ['Toast and butter, please!', 'toast butter please', 0], ["I don't like jam.", 'ben degil gulen jam', 3], ['Eggs and cereal, please!', 'egg cereal please', 1], ['I love breakfast.', 'ben kalp breakfast', 2]]);
-  C(18, [['I can ride a bike.', 'ben ride bike', 2, 1], ['I like the slide.', 'ben gulen slide', 2, 1], ['My sister likes the swing.', 'sister gulen swing', 2], ['The park is big.', 'park big', 0],
+  C(18, [['I can climb the monkey bars.', 'ben climb monkey-bars', 2, 1], ['I like the slide.', 'ben gulen slide', 2, 1], ['My sister likes the swing.', 'sister gulen swing', 2], ['The park is big.', 'park big', 0],
     ['My brother has a skateboard.', 'brother skateboard', 1], ['I love the seesaw.', 'ben kalp seesaw', 2], ['I can jump rope.', 'ben jump-rope', 1], ['The sandbox is small.', 'sandbox small', 0]]);   // 5 Aralık 2026: 28. bölgeden buraya taşındı
   C(19, [['I have a red circle.', 'ben red circle', 2, 1], ['I like stars.', 'ben gulen star', 2, 1], ['The cheese is a square.', 'cheese square', 1], ['My kite is a diamond.', 'kite diamond', 1],
     ['I have a blue triangle.', 'ben blue triangle', 2], ['The puzzle is a rectangle.', 'puzzle rectangle', 1], ['I have a pink heart.', 'ben pink heart', 2], ['The egg is an oval.', 'egg oval', 1]]);
@@ -115,8 +115,8 @@ window.BISCO_CUMLE = {
     ['I have a red straw.', 'ben red straw', 2]]);   // 5 Aralık 2026: 10. bölgeden buraya taşındı
   C(25, [['I eat apples.', 'ben eat apple', 1, 1], ['I drink milk.', 'ben drink milk', 1, 1], ['Mom can cook.', 'mom cook-25', 1], ['Dad can bake bread.', 'dad bake bread', 1],
     ['I peel a banana.', 'ben peel banana', 1], ['I share my toys.', 'ben share toy', 1], ['Grandma can pour tea.', 'grandma pour tea', 1], ['Cats drink milk.', 'cat drink milk', 1]]);
-  C(26, [['This is my house.', 'ben house', 1, 1], ['The door is red.', 'door red', 0, 1], ['I have a key.', 'ben key', 1], ['My house has four windows.', 'house four window', 2],
-    ['The roof is brown.', 'roof brown', 0], ['I love my garden.', 'ben kalp garden', 2], ['The wall is white.', 'wall white', 0], ['My cat can climb the stairs.', 'cat climb stairs', 2]]);   // 5 Aralık 2026: 13. bölgeden buraya taşındı
+  C(26, [['This is my house.', 'ben house', 1, 1], ['The door is red.', 'door red', 0, 1], ['My house has four windows.', 'house four window', 2], ['I love my garden.', 'ben kalp garden', 2],
+    ['There is a car in the garage.', 'car garage', 1], ['The kitchen is big.', 'kitchen big', 0], ['My bedroom is blue.', 'bedroom blue', 0], ['The bathroom is white.', 'bathroom white', 0]]);   // 8 Aralık 2026: My House (odalar); key, roof, wall, stairs cümleleri 52'ye   // 5 Aralık 2026: 13. bölgeden buraya taşındı
   C(27, [['I like bubbles.', 'ben gulen bubbles', 2, 1], ['My towel is blue.', 'towel blue', 0, 1], ['My toothbrush is red.', 'toothbrush red', 0], ['I like my bath.', 'ben gulen bath', 2],
     ['The soap is pink.', 'soap pink', 0], ["I don't like the shower.", 'ben degil gulen shower', 3], ['The sink is white.', 'sink white', 0], ['I have a green comb.', 'ben green comb', 2]]);
   C(28, [['I am happy.', 'ben happy', 1, 1], ['I am hungry.', 'ben hungry', 1, 1], ['I am thirsty. Water, please!', 'ben thirsty water please', 1], ['My brother is sad.', 'brother sad', 1],
@@ -126,7 +126,7 @@ window.BISCO_CUMLE = {
   C(30, [['Planes can fly.', 'plane fly', 0, 1], ['I like trains.', 'ben gulen train', 2, 1], ["Boats can't fly.", 'boat degil fly', 0], ['The helicopter is red.', 'helicopter red', 0],
     ['The ship is big.', 'ship big', 0], ['I love rockets.', 'ben kalp rocket', 2], ['My brother has a race car.', 'brother race-car', 1], ['The digger is yellow.', 'digger yellow', 0]]);
   C(31, [['My bed is blue.', 'bed blue', 0, 1], ['I like my pillow.', 'ben gulen pillow', 2, 1], ['My pajamas are green.', 'pajamas green', 0], ['I have blue slippers.', 'ben blue slippers', 2],
-    ['My blanket is yellow.', 'blanket yellow', 0], ['I love my bedroom.', 'ben kalp bedroom', 2], ['The mirror is big.', 'mirror big', 0], ['My alarm clock is red.', 'alarm-clock red', 0]]);
+    ['My blanket is yellow.', 'blanket yellow', 0], ['My shelf is white.', 'shelf white', 0], ['The mirror is big.', 'mirror big', 0], ['My alarm clock is red.', 'alarm-clock red', 0]]);
   C(32, [['I have a book.', 'ben book', 1, 1], ['My pencil is yellow.', 'pencil yellow', 0, 1], ['I like my teacher.', 'ben gulen teacher', 2], ['I have three crayons.', 'ben three crayon', 2],
     ['The classroom is big.', 'classroom big', 0], ['My ruler is blue.', 'ruler blue', 0], ['I love school.', 'ben kalp school', 2], ['I have a red pen.', 'ben red pen', 2]]);
   C(33, [['The tea is hot.', 'tea hot', 1, 1], ['The ice is cold.', 'ice cold', 1, 1], ['The snail is slow.', 'snail slow', 1], ['The car is fast.', 'car fast', 1], ['My dog is wet.', 'dog wet', 1],
@@ -165,7 +165,7 @@ window.BISCO_CUMLE = {
   C(49, [['I wake up.', 'ben wake-up', 1, 1], ['I brush my teeth.', 'ben brush teeth', 1, 1], ['I get dressed.', 'ben get-dressed', 1], ['I wash my hands.', 'ben wash hand', 1],
     ['I go to school.', 'ben go-to-school', 1], ['I take a bath.', 'ben take-a-bath', 1], ['I go to bed at night.', 'ben go-to-bed night', 1], ['I get up.', 'ben get-up', 1]]);
   C(50, [['My mom is a doctor.', 'mom doctor', 1, 1], ['The firefighter has a fire truck.', 'firefighter fire-truck', 0, 1], ['The pilot can fly a plane.', 'pilot fly plane', 0],
-    ['My dad is a driver.', 'dad driver', 1], ['The baker can bake bread.', 'baker bake bread', 0], ['The nurse is at the hospital.', 'nurse hospital', 0],
+    ['My dad is a driver.', 'dad driver', 1], ['The shopkeeper is at the store.', 'shopkeeper store', 0], ['The nurse is at the hospital.', 'nurse hospital', 0],
     ['The police officer has a police car.', 'police-officer police-car', 0], ['My uncle is a vet.', 'uncle vet', 1], ['The chef can cook pasta.', 'chef cook-25 pasta', 0]]);   // 5 Aralık 2026: cook (meslek) yerine chef
 
   // 51–100 (3 Aralık 2026, kullanıcı: "Tamamlamak için yapılacakları yapalım ama 10 cümle çok değil mi her tema için?"). Tema başına 6 cümle: 2 çekirdek + 4.
@@ -176,8 +176,8 @@ window.BISCO_CUMLE = {
   // Ses: 6 Aralık 2026'da üretildi (Frankie, ElevenLabs; 306 dosya: 51–100 ve 4–8'in yeni cümleleri).
   C(51, [['My brother is twelve.', 'brother twelve', 1, 1], ['I have eleven crayons.', 'ben eleven crayon', 1, 1], ['My sister is fifteen.', 'sister fifteen', 1],
     ['I can count to twenty.', 'ben count twenty', 2], ['I have sixteen books.', 'ben sixteen book', 1], ['The cake has thirteen candles.', 'cake thirteen candle', 1]]);
-  C(52, [['There is a bath in the bathroom.', 'bath bathroom', 1, 1], ['There is a car in the garage.', 'car garage', 1, 1], ['There are four chairs in the dining room.', 'four chair dining-room', 2],
-    ['Grandma has a big armchair.', 'grandma big armchair', 2], ['There are books on the shelf.', 'book shelf', 1], ['My bedroom is upstairs.', 'bedroom upstairs', 1]]);   // 6 Aralık 2026: 53. bölgeden buraya taşındı
+  C(52, [['The roof is brown.', 'roof brown', 0, 1], ['I have a key.', 'ben key', 1, 1], ['The wall is white.', 'wall white', 0],
+    ['My cat can climb the stairs.', 'cat climb stairs', 2], ['My bedroom is upstairs.', 'bedroom upstairs', 1], ['Grandma is on the balcony.', 'grandma balcony', 0]]);   // 8 Aralık 2026: Parts of the House   // 6 Aralık 2026: 53. bölgeden buraya taşındı
   C(53, [['I have two shoulders.', 'ben two shoulder', 2, 1], ['My cheeks are pink.', 'cheek pink', 0, 1], ['I have two elbows.', 'ben two elbow', 2],
     ['Grandpa has big eyebrows.', 'grandpa big eyebrow', 2], ['My lips are red.', 'lips red', 0], ['I have two ankles.', 'ben two ankle', 2]]);   // 6 Aralık 2026: 59. bölgeden buraya taşındı
   C(54, [['My bike is new.', 'bike new', 1, 1], ['Grandpa has an old car.', 'grandpa old car', 1, 1], ['The drum is loud.', 'drum loud', 1],
@@ -268,12 +268,35 @@ window.BISCO_CUMLE = {
     ['The sailboat is white.', 'sailboat white', 0], ['Dad has a map.', 'dad map', 1], ['The cable car is red.', 'cable-car red', 0]]);   // 6 Aralık 2026: 98. bölgeden buraya taşındı
   C(97, [['The bee lives in a beehive.', 'bee beehive', 1, 1], ['The dog lives in a doghouse.', 'dog doghouse', 1, 1], ['The fish lives in an aquarium.', 'fish aquarium', 1],
     ['The spider is on the spider web.', 'spider spider-web', 1], ['The ant lives in an anthill.', 'ant anthill', 1], ['The frog lives in the pond.', 'frog pond', 1]]);   // 6 Aralık 2026: 95. bölgeden buraya taşındı
-  C(98, [['My aunt is a dancer.', 'aunt dancer', 1, 1], ['The lifeguard can swim.', 'lifeguard swim', 0, 1], ['The plumber can fix the sink.', 'plumber fix sink', 0],
+  C(98, [['My aunt is a baker.', 'aunt baker', 1, 1], ['The lifeguard can swim.', 'lifeguard swim', 0, 1], ['The plumber can fix the sink.', 'plumber fix sink', 0],
     ['The carpenter can make a chair.', 'carpenter make chair', 0], ['The zookeeper is at the zoo.', 'zookeeper zoo', 0], ['The fisherman has a boat.', 'fisherman boat', 0]]);   // 6 Aralık 2026: 100. bölgeden buraya taşındı
   C(99, [['The cow says moo.', 'cow moo', 1, 1], ['Dogs bark.', 'dog bark', 1, 1], ['The duck says quack.', 'duck quack', 1],
     ['The sheep says baa.', 'sheep baa', 1], ['The lion can roar.', 'lion roar', 1], ['Bees buzz.', 'bee buzz', 1]]);   // 6 Aralık 2026: 96. bölgeden buraya taşındı
   C(100, [['The astronaut has a spacesuit.', 'astronaut spacesuit', 0, 1], ['I can see the planets with a telescope.', 'ben see planet telescope', 2, 1], ['The Earth is blue.', 'earth blue', 0],
     ['The rocket is in space.', 'rocket space', 1], ['The alien is green.', 'alien green', 0], ['The comet is fast.', 'comet fast', 0]]);   // 6 Aralık 2026: 99. bölgeden buraya taşındı
 })();
+// 9 Aralık 2026, kullanıcı: "can için de pozitif bir işaret bulabiliriz" → örnek şeritlerden sonra "B: çarpılı kol".
+// can → özneden sonra 'kol' (💪 pazu, Flow çizimi gorseller/simge/kol.png; elle çizilen SVG beğenilmedi); can't → 'degil' yerine 'kolDegil' (soluk pazu + küçük kırmızı ✗).
+// don't like cümlelerinde ✗ ('degil') aynen kalır. Kol eklenen cümlelerde sorulan yer (h) bir sağa kayar. "watering can" gibi isimler etkilenmez.
+// Veri elle değiştirilmedi; yeni yazılan can cümleleri de buradan otomatik simge alır.
+Object.values(window.BISCO_CUMLE).forEach(L => L.forEach(c => {
+  if (/\bcan't\b/.test(c.en)) c.serit = c.serit.map(t => t === 'degil' ? 'kolDegil' : t);
+  else if (/\bcan (?!'t)\w/.test(c.en) && c.serit.indexOf('kol') < 0) { c.serit.splice(1, 0, 'kol'); if (c.h >= 1) c.h++; }
+}));
+// 9 Aralık 2026, kullanıcı: "have için de bir simge çizdir flowa" → v3 (kutuya sarılan kollar) seçildi, "başsız olmasın çocuğu tam çiz" → "v5 dizden yukarı".
+// have / has → özneden sonra 'sahip' (kutuya sarılan çocuk, Flow çizimi gorseller/simge/have.png). Sorulan yer (h) bir sağa kayar.
+// Hastalık cümleleri (I have a headache / toothache / cough) sahip olmak değil, simge almaz.
+Object.values(window.BISCO_CUMLE).forEach(L => L.forEach(c => {
+  if (/\b(have|has)\b/i.test(c.en) && !/\b(headache|toothache|cough)\b/.test(c.en) && c.serit.indexOf('sahip') < 0) { c.serit.splice(1, 0, 'sahip'); if (c.h >= 1) c.h++; }
+}));
+// 9 Aralık 2026, kullanıcı: "dont like doesnt like like thumb up and thumb down ile göstermeyi deneyelim" → dört seçenek karşılaştırıldı, "B: 👍 ve 👎".
+// like / likes → 😊 ('gulen') yerine 'begen' (👍, Flow çizimi gorseller/simge/begen.png).
+// don't like / doesn't like → ✗ + 😊 ('degil', 'gulen') yerine tek kart 'begenme' (👎, begenme.png); sorulan yer (h) bir sola kayar. love ❤ aynen kalır.
+Object.values(window.BISCO_CUMLE).forEach(L => L.forEach(c => {
+  if (!/\blikes?\b/.test(c.en)) return;
+  const i = c.serit.indexOf('degil');
+  if (/n't like\b/.test(c.en) && i >= 0 && c.serit[i + 1] === 'gulen') { c.serit.splice(i, 2, 'begenme'); if (c.h > i) c.h--; }
+  else c.serit = c.serit.map(t => t === 'gulen' ? 'begen' : t);
+}));
 // Cümle sesi olan son bölge (Frankie\<id>.m4a). Üstündeki bölgelerde cümle bölümü atlanır (sessiz cümle gösterilmez).
 window.BISCO_CUMLE_SESLI = 100;   // 6 Aralık 2026: 51–100 cümle sesleri üretildi

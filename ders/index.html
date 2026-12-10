@@ -295,12 +295,21 @@ img{-webkit-user-drag:none;user-select:none}
 .sayfa-baslik img{width:52px;height:52px;object-fit:contain}
 .hoparlor.kucuk{width:56px;height:56px;box-shadow:0 4px 0 #7449B3}
 .hoparlor.kucuk svg{width:28px;height:28px}
+/* 9 Aralık 2026: sesli sayfada ▶ düğmesinin altında ana dilde "Hepsini oku" (veli yazısı) */
+.hepsi-kutu{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}
+.hepsi-kutu .hoparlor.kucuk{width:48px;height:48px}
+.hepsi-yazi{font-size:11px;font-weight:800;color:var(--soluk);line-height:1.1;text-align:center;max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* cümle bölümü (1 Aralık 2026): resimli şerit = cümle; Kid = I, kalp = love, gülen yüz = like, kelime resimleri */
 .serit{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:22px;background:var(--kart);box-shadow:0 5px 0 var(--kart-golge);max-width:100%;transition:transform .15s,opacity .3s,background .2s}
 .serit .parca{width:min(92px,23vw);aspect-ratio:1;display:grid;place-items:center;grid-template:100%/100%;border-radius:16px;overflow:hidden;transition:transform .2s,box-shadow .2s,background .2s}
 .serit .parca img{width:100%;height:100%;object-fit:contain;pointer-events:none}
 .serit .parca.simge{width:min(58px,15vw)}
 .serit .parca.simge svg{width:86%;height:86%}
+/* 9 Aralık 2026, kullanıcı: "hatta bunlar hareketli resimler de olabilir yani büyüyüp küçülen kısa animasyonlar gibi" ve "ama bunlar hareket etmiyor":
+   sonra "çok karışık olmasın": bütün simgeler aynı sade hareketle yavaşça büyüyüp küçülür. Cihazda "hareketi azalt" açıksa durur. */
+@keyframes simgeNabiz{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.serit .parca.simge svg{animation:simgeNabiz 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.serit .parca.simge svg{animation:none!important}}
 .serit .parca.bos{background:#FFF7E0;box-shadow:inset 0 0 0 3px var(--sari-koyu)}
 .serit .parca.bos b{font-size:40px;font-weight:900;color:var(--sari-koyu)}
 .serit .parca.yan{transform:scale(1.12);background:#FFF1B8;box-shadow:0 0 0 4px rgba(255,201,60,.8)}
@@ -332,7 +341,14 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 .etiket span{font-weight:900;font-size:22px;padding:2px 0 4px}
 .etiket.caliyor{transform:rotate(0) scale(1.06);box-shadow:0 4px 0 rgba(0,0,0,.08),0 0 0 5px var(--sari)}
 /* sahneli sesli sayfa */
-.sayfa.sahneli{flex:0 1 auto;padding:0;overflow-y:auto;background:transparent;box-shadow:0 4px 0 var(--kart-golge);scrollbar-width:none}
+/* 9 Aralık 2026, kullanıcı: "telefon ekranı ile uyumuna bak, kişi kaydırmak zorunda kalmasın". Sahne resmi uzun (768×1376) olduğu için
+   resim ekran enine göre büyüyüp sayfanın içinde kaydırma gerektiriyordu. Artık sahne kalan yüksekliğe sığacak kadar daraltılır (sahneSigdir)
+   ve ortalanır; ileri düğmesinin yeri baştan ayrılır ki düğme çıkınca resim zıplamasın. */
+.sayfa.sahneli{flex:1 1 0;padding:0;overflow:hidden;background:transparent;box-shadow:none;border-radius:0;display:flex;align-items:center;justify-content:center}
+.sayfa.sahneli .sahne-cerceve{flex:none;border-radius:26px;overflow:hidden;box-shadow:0 4px 0 var(--kart-golge);container-type:inline-size}
+/* sahne daralınca işaretler ve büyüteç çerçevesi ekran enine (vw) göre değil sahnenin enine (cqw) göre ölçülür; oran eskisiyle aynı kalır */
+.sayfa.sahneli .nokta .isaret{width:calc(clamp(24px,8.7cqw,36px) * var(--isaret-olcek,1))}
+.sayfa.sahneli .buyutec-cam{border-width:clamp(4px,1.9cqw,9px)}
 .sahne-cerceve{position:relative;width:100%}
 .sahne-cerceve img{width:100%;display:block}
 /* 3 Aralık 2026, kullanıcı: "saça değil de saçın yanındaki noktaya tıklayınca açılsın kelime ve telaffuz". Dokunma yalnızca işarette
@@ -343,6 +359,9 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 .nokta::before,.nokta::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;pointer-events:none}
 .nokta::before{border:7px solid rgba(60,35,0,.35)}
 .nokta::after{border:4px dashed #FFC93C}
+/* 10 Aralık 2026, kullanıcı (21. tema castle, 46. tema mevsimler): "mevsim isimlerinde sarı çizgi o mevsimin tamamını içeren dikdörtgen sarı çizgi olsun".
+   sh.dikdortgen listesindeki kelimelerin çerçevesi dikdörtgendir. */
+.nokta.kutu,.nokta.kutu::before,.nokta.kutu::after{border-radius:10px}
 .nokta.caliyor::before,.nokta.caliyor::after{animation:seritYanSon .7s ease-in-out infinite}
 @keyframes seritYanSon{0%,100%{opacity:1}50%{opacity:.15}}
 .nokta-yazi{display:none;z-index:2;position:absolute;top:92%;white-space:nowrap;background:rgba(255,255,255,.92);color:var(--murekkep);font-weight:900;font-size:13px;padding:1px 7px;border-radius:9px;box-shadow:0 2px 0 rgba(0,0,0,.15);pointer-events:none}
@@ -367,7 +386,7 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 @keyframes isaretPat{0%{transform:translate(-50%,-50%) scale(.5)}100%{transform:translate(-50%,-50%) scale(1)}}
 .etiket:not(.dinlendi) img{opacity:.55;filter:saturate(.4)}
 .sayfa-devam{align-self:center;flex:none;width:76px;height:76px}
-.sayfa-devam[hidden]{display:none}
+.sayfa-devam[hidden]{display:grid;visibility:hidden}   /* yeri ayrılır (9 Aralık 2026): düğme çıkınca sahne küçülüp zıplamasın */
 .sayfa-devam.parla{animation:gir .3s ease-out,nabiz 1s .3s infinite}
 
 /* pul ve pul albümü */
@@ -645,6 +664,19 @@ const bekle = ms => new Promise(r => setTimeout(r, HIZLI ? ms * .05 : ms));
 const karistir = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const sec = a => a[Math.random() * a.length | 0];
 function el(etiket, sinif, ic) { const e = document.createElement(etiket); if (sinif) e.className = sinif; if (ic != null) e.innerHTML = ic; return e; }
+// 9 Aralık 2026, kullanıcı (28. sayfa): "en alttaki yazılar benim ekranıma sığmıyor". Sesli sayfada çalan noktanın yazısı
+// resmin dışına taşıyorsa (alttaki ya da kenardaki nesneler) resmin içine kaydırılır.
+function yaziSigdir(nokta) {
+  const ny = nokta && nokta.querySelector('.nokta-yazi'), kap = nokta && nokta.parentElement; if (!ny || !kap) return;
+  ny.style.transform = '';
+  const y = ny.getBoundingClientRect(), k = kap.getBoundingClientRect(), pay = 8;   // köşe yuvarlağı yazıyı kesmesin
+  let dx = 0, dy = 0;
+  if (y.bottom > k.bottom - pay) dy = (k.bottom - pay) - y.bottom;
+  if (y.top + dy < k.top + pay) dy = (k.top + pay) - y.top;
+  if (y.right > k.right - pay) dx = (k.right - pay) - y.right;
+  if (y.left + dx < k.left + pay) dx = (k.left + pay) - y.left;
+  if (dx || dy) ny.style.transform = 'translate(' + Math.round(dx) + 'px,' + Math.round(dy) + 'px)';
+}
 // 4 Aralık 2026, kullanıcı: "annenin okla gösterildiği ve babanın okla gösterildiği resim kafa karıştırabiliyor", "Brother sister mother father resimlerinde
 // Oka gerek yok sadece karakter çıksın sorularda" → bu dört kelimede oklu aile resmi yerine yalnızca karakterin kendi resmi (BiscoMom, BiscoDad …).
 // 5 Aralık 2026, kullanıcı (1000 resim denetimi, 0007): "grandma, grandpa, aunt, uncle da ok ve kid olmasın" → bu dört kelime de oklu Kid resmi yerine yalnızca karakterin kendisi
@@ -676,9 +708,19 @@ const SVG = {
   album: '<svg viewBox="0 0 24 24"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z" fill="#4FA3E8"/><path d="M5 19a2 2 0 0 1 2-2h12v4H7a2 2 0 0 1-2-2z" fill="#3D8BD0"/><rect x="8.5" y="6" width="7" height="8" rx=".6" fill="#fff" stroke="#E8557A" stroke-width="1.2" stroke-dasharray="1.2 .8"/><circle cx="12" cy="10" r="1.8" fill="#FFC93C"/></svg>',
   damgaci: '<svg viewBox="0 0 60 72"><rect x="22" y="2" width="16" height="30" rx="8" fill="#C9741A"/><rect x="10" y="30" width="40" height="13" rx="3" fill="#8B5A2B"/><rect x="6" y="43" width="48" height="10" rx="2" fill="#3D5AA8"/></svg>',
   harita: '<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#9FD27A" stroke="#4A2E14" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="#4A2E14" stroke-width="1.2"/><path d="M5 13c2-2 3 1 5-1s3-3 5-1 3 0 4-1" fill="none" stroke="#C47A32" stroke-width="1.6" stroke-dasharray="2 1.5" stroke-linecap="round"/></svg>',
-  cumleKalp: '<svg viewBox="0 0 48 48"><path d="M24 41S6 30 6 17.5A9.5 9.5 0 0 1 24 12a9.5 9.5 0 0 1 18 5.5C42 30 24 41 24 41z" fill="#E8557A" stroke="#B8325A" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+  // 9 Aralık 2026, kullanıcı: "love için de bir simge çizdir flowa" → "v2 avuçta kalp" (Flow, "APP simge love v2"); eski çizim ❤ yedekte (index.html.20261209-simge.eski)
+  cumleKalp: '<svg viewBox="0 0 48 48"><image href="../gorseller/simge/love.png" x="1" y="1" width="46" height="46"/></svg>',
   cumleGulen: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#FFC93C" stroke="#E0A400" stroke-width="2.5"/><circle cx="18" cy="20" r="2.6" fill="#4A2E14"/><circle cx="30" cy="20" r="2.6" fill="#4A2E14"/><path d="M15.5 28c4.5 6 12.5 6 17 0" stroke="#4A2E14" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
   cumleDegil: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#FDE3E0" stroke="#E0392B" stroke-width="2.5"/><path d="M16 16 32 32M32 16 16 32" stroke="#E0392B" stroke-width="5" stroke-linecap="round"/></svg>',
+  // 9 Aralık 2026, kullanıcı: "can için de pozitif bir işaret" → "B: çarpılı kol". Kol resmi Flow'da çizildi (gorseller/simge/kol.png);
+  // can = kol, can't = soluk kol + küçük kırmızı ✗ rozeti (don't like'taki ✗ ile aynı renk).
+  cumleKol: '<svg viewBox="0 0 48 48"><image href="../gorseller/simge/kol.png" x="1" y="1" width="46" height="46"/></svg>',
+  // 9 Aralık 2026: have / has = kutuya sarılan çocuk (Flow, "APP simge have v5")
+  cumleSahip: '<svg viewBox="0 0 48 48"><image href="../gorseller/simge/have.png" x="1" y="1" width="46" height="46"/></svg>',
+  // 9 Aralık 2026: like = 👍, don't like = 👎 (Flow, "APP simge like v1" ve "APP simge dont like v1"; kullanıcı "B: 👍 ve 👎")
+  cumleBegen: '<svg viewBox="0 0 48 48"><image href="../gorseller/simge/begen.png" x="1" y="1" width="46" height="46"/></svg>',
+  cumleBegenme: '<svg viewBox="0 0 48 48"><image href="../gorseller/simge/begenme.png" x="1" y="1" width="46" height="46"/></svg>',
+  cumleKolDegil: '<svg viewBox="0 0 48 48"><image href="../gorseller/simge/kol.png" x="1" y="1" width="42" height="42" opacity=".5"/><circle cx="36" cy="36" r="10" fill="#FDE3E0" stroke="#E0392B" stroke-width="2.2"/><path d="M31.5 31.5 40.5 40.5M40.5 31.5 31.5 40.5" stroke="#E0392B" stroke-width="3.6" stroke-linecap="round"/></svg>',
   kilit: '<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="#A88B6A"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#A88B6A" stroke-width="2.6" fill="none"/></svg>',
   yildiz: d => `<svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="${d ? '#FFC93C' : '#EAD9BC'}" stroke="${d ? '#E0A400' : '#D8C3A0'}" stroke-width="1.3" stroke-linejoin="round"/></svg>`
 };
@@ -903,6 +945,34 @@ function dersiKur() {
     if (bilinen >= 3) continue;
     const j = dizi.findIndex((t, k) => k > i && !ESLESTIRME.includes(t));
     if (j > 0) { [dizi[i], dizi[j]] = [dizi[j], dizi[i]]; i--; } else break;
+  }
+  // 9 Aralık 2026, kullanıcı: "art arda gelmesin, araya başka tür koy". Yazılı kolda ses–yazı (7) ses–resim (3), eksik harf (10) ve dikte (11)
+  // doğru kelimeyi seç (9) olarak oynandığı için aynı tür art arda gelebiliyordu. Dizi burada oynanacak türlere çevrilir; art arda aynı tür varsa
+  // ikincisi başka türdeki bir soruyla yer değiştirir (iki yerde de komşusuyla aynı olmayacak ve eşleştirme en az 3 bilinen kelime kuralı bozulmayacak biçimde).
+  // Aynı gün kullanıcı: "yazısız kolda da art arda gelmesin" → yer değiştirme iki kolda da yapılır (tür çevirisi yalnızca yazılı kolda).
+  {
+    const OYNANAN = D.mod === 'yazili' ? { 7: 3, 10: 9, 11: 9 } : {};
+    for (let i = 0; i < Q; i++) dizi[i] = OYNANAN[dizi[i]] || dizi[i];
+    // Sıra baştan, plana en yakın biçimde kurulur: her yerde önce plandaki tür denenir. Önce hiç art arda olmayan sıra aranır; bir tür sorulara
+    // göre çok fazlaysa (düzey 1'de yalnızca iki tür var) kaçınılmaz en az sayıda art arda kabul edilir. Tür sayıları değişmez.
+    const bilinenSay = i => oncekiler.length + tanitimYeri.filter(x => x <= i).length;
+    const say = {}; dizi.forEach(t => { say[t] = (say[t] || 0) + 1; });
+    const enCok = Math.max(...Object.values(say)), altSinir = Math.max(0, enCok - (Q - enCok) - 1);
+    const asil = dizi.slice(); let bulunan = null;
+    const dene = (i, onceki, izin, yol) => {
+      if (i === Q) { bulunan = yol.slice(); return true; }
+      for (const t of [...new Set([asil[i], ...asil.slice(i + 1), ...asil.slice(0, i)])]) {
+        if (!say[t]) continue;
+        const ayni = t === onceki ? 1 : 0;
+        if (ayni > izin || (ESLESTIRME.includes(t) && bilinenSay(i) < 3)) continue;
+        say[t]--; yol.push(t);
+        if (dene(i + 1, t, izin - ayni, yol)) return true;
+        say[t]++; yol.pop();
+      }
+      return false;
+    };
+    for (let izin = altSinir; izin < Q && !bulunan; izin++) dene(0, null, izin, []);
+    if (bulunan) bulunan.forEach((t, i) => { dizi[i] = t; });
   }
   const tekrarSira = (DERS.tekrar || []).filter(() => tekrarHavuzu.length);
   // 30 Kasım 2026, kullanıcı: "ders 2 ve 3e de birer tekrar sorusu ekle". Ders verisinde yalnızca bölge dersinin tekrar yeri var (2, 5, 8);
@@ -1144,6 +1214,13 @@ async function sonrakiSoru() {
   // eşleştirmesi çıksın, aynı anda ses ve yazı çıktığından çok fazla kolay oluyor." → eşleştirme yalnızca iki biçimde: ses–resim (3) ve resim–yazı (8, sessiz).
   // Ses–yazı eşleştirmesi (7) yazılı kolda ses–resim olarak oynanır (ders verisi değişmedi; geri almak için bu satır silinir).
   if (tur === 7) tur = 3;
+  // 9 Aralık 2026, kullanıcı: "Dinle ve yaz (dikte) çok pratik bir etkinlik değil, onu çıkaralım"; ardından "eksik harf yapma yazıya çok odaklanmayalım"
+  // ve "use existing activities but much more of 'Listen, pick the right word'". Dikte (11) artık oynanmaz: doğru kelimeyi seç (9) olarak gelir.
+  // Ders verisi ve tur11 kodu duruyor; geri almak için bu satır silinir.
+  if (tur === 11) tur = 9;
+  // 9 Aralık 2026, kullanıcı: "eksik harfleri de doğru kelimeyi seç yap". Eksik harf (10) da artık doğru kelimeyi seç (9) olarak gelir.
+  // tur10 kodu ve ders verisi duruyor; geri almak için bu satır silinir.
+  if (tur === 10) tur = 9;
   // eksik harf ve dikte yalnızca uygun kelimede (tek sözcük; eksik harf 3–9, dikte 3–6 harf); değilse 11 → 10 → 9
   if (tur === 11 && !DIKTE_UYGUN(hedef)) tur = 10;
   if (tur === 10 && !EKSIK_UYGUN(hedef)) tur = 9;
@@ -1626,7 +1703,7 @@ async function bitis() {
 // Ses: Heart (ARŞİVLER\SES ARŞİVİ\Bisco English Words cümleleri\Heart\<id>.m4a).
 const CUMLE_KOK = '../arsiv/ses/cumle/';
 const CUMLE_SAYI = 3;
-const CUMLE_SIMGE = { kalp: 'cumleKalp', gulen: 'cumleGulen', degil: 'cumleDegil' };   // degil: ✗ = don't / can't (14. bölgeden)
+const CUMLE_SIMGE = { kalp: 'cumleKalp', gulen: 'cumleGulen', degil: 'cumleDegil', kol: 'cumleKol', kolDegil: 'cumleKolDegil', sahip: 'cumleSahip', begen: 'cumleBegen', begenme: 'cumleBegenme' };   // kol = can, kolDegil = can't, sahip = have/has, begen = like 👍, begenme = don't like 👎 (9 Aralık 2026)
 // 2 Aralık 2026, kullanıcı: "önce cümlelerimizi … üret". Cümle sesi Frankie (ElevenLabs, Starter, ticari lisanslı); Heart klasörü yedek olarak duruyor.
 const cumleSesi = c => cal(CUMLE_KOK + 'Frankie/' + c.id + '.m4a');
 const kelimeBolgesi = s => { const b = VERI.find(v => v.dersler.slice(0, 3).some(d => d.yeni.some(w => w.s === s))); return b ? b.no : null; };
@@ -2189,7 +2266,12 @@ function sayfaAc(b, yeni) {
   const baslik = el('div', 'sayfa-baslik'); { const s = simgeEl(b); if (s) baslik.appendChild(s); }
   if (D.mod === 'yazili') baslik.appendChild(el('span', '', temaAdi(x)));          // yazısız modda başlık yazısı yok
   ust.appendChild(baslik);
-  const hepsi = el('button', 'hoparlor kucuk', SVG.ileri); hepsi.setAttribute('aria-label', 'Play all'); ust.appendChild(hepsi);
+  const hepsi = el('button', 'hoparlor kucuk', SVG.ileri); hepsi.setAttribute('aria-label', 'Play all');
+  // 9 Aralık 2026, kullanıcı: "play butonu altında hepsini oku yazsın her ana dilde". Veli yazısıdır: ayarlarda "Veli yazıları" kapalıysa görünmez.
+  if (kayitOku().rehberYazi !== false) {
+    const hk = el('div', 'hepsi-kutu'); hk.appendChild(hepsi);
+    const hy = el('small', 'hepsi-yazi', AY('hepsiniOku', 'Hepsini oku')); hy.dir = arayuzYonu(); hk.appendChild(hy); ust.appendChild(hk);
+  } else ust.appendChild(hepsi);
   const kagit = el('div', 'sayfa'); kagit.style.setProperty('--tema', KUTU_RENK[b % KUTU_RENK.length]); kok.appendChild(kagit);
   const sh = SAHNE[b];
   let etiketler;
@@ -2218,6 +2300,10 @@ function sayfaAc(b, yeni) {
     const rsm = new Image(); rsm.alt = ''; rsm.draggable = false; rsm.src = encodeURI(SAHNE_KOK + sh.resim); cerceve.appendChild(rsm);
     const oranAl = () => rsm.naturalWidth ? rsm.naturalHeight / rsm.naturalWidth : 1376 / 768;   // resmin boyu / eni
     const yuklenince = f => { if (rsm.complete && rsm.naturalWidth) f(); else rsm.addEventListener('load', f); };
+    // 9 Aralık 2026 (kaydırmasız sayfa): sahnenin eni, boyu kalan alana sığacak kadar; noktalar ve mercekler yüzde olduğu için birlikte küçülür
+    const sahneSigdir = () => { const en = kagit.clientWidth, boy = kagit.clientHeight; if (en && boy) cerceve.style.width = Math.floor(Math.min(en, boy / oranAl())) + 'px'; };
+    sahneSigdir(); yuklenince(sahneSigdir);
+    if (window.ResizeObserver) new ResizeObserver(sahneSigdir).observe(kagit);
     // 3 Aralık 2026, kullanıcı (12. tema, toe): "ekranda boş bir alanda biscocousinin boynundaki gibi turuncu çerçeveli bir magnifier içinde
     // o küçük objeleri gösterebiliriz ve nereye ait olduklarını da belli edebiliriz"; "finger ve hand de yukarıda tek mercek içinde olabilir".
     // sh.mercekler = [{ kaynak, yer, cap, olcek, boyut, kelimeler }]. Tek kelimeli mercekte dokunma alanı camın tamamı; çok kelimelide
@@ -2234,6 +2320,7 @@ function sayfaAc(b, yeni) {
       const cEn = !mk && n.length > 4 ? n[4] : gen, cBoy = !mk && n.length > 5 ? n[5] : cEn;
       if (mk || sh.boyut || n.length > 4) e.style.width = cEn + '%';
       if (cBoy !== cEn) { e.style.aspectRatio = cEn + ' / ' + cBoy; e.style.borderRadius = '50%'; }
+      if (!mk && (sh.dikdortgen || []).includes(w.s)) { e.classList.add('kutu'); e.style.borderRadius = ''; }
       // 5 Aralık 2026 (ses ve görsel denetimi, Colors sayfası): dinlenen işaret rastgele renge dönüyordu (kırmızı kovada mor); renk kelimesinde kendi rengini alır
       e.style.setProperty('--renk', KELIME_RENGI[(w.en || '').toLowerCase()] || SES_RENK[i % SES_RENK.length]);
       // 3 Aralık 2026, kullanıcı (11. tema): "noktaların hayvanların üzerinde olması onları kapatabiliyor. Yanlarına almaya çalışalım."
@@ -2245,7 +2332,7 @@ function sayfaAc(b, yeni) {
       // yazılı modda kelime, yalnızca dokunulan ya da okunan noktada görünür (hepsi birden üst üste biniyordu)
       if (D.mod === 'yazili') { const ny = el('span', 'nokta-yazi', w.en); ceviriEkle(ny, w); e.appendChild(ny); }   // sesli sayfada çeviri hep görünür (soru değil)
       cerceve.appendChild(e);
-      e.addEventListener('click', async () => { sayfaCaliyor++; etiketler.forEach(t => t.classList.remove('caliyor')); e.classList.add('caliyor'); dinlendi(i); await soyle(w, 'ikili'); e.classList.remove('caliyor'); });
+      e.addEventListener('click', async () => { sayfaCaliyor++; etiketler.forEach(t => t.classList.remove('caliyor')); e.classList.add('caliyor'); yaziSigdir(e); dinlendi(i); await soyle(w, 'ikili'); e.classList.remove('caliyor'); });
       return e;
     });
   } else {
@@ -2270,7 +2357,7 @@ function sayfaAc(b, yeni) {
     const no = hepsiNo = ++sayfaCaliyor; hepsi.classList.add('calar'); hepsi.innerHTML = DUR_SVG; hepsi.setAttribute('aria-label', 'Stop');
     for (let i = 0; i < kelimeler.length; i++) {
       if (no !== sayfaCaliyor) break;
-      etiketler.forEach(t => t.classList.remove('caliyor')); etiketler[i].classList.add('caliyor'); dinlendi(i);
+      etiketler.forEach(t => t.classList.remove('caliyor')); etiketler[i].classList.add('caliyor'); yaziSigdir(etiketler[i]); dinlendi(i);
       etiketler[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       await soyle(kelimeler[i], 'ikili'); if (no !== sayfaCaliyor) break; await bekle(350);   // sesli sayfa: kelime sesi + Puck
     }
@@ -2292,7 +2379,7 @@ function sayfaAc(b, yeni) {
     // 5 Aralık 2026 (ses ve görsel denetimi): bütün noktalar dinlenince el ileri düğmesini gösterirken yazı hâlâ "Noktalara dokun" diyordu; o zaman "Yeşil düğme: devam et."
     const kalanAdim = [{ hedef: () => ilkDinlenmemis() || (devam.hidden ? null : devam), get yazi() { return !ilkDinlenmemis() ? REHBER_YAZI.devam : ilkKez ? REHBER_YAZI.sayfaKalan : REHBER_YAZI.sayfa; } }];
     rehberSimdi = () => BiscoRehber.goster(dinlenen.size ? kalanAdim : adim);
-    ust.insertBefore(BiscoRehber.dugme('ikon-dugme', () => rehberSimdi()), hepsi);
+    ust.insertBefore(BiscoRehber.dugme('ikon-dugme', () => rehberSimdi()), hepsi.parentNode === ust ? hepsi : hepsi.parentNode);   // ▶ "Hepsini oku" kutusunda olabilir
     const k = BiscoRehber.karar(b, 'sayfa', true);
     if (k) (async () => {
       await bekle(1800); if (!kok.isConnected) return;

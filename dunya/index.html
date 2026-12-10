@@ -101,7 +101,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .kemer .tabela{position:absolute;left:21.9%;width:54.9%;top:35.9%;height:21%;display:flex;align-items:center;gap:3%;padding:0 3% 0 1.5%;box-sizing:border-box}
 .kemer .tabela img{height:84%;aspect-ratio:1;flex:none;object-fit:contain;background:#FFF8E8;border-radius:50%;box-shadow:0 0 0 1.5px #B9894F}
 .kemer .tabela b{flex:1;min-width:0;text-align:center;color:#5A3210;font-size:var(--yazi);font-weight:800;line-height:1.02;overflow-wrap:anywhere;text-shadow:0 1px 0 rgba(255,250,235,.7)}
-.kemer.kapali>img,.kemer.kapali .tabela{filter:grayscale(.75) brightness(.92)}
+/* 6 Aralık 2026, kullanıcı: "gateler renksiz görünmesin teşvik etme açısından renkli görünsün": kilitli bölgenin kapısı da renkli (eski: grayscale(.75) brightness(.92)) */
 /* üst çubuk: ev, pul albümü, ses; sağda yıldız sayısı */
 #ust{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(100vw,520px);display:flex;align-items:center;gap:clamp(4px,1.4vw,8px);padding:max(10px,env(safe-area-inset-top)) 12px 8px;z-index:20000;pointer-events:none}
 /* 30 Kasım 2026: altı düğme (Kid, albüm, okuma, ses, film, YouTube) dar telefonda da sığsın diye boy ekrana göre küçülür */
@@ -323,6 +323,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 <script src="../ortak/karakterler.js"></script>
 <script src="../ortak/karakter-hareket.js"></script>
 <script src="../ortak/yapboz.js"></script>
+<script src="../ortak/premium.js"></script>
 <script>
 'use strict';
 // =====================================================================
@@ -941,6 +942,8 @@ async function durakTik(d) {
   if (!KILITSIZ && (!ulasilir(d.g) || b.no > acikSinir())) {
     BiscoSes.bip(); e.classList.remove('salla'); void e.offsetWidth; e.classList.add('salla');
     BiscoHareket.oyna(kidEl, 'dusun');                                           // düşünme pozu (varsa) ve baş eğme
+    // 6 Aralık 2026: ücretsiz sınırın ötesindeki durak → taç ve veli düğmesi; veli kapısından sonra tam sürüm kartı (ortak/premium.js)
+    if (b.no > acikSinir() && window.BiscoPremium) { const kalan = N - acikSinir(); BiscoPremium.tesvik(e, { kalan, kelime: kalan * 10 }); }
     return;
   }
   BiscoSes.tik(); dersAciliyor = true;

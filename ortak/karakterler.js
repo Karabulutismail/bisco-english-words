@@ -24,7 +24,7 @@ window.BiscoKarakter = (function () {
   // 8 hayal ve macera. Biçim karakterlerinde gövdenin kendisi o biçimde bisküvidir. Üçüncü öğe söylenen kelimedir (yoksa anahtar). 5 Aralık 2026: hero kelimesi 90 Hero Tales'e girdi, BiscoHero artık "hero" der (kullanıcı: "bisco hero karakterine tıklayınca da o hero sesi çalsın"); hero aynı gün 87. temaya taşındı. BiscoChef "chef" der (cook mesleği chef oldu; resim anahtarı cook kaldı).
   const ARKADAS = [['cook', 'BiscoChef', 'chef'], ['astronaut', 'BiscoAstronaut'], ['doctor', 'BiscoDoctor'], ['firefighter', 'BiscoFirefighter'], ['farmer', 'BiscoFarmer'],
     ['pilot', 'BiscoPilot'], ['police-officer', 'BiscoPolice'], ['builder', 'BiscoBuilder'], ['scientist', 'Biscientist'], ['vet', 'BiscoVet'],
-    ['teacher', 'BiscoTeacher'], ['painter', 'BiscoPainter'], ['dancer', 'BiscoDancer'], ['singer', 'BiscoSinger'],
+    ['teacher', 'BiscoTeacher'], ['painter', 'BiscoPainter'], ['baker', 'BiscoBaker'], ['singer', 'BiscoSinger'],
     ['flower', 'BiscoFlower'], ['star', 'BiscoStar'], ['heart', 'BiscoHeart'], ['sun', 'BiscoSun'], ['moon', 'BiscoMoon'], ['cloud', 'BiscoCloud'],
     ['snowflake', 'BiscoSnowflake'], ['apple', 'BiscoApple'], ['shell', 'BiscoShell'], ['cupcake', 'BiscoCupcake'],
     ['bear', 'BiscoBear'], ['cat', 'BiscoCat'], ['dog', 'BiscoDog'], ['rabbit', 'BiscoRabbit'], ['owl', 'BiscoOwl'], ['turtle', 'BiscoTurtle'],
@@ -36,7 +36,9 @@ window.BiscoKarakter = (function () {
   const LISTE = AILE.map(([k, ad, ses]) => ({ k, ad, ses, aile: true })).concat(ARKADAS.map(([k, ad, ses]) => ({ k, ad, ses: ses == null ? k : ses, aile: false })));
   const resim = c => c.aile ? KAR_KOK + c.k + '.png' : ARK_KOK + c.k + '.webp';
 
-  function oku() { try { const k = JSON.parse(localStorage.getItem(KAYIT)) || {}; if (!Array.isArray(k.acik)) k.acik = []; if (!k.acik.includes('biscokid')) k.acik.unshift('biscokid'); return k; } catch (e) { return { acik: ['biscokid'] }; } }
+  // 9 Aralık 2026: BiscoDancer yerine BiscoBaker geldi (dancer kelimesi baker oldu). Eski kayıttaki açık 'dancer' baker sayılır; harcanan yıldız boşa gitmez.
+  const ESKI_ANAHTAR = { dancer: 'baker' };
+  function oku() { try { const k = JSON.parse(localStorage.getItem(KAYIT)) || {}; if (!Array.isArray(k.acik)) k.acik = []; k.acik = [...new Set(k.acik.map(a => ESKI_ANAHTAR[a] || a))]; if (ESKI_ANAHTAR[k.secili]) k.secili = ESKI_ANAHTAR[k.secili]; if (!k.acik.includes('biscokid')) k.acik.unshift('biscokid'); return k; } catch (e) { return { acik: ['biscokid'] }; } }
   function yaz(k) { try { localStorage.setItem(KAYIT, JSON.stringify(k)); } catch (e) {} }
   function kazanilan() { let y = 0; try { const d = JSON.parse(localStorage.getItem(DERS_KAYIT)) || {}; Object.values(d.dersler || {}).forEach(v => y += v.yildiz || 0); } catch (e) {} return y; }
   const harcanan = () => BEDEL * oku().acik.filter(k => k !== 'biscokid').length;
@@ -99,7 +101,7 @@ window.BiscoKarakter = (function () {
 .kr-mini b{font:800 20px "Arial Rounded MT Bold","Nunito",system-ui,sans-serif;color:#5B2F1C;align-self:center;margin-left:2px}
 .kr-izgara{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:10px;padding:4px 2px 10px}
 .kr-b{position:relative;display:block;width:100%;aspect-ratio:3/4;border:0;border-radius:18px;background:#fff;box-shadow:0 4px 0 #E2CFA8;padding:0;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
-.kr-b img,.kr-b>svg{position:absolute;left:6%;top:5%;width:88%;height:90%;object-fit:contain;pointer-events:none;transition:filter .9s,opacity .9s}
+.kr-b img,.kr-b>svg{position:absolute;left:6%;top:4%;width:88%;height:79%;object-fit:contain;pointer-events:none;transition:filter .9s,opacity .9s}
 .kr-b.kilit img{filter:grayscale(1) brightness(1.05);opacity:.42}
 .kr-b.yok{background:#FBF4E6;box-shadow:0 4px 0 #EADBC0;cursor:default}
 .kr-b.yok>svg{opacity:.75}
@@ -113,7 +115,7 @@ window.BiscoKarakter = (function () {
 .kr-b.secili{box-shadow:0 4px 0 #2A8A1C,0 0 0 4px #3FBF2A}
 .kr-b.secili::before{content:'';position:absolute;left:5px;top:5px;width:24px;height:24px;border-radius:50%;z-index:2;border:2px solid #fff;box-shadow:0 2px 3px rgba(0,0,0,.2);background:#3FBF2A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
 @keyframes krHop{0%,100%{transform:none}45%{transform:translateY(-14%) scale(1.06)}}
-.kr-ad{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:700 10.5px/1.1 "Arial Rounded MT Bold","Nunito",system-ui,sans-serif;color:#5B2F1C;opacity:.75;padding:0 3px;pointer-events:none}
+.kr-ad{position:absolute;left:0;right:0;bottom:5px;text-align:center;white-space:nowrap;letter-spacing:-.2px;font:700 10.5px/1.1 "Arial Rounded MT Bold","Nunito",system-ui,sans-serif;color:#5B2F1C;opacity:.75;padding:0 3px;pointer-events:none}
 .kr-sec{position:fixed;inset:0;z-index:31000;background:rgba(30,40,60,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;animation:boGir .2s ease-out}
 .kr-sec .kr-buyuk{position:relative;width:min(62vw,250px);aspect-ratio:3/4;border-radius:28px;background:#FFF8EA;border:5px solid #fff;box-shadow:0 10px 0 #E2B871,0 18px 40px rgba(0,0,0,.35)}
 .kr-sec .kr-buyuk img{position:absolute;left:6%;top:5%;width:88%;height:90%;object-fit:contain;filter:grayscale(1);opacity:.45;transition:filter 1s,opacity 1s,transform .5s cubic-bezier(.3,1.6,.5,1)}

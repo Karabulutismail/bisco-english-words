@@ -249,6 +249,13 @@ window.BISCO_ARAYUZ = (function () {
   // 4 Aralık 2026, kullanıcı: "'Learn The spelling too' da, anadilde yazsın ve çok güzel bir açıklama olsun orada". Yazılış sorusunun iki seçeneğinin
   // açıklaması ve alttaki not (ortak/dil.js yazilisSor). Biçim: anahtar → dil → metin; dil yoksa İngilizcesi. tr asıl, ötekiler Claude taslağı (denetlenmedi).
   const EK = {
+    // 9 Aralık 2026, kullanıcı: "play butonu altında hepsini oku yazsın her ana dilde" (sesli sayfanın ▶ düğmesi). tr asıl, ötekiler Claude taslağı.
+    hepsiniOku: {
+      tr: "Hepsini oku", en: "Read all", de: "Alle vorlesen", fr: "Tout lire", es: "Leer todo", pt: "Ler tudo", it: "Leggi tutto",
+      nl: "Alles voorlezen", pl: "Przeczytaj wszystko", ru: "Прочитать всё", uk: "Прочитати все", az: "Hamısını oxu", kk: "Барлығын оқу",
+      uz: "Hammasini oʻqi", ar: "اقرأ الكل", fa: "همه را بخوان", ur: "سب پڑھیں", hi: "सब पढ़ें", bn: "সব পড়ো", id: "Baca semua",
+      ms: "Baca semua", vi: "Đọc tất cả", th: "อ่านทั้งหมด", zh: "全部朗读", ja: "ぜんぶ読む", ko: "모두 읽기"
+    },
     resimSesAciklama: {
       tr: "Okumayı henüz bilmeyen çocuklar için. Ekranda yazı olmaz; kelimeler resim ve sesle öğrenilir.",
       en: "For children who can't read yet. No text on screen: words are learned with pictures and sounds.",

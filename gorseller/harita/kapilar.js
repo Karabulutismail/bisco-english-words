@@ -26,7 +26,7 @@ window.KAPI_TEMA_LISTE = {
   23: { r: 'kapi-23.webp', o: 0.4806, t: [22.6, 54.0, 39.0, 16.5], s: 'dio-a' },
   24: { r: 'kapi-24.webp', o: 0.4625, t: [23.9, 51.9, 35.7, 16.5], s: 'dio-a' },   // 5 Aralık 2026: 10. bölgeden taşındı
   25: { r: 'kapi-25.webp', o: 0.5042, t: [23.3, 52.4, 36.1, 15.4], s: 'dio-a' },
-  26: { r: 'kapi-26.webp', o: 0.4167, t: [23.6, 51.0, 41.7, 18.0], s: 'dio-b' },   // 5 Aralık 2026: 13. bölgeden taşındı
+  26: { r: 'kapi-26.webp', o: 0.5125, t: [23.3, 55.8, 39.3, 17.5], s: 'dio-a' },   // 8 Aralık 2026: yeni My House kapısı (yeni dioramaya göre, Flow Agent; tabela yeri elle; eskisi aday\yedek-20261208-26-52)
   27: { r: 'kapi-27.webp', o: 0.4597, t: [22.2, 53.8, 28.4, 22.4], s: 'dio-b' },
   28: { r: 'kapi-28.webp', o: 0.4292, t: [21.4, 54.2, 44.7, 18.4], s: 'dio-a' },   // 5 Aralık 2026: 18. bölgeden taşındı
   29: { r: 'kapi-29.webp', o: 0.4917, t: [23.5, 51.9, 40.4, 15.5], s: 'dio-b' },
@@ -52,7 +52,7 @@ window.KAPI_TEMA_LISTE = {
   49: { r: 'kapi-49.webp', o: 0.4875, t: [24.0, 48.6, 38.2, 15.4], s: 'dio-b' },
   50: { r: 'kapi-50.webp', o: 0.4042, t: [22.6, 52.5, 37.1, 20.6], s: 'dio-a' },
   51: { r: 'kapi-51.webp', o: 0.4542, t: [24.2, 50.7, 34.9, 16.5], s: 'dio-a' },
-  52: { r: 'kapi-52.webp', o: 0.4861, t: [23.8, 51.7, 42.3, 15.7], s: 'dio-a' },   // 6 Aralık 2026: 53. bölgeden taşındı
+  52: { r: 'kapi-52.webp', o: 0.4972, t: [23.0, 55.5, 38.5, 17.0], s: 'dio-a' },   // 8 Aralık 2026: yeni Parts of the House kapısı (yeni dioramaya göre, Flow Agent; tabela yeri elle; eskisi aday\yedek-20261208-26-52)
   53: { r: 'kapi-53.webp', o: 0.4042, t: [23.6, 50.8, 32.6, 19.2], s: 'dio-b' },   // 6 Aralık 2026: 59. bölgeden taşındı
   54: { r: 'kapi-54.webp', o: 0.4861, t: [21.0, 53.5, 35.7, 16.0], s: 'dio-b' },   // 6 Aralık 2026: 52. bölgeden taşındı
   55: { r: 'kapi-55.webp', o: 0.4917, t: [23.9, 51.1, 33.6, 15.5], s: 'dio-a' },   // 6 Aralık 2026: 54. bölgeden taşındı
