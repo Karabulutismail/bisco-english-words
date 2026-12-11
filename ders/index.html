@@ -2856,8 +2856,8 @@ async function telaffuzAc(b) {
   const cik = () => { konusOturum++; mikrofonKapat(); sesDur(); window.BiscoRehber && BiscoRehber.iptal(); if (HARITA) haritayaDon(); else acilis(); };
   geri.addEventListener('click', cik);
   hepsi.addEventListener('click', () => { if (oyun.tekrar) oyun.tekrar(); });
-  let konusmasiz = GOSTERI;
-  atla.addEventListener('click', () => { konusmasiz = true; atla.hidden = true; mom.hidden = true; mikrofonKapat(); if (oyun.atla) oyun.atla(); });
+  let konusmasiz = GOSTERI, kendiAtladi = false;                              // kendiAtladi: çocuk "Şimdi konuşamam"a kendisi bastı (gösteri ve sistem sorunu değil)
+  atla.addEventListener('click', () => { konusmasiz = true; kendiAtladi = !GOSTERI; atla.hidden = true; mom.hidden = true; mikrofonKapat(); if (oyun.atla) oyun.atla(); });
 
   const sira = karistir(kelimeler.map((w, i) => i)).slice(0, Math.min(TELAFFUZ_TUR, kelimeler.length));
   const durumlar = sira.map(() => ''); const sayacGuncel = r => sayacCiz(durumlar.map((d, j) => d || (j === r ? 'simdi' : '')));
@@ -2956,7 +2956,10 @@ async function telaffuzAc(b) {
   // 11 Aralık 2026, kullanıcı: "telaffuz ödülü için başarı oranını yüzde 50 tutalım, sistem kaynaklı sorunlarda ödül alınmazsa küstürür".
   // Parça için tanımayla sınanan turların en az yarısında kelime söylenmiş olmalı (kendi ya da duyup tekrar). Sınanan tur yoksa (mikrofon izni yok,
   // model inmedi, tanıma kurulamadı, "Şimdi konuşamam") ölçülemez; çocuk suçlanmaz, parça verilir.
-  const sinanan = Object.keys(sonuc).length, soyledi = kendi + yardim, basarili = !sinanan || soyledi / sinanan >= .5;
+  // 11 Aralık 2026, kullanıcı ("Şimdi konuşamam"a basan çocuk parçayı almasın mı? → "Evet, almasın"): çocuk kendisi atladıysa ölçülemedi sayılmaz;
+  // parça için turların (sira) en az yarısında kelimeyi söylemiş olmalı. Sonda atlayan ama çoğunu söyleyen yine alır. Sistem kaynaklı sorunda kural değişmedi.
+  const sinanan = Object.keys(sonuc).length, soyledi = kendi + yardim;
+  const basarili = kendiAtladi ? soyledi / sira.length >= .5 : (!sinanan || soyledi / sinanan >= .5);
   const k = kayitOku(); const bugun = new Date().toLocaleDateString('sv');
   k.konus = k.konus || {}; k.konus[b] = { t: bugun, n: sira.length, kendi, yardim, bulIlk, sinanan, mik: !!mikVar, atla: !!konusmasiz && !GOSTERI, tur: 'bul' };
   k.parca = k.parca || {}; const ilkParca = !k.parca[b] && basarili; if (ilkParca) k.parca[b] = bugun;
