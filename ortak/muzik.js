@@ -165,6 +165,52 @@ window.BiscoSes = (function () {
     let b = 0; for (const [m, d] of MEL) { bakir(m, S + b * V, d * V * 0.92, 0.075); b += d; }
     return S + 9 * V;
   }
+  // Bisco Ta-da (11 Aralık 2026). Kullanıcı: "girişteki epik müziği de değiştirelim bence"; dinleme sayfasında (ÇALIŞMA BELGELERİ\Giriş müziği\dinleme.html)
+  // epik giriş "Olmadı", Bisco Ta-da "Beğendim" işaretlendi. ~3 sn, Bisco Bounce ile aynı ton ve hız: ksilofon koşusu (Sol-La-Si), marimba arpeji ve
+  // davul, kaydırmalı düdük, Sol akoru, "ta-DAA!" Do akoru + çan + parıltı; bitince ezgi doğrudan bağlanır ve açılışta yarı düzeyde sürer.
+  // Düzey dinleme sayfasındaki gibi: epik girişe göre 0,46 / 0,3 kat (ölçüm: epik RMS 0,034, Ta-da 0,022 bu oranla). Döndürür: ezginin başlama zamanı.
+  function tadaGiris(T) {
+    const a = M.AC, v = EZ.vurus, s = v / 4, hz = m => 440 * Math.pow(2, (m - 69) / 12);
+    const TN = { marimba: TINI.marimba, ksilofon: TINI.ksilofon, can: { k: [[1, 1, 1], [2.76, .35, .5], [5.4, .15, .3], [8.9, .06, .2]], son: () => 2.6 } };
+    const bus = a.createGain(); bus.gain.value = 0.46 / 0.3; bus.connect(M.ana);
+    // yankı (1,6 sn, %18)
+    const y = a.createGain(), kv = a.createConvolver(), n = Math.floor(a.sampleRate * 1.6), ir = a.createBuffer(2, n, a.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+    kv.buffer = ir; const kg = a.createGain(); kg.gain.value = 0.18; y.connect(bus); y.connect(kv); kv.connect(kg); kg.connect(bus);
+    const gn = Math.floor(a.sampleRate * 1.5), gb = a.createBuffer(1, gn, a.sampleRate), gd = gb.getChannelData(0); for (let i = 0; i < gn; i++) gd[i] = Math.random() * 2 - 1;
+    const nt = (m, t, d, tini, g) => { const TT = TN[tini], son = TT.son(d), f = hz(m);
+      for (const [k, gg, ss] of TT.k) { const o = a.createOscillator(), w = a.createGain(); o.type = 'sine'; o.frequency.value = f * k;
+        w.gain.setValueAtTime(0.0001, t); w.gain.linearRampToValueAtTime(0.2 * g * gg, t + 0.006); w.gain.exponentialRampToValueAtTime(0.0001, t + son * ss);
+        o.connect(w); w.connect(y); o.start(t); o.stop(t + son * ss + 0.05); } };
+    const bs = (m, t, d) => { const o = a.createOscillator(), w = a.createGain(); o.type = 'triangle'; o.frequency.value = hz(m);
+      w.gain.setValueAtTime(0.0001, t); w.gain.linearRampToValueAtTime(0.13, t + 0.02); w.gain.exponentialRampToValueAtTime(0.0001, t + d * 0.95);
+      o.connect(w); w.connect(y); o.start(t); o.stop(t + d); };
+    const tok = t => { const o = a.createOscillator(), w = a.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.12);
+      w.gain.setValueAtTime(0.0001, t); w.gain.linearRampToValueAtTime(0.32, t + 0.004); w.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(w); w.connect(y); o.start(t); o.stop(t + 0.2); };
+    const sz = (t, tip, frek, d, g) => { const b = a.createBufferSource(), f = a.createBiquadFilter(), w = a.createGain(); b.buffer = gb;
+      f.type = tip; f.frequency.value = frek; if (tip === 'bandpass') f.Q.value = 0.8;
+      w.gain.setValueAtTime(0.0001, t); w.gain.linearRampToValueAtTime(g, t + 0.004); w.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      b.connect(f); f.connect(w); w.connect(y); b.start(t); b.stop(t + d + 0.05); };
+    const cirp = t => sz(t, 'bandpass', 1600, 0.12, 0.1);
+    const duduk = (t, f1, f2, d, g) => { const o = a.createOscillator(), w = a.createGain(), l = a.createOscillator(), lg = a.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); l.frequency.value = 6; lg.gain.value = f2 * 0.02; l.connect(lg); lg.connect(o.frequency);
+      w.gain.setValueAtTime(0.0001, t); w.gain.linearRampToValueAtTime(g, t + 0.03); w.gain.setValueAtTime(g, t + d); w.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.12);
+      o.connect(w); w.connect(y); o.start(t); l.start(t); o.stop(t + d + 0.15); l.stop(t + d + 0.15); };
+    [67, 69, 71].forEach((m, i) => nt(m, T + i * s, .2, 'ksilofon', .8));
+    const B1 = T + 3 * s;
+    [72, 76, 79, 84].forEach((m, i) => nt(m, B1 + i * s, .2, 'marimba', 1));
+    tok(B1); cirp(B1); bs(48, B1, v);
+    duduk(B1 + 4 * s, 520, 1560, .38, .045);
+    const B2 = B1 + 2 * v;
+    [67, 71, 74, 79].forEach(m => nt(m, B2, .2, 'marimba', .8)); tok(B2); cirp(B2); bs(43, B2, v);
+    const B3 = B2 + v;
+    [72, 76, 79, 84].forEach(m => nt(m, B3, .8, 'marimba', 1)); nt(96, B3, 1, 'can', .3);
+    tok(B3); cirp(B3); bs(48, B3, 2 * v); sz(B3, 'highpass', 6000, 1.4, .05);
+    [91, 96, 100].forEach((m, i) => nt(m, B3 + .1 + i * .07, .2, 'ksilofon', .35));
+    return B3 + 2 * v;
+  }
   function planla() {
     const a = M.AC; if (!a || !M.calisiyor) return;
     if (M.hafifZaman && a.currentTime >= M.hafifZaman) { M.hafifZaman = 0; M.hafif = true; duzey(); }
@@ -184,6 +230,7 @@ window.BiscoSes = (function () {
     const a = ac(); if (!a || M.calisiyor) return;
     M.ana = a.createGain(); M.ana.gain.value = 0; M.ana.connect(a.destination);
     M.calisiyor = true; M.i = 0; M.tur = 0; M.basla = a.currentTime + 0.15;
+    // 11 Aralık 2026: açılış girişi bir süre Bisco Ta-da oldu; aynı gün kullanıcı: "müzik epik girişe geri dönelim" → yine epik giriş (tadaGiris kodda duruyor, çağrılmıyor)
     if (window.BISCO_EPIK_GIRIS) { try { M.basla = epikGiris(a.currentTime + 0.1); M.hafifZaman = M.basla; } catch (e) { M.hafif = true; } }
     setInterval(planla, 100); planla(); duzey();
   }
@@ -221,7 +268,9 @@ window.BiscoSes = (function () {
     const F = window.SES_FRANKIE && SES_FRANKIE.sesler && SES_FRANKIE.sesler.Frankie;
     // 3 Aralık 2026, kullanıcı: "kelime ve cümleler frankie olsun". Önce Frankie, yoksa Lila (ElevenLabs), o da yoksa Heart
     const L = window.SES_LILA && SES_LILA.sesler && SES_LILA.sesler.Lila;
-    const h = F && F[s] ? SES_KOK + F[s] : L && L[s] ? SES_KOK + L[s] : K && K.Heart && K.Heart[s] ? SES_KOK + K.Heart[s] : null, p = P && P[s] ? SES_KOK + P[s] : null;
+    // 11 Aralık 2026, kullanıcı: "seçtiklerimi uygulamaya kur". Kulakla seçilen yetişkin ses önce (ortak/ses-secimi.js).
+    const sec = window.BISCO_SES_SECIMI && BISCO_SES_SECIMI[s], SM = sec === 'Frankie' ? F : sec === 'Lila' ? L : sec === 'Heart' ? K && K.Heart : null;
+    const h = SM && SM[s] ? SES_KOK + SM[s] : F && F[s] ? SES_KOK + F[s] : L && L[s] ? SES_KOK + L[s] : K && K.Heart && K.Heart[s] ? SES_KOK + K.Heart[s] : null, p = P && P[s] ? SES_KOK + P[s] : null;
     const ilk = cal(h || p), sira = calSira; await ilk;
     if (!ikili || !h || !p || sira !== calSira) return;
     await new Promise(r => setTimeout(r, 150)); if (sira !== calSira) return;

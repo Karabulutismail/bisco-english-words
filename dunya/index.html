@@ -105,6 +105,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 /* üst çubuk: ev, pul albümü, ses; sağda yıldız sayısı */
 #ust{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(100vw,520px);display:flex;align-items:center;gap:clamp(4px,1.4vw,8px);padding:max(10px,env(safe-area-inset-top)) 12px 8px;z-index:20000;pointer-events:none}
 /* 30 Kasım 2026: altı düğme (Kid, albüm, okuma, ses, film, YouTube) dar telefonda da sığsın diye boy ekrana göre küçülür */
+.ust-d[hidden]{display:none}   /* 11 Aralık 2026: kapalı hikâye videosu düğmesi (hidden) display:grid yüzünden görünüyor, basınca bir şey olmuyordu */
 .ust-d{--b:clamp(32px,calc((100vw - 120px)/7.6),50px);flex:none;pointer-events:auto;width:var(--b);height:var(--b);border-radius:16px;border:3px solid #fff;background:linear-gradient(#FFD36A,#F2A41E);box-shadow:0 5px 0 #B8730C,0 8px 10px rgba(0,0,0,.3);display:grid;place-items:center;cursor:pointer;padding:0}
 .ust-d:active{transform:translateY(4px);box-shadow:0 1px 0 #B8730C}
 .ust-d svg{width:60%;height:60%}
@@ -174,6 +175,10 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .yp-ortu{position:fixed;inset:0;z-index:30500;background:rgba(25,35,60,.62);display:flex;justify-content:center;align-items:center;animation:boGir .25s ease-out}
 .yp-kart{position:relative;width:min(92vw,440px);background:#FFF8EA;border-radius:26px;padding:18px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;gap:14px;animation:boKay .3s cubic-bezier(.3,1.2,.6,1)}
 .yp-kart .bo-kapat{position:absolute;right:10px;top:10px;z-index:3}
+/* 11 Aralık 2026, kullanıcı: "puzzle sayfasına girince geri çıkış butonu yok". Defterdeki kapat düğmesi üstteki kuralla absolute oluyor, kaydırınca kayboluyordu.
+   Artık pul defterindeki gibi sol üstte sabit geri oku; sayfa kayınca da yerinde kalır. */
+.yp-defter .yp-kart .bo-kapat.geri{position:fixed;left:max(12px,calc(50vw - 248px));right:auto;top:max(12px,env(safe-area-inset-top));z-index:5;width:52px;height:52px;background:#fff;box-shadow:0 4px 0 #D9C39A,0 4px 12px rgba(0,0,0,.18)}
+.yp-defter .yp-kart .bo-kapat.geri svg{width:28px;height:28px}
 .yp-kart .yp-tahta{width:88%}
 .yp-kart .yp-tahta.t20{width:66%}
 .yp-teaser{position:relative;width:34%;opacity:.95}
@@ -312,6 +317,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 <script src="../app/kelime/liste.js"></script>
 <script src="../gorseller/harita/liste.js"></script>
 <script src="../gorseller/harita/kapilar.js"></script>
+<script src="../ortak/ses-secimi.js"></script>
 <script src="../ortak/muzik.js"></script>
 <script src="../ortak/gelistirme.js"></script>
 <script src="../ortak/hikaye.js"></script>
@@ -684,7 +690,8 @@ const { YP, UCRETSIZ: YP_UCRETSIZ, sira: ypSira, parcalarOf: ypParcalarOf, tahta
 const KAPAT_SVG = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#5B2F1C" stroke-width="3" stroke-linecap="round"/></svg>';
 // premium: tam sürüm. Geliştirmede (kilitsiz) premium sayılır; ücretsiz görünümü denemek için adrese ?ucretsiz eklenir.
 const ypPremium = () => !!(dersKaydi().tamSurum || ADRES.has('hepsi') || (KILITSIZ && !ADRES.has('ucretsiz')));
-const ypBitenler = () => { const p = dersKaydi().sayfalar || {}; return BOLGELER.map((b, k) => p[b.no] ? k : -1).filter(k => k >= 0); };
+// 11 Aralık 2026: parçalar telaffuz durağında kazanılır (kayıt parca; eski pullar ortak/yapboz.js'te bir kez aktarıldı)
+const ypBitenler = () => { const p = dersKaydi().parca || {}; return BOLGELER.map((b, k) => p[b.no] ? k : -1).filter(k => k >= 0); };
 // k. bölgenin hediye kutusundaki parçalar (ypParcalarOf): 1–20. bölgede [20'lik, 100'lük], 21. bölgeden sonra [100'lük]; dolu yuvalar pulu alınmış bölgelerden
 const ypDolu = tur => window.BiscoYapboz.dolu(tur, ypBitenler());
 // (5 Aralık 2026: girintili-çıkıntılı parçalar; kazanılmamış yuva boş, resim yalnızca kazanılan parçalarda: ortak/yapboz.js)
@@ -705,7 +712,7 @@ function ypKapanis(o, k) {
 // Üstte her zaman 20'lik, altında 100'lük (ücretsizde kilitli ve yuvaları boş, premiumda açık).
 function ypEkran() {
   const o = el('div', 'yp-ortu yp-defter'), k = el('div', 'yp-kart'), prem = ypPremium();
-  k.innerHTML = `<button class="bo-kapat" aria-label="Close">${KAPAT_SVG}</button>`;
+  k.innerHTML = `<button class="bo-kapat geri" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" stroke="#4A2E14" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   const sayfa = (tur, kilitli) => {
     const s = el('div', 'yp-sayfa' + (kilitli ? ' kilitli' : '')), dolu = ypDolu(tur), top = YP[tur].sut * YP[tur].sat;   // kilitliyken de ilk 20 bölgeden toplananlar görünür
     const ilk = dolu.size ? [...dolu][0] : ypSira()[tur][0];

@@ -7,6 +7,13 @@
 //  - Hediye görüldü kaydı haritanın kaydındadır (bisco-words-dunya → yp). Ders sayfası kutuyu açınca oraya ekler; harita aynı kutuyu ikinci kez açmaz.
 window.BiscoYapboz = (function () {
   'use strict';
+  // 11 Aralık 2026, kullanıcı: "telaffuz adımında puzzle parçaları kazansın, sonraki hediye adımında da pul kazansın". Parçalar artık telaffuz
+  // durağında kazanılır (ders kaydı bisco-words-ilerleme → parca[bölge]). Önceden parça pulla geliyordu: eski kayıtta (parcaV yok) pulu olan
+  // bölgelerin parçası bir kez parca'ya aktarılır. Ders sayfası her kayıtta parcaV yazar; yeni oyuncuda geçiş hiç çalışmaz.
+  (function gecis() {
+    try { const A = 'bisco-words-ilerleme', k = JSON.parse(localStorage.getItem(A) || 'null'); if (!k || k.parcaV) return;
+      k.parca = Object.assign({}, k.sayfalar || {}, k.parca || {}); k.parcaV = 1; localStorage.setItem(A, JSON.stringify(k)); } catch (e) {}
+  })();
   const YP = { 20: { r: '../gorseller/yapboz/yapboz-20.jpg', sut: 4, sat: 5 }, 100: { r: '../gorseller/yapboz/yapboz-100.jpg', sut: 10, sat: 10 } };
   const UCRETSIZ = 20;   // ücretsiz bölge sayısı = küçük yapbozun parça sayısı (bu bölgeler 20'lik + 100'lük parça verir)
   const HARITA_KAYIT = 'bisco-words-dunya';

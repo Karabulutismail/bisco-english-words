@@ -52,11 +52,11 @@
   if (BAS) {
     // baştan: önceki bölgeler bitmiş (pul, 3 yıldız), bu bölge hiç oynanmamış; harita Kid'i bu bölgenin ilk durağında gösterir
     sahte.clear();
-    const t = new Date().toLocaleDateString('sv'), k = { mod: ayar.mod, anaDil: ayar.dil, rehber: 'kapali', rehberYazi: false, tamSurum: true, sayfalar: {}, sayfaGor: {}, dersler: {}, konus: {} };
+    const t = new Date().toLocaleDateString('sv'), k = { mod: ayar.mod, anaDil: ayar.dil, rehber: 'kapali', rehberYazi: false, tamSurum: true, sayfalar: {}, sayfaGor: {}, dersler: {}, konus: {}, parca: {}, parcaV: 1 };   // parca: telaffuz durağının yapboz parçası (11 Aralık 2026)
     // 3 Aralık 2026, kullanıcı: "ilk açılışta anadil seçilsin hızlı bir şekilde ben ne seçtiysem". Tema 1 videosu uygulamanın ilk açılışı gibi başlar:
     // önce ana dil, sonra "Learn the spelling too?" sorusu çıkar (3 Aralık 2026'dan beri bu sırayla), parmak stüdyoda seçilen cevaplara hızlıca dokunur.
     if (HARITA_MODU && ayar.bolge === 1 && !(ayar.mod === 'yazili' && ayar.dil === 'en')) { delete k.mod; delete k.anaDil; }
-    for (let b = 1; b < ayar.bolge; b++) { k.sayfalar[b] = t; k.sayfaGor[b] = t; for (const d of [1, 2, 3, 4]) k.dersler[b + '-' + d] = { yildiz: 3, son: t }; k.konus[b] = { t, n: 10, atla: false, mik: true, tani: 10 }; }
+    for (let b = 1; b < ayar.bolge; b++) { k.sayfalar[b] = t; k.sayfaGor[b] = t; for (const d of [1, 2, 3, 4]) k.dersler[b + '-' + d] = { yildiz: 3, son: t }; k.konus[b] = { t, n: 10, atla: false, mik: true, tani: 10 }; k.parca[b] = t; }
     sahte.setItem('bisco-words-ilerleme', JSON.stringify(k));
     sahte.setItem('bisco-words-hikaye', t);
     if (HARITA_MODU && ss) ss.setItem(AYAR_ANAHTAR, JSON.stringify(ayar));
