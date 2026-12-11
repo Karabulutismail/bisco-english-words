@@ -36,10 +36,19 @@
     const kaynak = new URL('../gorseller/logo/biscoenglish-master-logo-800.png', (document.currentScript && document.currentScript.src) || location.href).href;
     const s = document.createElement('style');
     s.textContent = '#gosteri-logo{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);width:min(22vw,86px);height:auto;z-index:45990;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}'
-      // ders ekranlarında üst çubuğun ortasında ilerleme çubuğu ve yıldızlar var: çubuk logonun altına iner, sahne kalan yeri doldurur (hiçbir şey kesilmez)
-      + '#ust:not([hidden]){margin-top:calc(min(22vw,86px) * .68 + 8px)}';
+      + '#gosteri-logo.kosede{transform:none;width:58px}'
+      // ders ekranlarında üst çubuğun ortasında ilerleme çubuğu ve yıldızlar var: logo üstteyken çubuk logonun altına iner, sahne kalan yeri doldurur (hiçbir şey kesilmez)
+      + 'body.g-logo-ust #ust:not([hidden]){margin-top:calc(min(22vw,86px) * .68 + 8px)}';
     (document.head || document.documentElement).appendChild(s);
-    const logoKoy = () => { if (document.getElementById('gosteri-logo')) return; const i = document.createElement('img'); i.id = 'gosteri-logo'; i.alt = ''; i.draggable = false; i.src = kaynak; document.body.appendChild(i); };
+    const logoKoy = () => { if (document.getElementById('gosteri-logo')) return; const i = document.createElement('img'); i.id = 'gosteri-logo'; i.alt = ''; i.draggable = false; i.src = kaynak; document.body.appendChild(i); logoYerlestir(); setInterval(logoYerlestir, 250); };
+    // 11 Aralık 2026, kullanıcı: "logo için yer buldum, sol üstteki 4 renkli noktanın hemen altı". Sesli sayfada (kitapla ortak sahne kodu)
+    // sol üstteki düğmenin hemen altına; o düğmenin olmadığı ekranlarda (harita, alıştırmalar) üstte ortada. Kitapta aynı kod: PICTURE BOOK APP\UYGULAMA\gosteri.js.
+    function logoYerlestir() {
+      const lg = document.getElementById('gosteri-logo'); if (!lg) return;
+      const d = [...document.querySelectorAll('.sayfa-ust .ikon-dugme')].find(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.left < 80 && b.top >= 0 && b.top < 120; });
+      if (d) { const b = d.getBoundingClientRect(); lg.classList.add('kosede'); lg.style.left = Math.round(b.left + b.width / 2 - 29) + 'px'; lg.style.top = Math.round(b.bottom + 3) + 'px'; document.body.classList.remove('g-logo-ust'); }
+      else { lg.classList.remove('kosede'); lg.style.left = ''; lg.style.top = ''; document.body.classList.add('g-logo-ust'); }
+    }
     if (document.body) logoKoy(); else addEventListener('DOMContentLoaded', logoKoy);
   }
   // 6 Aralık 2026, kullanıcı: "gösteri modunda premium hesap kullanıcısı gibi hareket edeceğiz". Video, gerçek bir premium kullanıcının gördüğünü gösterir:
@@ -323,7 +332,7 @@
       if (yuruyor || document.querySelector('.bo-ortu')) continue;
       if (kidG !== Math.min(n, DUGUM.length - 1)) continue;
       if (karakterSirada()) { await karakterAc(); imzaZaman = Date.now(); continue; }   // bölgenin sonunda da (pul kazanıldıktan sonra) açılır, sonra video biter
-      if (pulVar) { await w(3200); if (parmak) parmak.style.opacity = '0'; await abone(); ilet('bitti', { sn: Math.round((Date.now() - t0) / 1000) }); return; }
+      if (pulVar) { await w(3200); if (parmak) parmak.style.opacity = '0'; await w(500); ilet('bitti', { sn: Math.round((Date.now() - t0) / 1000) }); return; }
       const e = durakEl[n]; if (!e) continue;
       await duraksa(900, 1300);
       if (await dokun(e, 400)) { await w(8000); }   // sayfa derse geçer; geçmezse yeniden denenir
@@ -349,7 +358,8 @@
       const pul = $('.pul-devam'); if (gorunur(pul)) {
         await w(4500);
         if (HARITA_MODU) { if (await dokun(pul, 300)) { bitti = true; } return; }
-        bitti = true; if (parmak) parmak.style.opacity = '0'; await abone(); ilet('bitti', { sn: Math.round((Date.now() - t0) / 1000) }); return; }
+        // bitişteki abone animasyonu kaldırıldı (11 Aralık 2026): abone çağrısı 8. saniyede ve sona eklenen indirme outro'sunda var
+        bitti = true; if (parmak) parmak.style.opacity = '0'; await w(500); ilet('bitti', { sn: Math.round((Date.now() - t0) / 1000) }); return; }
       const ortu = $('#ortu');
       if (ortu && !ortu.hidden) { const d = ortu.querySelector('.devam'); if (gorunur(d)) { await sesBitsin(); await duraksa(500, 900); await dokun(d, 300); } return; }
       const acilis = $('.acilis');

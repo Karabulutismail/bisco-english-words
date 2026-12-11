@@ -3,7 +3,8 @@
 // - BiscoHikaye.oynat(kok, sonra): tam ekran oynatır; köşede baştan "geç" düğmesi durur (4 Aralık 2026'ya kadar 2 sn sonra çıkardı); bitince ya da geçilince sonra() çağrılır.
 // - BiscoHikaye.izlendi(): video bu cihazda bir kez izlendi mi (localStorage, veri cihazda kalır).
 // - BiscoVeli.kapi(): yetişkin sorusu (Türkçe yazıyla çarpma, rakamla cevap). Uygulama dışına giden bağlantılar (YouTube) bunun arkasındadır.
-// Videoda yazı yok; geç düğmesi simgedir. Video dosyası: <kok>hikaye/pul-hikayesi.mp4 (ses henüz geçici).
+// Geç düğmesi simgedir. Video dosyası: <kok>hikaye/pul-hikayesi.mp4 = "Bisco English Intro Final" uygulama kopyası (11 Aralık 2026; 1080×1920, crf 25).
+// Asıl: ARŞİVLER\FLOW SAHNELERİ\Jenerik\Bisco English Intro Final (Words giriş videosu, dikey, 1080p, 40 sn).mp4. Eski video: hikaye\pul-hikayesi (eski, 30 Kasım 2026).mp4.
 (function () {
   'use strict';
   const ANAHTAR = 'bisco-words-hikaye';
@@ -32,7 +33,8 @@ html.bh-oynuyor body>*:not(.bh-ortu),html.bh-oynuyor body>*:not(.bh-ortu) *,html
   }
   // 3 Aralık 2026, kullanıcı: "video çıkmasın şimdilik, tekrar üreteceğiz onu". KAPALI iken ilk açılışta video oynamaz (izlendi sayılır),
   // oynat() hemen sonra()'yı çağırır ve haritadaki film düğmesi gizlenir (dunya/index.html). Yeni video gelince false yapılır.
-  const KAPALI = true;
+  // 11 Aralık 2026: yeni giriş videosu geldi ("Bisco English Intro Final", 40 sn; asıl ARŞİVLER\FLOW SAHNELERİ\Jenerik) → açıldı.
+  const KAPALI = false;
   function izlendi() { if (KAPALI) return true; try { return !!localStorage.getItem(ANAHTAR); } catch (e) { return false; } }
   function isaretle() { try { localStorage.setItem(ANAHTAR, new Date().toLocaleDateString('sv')); } catch (e) {} }
   function oynat(kok, sonra) {
