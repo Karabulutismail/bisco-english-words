@@ -62,7 +62,7 @@ body:not(.hazir) #sahne, body:not(.hazir) #sahne *, body:not(.hazir) #sahne *::b
 @keyframes zipla{0%{transform:none}35%{transform:translateY(-28%) scale(1.04,.97)}70%{transform:translateY(0) scale(1.08,.9)}100%{transform:none}}
 /* oyna düğmesi */
 /* 6 Aralık 2026: Play düğmesi ders içindeki tekrar ve ileri düğmeleriyle aynı parlak 3B dokuda (gorseller/simge/oynat.png, Flow Nano Banana 2.1) */
-#oyna{position:absolute;left:50%;bottom:21.5%;width:118px;height:118px;margin-left:-59px;border-radius:50%;border:0;padding:0;cursor:pointer;background:url(gorseller/simge/oynat.png) center/100% 100% no-repeat;filter:drop-shadow(0 9px 8px rgba(0,0,0,.32));animation:oynaGir .8s 1.3s cubic-bezier(.3,1.7,.5,1) both,oynaAtim 1.4s 2.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+#oyna{position:absolute;left:50%;bottom:21.5%;width:118px;height:118px;margin-left:-59px;border-radius:50%;border:0;padding:0;cursor:pointer;background:url(gorseller/simge/oynat-turuncu.png) center/100% 100% no-repeat;filter:drop-shadow(0 9px 8px rgba(0,0,0,.32));animation:oynaGir .8s 1.3s cubic-bezier(.3,1.7,.5,1) both,oynaAtim 1.4s 2.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
 #oyna svg{display:none}
 #oyna:active{transform:translateY(6px)}
 #oyna::before,#oyna::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:5px solid rgba(255,255,255,.8);animation:dalga 1.8s 2.2s ease-out infinite;pointer-events:none}
@@ -76,6 +76,15 @@ body:not(.hazir) #sahne, body:not(.hazir) #sahne *, body:not(.hazir) #sahne *::b
 #perde{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s;z-index:50}
 #perde.kapa{opacity:1}
 @media (prefers-reduced-motion:reduce){#arka,#isik,.bulut,.kisi img,#marka,#urun,#oyna{animation:none}}
+/* 11 Aralık 2026: giriş videosundan sonra açılış ekranı giriş animasyonu oynamadan son hâliyle gelir (videonun son karesi = bu ekran, LF);
+   yalnızca sürekli hareketler (nefes, süzülme, salınma, düğme atımı) kalır. body.poster: LF karesi çekmek için köşe düğmeleri de gizlenir (?poster). */
+body.videodan #arka{animation:nefes 14s ease-in-out infinite alternate}
+body.videodan #arka::after{animation:none;opacity:0}
+body.videodan #marka{animation:logoSuz 4s ease-in-out infinite}
+body.videodan #urun,body.videodan .kisi{animation:none}
+body.videodan #oyna{animation:oynaAtim 1.4s .8s ease-in-out infinite}
+body.poster #ayarD,body.poster #sesD,body.poster .parilti,body.poster .bulut,body.poster #oyna::before,body.poster #oyna::after{display:none}
+body.poster #marka,body.poster #oyna,body.poster .kisi img,body.poster #arka,body.poster #isik,body.poster .bulut{animation:none!important}
 /* 2 Aralık 2026: giriş müziği kapağı. Telefon tarayıcıları dokunuş olmadan ses çalmaz; ilk dokunuş müziği başlatır ve kapağı kaldırır. Yazı yok. */
 #kapak{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7vh;background:radial-gradient(circle at 50% 38%,#E6F5FF 0,#9ED3F5 55%,#6FB8EA 100%);transition:opacity .45s;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #kapak.git{opacity:0;pointer-events:none}
@@ -195,10 +204,13 @@ $('#oyna').addEventListener('click', async () => {
   $('#perde').classList.add('kapa');
   setTimeout(() => location.href = 'dunya/?giris=1', 480);
 });
-// 11 Aralık 2026, kullanıcı: "girince ilk video oynasın, isteyen atlayabilir yapalım videoyu". Giriş videosu (Bisco English Intro Final) açılış ekranından önce,
-// sayfa açılır açılmaz oynar; köşede "geç" düğmesi var. Video logo ve oyna düğmesiyle biter, ardından bu açılış ekranı gelir (animasyonu video bitene kadar bekler).
+// 11 Aralık 2026, kullanıcı: "girince ilk video oynasın, isteyen atlayabilir yapalım videoyu", sonra "önce gökyüzü ekranımız gelecek play diyince video başlayacak".
+// İlk açılışta önce kapak (hikaye/kapak.jpg: gökyüzü, logo, turuncu oyna düğmesi = videonun ilk karesi) gelir; dokununca giriş videosu sesli oynar.
+// Video bu açılış ekranının görüntüsüyle biter (LF); ekran giriş animasyonu oynamadan son hâliyle gelir (body.videodan). Köşede "geç" düğmesi var.
 // Bir kez izlenince (ya da geçilince) Oyna doğrudan haritaya gider; yeniden izlemek için haritadaki film düğmesi.
-if (window.BiscoHikaye && !BiscoHikaye.izlendi()) BiscoHikaye.oynat('', null);
+// ?poster: LF karesini çekmek için (video yok, animasyonsuz son hâl, köşe düğmeleri gizli).
+if (new URLSearchParams(location.search).has('poster')) document.body.classList.add('videodan', 'poster');
+else if (window.BiscoHikaye && !BiscoHikaye.izlendi()) { document.body.classList.add('videodan'); BiscoHikaye.oynat('', null, { kapak: true, tabela: 'Words' }); }
 // geri tuşuyla dönülünce sayfa önbellekten gelir: düğme yeniden çalışsın
 addEventListener('pageshow', e => { if (e.persisted) { gidiyor = false; $('#perde').classList.remove('kapa'); $('#arka').classList.remove('dal'); } });
 </script>

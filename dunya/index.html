@@ -1246,6 +1246,9 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
   S.kidG = Math.min(yeniBiten > 0 ? g : geriOynandi ? son : (kidKayit != null && kidKayit <= S.n ? kidKayit : S.n), DUGUM.length - 1);
   // 5 Aralık 2026: hiç başlanmamış oyunda Kid 1. kapının altında (başlangıç çimi) bekler; ilk durağa dokununca oraya yürür (yuru(-1 → 0))
   if (S.n === 0 && kidKayit == null && son == null) S.kidG = -1;
+  // 11 Aralık 2026, kullanıcı: "oyuna girince karakteri start noktasına getirelim puzzle vs açılmış olsa da" (yayın dolu başlar: ortak/gelistirme.js
+  // BISCO_DOLU_BASLANGIC). Haritada kaydı olmayan ilk girişte karakter başlangıç halkasında bekler; yürüdükten sonra yeri hatırlanır.
+  if (window.BISCO_DOLU_BASLANGIC && kidKayit == null && son == null) S.kidG = -1;
   const gercekN = S.n; if (yeniBiten > 0) S.n = g;   // kutlamaya kadar yeni duraklar bitmemiş görünür
   kur();
   let resizeT = 0; addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { const o = kaydir.scrollTop / dunya.offsetHeight; kur(); kaydir.scrollTop = o * dunya.offsetHeight; }, 150); });
