@@ -176,8 +176,8 @@ $('#oyna').addEventListener('click', async () => {
   // 30 Kasım 2026, kullanıcı: "her etkinlik başında okuyor okumuyor diye sormasın, sadece oyun ilk indirilip başladığında videodan sonra sorsun".
   // "Okuyabiliyor mu?" sorusu artık burada değil: video biter, harita açılır, seçim yapılmamışsa soru haritanın üstünde bir kez çıkar (dunya/index.html).
   gidiyor = true;
-  // 30 Kasım 2026: uygulama ilk açıldığında pul hikâyesi videosu bir kez oynar; video haritanın ilk görüntüsüyle biter, sonra dünyaya geçilir.
-  // Sonraki açılışlarda video yalnızca haritadaki film düğmesiyle izlenir.
+  // 30 Kasım 2026: uygulama ilk açıldığında video bir kez oynar. 11 Aralık 2026'dan beri video sayfa açılınca oynar (aşağıda); buradaki satır
+  // yalnızca video bir sebeple oynamadıysa (izlenmedi) Oyna'da oynatır. Sonraki açılışlarda video yalnızca haritadaki film düğmesiyle izlenir.
   if (window.BiscoHikaye && !BiscoHikaye.izlendi()) { BiscoHikaye.oynat('', () => { location.href = 'dunya/?giris=1'; }); return; }
   BiscoSes.parilti();
   document.querySelectorAll('.kisi').forEach((d, i) => setTimeout(() => { d.classList.remove('zipla'); void d.offsetWidth; d.classList.add('zipla'); }, i * 90));
@@ -187,6 +187,10 @@ $('#oyna').addEventListener('click', async () => {
   $('#perde').classList.add('kapa');
   setTimeout(() => location.href = 'dunya/?giris=1', 480);
 });
+// 11 Aralık 2026, kullanıcı: "girince ilk video oynasın, isteyen atlayabilir yapalım videoyu". Giriş videosu (Bisco English Intro Final) açılış ekranından önce,
+// sayfa açılır açılmaz oynar; köşede "geç" düğmesi var. Video logo ve oyna düğmesiyle biter, ardından bu açılış ekranı gelir (animasyonu video bitene kadar bekler).
+// Bir kez izlenince (ya da geçilince) Oyna doğrudan haritaya gider; yeniden izlemek için haritadaki film düğmesi.
+if (window.BiscoHikaye && !BiscoHikaye.izlendi()) BiscoHikaye.oynat('', null);
 // geri tuşuyla dönülünce sayfa önbellekten gelir: düğme yeniden çalışsın
 addEventListener('pageshow', e => { if (e.persisted) { gidiyor = false; $('#perde').classList.remove('kapa'); $('#arka').classList.remove('dal'); } });
 </script>

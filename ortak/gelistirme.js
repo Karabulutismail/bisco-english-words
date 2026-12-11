@@ -8,3 +8,7 @@ window.BISCO_KILITSIZ = true;
 // 2 Aralık 2026: her açılışta ilk kullanıcı gibi başla (ortak/yeni-baslangic.js). Geliştirme kopyasında false; yayın kopyasında github-yayini.ps1 true yapar.
 // !!! PAKETLEMEDEN ÖNCE false: kaldığı yerden devam etme kuralı geçerli olacak !!!
 window.BISCO_HER_ACILISTA_YENI = true;
+// 11 Aralık 2026, kullanıcı: "oyun ayarlarını da tüm puzzle, pul defteri tamamlanmış, ve karakterleri açılmış olarak başlatalım" (GitHub yayını, tanıtım için).
+// true iken yeni başlangıçta (ortak/yeni-baslangic.js) 100 bölge bitmiş yazılır: pullar, 3 yıldızlı dersler, yapboz parçaları, tam sürüm; 51 karakter açık.
+// Geliştirme kopyasında false; github-yayini.ps1 yayın kopyasında true yapar (-BosBaslangic ile false). !!! PAKETLEMEDEN ÖNCE false !!!
+window.BISCO_DOLU_BASLANGIC = true;

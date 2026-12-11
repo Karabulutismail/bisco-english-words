@@ -62,7 +62,9 @@ html.bh-oynuyor body>*:not(.bh-ortu),html.bh-oynuyor body>*:not(.bh-ortu) *,html
     // 4 Aralık 2026, kullanıcı: "Video sadece ilk kez indirilip oynarken çıkacak sonrasında isteyen butona basıp tekrar izleyebilecek, isteyen de atlayabilecek"
     // → geç düğmesi 2 sn beklemeden, videoyla birlikte görünür. Geçilen video da izlendi sayılır (ilk açılışta bir kez çıkar).
     requestAnimationFrame(() => g.classList.add('var'));
-    const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(bitir); });   // otomatik oynatma engellenirse sessiz dener
+    // otomatik oynatma engellenirse sessiz dener; sessiz başlarsa ilk dokunuşta ses açılır (11 Aralık 2026: video uygulama açılır açılmaz, dokunuş olmadan başlıyor)
+    const sesAc = e => { if (e && e.target && e.target.closest && e.target.closest('.bh-gec')) return; if (v.muted) { v.muted = false; v.play().catch(() => {}); } };
+    const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(bitir); document.addEventListener('pointerdown', sesAc, { once: true, capture: true }); });
   }
   window.BiscoHikaye = { oynat, izlendi, kapali: KAPALI };
 

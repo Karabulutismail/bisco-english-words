@@ -20,5 +20,22 @@
     if (!zorla && icerden) return;                                            // haritadan ya da dersten açılışa dönüş: silinmez
     ANAHTARLAR.forEach(function (a) { localStorage.removeItem(a); });
     window.BISCO_YENI_BASLADI = true;
+    // dolu başlangıç (11 Aralık 2026, GitHub tanıtımı; ortak/gelistirme.js BISCO_DOLU_BASLANGIC): 100 bölge bitmiş, bütün yapbozlar ve pul defteri dolu,
+    // 51 karakter açık. Okuma sorusu ve ana dil seçimi yine sorulur (mod ve anaDil yazılmaz); giriş videosu yine oynar (izlenme kaydı yazılmaz).
+    // Kayıt biçimi gösteri modundakiyle aynı (ortak/gosteri.js "baştan").
+    if (window.BISCO_DOLU_BASLANGIC) {
+      var t = new Date().toLocaleDateString('sv'), k = { tamSurum: true, sayfalar: {}, sayfaGor: {}, dersler: {}, konus: {}, parca: {}, parcaV: 1 };
+      for (var b = 1; b <= 100; b++) {
+        k.sayfalar[b] = t; k.sayfaGor[b] = t; k.parca[b] = t;
+        for (var d = 1; d <= 4; d++) k.dersler[b + '-' + d] = { yildiz: 3, son: t };
+        k.konus[b] = { t: t, n: 10, atla: false, mik: true, tani: 10 };
+      }
+      localStorage.setItem('bisco-words-ilerleme', JSON.stringify(k));
+      // karakterler (ortak/karakterler.js sırası): 10 aile + 41 arkadaş; 1200 yıldızın 1000'i harcanmış sayılır, 200 kalır
+      localStorage.setItem('bisco-words-karakter', JSON.stringify({ acik: ['biscokid', 'biscocousin', 'biscomom', 'biscodad', 'biscosister', 'biscobrother', 'biscouncle', 'biscoaunt', 'biscograndma', 'biscograndpa',
+        'cook', 'astronaut', 'doctor', 'firefighter', 'farmer', 'pilot', 'police-officer', 'builder', 'scientist', 'vet', 'teacher', 'painter', 'baker', 'singer',
+        'flower', 'star', 'heart', 'sun', 'moon', 'cloud', 'snowflake', 'apple', 'shell', 'cupcake', 'bear', 'cat', 'dog', 'rabbit', 'owl', 'turtle',
+        'bee', 'butterfly', 'penguin', 'octopus', 'hero', 'robot', 'dragon', 'alien', 'snowman', 'king', 'queen'] }));
+    }
   } catch (e) {}
 })();
