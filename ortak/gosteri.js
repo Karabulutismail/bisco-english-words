@@ -30,6 +30,18 @@
   }
   if (!ayar) return;
   window.BISCO_GOSTERI = true;
+  // 11 Aralık 2026, kullanıcı: "gösteri modunu izleyenler ortada üstte Bisco English logomuzu görsün. çıkan ürünlere onu ekleyelim".
+  // Logo gösterinin kendisinde (harita ve ders sayfaları): hangi stüdyoyla kaydedilirse kaydedilsin videoda görünür. Dokunmayı engellemez, parmağın altında kalır.
+  {
+    const kaynak = new URL('../gorseller/logo/biscoenglish-master-logo-800.png', (document.currentScript && document.currentScript.src) || location.href).href;
+    const s = document.createElement('style');
+    s.textContent = '#gosteri-logo{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);width:min(22vw,86px);height:auto;z-index:45990;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}'
+      // ders ekranlarında üst çubuğun ortasında ilerleme çubuğu ve yıldızlar var: çubuk logonun altına iner, sahne kalan yeri doldurur (hiçbir şey kesilmez)
+      + '#ust:not([hidden]){margin-top:calc(min(22vw,86px) * .68 + 8px)}';
+    (document.head || document.documentElement).appendChild(s);
+    const logoKoy = () => { if (document.getElementById('gosteri-logo')) return; const i = document.createElement('img'); i.id = 'gosteri-logo'; i.alt = ''; i.draggable = false; i.src = kaynak; document.body.appendChild(i); };
+    if (document.body) logoKoy(); else addEventListener('DOMContentLoaded', logoKoy);
+  }
   // 6 Aralık 2026, kullanıcı: "gösteri modunda premium hesap kullanıcısı gibi hareket edeceğiz". Video, gerçek bir premium kullanıcının gördüğünü gösterir:
   //  - tam sürüm açık: kayıtta tamSurum: true (100 bölge, 100 sesli sayfa, hediye kutusunda 100'lük yapboz açık; aşağıda her sayfa açılışında da korunur);
   //  - geliştirme anahtarı (ortak/gelistirme.js BISCO_KILITSIZ) gösteride kapalı: ilerideki bölge ve duraklar sırası gelince açılır,
@@ -94,6 +106,38 @@
 
   // ---- 2) parmak: rehberin eldiveni; gider, basar, halka çıkar, sonra öğeye tıklanır ----
   const KOK = ((document.currentScript && document.currentScript.src) || '').replace(/ortak\/gosteri\.js.*$/, '');
+  // ---- abone ol animasyonu (11 Aralık 2026, kullanıcı: "video içinde de subscribe butonunu seçmesi için bir animasyon çıksın aşağıda") ----
+  // Altta kırmızı SUBSCRIBE düğmesi ve zil gelir, eldiven dokunur, düğme griye döner (SUBSCRIBED ✓), zil sallanır, sonra gider (~4,5 sn).
+  // Videonun 8. saniyesinde bir kez (sürücüyü durdurmaz) ve bitişte bir kez. YouTube logosu yok. Dokunmayı engellemez. Kitap gösterisinde aynı kod: PICTURE BOOK APP\UYGULAMA\gosteri.js.
+  const ABONE_EL = KOK + 'gorseller/rehber/eldiven.png';
+  const bekleMs = ms => new Promise(r => setTimeout(r, ms));
+  async function abone() {
+    if (!document.getElementById('g-abone-stil')) {
+      const s = document.createElement('style'); s.id = 'g-abone-stil';
+      s.textContent = `.g-abone{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,40px) scale(.8);opacity:0;z-index:2147483000;pointer-events:none;transition:transform .45s cubic-bezier(.3,1.5,.6,1),opacity .3s}
+.g-abone.gel{transform:translate(-50%,0) scale(1);opacity:1}
+.g-abone.git{transform:translate(-50%,30px) scale(.8);opacity:0}
+.g-abone-dugme{display:flex;align-items:center;gap:8px;background:#E0392B;color:#fff;padding:11px 20px 11px 15px;border-radius:999px;font:800 19px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:.6px;white-space:nowrap;box-shadow:0 4px 0 #A3261B,0 8px 18px rgba(0,0,0,.28);transition:background .25s,box-shadow .25s}
+.g-abone-dugme svg{width:22px;height:22px;fill:#fff;transform-origin:50% 12%}
+.g-abone.abone .g-abone-dugme{background:#8C8C8C;box-shadow:0 4px 0 #626262,0 8px 18px rgba(0,0,0,.22)}
+.g-abone.abone svg{animation:gAboneZil .5s ease-in-out 3}
+@keyframes gAboneZil{0%,100%{transform:rotate(0)}25%{transform:rotate(20deg)}75%{transform:rotate(-20deg)}}
+.g-abone-el{position:absolute;left:50%;top:50%;width:48px;height:72px;transform:translate(70px,60px);opacity:0;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .25s;filter:drop-shadow(0 5px 4px rgba(0,0,0,.35))}
+.g-abone.yaklas .g-abone-el{transform:translate(-8px,-4px);opacity:1}
+.g-abone.bas .g-abone-el{transform:translate(-8px,-4px) scale(.86)}`;
+      document.head.appendChild(s);
+    }
+    const k = document.createElement('div'); k.className = 'g-abone';
+    k.innerHTML = '<div class="g-abone-dugme"><svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg><span>SUBSCRIBE</span></div><img class="g-abone-el" alt="" draggable="false">';
+    k.querySelector('img').src = ABONE_EL;
+    document.body.appendChild(k);
+    await bekleMs(60); k.classList.add('gel');
+    await bekleMs(800); k.classList.add('yaklas');
+    await bekleMs(700); k.classList.add('bas');
+    await bekleMs(160); k.classList.add('abone'); k.querySelector('span').textContent = 'SUBSCRIBED ✓'; k.classList.remove('bas');
+    await bekleMs(1900); k.classList.add('git');
+    await bekleMs(500); k.remove();
+  }
   const UC = { x: 20, y: 3 };
   let parmak = null, halkaKok = null;
   function parmakKur() {
@@ -254,7 +298,7 @@
   // harita: izleyici önce haritayı görür; parmak parlayan durağa dokunur, ders biter, Kid yürür … bölgenin pulu kazanılıp Kid sonraki bölgeye varınca biter
   async function haritaSurucu() {
     const t0 = Date.now(); let sonImza = '', imzaZaman = Date.now();
-    if (BAS) ilet('basladi');
+    if (BAS) { ilet('basladi'); setTimeout(() => { abone().catch(() => { }); }, 8000); }   // abone ol animasyonu: videonun 8. saniyesinde
     await w(BAS ? 2800 : 600);
     for (;;) {
       await w(200);
@@ -279,7 +323,7 @@
       if (yuruyor || document.querySelector('.bo-ortu')) continue;
       if (kidG !== Math.min(n, DUGUM.length - 1)) continue;
       if (karakterSirada()) { await karakterAc(); imzaZaman = Date.now(); continue; }   // bölgenin sonunda da (pul kazanıldıktan sonra) açılır, sonra video biter
-      if (pulVar) { await w(3200); if (parmak) parmak.style.opacity = '0'; ilet('bitti', { sn: Math.round((Date.now() - t0) / 1000) }); return; }
+      if (pulVar) { await w(3200); if (parmak) parmak.style.opacity = '0'; await abone(); ilet('bitti', { sn: Math.round((Date.now() - t0) / 1000) }); return; }
       const e = durakEl[n]; if (!e) continue;
       await duraksa(900, 1300);
       if (await dokun(e, 400)) { await w(8000); }   // sayfa derse geçer; geçmezse yeniden denenir
@@ -287,7 +331,7 @@
   }
   async function surucu() {
     const t0 = Date.now(); let sonImza = '', imzaZaman = Date.now(), acilisGoruldu = false;
-    if (BAS) ilet('basladi');
+    if (BAS) { ilet('basladi'); setTimeout(() => { abone().catch(() => { }); }, 8000); }   // abone ol animasyonu: videonun 8. saniyesinde
     while (!bitti) {
       try { await adim(); } catch (e) { window.__gosteriHata = String(e && e.stack || e); ilet('hata', { mesaj: String(e && e.message || e) }); await w(500); }
     }
@@ -305,7 +349,7 @@
       const pul = $('.pul-devam'); if (gorunur(pul)) {
         await w(4500);
         if (HARITA_MODU) { if (await dokun(pul, 300)) { bitti = true; } return; }
-        bitti = true; ilet('bitti', { sn: Math.round((Date.now() - t0) / 1000) }); return; }
+        bitti = true; if (parmak) parmak.style.opacity = '0'; await abone(); ilet('bitti', { sn: Math.round((Date.now() - t0) / 1000) }); return; }
       const ortu = $('#ortu');
       if (ortu && !ortu.hidden) { const d = ortu.querySelector('.devam'); if (gorunur(d)) { await sesBitsin(); await duraksa(500, 900); await dokun(d, 300); } return; }
       const acilis = $('.acilis');

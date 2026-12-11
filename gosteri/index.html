@@ -58,7 +58,7 @@ button.yesil{background:var(--yesil);color:#fff;box-shadow:0 3px 0 #2A8A50}
 <body>
 <div class="duzen">
   <aside class="panel">
-    <h1>Gösteri stüdyosu<small>Bisco English Words · walkthrough videoları</small></h1>
+    <h1>Gösteri stüdyosu<small>Bisco English · walkthrough videoları</small></h1>
     <div class="kutu">
       <b>1. Ne kaydedilsin?</b>
       <!-- 11 Aralık 2026, kullanıcı: tema başına 2 farklı video ("1 interactive picture book + 1 app theme walkthrough") -->
@@ -107,12 +107,12 @@ button.yesil{background:var(--yesil);color:#fff;box-shadow:0 3px 0 #2A8A50}
       <p class="not">• Bir tema yaklaşık 10–15 dakika sürer. 100 tema için gece boyu çalıştırılabilir; bilgisayarın uykuya geçmemesi gerekir.</p>
       <p class="not">• App Theme Walkthrough: video haritada, temanın ilk durağında başlar; pul kazanılıp Kid sonraki bölgeye yürüyünce biter.</p>
       <p class="not">• Interactive Picture Book: video kitabın o sayfasında başlar; 10 kelime dinlenir, sonra bul ve söyle oyunu (5 tur) oynanır, "You did it!" ile biter. Dosya adında "kitap" yazar.</p>
-      <p class="not">• Videolar WebM olarak kaydedilir (en çok 1920×1080). YouTube WebM'i kabul eder. MP4 gerekirse: gosteri\donustur.ps1 (ffmpeg).</p>
+      <p class="not">• Videolar WebM olarak kaydedilir (en çok 1920×1080). Yayına hazır MP4 (başta BiscoEnglish intro'su, 2,5 sn): gosteri\donustur.ps1 -Klasor "…" → klasörün yayin\ alt klasörü (ffmpeg).</p>
       <p class="not">• Takılan tema listede kırmızı görünür; o temanın videosu yine kaydedilir, sonra yeniden denenebilir.</p>
     </div>
   </aside>
   <main class="alan" id="alan">
-    <div id="sahne"><div id="telefon"><iframe id="ekran" allow="autoplay" title="Bisco English Words"></iframe></div></div>
+    <div id="sahne"><div id="telefon"><iframe id="ekran" allow="autoplay" title="Bisco English"></iframe></div></div>
   </main>
 </div>
 <script src="../yol-plani/ders-plani-veri.js"></script>
@@ -129,8 +129,9 @@ const ad = no => (VERI.find(v => v.no === no) || {}).baslik || ('Tema ' + no);
 const adParca = no => ad(no).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const dosyaAdi = (no, mod, uzanti) => {
   if ($('#tur').value !== 'kitap') return `${iki(no)}-${adParca(no)}-${mod}.${uzanti}`;
-  const s = isSon(no);                                                          // kitap: 006-010-Picture-Book-yazisiz.webm (tek temada adıyla)
-  return s === no ? `${iki(no)}-${adParca(no)}-kitap-${mod}.${uzanti}` : `${iki(no)}-${iki(s)}-Picture-Book-${mod}.${uzanti}`;
+  const s = isSon(no);                                                          // kitap: 006-010-Bisco-English-yazisiz.webm (tek temada adıyla)
+  // 11 Aralık 2026, kullanıcı: "picturebook ya da words diye ayırma, bisco english ana markamızı kullanacağız" (dosya adı yükleyince varsayılan başlık olabiliyor)
+  return s === no ? `${iki(no)}-${adParca(no)}-kitap-${mod}.${uzanti}` : `${iki(no)}-${iki(s)}-Bisco-English-${mod}.${uzanti}`;
 };
 
 // ---- ayarlar ----
