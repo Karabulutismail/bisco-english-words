@@ -2,7 +2,7 @@
 // Kullanıcı: "tüm karakterlerimiz için oyun içi hareket animasyonlarımızı tamamlayalım" → seçenek: "Orta seçenek" (ortak hareket seti + aile için Flow pozları).
 // Bütün 51 karakter (10 aile + 41 arkadaş) her yerde aynı hareketleri yapar: açılış, harita, ders rehberi, karakter odası.
 // Hareketler: bekle (nefes ve hafif salınma, sürekli), yuru (adım sallanması, sürekli), zipla (tek zıplama), sevin (iki hop), dusun (baş eğip sallanma),
-// uzgun (omuz düşürme). Varsa poz resmi kullanılır (yürürken walk, zıplarken ve sevinirken jump, düşünürken think, üzgünken sad); yoksa duruş resmiyle
+// uzgun (omuz düşürme), alkis, hayir (yana kafa sallama). Varsa poz resmi kullanılır (walk, jump, think, sad, clap, no); yoksa duruş resmiyle
 // aynı hareket yapılır. Aynalama (sola yürüyüş) --bh-sx değişkeniyle bütün hareketlerle birlikte çalışır.
 // Kullanım: kap içinde tek <img> bulunan bir öğe.
 //   BiscoHareket.kur(kap, 'biscomom', {bekle: true})   → bekleme hareketi başlar, kap.dataset.bhK = anahtar
@@ -46,6 +46,10 @@ window.BiscoHareket = (function () {
     'snowman': { walk: ['@snowman-walk.webp', 0.99], jump: ['@snowman-jump.webp', 1] },
     // @ARKADAS-POZ-SON
   };
+  // 13 Aralık 2026, kullanıcı: "yanlış yapınca üzülme ve çeşitli pozlar yok mu" → aile karakterlerine düşünme (think), üzülme (sad) ve alkış (clap) pozları.
+  // Aşağıdaki blok da poz-hazirla.ps1 tarafından yazılır (resimler KAR_KOK'ta, <anahtar>-<poz>.png).
+  // @AILE-POZ-BAS
+  // @AILE-POZ-SON
   // dosya öneki: ~ bu oyunun gorseller/karakterler klasörü, @ arkadaşların klasörü (gorseller/arkadaslar), / ya da adres olduğu gibi, yoksa KAR_KOK
   const yol = f => f[0] === '~' ? OYUN_KOK + f.slice(1) : f[0] === '@' ? BURASI + 'gorseller/arkadaslar/' + f.slice(1) : f[0] === '/' || /^\w+:/.test(f) ? f : KAR_KOK + f;
   const pozVar = (k, p) => !!(POZ[k] && POZ[k][p]);
@@ -57,7 +61,7 @@ window.BiscoHareket = (function () {
   const resim = (k, p) => p && pozVar(k, p) ? yol(POZ[k][p][0]) : taban(k);
   const katsayi = (k, p) => p && pozVar(k, p) ? POZ[k][p][1] || 1 : 1;
   // hareket → [poz, süre ms]
-  const HAREKET = { zipla: ['jump', 650], sevin: ['jump', 1200], dusun: ['think', 1300], uzgun: ['sad', 1600], alkis: ['clap', 1600] };
+  const HAREKET = { zipla: ['jump', 650], sevin: ['jump', 1200], dusun: ['think', 1300], uzgun: ['sad', 1600], alkis: ['clap', 1600], hayir: ['no', 1400] };   // hayir: 13 Aralık 2026, kullanıcı: "hayır anlamında yana kafa sallayan hareket de üret bazen onu yapar"
 
   let stilKuruldu = false;
   function stil() {
@@ -75,12 +79,14 @@ window.BiscoHareket = (function () {
 .bh.bh-dusun>img{animation:bhDusun 1.3s ease-in-out}
 .bh.bh-uzgun>img{animation:bhUzgun 1.6s ease-in-out}
 .bh.bh-alkis>img{animation:bhAlkis .32s ease-in-out 5}
+.bh.bh-hayir>img{transform-origin:50% 75%;animation:bhHayir 1.4s ease-in-out}
 @keyframes bhBekle{0%,100%{transform:scaleX(var(--bh-sx)) scale(1,1) rotate(0)}25%{transform:scaleX(var(--bh-sx)) scale(1.015,.985) rotate(-1.5deg)}50%{transform:scaleX(var(--bh-sx)) scale(.99,1.02) rotate(0)}75%{transform:scaleX(var(--bh-sx)) scale(1.015,.985) rotate(1.5deg)}}
 @keyframes bhYuru{0%,100%{transform:scaleX(var(--bh-sx)) translateY(0) rotate(-3deg)}50%{transform:scaleX(var(--bh-sx)) translateY(-8%) rotate(3deg)}}
 @keyframes bhZipla{0%,100%{transform:scaleX(var(--bh-sx)) translateY(0) scale(1,1)}15%{transform:scaleX(var(--bh-sx)) translateY(0) scale(1.08,.9)}45%{transform:scaleX(var(--bh-sx)) translateY(-26%) scale(.96,1.05)}80%{transform:scaleX(var(--bh-sx)) translateY(0) scale(1.06,.92)}}
 @keyframes bhDusun{0%,100%{transform:scaleX(var(--bh-sx)) rotate(0)}25%{transform:scaleX(var(--bh-sx)) rotate(-6deg)}55%{transform:scaleX(var(--bh-sx)) rotate(4deg)}80%{transform:scaleX(var(--bh-sx)) rotate(-3deg)}}
 @keyframes bhUzgun{0%,100%{transform:scaleX(var(--bh-sx)) scale(1,1)}30%,70%{transform:scaleX(var(--bh-sx)) scale(1.04,.93) rotate(-2deg)}}
 @keyframes bhAlkis{0%,100%{transform:scaleX(var(--bh-sx)) translateY(0) rotate(0)}50%{transform:scaleX(var(--bh-sx)) translateY(-5%) rotate(-2deg)}}
+@keyframes bhHayir{0%,100%{transform:scaleX(var(--bh-sx)) translateX(0) rotate(0)}12%,44%,76%{transform:scaleX(var(--bh-sx)) translateX(-3%) rotate(-5deg)}28%,60%{transform:scaleX(var(--bh-sx)) translateX(3%) rotate(5deg)}90%{transform:scaleX(var(--bh-sx)) translateX(0) rotate(0)}}
 @media (prefers-reduced-motion:reduce){.bh>img{animation:none!important}}`;
     document.head.appendChild(s);
   }
@@ -112,7 +118,7 @@ window.BiscoHareket = (function () {
   // anahtarı değiştirir (ör. haritada yürüyen karakter değişince); duruş resmi konur
   function degistir(kap, k) { if (!kap) return; kap.dataset.bhK = k; onYukle(k); pozKoy(kap, null); }
   function ayna(kap, acik) { if (kap) kap.classList.toggle('bh-ayna', !!acik); }
-  function temizle(kap) { ['bh-yuru', 'bh-zipla', 'bh-sevin', 'bh-dusun', 'bh-uzgun', 'bh-alkis'].forEach(c => kap.classList.remove(c)); }
+  function temizle(kap) { ['bh-yuru', 'bh-zipla', 'bh-sevin', 'bh-dusun', 'bh-uzgun', 'bh-alkis', 'bh-hayir'].forEach(c => kap.classList.remove(c)); }
   function yuru(kap, acik) {
     if (!kap) return; kap._bhNo = (kap._bhNo || 0) + 1; temizle(kap);
     kap.classList.toggle('bh-yuru', !!acik); pozKoy(kap, acik ? 'walk' : null);
@@ -173,7 +179,9 @@ window.BiscoHareket = (function () {
   async function esTepki(klip, secenek) {
     secenek = secenek || {}; const k = eslikci(), boy = secenek.boy || 130;
     if (klipVar(klip, k)) return BiscoKidAnim.oynat(klip, { boy, k });
-    const ad = KLIP_HAREKET[klip] || klip; if (!HAREKET[ad]) return;
+    let ad = KLIP_HAREKET[klip] || klip;
+    if (klip === 'alkis' && pozVar(k, 'clap')) ad = 'alkis';   // alkış pozu olan karakter alkışlar, olmayan sevinir (13 Aralık 2026)
+    if (!HAREKET[ad]) return;
     koseStilKur(); const no = ++koseNo;
     document.querySelectorAll('.bh-kose,.kid-anim').forEach(e => e.remove());                // aynı anda tek eşlikçi
     const e = document.createElement('div'); e.className = 'bh-kose';

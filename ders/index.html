@@ -1314,7 +1314,7 @@ function seriArtir(dogruIlk) {
 // BiscoKid seçiliyse Kid'in Flow klipleri, değilse o karakterin pozları ve ortak hareketleri (ortak/karakter-hareket.js → esTepki).
 // Yanlışta eşlikçi düşünür (en çok 5 sn'de bir; ceza gibi görünmesin).
 const ORTA_ANIM = true;
-let kidDogruSay = 0, kidYanlisSon = 0;
+let kidDogruSay = 0, kidYanlisSon = 0, kidYanlisSay = 0;
 function kidTepki(dogruIlk) {
   if (!ORTA_ANIM || !window.BiscoHareket || HIZLI || !dogruIlk || D.hizli) return;   // hızlı turda ve otomatik sınamada çıkmaz; bitişteki hoplama ayrı
   kidDogruSay++;
@@ -1323,7 +1323,9 @@ function kidTepki(dogruIlk) {
 }
 function kidYanlis() {
   if (!ORTA_ANIM || !window.BiscoHareket || HIZLI || D.hizli || performance.now() - kidYanlisSon < 5000) return;
-  kidYanlisSon = performance.now(); BiscoHareket.esTepki('dusun', { boy: 130 });
+  // 13 Aralık 2026, kullanıcı: "yanlış yapınca üzülme ve çeşitli pozlar yok mu" → yanlışta sırayla düşünür ve üzülür (pozu yoksa duruş resmiyle baş eğme / omuz düşürme)
+  // aynı gün: "hayır anlamında yana kafa sallayan hareket de üret bazen onu yapar" → sıra: düşün, üzül, düşün, kafa salla
+  kidYanlisSon = performance.now(); BiscoHareket.esTepki(['dusun', 'uzgun', 'dusun', 'hayir'][kidYanlisSay++ % 4], { boy: 130 });
 }
 
 // ortak: dokunulan seçenek doğruysa ilerler, yanlışsa ipucu merdiveni

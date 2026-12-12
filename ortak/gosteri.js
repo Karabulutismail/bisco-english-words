@@ -123,7 +123,8 @@
   const KOK = ((document.currentScript && document.currentScript.src) || '').replace(/ortak\/gosteri\.js.*$/, '');
   // ---- abone ol animasyonu (11 Aralık 2026, kullanıcı: "video içinde de subscribe butonunu seçmesi için bir animasyon çıksın aşağıda") ----
   // Altta kırmızı SUBSCRIBE düğmesi ve zil gelir, eldiven dokunur, düğme griye döner (SUBSCRIBED ✓), zil sallanır, sonra gider (~4,5 sn).
-  // Videonun 8. saniyesinde bir kez (sürücüyü durdurmaz) ve bitişte bir kez. YouTube logosu yok. Dokunmayı engellemez. Kitap gösterisinde aynı kod: PICTURE BOOK APP\UYGULAMA\gosteri.js.
+  // Harita gösterisinde (App Theme Walkthrough) sesli sayfada ve ortada (3. ders) birer kez, sonuncusu outro'da (12 Aralık 2026; haritaSurucu aboneZamani);
+  // haritasız ders gösterisinde videonun 8. saniyesinde bir kez. Sürücüyü durdurmaz. YouTube logosu yok. Dokunmayı engellemez. Kitap gösterisinde aynı kod: PICTURE BOOK APP\UYGULAMA\gosteri.js.
   const ABONE_EL = KOK + 'gorseller/rehber/eldiven.png';
   const bekleMs = ms => new Promise(r => setTimeout(r, ms));
   async function abone() {
@@ -153,13 +154,16 @@
     await bekleMs(1900); k.classList.add('git');
     await bekleMs(500); k.remove();
   }
-  const UC = { x: 20, y: 3 };
+  // 12 Aralık 2026, kullanıcı: Picture Book gösterisindeki gibi parmak %70 boy, %60 opak ("Evet, yap"; PICTURE BOOK APP\UYGULAMA\gosteri.js EL_OLCEK, EL_SAYDAM).
+  // Abone ol animasyonundaki el bunun dışında: tam görünür kalır (11 Aralık, kullanıcı: "saydam olmasına gerek yok").
+  const EL_OLCEK = 0.7, EL_SAYDAM = 0.6;
+  const UC = { x: 20 * EL_OLCEK, y: 3 * EL_OLCEK };   // parmak ucu (eldiven resminde)
   let parmak = null, halkaKok = null;
   function parmakKur() {
     if (parmak) return;
     const s = document.createElement('style');
-    s.textContent = `#gosteri-parmak{position:fixed;left:0;top:0;width:64px;height:96px;z-index:45000;pointer-events:none;transition:transform .6s cubic-bezier(.4,0,.2,1),opacity .3s;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35));opacity:0}
-#gosteri-parmak img{display:block;width:100%;height:100%;transform-origin:20px 3px;transition:transform .14s}
+    s.textContent = `#gosteri-parmak{position:fixed;left:0;top:0;width:${Math.round(64 * EL_OLCEK)}px;height:${Math.round(96 * EL_OLCEK)}px;z-index:45000;pointer-events:none;transition:transform .6s cubic-bezier(.4,0,.2,1),opacity .3s;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35));opacity:0}
+#gosteri-parmak img{display:block;width:100%;height:100%;transform-origin:${UC.x}px ${UC.y}px;transition:transform .14s}
 #gosteri-parmak.bas img{transform:scale(.86)}
 .gosteri-halka{position:fixed;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:4px solid #FFD23F;z-index:44999;pointer-events:none;animation:gosteriHalka .6s ease-out forwards}
 @keyframes gosteriHalka{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}`;
@@ -174,7 +178,7 @@
     const c = getComputedStyle(e); return c.visibility !== 'hidden' && c.display !== 'none'; };   // saydamlığa bakılmaz: giriş animasyonu 0'dan başlar
   async function dokun(e, sonra) {
     if (!gorunur(e)) return false;
-    parmakKur(); parmak.style.opacity = '.95';
+    parmakKur(); parmak.style.opacity = String(EL_SAYDAM);
     const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
     parmak.style.transform = `translate(${x - UC.x}px,${y - UC.y}px)`;
     await w(620);
@@ -316,7 +320,20 @@
   // harita: izleyici önce haritayı görür; parmak parlayan durağa dokunur, ders biter, Kid yürür … bölgenin pulu kazanılıp Kid sonraki bölgeye varınca biter
   async function haritaSurucu() {
     const t0 = Date.now(); let sonImza = '', imzaZaman = Date.now();
-    if (BAS) { ilet('basladi'); setTimeout(() => { abone().catch(() => { }); }, 8000); }   // abone ol animasyonu: videonun 8. saniyesinde
+    if (BAS) ilet('basladi');
+    // abone ol animasyonu (12 Aralık 2026, kullanıcı: "subscribe sonda outroda çıkıyor zaten, başta da çıksın sesli sayfa bir de ortada çıksa yeter galiba"):
+    // 1) sesli sayfa açıldıktan 5 sn sonra, 2) ortada: 3. ders açıldıktan 15 sn sonra (tema 1 ve 2 önizlemesinde videonun ~%45–50'si). Sonuncusu outro'da (walkthrough-hazirla.ps1).
+    // harita sayfası her dersten dönüşte yeniden yüklenir (BAS yalnızca ilk yüklemede doğru): çıkanlar sekmenin sessionStorage'ında tutulur
+    // (stüdyo her temada bisco-gosteri* anahtarlarını temizler, yeni temada yeniden çıkar)
+    const ABONE_KAYIT = 'bisco-gosteri-abone';
+    const aboneZamani = src => {
+      const m = /[?&]ders=(\d+)/.exec(src || ''); if (!m) return;
+      const gecikme = { 5: 5000, 3: 15000 }[m[1]]; if (gecikme == null) return;
+      let cikan = []; try { cikan = JSON.parse(ss.getItem(ABONE_KAYIT) || '[]'); } catch (e) { }
+      if (cikan.includes(m[1])) return;
+      cikan.push(m[1]); try { ss.setItem(ABONE_KAYIT, JSON.stringify(cikan)); } catch (e) { }
+      setTimeout(() => { abone().catch(() => { }); }, gecikme);
+    };
     await w(BAS ? 2800 : 600);
     for (;;) {
       await w(200);
@@ -337,7 +354,7 @@
         continue;
       }
       // ders haritanın üstünde bir çerçevede (#dersCerceve) oynar: o sürerken harita bekler (dersin kendi sürücüsü var; takılırsa iletisi aşağıda stüdyoya geçer)
-      if (document.getElementById('dersCerceve')) { imzaZaman = Date.now(); continue; }
+      { const dc = document.getElementById('dersCerceve'); if (dc) { aboneZamani(dc.src); imzaZaman = Date.now(); continue; } }
       if (yuruyor || document.querySelector('.bo-ortu')) continue;
       // 12 Aralık 2026: tema 1'in başında karakter yolun başındaki START noktasında bekler (kidG −1, 5 Aralık'tan beri); ilk durağa dokununca yürür
       if (kidG !== Math.min(n, DUGUM.length - 1) && !(kidG < 0 && n === 0)) continue;
