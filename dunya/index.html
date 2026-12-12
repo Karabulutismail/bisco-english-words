@@ -311,7 +311,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 <div id="perde"></div>
 
 <script>window.BISCO_KOK = '../';</script>
-<script>if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register(window.BISCO_KOK + 'sw.js').then(() => navigator.serviceWorker.ready).then(k => k.active && k.active.postMessage({ sakla: performance.getEntriesByType('resource').map(x => x.name) })).catch(() => {}));</script>
+<script>if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => { const gonder = k => { if (document.querySelector('.bh-ortu')) return setTimeout(() => gonder(k), 2000); k.active && k.active.postMessage({ sakla: performance.getEntriesByType('resource').map(x => x.name) }); }; navigator.serviceWorker.register(window.BISCO_KOK + 'sw.js').then(() => navigator.serviceWorker.ready).then(k => setTimeout(() => gonder(k), 1500)).catch(() => {}); });</script>
 <script src="../ortak/gosteri.js"></script>
 <script src="../arsiv/ses/kelime/manifest.js"></script>
 <script src="../arsiv/ses/kelime/Puck/manifest.js"></script>

@@ -1,9 +1,9 @@
-// Bisco English Words · pul hikâyesi videosu ve veli kapısı (30 Kasım 2026).
+﻿// Bisco English Words · pul hikâyesi videosu ve veli kapısı (30 Kasım 2026).
 // Kullanıcı: "video uygulama ilk açıldığında çıkacak, onun dışında ise sadece bir butona basınca çıkacak oyun ekranındaki."
 // - BiscoHikaye.oynat(kok, sonra): tam ekran oynatır; köşede baştan "geç" düğmesi durur (4 Aralık 2026'ya kadar 2 sn sonra çıkardı); bitince ya da geçilince sonra() çağrılır.
 // - BiscoHikaye.izlendi(): video bu cihazda bir kez izlendi mi (localStorage, veri cihazda kalır).
 // - BiscoVeli.kapi(): yetişkin sorusu (Türkçe yazıyla çarpma, rakamla cevap). Uygulama dışına giden bağlantılar (YouTube) bunun arkasındadır.
-// Geç düğmesi simgedir. Video dosyası: <kok>hikaye/pul-hikayesi.mp4 = "Bisco English Intro Son Final kesik, büyük düğme" uygulama kopyası (12 Aralık 2026; 1080×1920, crf 25). 25,88–27,21 sn (ağızları açık sırıtma) kesildi;
+// Geç düğmesi simgedir. Video dosyası: <kok>hikaye/pul-hikayesi.mp4 = "Bisco English Intro Son Final kesik, büyük düğme" uygulama kopyası (12 Aralık 2026; 720×1280, crf 26, en çok 1,8 Mbps, 8,4 MB; 1080p kopya: hikaye\pul-hikayesi (1080p crf25, 12 Aralık 2026).mp4). 25,88–27,21 sn (ağızları açık sırıtma) kesildi;
 // sondaki Play düğmesi büyük ve beyaz çerçeveli (Jenerik\words-giris-dugme.ps1: çap %27, merkez %70,8). Kapak düğmesi aynı resim, aynı yer ve boy.
 // Kapak kutusu videonun object-fit:contain kutusuyla aynı: cq birimleri (vh telefonda adres çubuğunu da sayıyor, kapak videodan büyük çıkıyordu).
 // Önceki kopya: hikaye\pul-hikayesi (Son Final, 11 Aralık 2026).mp4.
@@ -58,7 +58,10 @@ html.bh-oynuyor body>*:not(.bh-ortu),html.bh-oynuyor body>*:not(.bh-ortu) *,html
     if (KAPALI) { if (sonra) sonra(); return; }
     stil(); sec = sec || {};
     const o = document.createElement('div'); o.className = 'bh-ortu';
+    // 12 Aralık 2026, kullanıcı: "video hemen başlamadı, 5-6 saniye siyah ekran geldi, video 4-5 yerde takıldı". Video artık 720×1280 (8,4 MB; 1080p kopya 20,4 MB idi);
+    // video karesi gelene kadar kapak resmi (poster ve kapak zemini) durur, siyah ekran görünmez.
     const v = document.createElement('video'); v.src = (kok || '') + 'hikaye/pul-hikayesi.mp4'; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+    v.poster = (kok || '') + 'hikaye/kapak.jpg';
     const g = document.createElement('button'); g.className = 'bh-gec'; g.setAttribute('aria-label', 'Skip');
     g.innerHTML = '<svg viewBox="0 0 32 32"><path d="M6 7 L16 16 L6 25 Z M16 7 L26 16 L16 25 Z" fill="#fff"/></svg>';
     o.append(v);
@@ -94,7 +97,13 @@ html.bh-oynuyor body>*:not(.bh-ortu),html.bh-oynuyor body>*:not(.bh-ortu) *,html
     const baslat = () => { const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(bitir); document.addEventListener('pointerdown', sesAc, { once: true, capture: true }); }); };
     if (kapak) {
       kapak.querySelector('.bh-zemin').addEventListener('error', () => { if (!kapak) return; kapak.remove(); kapak = null; baslat(); }, { once: true });   // kapak resmi yoksa video hemen başlar
-      kapak.addEventListener('click', () => { if (!kapak) return; const k = kapak; kapak = null; k.classList.add('git'); baslat(); setTimeout(() => k.remove(), 340); }, { once: true });
+      // tabela ve düğme hemen kalkar; zemin (videonun ilk karesi) video gerçekten oynayınca kalkar (en geç 15 sn)
+      kapak.addEventListener('click', () => {
+        if (!kapak) return; const k = kapak; kapak = null; k.classList.add('git'); baslat();
+        let kalkti = false; const kaldir = () => { if (kalkti) return; kalkti = true; k.remove(); };
+        const bak = () => { if (!v.paused && v.currentTime > 0.05) kaldir(); else if (!kalkti) requestAnimationFrame(bak); };
+        v.addEventListener('playing', () => requestAnimationFrame(bak), { once: true }); setTimeout(kaldir, 15000);
+      }, { once: true });
     } else baslat();
   }
   window.BiscoHikaye = { oynat, izlendi, kapali: KAPALI };
