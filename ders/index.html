@@ -379,6 +379,11 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 .telaffuz-ekran .konus-mom[hidden]{display:none}
 .telaffuz-ekran .konus-atla[hidden]{display:none}
 .telaffuz-ekran .konus-atla small{max-width:58px}
+/* 12 Aralık 2026 (oyun denetimi): yazılı kolda uzun tema adı ("2-Hello and Thank You") 4 satıra bölünüp ilerleme noktalarına ve düğmeye biniyordu */
+.telaffuz-ekran .konus-atla{flex:none}
+.telaffuz-ekran .sayfa-baslik{font-size:12.5px;line-height:1.05;gap:5px}
+.telaffuz-ekran .sayfa-baslik img{width:36px;height:36px;flex:none}
+.telaffuz-ekran .sayfa-baslik span{min-width:0;max-height:56px;overflow:hidden;overflow-wrap:anywhere}
 .telaffuz-ekran .tekrar-resim{width:64px;height:64px}
 .telaffuz-ekran .tekrar-resim.parla{width:84px;height:84px;animation:gir .3s ease-out,nabiz 1s .3s infinite}   /* oran tutmadı: tekrar öne çıkar */
 .telaffuz-ekran .tekrar-resim.parla+.sayfa-devam{width:60px;height:60px;animation:gir .3s ease-out}
@@ -756,6 +761,9 @@ const SVG = {
 };
 function kayitOku() { try { return JSON.parse(localStorage.getItem(KAYIT)) || {}; } catch (e) { return {}; } }
 function kayitYaz(k) { k.parcaV = k.parcaV || 1; try { localStorage.setItem(KAYIT, JSON.stringify(k)); } catch (e) { } }   // parcaV: yapboz geçişi yapıldı (ortak/yapboz.js)
+// 12 Aralık 2026 (oyun denetimi: bitmiş durak açılıp yarıda bırakılınca Kid haritada bir üst durağa yürüyordu): durak sonuna gelinince hangi durağın
+// ne zaman bittiği yazılır; harita (dunya/index.html basla) Kid'i yalnızca durak bu girişte bittiyse ilerletir.
+const sonBitenYaz = (k, b, d) => { k.sonBiten = { d: b + '-' + d, t: Date.now() }; };
 
 // ---------- ses (tarayıcı sesi yok; yalnızca dosya) ----------
 let calan = null, calanBitir = null, calSira = 0;   // calSira: her yeni ses bir artar (araya giren ses, süren söyleyişi keser)
@@ -1210,7 +1218,9 @@ function rehberAdimlari(tur, hedef) {
   if (tur === 2 || tur === 6) return [{ hedef: () => q('.ses-secenek' + ds), yazi: y }, { hedef: () => q('.onay'), yazi: REHBER_YAZI.onay }];
   if (tur === 3 || tur === 7 || tur === 8) return [{ hedef: () => q('.sutun:first-child .es' + ds + ':not(.tamam)') || q('.sutun:first-child .es:not(.tamam)'), yazi: y },
     { hedef: () => { const s = q('.sutun:first-child .es' + ds + ':not(.tamam)') || q('.sutun:first-child .es:not(.tamam)'); return s && q('.sutun:last-child .es[data-s="' + CSS.escape(s.dataset.s) + '"]'); }, yazi: y }];
-  if (tur === 4) return [{ hedef: () => { const im = q('.dy-resim img'); const ad = (RESIM[hedef.s] || '').split('/').pop(); return im && ad && decodeURI(im.src).endsWith('/' + ad) ? q('.dy.evet') : q('.dy.hayir'); }, yazi: y }];
+  // 12 Aralık 2026 (oyun denetimi): el eskiden resim dosyasının adına bakıyordu; aile kelimelerinde (mom, dad…) resim karakter klasöründen geldiği için
+  // ad tutmuyor, el ✓ yerine ✗'i gösteriyordu. Doğru düğme artık sorunun kendisinde yazılı (tur4: data-dogru).
+  if (tur === 4) return [{ hedef: () => q('.dy.' + ((q('.dy-dugmeler') || {}).dataset || {}).dogru) || null, yazi: y }];
   if (tur === 10) return [{ hedef: () => { const kut = [...document.querySelectorAll('.soru .harf-kutu')]; const i = kut.findIndex(k => k.classList.contains('bos') && !k.classList.contains('dolu')); const h = hedef.en.toLowerCase()[i]; return [...document.querySelectorAll('.soru .harf-tas:not(.kullanildi)')].find(t => t.dataset.h === h); }, yazi: y }];
   if (tur === 11) return [{ hedef: () => { const n = document.querySelectorAll('.soru .harf-kutu.dolu').length; const h = hedef.en.toLowerCase()[n]; return [...document.querySelectorAll('.soru .tus')].find(t => t.textContent === h); }, yazi: y }];
   return [];
@@ -1390,6 +1400,7 @@ function tur4(hedef, sahne) {
     const evet = el('button', 'dy evet', SVG.evet), hayir = el('button', 'dy hayir', SVG.hayir);
     evet.setAttribute('aria-label', 'Yes'); hayir.setAttribute('aria-label', 'No'); sira.append(evet, hayir);
     const dogruDugme = dogruCevap ? evet : hayir, yanlisDugme = dogruCevap ? hayir : evet;
+    sira.dataset.dogru = dogruCevap ? 'evet' : 'hayir';                            // yardım eli bunu gösterir (rehberAdimlari)
     let hata = 0;
     // Düzeltme (29 Kasım 2026, kullanıcı: "family gösterip baby sesi geldi … çarpıya bastım … sonra baby kelimesini tekrarladı"):
     // resim başka kelimeyse aranan kelime ASLA o resmin üstünde söylenmez. Önce resim kendi adını söyler,
@@ -1674,6 +1685,7 @@ async function bitis() {
   k.dersSayac = (k.dersSayac || 0) + 1;
   for (const s of new Set(Object.keys(D.dogruSay).concat(Object.keys(D.yanlisSay)))) { const e = k.kelimeler[s] || { d: 0, y: 0 }; const dy = D.dogruSay[s] || 0, yy = D.yanlisSay[s] || 0;
     e.d += dy; e.y += yy; e.k = yy ? Math.max(0, (e.k || 0) - 2) : Math.min(6, (e.k || 0) + 1); e.son = k.dersSayac; k.kelimeler[s] = e; }
+  sonBitenYaz(k, BOLGE_NO, DERS_NO);
   kayitYaz(k);
   const sahne = $('#sahne'); sahne.innerHTML = '';
   const kok = el('div', 'bitis'); sahne.appendChild(kok);
@@ -2351,8 +2363,9 @@ function sayfaAc(b, yeni) {
   const dinlendi = i => {
     if (dinlenen.has(i)) return; dinlenen.add(i); etiketler[i].classList.add('dinlendi');
     const bos = sayac.querySelector('i:not(.dolu)'); if (bos) bos.classList.add('dolu');
+    if (dinlenen.size === kelimeler.length && !ilkKez) { const k = kayitOku(); sonBitenYaz(k, b, 5); kayitYaz(k); }
     if (dinlenen.size === kelimeler.length && ilkKez) {
-      const k = kayitOku(); k.sayfaGor = k.sayfaGor || {}; k.sayfaGor[b] = new Date().toLocaleDateString('sv'); kayitYaz(k);
+      const k = kayitOku(); k.sayfaGor = k.sayfaGor || {}; k.sayfaGor[b] = new Date().toLocaleDateString('sv'); sonBitenYaz(k, b, 5); kayitYaz(k);
       devam.hidden = false; devam.classList.add('parla'); tonBitis();
       setTimeout(() => { const [x, y] = merkez(devam); kivilcim(x, y, 24); }, 60);
     }
@@ -2673,7 +2686,7 @@ async function konusmaAc(b) {
   momImg.src = KONUS_MOM;
   // mik: false ise mikrofon yoktu ya da izin verilmedi; kartlar kendiliğinden aktı, n duyulan değil gösterilen kart sayısıdır
   // tani: kaç kelimenin cihazda tanımayla (söylenen kelime denetlenerek) kabul edildiği; kalanlar ses düzeyiyle
-  const kaydetKonus = (n, atlandi, mik, tn) => { const k = kayitOku(); k.konus = k.konus || {}; k.konus[b] = { t: new Date().toLocaleDateString('sv'), n, atla: !!atlandi, mik: !!mik, tani: tn || 0 }; kayitYaz(k); };
+  const kaydetKonus = (n, atlandi, mik, tn) => { const k = kayitOku(); k.konus = k.konus || {}; k.konus[b] = { t: new Date().toLocaleDateString('sv'), n, atla: !!atlandi, mik: !!mik, tani: tn || 0 }; sonBitenYaz(k, b, 6); kayitYaz(k); };
   const cik = () => { konusOturum++; mikrofonKapat(); sesDur(); if (HARITA) haritayaDon(); else acilis(); };
   geri.addEventListener('click', cik);
   let bolum1Bitti = false;   // 1. bölüm bittiyse "şimdi konuşamam" kaydı bozmaz, yalnızca çıkar
@@ -2887,25 +2900,39 @@ async function telaffuzAc(b) {
     const h = sira[r], w = kelimeler[h], e = etiketler[h];
     sayacGuncel(r);
     // 1) bul: kelime söylenir, çocuk işaretine dokunur
-    const hata = await new Promise(res => {
+    const hata = await new Promise(son => {
       let say = 0, kilit = false;
+      // 12 Aralık 2026 (oyun denetimi: dokunulmazsa ~40 sn ne ses ne ipucu geliyordu): derslerdeki gibi BOSTA_SN sn sonra kelime yeniden söylenir;
+      // ikinci hatırlatmada aranan işaret de parlar. En çok 3 hatırlatma; dokunuş, durak çıkışı ve doğru cevap süreyi durdurur.
+      let bostaT = null, bostaKez = 0;
+      const bostaDurdur = () => { clearTimeout(bostaT); bostaT = null; };
+      const bostaYenile = () => {
+        bostaDurdur(); if (GOSTERI || bostaKez >= 3) return;
+        bostaT = setTimeout(async () => {
+          if (kilit || !canli()) return; bostaKez++;
+          if (bostaKez >= 2) { e.classList.add('oyun-ipucu'); c.classList.add('ipuclu'); }
+          await sor(); if (!kilit && canli()) bostaYenile();
+        }, BOSTA_SN * 1000);
+      };
+      const res = v => { bostaDurdur(); son(v); };
       const sor = async () => {
         const n = ++dalgaNo; hepsi.classList.add('dalgali');
         try { await cal(kelimeSesi(w, 'Heart') || kelimeSesi(w, 'Puck')); } finally { if (n === dalgaNo) hepsi.classList.remove('dalgali'); }
       };
-      oyun.tekrar = sor;
+      oyun.tekrar = async () => { bostaDurdur(); await sor(); if (!kilit && canli()) bostaYenile(); };
       oyun.dokun = async (t, tw, i) => {
         if (kilit || !canli()) return;
+        bostaDurdur();
         if (i === h) { kilit = true; oyun.dokun = () => { }; return res(say); }
         kilit = true; say++; tonYanlis(); t.classList.remove('yanlis'); void t.offsetWidth; t.classList.add('yanlis');
         await cal(kelimeSesi(tw, 'Heart') || kelimeSesi(tw, 'Puck')); if (!canli()) return res(null);   // dokunduğu nesnenin adı (o da öğretir)
         await bekle(300); if (!canli()) return res(null);
         if (say >= 2) { e.classList.add('oyun-ipucu'); c.classList.add('ipuclu'); }   // ikinci yanlışta aranan işaret parlar
-        kilit = false; sor();
+        kilit = false; await sor(); if (!kilit && canli()) bostaYenile();
       };
       (async () => {
         await bekle(r ? 300 : 150); if (!canli()) return res(null);
-        await sor();
+        await sor(); if (!kilit && canli()) bostaYenile();
         if (GOSTERI && canli()) { await bekle(700); if (canli()) oyun.dokun(e, w, h); }   // gösteri: parmak yerine doğru işarete dokunulur
       })();
     });
@@ -2976,6 +3003,7 @@ async function telaffuzAc(b) {
     for (const s in sonuc) { const ek = k.kelimeler[s] || { d: 0, y: 0 }, iyi = sonuc[s] === 'kendi';
       if (iyi) ek.d++; else ek.y++; ek.k = iyi ? Math.min(6, (ek.k || 0) + 1) : Math.max(0, (ek.k || 0) - 2); ek.son = k.dersSayac; k.kelimeler[s] = ek; }
   }
+  sonBitenYaz(k, b, 6);
   kayitYaz(k);
   const parcaYok = !k.parca[b];                                                  // oran tutmadı, bu bölgenin parçası henüz yok: "Try again!", tekrar düğmesi parlar
   if (parcaYok) await soz('try-again');

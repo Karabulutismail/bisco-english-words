@@ -32,7 +32,10 @@ window.BiscoKarakter = (function () {
     ['hero', 'BiscoHero'], ['robot', 'BiscoRobot'], ['dragon', 'BiscoDragon'], ['alien', 'BiscoAlien'], ['snowman', 'BiscoSnowman'],
     ['king', 'BiscoKing'], ['queen', 'BiscoQueen']];
   // 4 Aralık 2026, kullanıcı: "uzay gemisi gibi bir karakter olmaz bence" → BiscoRocket çıktı. Kadro: 10 aile + 41 arkadaş.
-  let KAR_KOK = '/BISCOENGLISH APP/gorseller/karakterler/', ARK_KOK = '../gorseller/arkadaslar/';
+  // 12 Aralık 2026: varsayılan aile klasörü bu dosyanın yerinden bulunur (kur() çağrılmadan önce çizilen resimler yayında 404 veriyordu);
+  // github-yayini.ps1 yayında bu satırı BURASI + 'app/karakter/' yapar
+  const BURASI = ((document.currentScript && document.currentScript.src) || '').replace(/ortak\/karakterler\.js.*$/, '');
+  let KAR_KOK = BURASI + 'app/karakter/', ARK_KOK = '../gorseller/arkadaslar/';
   const LISTE = AILE.map(([k, ad, ses]) => ({ k, ad, ses, aile: true })).concat(ARKADAS.map(([k, ad, ses]) => ({ k, ad, ses: ses == null ? k : ses, aile: false })));
   const resim = c => c.aile ? KAR_KOK + c.k + '.png' : ARK_KOK + c.k + '.webp';
 

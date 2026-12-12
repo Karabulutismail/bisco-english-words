@@ -991,7 +991,7 @@ addEventListener('popstate', () => { if (document.getElementById('dersCerceve'))
 // ys: kavanoza uçtuğu görülmüş yıldız (6 Aralık 2026). Ders sayfası hediye kutusunu açınca yp'ye kendisi ekler (ortak/yapboz.js goruldu); harita kayıttakini korur.
 function kaydet(son) { try { const ek = (() => { try { return JSON.parse(localStorage.getItem(ANAHTAR) || 'null') || {}; } catch (e) { return {}; } })();
   if (S.yp && Array.isArray(ek.yp)) ek.yp.forEach(k => S.yp.add(k));
-  const v = { v: KAYIT_V, gorulen: S.n, kid: S.kidG, yp: S.yp ? [...S.yp] : undefined, yph: S.yph ? 1 : 0, ys: typeof S.ys === 'number' ? S.ys : undefined }; if (typeof son === 'number') v.son = son; localStorage.setItem(ANAHTAR, JSON.stringify(v)); } catch (e) {} }
+  const v = { v: KAYIT_V, gorulen: S.n, kid: S.kidG, yp: S.yp ? [...S.yp] : undefined, yph: S.yph ? 1 : 0, ys: typeof S.ys === 'number' ? S.ys : undefined }; if (typeof son === 'number') { v.son = son; v.sonT = Date.now(); } localStorage.setItem(ANAHTAR, JSON.stringify(v)); } catch (e) {} }
 function kivilcim(x, y) {
   const R = ['#FDD835', '#FFFFFF', '#E53935', '#43A047', '#1E88E5', '#FB8C00'];
   for (let i = 0; i < 24; i++) { const s = el('i', 'kivilcim'), a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 90;
@@ -1217,13 +1217,13 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
 (async function basla() {
   if (ADRES.has('sifirla')) try { localStorage.removeItem(ANAHTAR); } catch (e) {}
   S.n = ilerlemeHesapla();
-  let g = S.n, son = null, kidKayit = null;
+  let g = S.n, son = null, sonT = null, kidKayit = null;
   try { const k = JSON.parse(localStorage.getItem(ANAHTAR) || 'null');
     // eski düzende yazılmış kayıt (v yok ya da 2): durak sıraları yeni düzene çevrilir
     if (k && k.v !== KAYIT_V && ESKI_DUZEN[k.v || 1]) { const eski = dugumKur(ESKI_DUZEN[k.v || 1]);
       ['gorulen', 'kid', 'son'].forEach(a => { if (typeof k[a] === 'number') k[a] = k[a] >= eski.length ? DUGUM.length : eskidenYeniye(eski, k[a]); }); }
     if (k && typeof k.gorulen === 'number') g = Math.min(k.gorulen, S.n);
-    if (k && typeof k.son === 'number' && k.son >= 0 && k.son < DUGUM.length) son = k.son;
+    if (k && typeof k.son === 'number' && k.son >= 0 && k.son < DUGUM.length) { son = k.son; if (typeof k.sonT === 'number') sonT = k.sonT; }
     if (k && typeof k.kid === 'number' && k.kid >= 0 && k.kid < DUGUM.length) kidKayit = k.kid;
     if (k && Array.isArray(k.yp)) S.yp = new Set(k.yp);
     S.yph = !!(k && k.yph);
@@ -1242,7 +1242,10 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
   // Aynı gün (kullanıcı: "10. adıma gelmişken 2ye geri dönmek istedik … haritaya geri çıkınca 2den devam etmek yerine birden kendini 10da buldu …
   // en son yaptığı alıştırmanın bir üst adımında beklesin hep biscokid"): geri dönülüp bitmiş bir durak oynandıysa Kid o duraktan bir üstüne yürür ve
   // orada bekler; sonraki açılışlarda da yerini hatırlar (kid). Yeni bir durak bittiyse eskisi gibi kutlama ve sıradakine yürüyüş.
-  const geriOynandi = yeniBiten === 0 && son != null && son < S.n && durakBitti(DUGUM[son], dersKaydi());
+  // 12 Aralık 2026 (oyun denetimi): bitmiş durak açılıp yarıda bırakılınca da Kid bir üste yürüyordu. Ders sayfası durak sonunda sonBiten yazar
+  // ({d: 'bölge-ders', t}); Kid yalnızca gidilen durak bu girişte bittiyse yürür. sonT'siz eski kayıtta eski davranış sürer.
+  const bitenSon = dersKaydi().sonBiten, buGiriste = d => sonT == null || !!(bitenSon && bitenSon.t >= sonT && bitenSon.d === BOLGELER[d.k].no + '-' + d.ders);
+  const geriOynandi = yeniBiten === 0 && son != null && son < S.n && durakBitti(DUGUM[son], dersKaydi()) && buGiriste(DUGUM[son]);
   S.kidG = Math.min(yeniBiten > 0 ? g : geriOynandi ? son : (kidKayit != null && kidKayit <= S.n ? kidKayit : S.n), DUGUM.length - 1);
   // 5 Aralık 2026: hiç başlanmamış oyunda Kid 1. kapının altında (başlangıç çimi) bekler; ilk durağa dokununca oraya yürür (yuru(-1 → 0))
   if (S.n === 0 && kidKayit == null && son == null) S.kidG = -1;

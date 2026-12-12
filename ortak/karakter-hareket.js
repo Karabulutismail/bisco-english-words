@@ -14,7 +14,7 @@ window.BiscoHareket = (function () {
   'use strict';
   const BURASI = ((document.currentScript && document.currentScript.src) || '').replace(/ortak\/karakter-hareket\.js.*$/, '');
   // aile resimlerinin klasörü: sayfa kendi KAR_KOK'unu verir (BiscoHareket.kok(KAR_KOK)); GitHub yayınında sayfadaki yol app/karakter/ olur
-  let KAR_KOK = BURASI + '../BISCOENGLISH APP/gorseller/karakterler/';
+  let KAR_KOK = BURASI + 'app/karakter/';
   const OYUN_KOK = BURASI + 'gorseller/karakterler/';
   // anahtar → { poz: [dosya, boy katsayısı] }. Boy katsayısı: kollar havadaysa kesilen resim daha uzundur; gövde aynı boyda kalsın diye resim o kadar uzun çizilir.
   // Dosya adı / ile başlamıyorsa KAR_KOK'tadır; ~ ile başlıyorsa bu oyunun gorseller/karakterler klasöründedir.
