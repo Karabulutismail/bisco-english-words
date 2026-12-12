@@ -50,7 +50,9 @@ window.BiscoAyarlar = (function () {
   const S_RESIM = '<svg viewBox="0 0 48 48"><rect x="5" y="9" width="38" height="30" rx="5" fill="#fff" stroke="#5B2F1C" stroke-width="2.6"/><circle cx="17" cy="19" r="4" fill="#FFD23F"/><path d="M8 36l11-11 8 8 5-5 9 8" fill="#7BC86C" stroke="#5B2F1C" stroke-width="2.2" stroke-linejoin="round"/></svg>';
   const S_HOPARLOR = '<svg viewBox="0 0 48 48"><path d="M8 18h8l10-8v28l-10-8H8z" fill="#FFD23F" stroke="#5B2F1C" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 17q5 7 0 14M37 12q9 12 0 24" fill="none" stroke="#5B2F1C" stroke-width="2.6" stroke-linecap="round"/></svg>';
   const S_SUSKUN = '<svg viewBox="0 0 48 48"><path d="M8 18h8l10-8v28l-10-8H8z" fill="#E0D2B4" stroke="#5B2F1C" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 18l10 12M42 18L32 30" stroke="#D2452F" stroke-width="3.4" stroke-linecap="round"/></svg>';
-  const S_ABC = '<svg viewBox="0 0 48 48"><rect x="3" y="9" width="42" height="30" rx="7" fill="#fff" stroke="#5B2F1C" stroke-width="2.6"/><text x="24" y="31" text-anchor="middle" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="17" fill="#3C8DDE">Abc</text></svg>';
+  const S_NOTA = '<svg viewBox="0 0 48 48"><path d="M18 34V12l20-5v22" fill="none" stroke="#5B2F1C" stroke-width="2.8" stroke-linejoin="round"/><path d="M18 12l20-5v6l-20 5z" fill="#3C8DDE" stroke="#5B2F1C" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="13" cy="35" rx="6" ry="4.6" fill="#FFD23F" stroke="#5B2F1C" stroke-width="2.4"/><ellipse cx="33" cy="30" rx="6" ry="4.6" fill="#FFD23F" stroke="#5B2F1C" stroke-width="2.4"/></svg>';
+  const S_NOTA_YOK = '<svg viewBox="0 0 48 48"><path d="M18 34V12l20-5v22" fill="none" stroke="#5B2F1C" stroke-width="2.8" stroke-linejoin="round"/><path d="M18 12l20-5v6l-20 5z" fill="#E0D2B4" stroke="#5B2F1C" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="13" cy="35" rx="6" ry="4.6" fill="#E0D2B4" stroke="#5B2F1C" stroke-width="2.4"/><ellipse cx="33" cy="30" rx="6" ry="4.6" fill="#E0D2B4" stroke="#5B2F1C" stroke-width="2.4"/><path d="M6 6l36 36" stroke="#D2452F" stroke-width="3.6" stroke-linecap="round"/></svg>';
+  const S_ABC ='<svg viewBox="0 0 48 48"><rect x="3" y="9" width="42" height="30" rx="7" fill="#fff" stroke="#5B2F1C" stroke-width="2.6"/><text x="24" y="31" text-anchor="middle" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="17" fill="#3C8DDE">Abc</text></svg>';
   const S_YAZI_RESIM = '<svg viewBox="0 0 64 40"><rect x="2" y="5" width="30" height="30" rx="6" fill="#fff" stroke="#5B2F1C" stroke-width="2.4"/><text x="17" y="25" text-anchor="middle" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="12" fill="#3C8DDE">Abc</text><rect x="35" y="5" width="27" height="30" rx="6" fill="#fff" stroke="#5B2F1C" stroke-width="2.4"/><circle cx="44" cy="14" r="3.4" fill="#FFD23F"/><path d="M37 32l8-8 6 6 3-3 7 6" fill="#7BC86C" stroke="#5B2F1C" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   const S_KURE = '<svg viewBox="0 0 48 48"><circle cx="22" cy="26" r="17" fill="#7CC6F2" stroke="#5B2F1C" stroke-width="2.6"/><path d="M11 17c5 2 6 6 4 9s1 6 4 7M27 10c-2 4 0 7 4 8s4 6 2 10M20 42c1-3 4-4 7-3" fill="none" stroke="#3FA24A" stroke-width="3.6" stroke-linecap="round"/><path d="M30 4h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 4v-4h-2a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" fill="#fff" stroke="#5B2F1C" stroke-width="2.2" stroke-linejoin="round"/><path d="M33 9h8M33 13h5" stroke="#5B2F1C" stroke-width="2" stroke-linecap="round"/></svg>';
   const S_EL = `<img src="${KOK}gorseller/rehber/eldiven.png" alt="" draggable="false">`;
@@ -103,6 +105,12 @@ window.BiscoAyarlar = (function () {
       }
       // 3. ses (müzik, kelime ve sözlerin hepsi)
       if (window.BiscoSes && BiscoSes.sesAc) k.appendChild(secim(S_HOPARLOR, 'Sound', alt('ses'), [[true, dil === 'en' ? 'On' : Y('acik') + ' / On', S_HOPARLOR], [false, dil === 'en' ? 'Off' : Y('kapali') + ' / Off', S_SUSKUN]], !!BiscoSes.ses, v => BiscoSes.sesAc(v)));
+      // 3a. yalnızca fon müziği (12 Aralık 2026, kullanıcı: "müziği ayrı kapatma seçeneği ekle"). Ses kapalıyken müzik zaten susar; satır soluk görünür.
+      if (window.BiscoSes && BiscoSes.muzikAc) {
+        const m = secim(S_NOTA, 'Music', alt('muzik'), [[true, dil === 'en' ? 'On' : Y('acik') + ' / On', S_NOTA], [false, dil === 'en' ? 'Off' : Y('kapali') + ' / Off', S_NOTA_YOK]], !!BiscoSes.muzik, v => BiscoSes.muzikAc(v));
+        if (!BiscoSes.ses) m.style.opacity = '.55';
+        k.appendChild(m);
+      }
       // 4. rehber eli ve veli yazıları (eskiden Veli düğmesi + veli kapısı arkasındaydı)
       if (window.BiscoRehber && BiscoRehber.ayar) {
         const a = BiscoRehber.ayar();

@@ -2933,9 +2933,11 @@ async function telaffuzAc(b) {
       (async () => {
         await bekle(r ? 300 : 150); if (!canli()) return res(null);
         await sor(); if (!kilit && canli()) bostaYenile();
-        if (GOSTERI && canli()) { await bekle(700); if (canli()) oyun.dokun(e, w, h); }   // gösteri: parmak yerine doğru işarete dokunulur
+        // gösteri: aranan işaret işaretlenir, gösterinin parmağı (ortak/gosteri.js) ona görünür biçimde dokunur; 4 sn içinde dokunulmazsa sayfa kendisi geçer (12 Aralık 2026)
+        if (GOSTERI && canli()) { e.dataset.gosteriHedef = '1'; await bekle(4000); if (canli()) oyun.dokun(e, w, h); }
       })();
     });
+    delete e.dataset.gosteriHedef;
     if (hata == null || !canli()) return;
     if (!hata) bulIlk++;
     e.classList.remove('oyun-ipucu', 'yanlis'); c.classList.remove('ipuclu');

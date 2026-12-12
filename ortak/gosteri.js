@@ -70,7 +70,13 @@
     get length() { return kalici ? Object.keys(ss).filter(k => k.startsWith(KAYIT_ON)).length : bellek.size; }
   };
   try { Object.defineProperty(window, 'localStorage', { configurable: true, get: () => sahte }); } catch (e) { }
-  if (BAS) {
+  // 12 Aralık 2026, kullanıcı: "her video bir öncekinin devamı niteliğinde olacak, yıldız kazandıkça karakter açılacak". Stüdyo önceki temanın
+  // bitişinde sakladığı kayıtları (ilerleme, yıldız, pul, karakterler, haritadaki yer) sessionStorage'a yazıp &devam=1 ile açar: tema oradan sürer.
+  const DEVAM = BAS && HARITA_MODU && A.has('devam') && !!sahte.getItem('bisco-words-ilerleme');
+  if (DEVAM) {
+    try { const k = JSON.parse(sahte.getItem('bisco-words-ilerleme')); k.tamSurum = true; sahte.setItem('bisco-words-ilerleme', JSON.stringify(k)); } catch (e) { }
+    if (ss) ss.setItem(AYAR_ANAHTAR, JSON.stringify(ayar));
+  } else if (BAS) {
     // baştan: önceki bölgeler bitmiş (pul, 3 yıldız), bu bölge hiç oynanmamış; harita Kid'i bu bölgenin ilk durağında gösterir
     sahte.clear();
     const t = new Date().toLocaleDateString('sv'), k = { mod: ayar.mod, anaDil: ayar.dil, rehber: 'kapali', rehberYazi: false, tamSurum: true, sayfalar: {}, sayfaGor: {}, dersler: {}, konus: {}, parca: {}, parcaV: 1 };   // parca: telaffuz durağının yapboz parçası (11 Aralık 2026)
@@ -95,7 +101,7 @@
   const KAR_KAYIT = 'bisco-words-karakter';
   const acikListe = () => { try { return (JSON.parse(sahte.getItem(KAR_KAYIT)) || {}).acik || []; } catch (e) { return []; } };
   window.BISCO_AVATAR = () => { const a = acikListe(); return a.length ? a[a.length - 1] : 'biscokid'; };   // açılış sırasıyla tutulur: sonuncusu en son açılan
-  if (BAS) {
+  if (BAS && !DEVAM) {   // devam eden temada karakterler önceki videonun kaydından gelir
     // karakterler.js bu dosyadan sonra yüklenir; window.BiscoKarakter atanınca (harita kurulmadan önce) önceden açılacaklar yazılır
     let bk;
     Object.defineProperty(window, 'BiscoKarakter', { configurable: true, enumerable: true, get: () => bk, set: v => {
@@ -240,8 +246,11 @@
       await kb(); return;
     }
     if (tur === 4) {
+      // 12 Aralık 2026: doğru düğme sorunun kendisinde yazılı (.dy-dugmeler data-dogru: evet | hayir). Eskiden resim dosyasının adına bakılıyordu;
+      // aile kelimelerinde (grandma, mom …) resim karakter klasöründen geldiği için ad tutmuyor, parmak ✗'e basıp tema 1'de takılıyordu.
+      const dd = (soruEl.querySelector('.dy-dugmeler') || {}).dataset || {};
       const ad = (RESIM[h] || '').split('/').pop(); const im = soruEl.querySelector('.dy-resim img');
-      const eslesir = im && ad && decodeURI(im.src).endsWith('/' + ad);
+      const eslesir = dd.dogru ? dd.dogru === 'evet' : !!(im && ad && decodeURI(im.src).endsWith('/' + ad));
       const dogru = soruEl.querySelector(eslesir ? '.dy.evet' : '.dy.hayir'), yanlis = soruEl.querySelector(eslesir ? '.dy.hayir' : '.dy.evet');
       if (yanlisYap) { await dokun(yanlis, 300); await kb(); await sesBitsin(3000); await duraksa(300, 600); }
       await dokun(dogru, 300); await kb(); return;
@@ -330,7 +339,8 @@
       // ders haritanın üstünde bir çerçevede (#dersCerceve) oynar: o sürerken harita bekler (dersin kendi sürücüsü var; takılırsa iletisi aşağıda stüdyoya geçer)
       if (document.getElementById('dersCerceve')) { imzaZaman = Date.now(); continue; }
       if (yuruyor || document.querySelector('.bo-ortu')) continue;
-      if (kidG !== Math.min(n, DUGUM.length - 1)) continue;
+      // 12 Aralık 2026: tema 1'in başında karakter yolun başındaki START noktasında bekler (kidG −1, 5 Aralık'tan beri); ilk durağa dokununca yürür
+      if (kidG !== Math.min(n, DUGUM.length - 1) && !(kidG < 0 && n === 0)) continue;
       if (karakterSirada()) { await karakterAc(); imzaZaman = Date.now(); continue; }   // bölgenin sonunda da (pul kazanıldıktan sonra) açılır, sonra video biter
       if (pulVar) { await w(3200); if (parmak) parmak.style.opacity = '0'; await w(500); ilet('bitti', { sn: Math.round((Date.now() - t0) / 1000) }); return; }
       const e = durakEl[n]; if (!e) continue;
@@ -348,7 +358,7 @@
     async function adim() {
       await w(120);
       // takılma: ekran 60 sn değişmezse bitir (stüdyo kaydı keser, sıradakine geçer)
-      const imza = (() => { try { return BOLGE_NO + '-' + DERS_NO + '-' + D.yapilan + '-' + (D.cumleYapilan || 0) + '-' + ($('#sahne').firstElementChild || {}).className + '-' + !$('#ortu').hidden + '-' + $$('.konus-k.tamam').length; } catch (e) { return ''; } })();
+      const imza = (() => { try { return BOLGE_NO + '-' + DERS_NO + '-' + D.yapilan + '-' + (D.cumleYapilan || 0) + '-' + ($('#sahne').firstElementChild || {}).className + '-' + !$('#ortu').hidden + '-' + $$('.konus-k.tamam').length + '-' + $$('.telaffuz-ekran .sayfa-sayac i.yesil, .telaffuz-ekran .sayfa-sayac i.sari, .telaffuz-ekran .sayfa-sayac i.gri, .telaffuz-ekran .sayfa-sayac i.dolu').length + '-' + !!$('.telaffuz-ekran .sayfa-devam'); } catch (e) { return ''; } })();
       if (imza !== sonImza) { sonImza = imza; imzaZaman = Date.now(); }
       else if (Date.now() - imzaZaman > 60000) { bitti = true; ilet('takildi', { sn: Math.round((Date.now() - t0) / 1000), yer: imza }); return; }
       // ses kilidi düğmesi (tarayıcı sesi engellediyse)
@@ -364,6 +374,16 @@
       if (ortu && !ortu.hidden) { const d = ortu.querySelector('.devam'); if (gorunur(d)) { await sesBitsin(); await duraksa(500, 900); await dokun(d, 300); } return; }
       const acilis = $('.acilis');
       if (acilis) { if (!acilisGoruldu) { acilisGoruldu = true; await w(1600); } const o = acilis.querySelector('.oynat'); if (gorunur(o)) await dokun(o, 500); return; }
+      // 12 Aralık 2026: telaffuz durağı (bul ve söyle; sesli sayfa gibi .sayfa-ekran ama sesli sayfa değil). Sayfa gösteride kendisi ilerler, Puck söyler;
+      // parmak yalnızca aranan işarete (data-gosteri-hedef) dokunur, sonda ileri düğmesine basar.
+      const tel = $('.telaffuz-ekran');
+      if (tel) {
+        const hd = tel.querySelector('[data-gosteri-hedef]');
+        if (hd && !islenen.has(hd)) { islenen.add(hd); await sesBitsin(3000); await duraksa(300, 600); if (hd.dataset.gosteriHedef) await dokun(hd, 300); return; }
+        const dv = tel.querySelector('.sayfa-devam');
+        if (gorunur(dv) && !islenen.has(dv)) { islenen.add(dv); await sesBitsin(); await w(1500); if (!await dokun(dv, 400)) islenen.delete(dv); }
+        return;
+      }
       const sayfa = $('.sayfa-ekran'); if (sayfa && sayfa.querySelector('.sayfa') && !islenen.has(sayfa)) { islenen.add(sayfa); await sayfaOyna(sayfa); return; }
       const bitis = $('.bitis');
       if (bitis) {

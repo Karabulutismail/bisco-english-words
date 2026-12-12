@@ -29,9 +29,25 @@ window.BiscoHareket = (function () {
     biscouncle: { walk: ['biscouncle-walk.png', 1], jump: ['biscouncle-jump.png', 1.1] },
     biscoaunt: { walk: ['biscoaunt-walk.png', 1], jump: ['biscoaunt-jump.png', 1.1] },
     biscograndma: { walk: ['biscograndma-walk.png', 1], jump: ['biscograndma-jump.png', 1.1] },
-    biscograndpa: { walk: ['biscograndpa-walk.png', 1], jump: ['biscograndpa-jump.png', 1.18] }
+    biscograndpa: { walk: ['biscograndpa-walk.png', 1], jump: ['biscograndpa-jump.png', 1.18] },
+    // 12 Aralık 2026, kullanıcı: "yıldızla açılacak olan farklı karakterlerin animasyon hareketleri eksik" → "Poz resmi + kod". 41 arkadaşın yürüme ve sevinme
+    // pozları (Flow, Nano Banana 3 düzenleme, saydam zemin, 0 kredi). Aşağıdaki blok gorseller\arkadaslar\poz-hazirla.ps1 tarafından yazılır; elle düzeltilmez.
+    // @ARKADAS-POZ-BAS
+    'alien': { walk: ['@alien-walk.webp', 1], jump: ['@alien-jump.webp', 1] },
+    'cook': { walk: ['@cook-walk.webp', 0.88] },
+    'dragon': { walk: ['@dragon-walk.webp', 0.99], jump: ['@dragon-jump.webp', 0.99] },
+    'hero': { walk: ['@hero-walk.webp', 0.8], jump: ['@hero-jump.webp', 0.8] },
+    'king': { walk: ['@king-walk.webp', 0.99], jump: ['@king-jump.webp', 0.91] },
+    'octopus': { walk: ['@octopus-walk.webp', 0.86], jump: ['@octopus-jump.webp', 0.87] },
+    'owl': { walk: ['@owl-walk.webp', 0.99] },
+    'penguin': { walk: ['@penguin-walk.webp', 0.93], jump: ['@penguin-jump.webp', 0.93] },
+    'queen': { walk: ['@queen-walk.webp', 0.99], jump: ['@queen-jump.webp', 0.99] },
+    'robot': { walk: ['@robot-walk.webp', 1], jump: ['@robot-jump.webp', 0.95] },
+    'snowman': { walk: ['@snowman-walk.webp', 0.99], jump: ['@snowman-jump.webp', 1] },
+    // @ARKADAS-POZ-SON
   };
-  const yol = f => f[0] === '~' ? OYUN_KOK + f.slice(1) : f[0] === '/' || /^\w+:/.test(f) ? f : KAR_KOK + f;
+  // dosya öneki: ~ bu oyunun gorseller/karakterler klasörü, @ arkadaşların klasörü (gorseller/arkadaslar), / ya da adres olduğu gibi, yoksa KAR_KOK
+  const yol = f => f[0] === '~' ? OYUN_KOK + f.slice(1) : f[0] === '@' ? BURASI + 'gorseller/arkadaslar/' + f.slice(1) : f[0] === '/' || /^\w+:/.test(f) ? f : KAR_KOK + f;
   const pozVar = (k, p) => !!(POZ[k] && POZ[k][p]);
   // duruş resmi: aile KAR_KOK'ta, arkadaşlar karakter odasının klasöründe (BiscoKarakter.resim; o dosyanın yüklenmediği ders sayfasında gorseller/arkadaslar)
   function taban(k) {

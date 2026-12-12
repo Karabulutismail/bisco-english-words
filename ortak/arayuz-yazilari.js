@@ -249,6 +249,12 @@ window.BISCO_ARAYUZ = (function () {
   // 4 Aralık 2026, kullanıcı: "'Learn The spelling too' da, anadilde yazsın ve çok güzel bir açıklama olsun orada". Yazılış sorusunun iki seçeneğinin
   // açıklaması ve alttaki not (ortak/dil.js yazilisSor). Biçim: anahtar → dil → metin; dil yoksa İngilizcesi. tr asıl, ötekiler Claude taslağı (denetlenmedi).
   const EK = {
+    // 12 Aralık 2026, kullanıcı: "müziği ayrı kapatma seçeneği ekle" (Ayarlar'daki Music satırı). tr asıl, ötekiler Claude taslağı.
+    muzik: {
+      tr: "Müzik", en: "Music", de: "Musik", fr: "Musique", es: "Música", pt: "Música", it: "Musica", nl: "Muziek", pl: "Muzyka",
+      ru: "Музыка", uk: "Музика", az: "Musiqi", kk: "Музыка", uz: "Musiqa", ar: "الموسيقى", fa: "موسیقی", ur: "موسیقی", hi: "संगीत",
+      bn: "সংগীত", id: "Musik", ms: "Muzik", vi: "Nhạc", th: "เพลง", zh: "音乐", ja: "音楽", ko: "음악"
+    },
     // 9 Aralık 2026, kullanıcı: "play butonu altında hepsini oku yazsın her ana dilde" (sesli sayfanın ▶ düğmesi). tr asıl, ötekiler Claude taslağı.
     hepsiniOku: {
       tr: "Hepsini oku", en: "Read all", de: "Alle vorlesen", fr: "Tout lire", es: "Leer todo", pt: "Ler tudo", it: "Leggi tutto",

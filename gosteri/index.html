@@ -70,6 +70,7 @@ button.yesil{background:var(--yesil);color:#fff;box-shadow:0 3px 0 #2A8A50}
         <label>Son tema<input id="son" type="number" min="1" value="1"></label>
       </div>
       <p class="not" id="temaAd"></p>
+      <p class="not" id="baslangic"></p>
       <div class="satir">
         <label>Kol<select id="mod"><option value="yazisiz">Yazısız (resim ve ses)</option><option value="yazili" selected>Yazılı (yazılışıyla)</option></select></label>
         <label>Ana dil<select id="dil"></select></label>
@@ -159,9 +160,16 @@ function temaYaz() {
   $('#adetKutu').style.display = kitapMi() ? '' : 'none';                     // (label'ın display kuralı hidden'ı ezer)
   const a = +$('#ilk').value, b = +$('#son').value, n = isler().length;
   $('#temaAd').textContent = a && b ? (a === b ? `${a}. ${ad(a)}` : `${a}. ${ad(a)} … ${b}. ${ad(b)} (${n} video)`) : '';
+  // başlangıç durumu: tema 1 sıfırdan; sonrakiler önceki temanın bitişinden (varsa)
+  const bd = $('#baslangic'); if (!bd) return;
+  if (kitapMi() || !a) { bd.textContent = ''; return; }
+  if (a === 1) { bd.textContent = 'Başlangıç: sıfırdan (0 yıldız, 0 pul, yalnızca BiscoKid); ilk açılışta dil ve yazılış soruları.'; return; }
+  const d = (devamOku()[devamAnahtar()] || {})[a - 1] || {}, s = d.kayit || d.onizleme, o = s && devamOzet(s.kayit);
+  bd.textContent = o ? `Başlangıç: ${a - 1}. temanın ${d.kayit ? 'kaydedilen videosunun' : 'önizlemesinin'} bitişinden: ${o.pul} pul, kavanozda ${o.yildiz} yıldız, ${o.karakter} karakter (yürüyen: ${o.son}).`
+    : `Başlangıç: ${a - 1}. temanın bitiş kaydı yok (bu kol ve dilde); hazır başlangıç: önceki her bölge 3 yıldızlı sayılır.`;
 }
 $('#ilk').addEventListener('input', () => { if (+$('#son').value < +$('#ilk').value) $('#son').value = $('#ilk').value; temaYaz(); });
-for (const s of ['#son', '#tur', '#adet']) { $(s).addEventListener('input', temaYaz); $(s).addEventListener('change', temaYaz); }
+for (const s of ['#son', '#tur', '#adet', '#mod', '#dil']) { $(s).addEventListener('input', temaYaz); $(s).addEventListener('change', temaYaz); }
 temaYaz();
 
 // ---- sahne: 16:9 (telefon ortada) ya da 9:16 (tam ekran) ----
@@ -182,8 +190,36 @@ addEventListener('resize', sahneKur); $('#bicim').addEventListener('change', sah
 
 // ---- ders sayfasından gelen iletiler (ortak/gosteri.js) ----
 let bekleyen = null;
+// 12 Aralık 2026, kullanıcı: "her video bir öncekinin devamı niteliğinde olacak, yıldız kazandıkça karakter açılacak". App Theme Walkthrough'ta tema bitince
+// gösterinin geçici kayıtları (ilerleme, yıldız, pul, açılan karakterler, haritadaki yer) bu tarayıcının localStorage'ına tema numarasıyla saklanır;
+// sonraki tema oradan açılır. Kol ve ana dil ayrı tutulur. Kaydedilen videonun bitişi önizlemeninkinden önce gelir (önizleme kaydı yalnızca yedek).
+// (işlev bildirimleri: sayfa açılışındaki temaYaz() bunlardan önce çalışır)
+function devamOku() { try { return JSON.parse(localStorage.getItem('bisco-gosteri-devam')) || {}; } catch (e) { return {}; } }
+function devamAnahtar() { return $('#mod').value + '|' + dilSec.value; }
+function devamBul(no) {   // tema no'nun bitiş kaydı (önce kayıttan, yoksa önizlemeden)
+  const d = devamOku()[devamAnahtar()] || {}, k = d[no] || {};
+  return k.kayit || k.onizleme || null;
+}
+function devamSakla(no, kaynak) {
+  const kayit = {};
+  try { Object.keys(sessionStorage).filter(k => k.startsWith('bisco-gosteri-kayit:')).forEach(k => { kayit[k.slice('bisco-gosteri-kayit:'.length)] = sessionStorage.getItem(k); }); } catch (e) { return; }
+  if (!kayit['bisco-words-ilerleme']) return;
+  const d = devamOku(), a = devamAnahtar(); d[a] = d[a] || {}; d[a][no] = d[a][no] || {};
+  d[a][no][kaynak] = { t: new Date().toISOString(), kayit };
+  try { localStorage.setItem('bisco-gosteri-devam', JSON.stringify(d)); } catch (e) { }
+  temaYaz();
+}
+function devamOzet(s) {   // { yildiz, pul, karakter } (panelde gösterilir)
+  try {
+    const k = JSON.parse(s['bisco-words-ilerleme']) || {}, kr = JSON.parse(s['bisco-words-karakter'] || '{}') || {};
+    const kaz = Object.values(k.dersler || {}).reduce((t, v) => t + (v.yildiz || 0), 0), acik = (kr.acik || ['biscokid']).length;
+    return { yildiz: kaz - 20 * (acik - 1), pul: Object.keys(k.sayfalar || {}).length, karakter: acik, son: (kr.acik || ['biscokid']).slice(-1)[0] };
+  } catch (e) { return null; }
+}
+let kayitSurecek = false;   // bitiş kaydının kaynağı: gerçek kayıt mı, önizleme mi
 addEventListener('message', e => {
   const m = e.data; if (!m || m.bisco !== 'gosteri' || e.source !== ekran.contentWindow) return;
+  if (m.durum === 'bitti' && !kitapMi() && m.bolge) devamSakla(m.bolge, kayitSurecek ? 'kayit' : 'onizleme');   // temizlenmeden önce
   if (bekleyen && bekleyen.durumlar.includes(m.durum)) { const b = bekleyen; bekleyen = null; b.coz(m); }
 });
 const iletiBekle = (durumlar, ms) => new Promise(coz => {
@@ -208,6 +244,9 @@ function temaAc(no) {
   }
   const p = new URLSearchParams({ gosteri: 1, bas: 1, bolge: no, mod: $('#mod').value, yanlis: $('#yanlis').value });
   p.set('dil', dilSec.value);   // 3 Aralık 2026: ilk açılışta ana dil artık her iki kolda önce sorulur
+  // önceki temanın bitiş kaydı varsa tema oradan sürer (12 Aralık 2026); yoksa hazır başlangıç (önceki her bölge 3 yıldızlı)
+  const onceki = no > 1 ? devamBul(no - 1) : null;
+  if (onceki) { try { Object.entries(onceki).forEach(([k, v]) => sessionStorage.setItem('bisco-gosteri-kayit:' + k, v)); p.set('devam', 1); } catch (e) { } }
   ekran.src = '../dunya/?' + p.toString();
 }
 
@@ -247,7 +286,7 @@ const isSon = no => (isler().find(i => i[0] === no) || [no, no])[1];
 
 $('#onizle').addEventListener('click', async () => {
   const t = temaListesi(); if (!t.length) return;
-  uyar(''); listeKur(t.slice(0, 1)); dugmeler(true); durdurIstek = false; sahneKur();
+  uyar(''); listeKur(t.slice(0, 1)); dugmeler(true); durdurIstek = false; sahneKur(); kayitSurecek = false;
   satir(t[0], 'simdi', 'oynuyor'); durumYaz('Önizleme: ' + ad(t[0]));
   temaAc(t[0]); const t0 = Date.now();
   const m = await iletiBekle(['bitti', 'takildi', 'durdu'], 45 * 60000);
@@ -283,7 +322,7 @@ $('#kaydet').addEventListener('click', async () => {
   const tip = BICIMLER.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
   const uzanti = tip.startsWith('video/mp4') ? 'mp4' : 'webm';
   vt.addEventListener('ended', () => { durdurIstek = true; if (bekleyen) { const b = bekleyen; bekleyen = null; b.coz({ durum: 'durdu' }); } });
-  listeKur(temalar); dugmeler(true); durdurIstek = false; $('#isik').classList.add('acik');
+  listeKur(temalar); dugmeler(true); durdurIstek = false; $('#isik').classList.add('acik'); kayitSurecek = true;
   let biten = 0;
   for (const no of temalar) {
     if (durdurIstek) break;
@@ -310,7 +349,7 @@ $('#kaydet').addEventListener('click', async () => {
     else satir(no, 'hata', (m.durum === 'takildi' ? 'takıldı ' : m.durum === 'durdu' ? 'durdu ' : 'süre doldu ') + sure(sn));
     await bekle(800);
   }
-  akis.getTracks().forEach(t => t.stop()); $('#isik').classList.remove('acik');
+  akis.getTracks().forEach(t => t.stop()); $('#isik').classList.remove('acik'); kayitSurecek = false;
   ekran.src = 'about:blank'; gosteriTemizle();
   durumYaz(`${biten} video bitti` + (durdurIstek ? ' (durduruldu).' : '.')); dugmeler(false);
 });

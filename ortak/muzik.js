@@ -283,6 +283,9 @@ window.BiscoSes = (function () {
     return cal(L && L[anahtar] ? SOZ_KOK + L[anahtar] : P && P[anahtar] ? SOZ_KOK + P[anahtar] : F && F[anahtar] ? SOZ_KOK + F[anahtar] : null);
   }
   function sesAc(v) { M.ses = v; try { localStorage.setItem('bisco-ses', v ? 'acik' : 'kapali'); } catch (e) {} if (!v && calan) calan.pause(); duzey(); }
+  // 12 Aralık 2026, kullanıcı: "müziği ayrı kapatma seçeneği ekle". Yalnızca fon müziği (ve açılış girişi) susar; kelime, söz ve efekt sesleri sürer.
+  // Kayıt bisco-muzik (eski harita sayfasıyla aynı anahtar). Ses kapalıysa müzik de zaten susar.
+  function muzikAc(v) { M.acik = !!v; try { localStorage.setItem('bisco-muzik', v ? 'acik' : 'kapali'); } catch (e) {} duzey(); }
   addEventListener('pointerdown', muzikBaslat, true);
   // 2 Aralık 2026 (kullanıcı: "girişe müzik eklememişiz"): telefonda parmak ekrana değdiği an (pointerdown) tarayıcı sesi açmaz; ses ancak dokunuş tamamlanınca
   // (touchend, click) açılır. Müzik pointerdown'da kurulsa da ses bağlamı askıda kalıyordu, giriş müziği telefonda hiç duyulmuyordu.
@@ -291,5 +294,5 @@ window.BiscoSes = (function () {
   ['touchend', 'click', 'keydown'].forEach(o => addEventListener(o, kilitAc, { capture: true, passive: true }));
   // hikâye videosu oynarken fon müziği susar (ortak/hikaye.js)
   function videoModu(v) { M.video = !!v; if (v && calan) calan.pause(); duzey(); }
-  return { ac, muzikBaslat, ton, tik, bip, parilti, kelime, soz, sesAc, videoModu, get ses() { return M.ses; } };
+  return { ac, muzikBaslat, ton, tik, bip, parilti, kelime, soz, sesAc, muzikAc, videoModu, get ses() { return M.ses; }, get muzik() { return M.acik; } };
 })();
