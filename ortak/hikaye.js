@@ -3,7 +3,10 @@
 // - BiscoHikaye.oynat(kok, sonra): tam ekran oynatır; köşede baştan "geç" düğmesi durur (4 Aralık 2026'ya kadar 2 sn sonra çıkardı); bitince ya da geçilince sonra() çağrılır.
 // - BiscoHikaye.izlendi(): video bu cihazda bir kez izlendi mi (localStorage, veri cihazda kalır).
 // - BiscoVeli.kapi(): yetişkin sorusu (Türkçe yazıyla çarpma, rakamla cevap). Uygulama dışına giden bağlantılar (YouTube) bunun arkasındadır.
-// Geç düğmesi simgedir. Video dosyası: <kok>hikaye/pul-hikayesi.mp4 = "Bisco English Intro Harman" uygulama kopyası (11 Aralık 2026 gece; 1080×1920, crf 25).
+// Geç düğmesi simgedir. Video dosyası: <kok>hikaye/pul-hikayesi.mp4 = "Bisco English Intro Son Final kesik, büyük düğme" uygulama kopyası (12 Aralık 2026; 1080×1920, crf 25). 25,88–27,21 sn (ağızları açık sırıtma) kesildi;
+// sondaki Play düğmesi büyük ve beyaz çerçeveli (Jenerik\words-giris-dugme.ps1: çap %27, merkez %70,8). Kapak düğmesi aynı resim, aynı yer ve boy.
+// Kapak kutusu videonun object-fit:contain kutusuyla aynı: cq birimleri (vh telefonda adres çubuğunu da sayıyor, kapak videodan büyük çıkıyordu).
+// Önceki kopya: hikaye\pul-hikayesi (Son Final, 11 Aralık 2026).mp4.
 // Asıl: ARŞİVLER\FLOW SAHNELERİ\Jenerik\Bisco English Intro Harman (Words giriş videosu, dikey, 1080p, 44 sn).mp4.
 // Eski videolar: hikaye\pul-hikayesi (Intro Final, 11 Aralık 2026).mp4, hikaye\pul-hikayesi (eski, 30 Kasım 2026).mp4.
 // Kapak: hikaye/kapak.jpg (FF; Flow için asılları Jenerik\Words giriş videosu FF ve LF).
@@ -19,12 +22,12 @@
 .bh-ortu video{width:100%;height:100%;object-fit:contain;background:#000}
 .bh-gec{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:rgba(40,25,10,.62);box-shadow:0 3px 10px rgba(0,0,0,.45);display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .4s;padding:0}
 .bh-gec.var{opacity:1}
-.bh-kapak{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.bh-kapak .bh-kare{position:relative;width:min(100vw,56.25vh);height:min(100vh,177.78vw);container-type:inline-size}
+.bh-kapak{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;container-type:size}
+.bh-kapak .bh-kare{position:relative;width:min(100cqw,56.25cqh);height:min(100cqh,177.78cqw);container-type:inline-size}
 .bh-kapak .bh-zemin{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bh-kapak .bh-tabela{position:absolute;left:50%;top:55.6%;transform:translateX(-50%);padding:.04em .85em .12em;font:900 10.2cqw/1.15 "Arial Rounded MT Bold","Nunito","Segoe UI",system-ui,sans-serif;letter-spacing:.03em;color:#FFF3D6;text-shadow:0 .05em 0 #3E1E0B;background:linear-gradient(#8E5328,#5B2F14);border:.07em solid #fff;border-radius:999px;box-shadow:inset 0 .07em 0 rgba(255,255,255,.22),0 .11em 0 #3E1E0B,0 .2em .3em rgba(40,70,120,.35);white-space:nowrap;transition:opacity .3s,transform .3s}
-.bh-kapak .bh-dugme{position:absolute;left:50%;top:69.32%;width:22.4%;transform:translate(-50%,-50%);animation:bhAtim 1.4s .6s ease-in-out infinite;transition:opacity .3s}
-@keyframes bhAtim{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.07)}}
+.bh-kapak .bh-dugme{position:absolute;left:50%;top:70.8%;width:27%;transform:translate(-50%,-50%);animation:bhAtim 1.4s .6s ease-in-out infinite;transition:opacity .3s}
+@keyframes bhAtim{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}
 .bh-kapak.git .bh-tabela{opacity:0;transform:translateX(-50%) scale(.85)}
 .bh-kapak.git .bh-dugme{opacity:0;animation:none;transform:translate(-50%,-50%) scale(.85)}
 .bh-kapak.git{pointer-events:none}
@@ -65,7 +68,7 @@ html.bh-oynuyor body>*:not(.bh-ortu),html.bh-oynuyor body>*:not(.bh-ortu) *,html
     if (sec.kapak) {
       kapak = document.createElement('div'); kapak.className = 'bh-kapak'; kapak.setAttribute('role', 'button'); kapak.setAttribute('aria-label', 'Play');
       kapak.innerHTML = `<div class="bh-kare"><img class="bh-zemin" alt="" draggable="false" src="${kok || ''}hikaye/kapak.jpg">` +
-        (sec.tabela ? `<span class="bh-tabela">${sec.tabela}</span>` : '') + `<img class="bh-dugme" alt="" draggable="false" src="${kok || ''}gorseller/simge/oynat-turuncu.png"></div>`;
+        (sec.tabela ? `<span class="bh-tabela">${sec.tabela}</span>` : '') + `<img class="bh-dugme" alt="" draggable="false" src="${kok || ''}gorseller/simge/oynat-turuncu-cerceveli.png"></div>`;
       o.append(kapak);
     }
     o.append(g); document.body.appendChild(o);
