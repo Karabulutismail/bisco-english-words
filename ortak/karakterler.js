@@ -38,6 +38,8 @@ window.BiscoKarakter = (function () {
   let KAR_KOK = BURASI + 'app/karakter/', ARK_KOK = '../gorseller/arkadaslar/';
   const LISTE = AILE.map(([k, ad, ses]) => ({ k, ad, ses, aile: true })).concat(ARKADAS.map(([k, ad, ses]) => ({ k, ad, ses: ses == null ? k : ses, aile: false })));
   const resim = c => c.aile ? KAR_KOK + c.k + '.png' : ARK_KOK + c.k + '.webp';
+  // 13 Aralık 2026: seçilen karakterin özel hareketi (ortak/karakter-ozel.js); sayfalar ayrıca yüklemesin diye buradan eklenir
+  if (!window.BiscoOzel && BURASI && !document.querySelector('script[src*="karakter-ozel.js"]')) { const s = document.createElement('script'); s.src = BURASI + 'ortak/karakter-ozel.js'; document.head.appendChild(s); }
 
   // 9 Aralık 2026: BiscoDancer yerine BiscoBaker geldi (dancer kelimesi baker oldu). Eski kayıttaki açık 'dancer' baker sayılır; harcanan yıldız boşa gitmez.
   const ESKI_ANAHTAR = { dancer: 'baker' };
@@ -92,6 +94,11 @@ window.BiscoKarakter = (function () {
 #kumbaraD svg{width:100%;height:100%;display:block}
 #kumbaraD .kr-sayi{position:absolute;right:-8px;top:-6px;min-width:26px;height:26px;border-radius:13px;padding:0 6px;background:#5B2F1C;border:2px solid #fff;color:#fff;font:800 14px/22px "Arial Rounded MT Bold","Nunito",system-ui,sans-serif;text-align:center}
 #kumbaraD:active{transform:translateY(3px)}
+#kumbaraD .kr-pip{position:absolute;left:40px;bottom:2px;height:64px;width:auto;max-width:none;z-index:-1;pointer-events:none;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(255,240,200,.85));transform-origin:30% 100%;animation:krPip 3.2s ease-in-out infinite}
+@keyframes krPip{0%,100%{transform:rotate(7deg)}50%{transform:rotate(12deg) translateX(3px)}}
+#kumbaraD.dolu .kr-pip{animation:krPipHop 1s ease-in-out infinite}
+@keyframes krPipHop{0%,60%,100%{transform:rotate(6deg)}30%{transform:translate(6px,-12px) rotate(0deg)}}
+#kumbaraD .kr-pipk{position:absolute;left:78px;bottom:0;width:20px;height:20px}
 #kumbaraD.dolu,.kr-kavanoz.dolu{animation:krDolu 1.6s ease-in-out infinite}
 @keyframes krDolu{0%,100%{filter:drop-shadow(0 4px 4px rgba(0,0,0,.3)) drop-shadow(0 0 2px rgba(255,210,60,.6))}50%{filter:drop-shadow(0 4px 4px rgba(0,0,0,.3)) drop-shadow(0 0 14px rgba(255,210,60,1))}}
 .kr-salla{animation:krSalla .5s ease-in-out}
@@ -138,7 +145,7 @@ window.BiscoKarakter = (function () {
 #kumbaraD.kr-yut{animation:krYut .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes krYut{0%{transform:none}35%{transform:scale(1.18,.86) translateY(4px)}70%{transform:scale(.94,1.08)}100%{transform:none}}
 .kr-kv{position:fixed;width:12px;height:12px;border-radius:3px;z-index:32000;pointer-events:none;animation:kivil 1.1s ease-out forwards}
-@media (prefers-reduced-motion:reduce){#kumbaraD.dolu,.kr-kavanoz.dolu,.kr-b.secilebilir,.kr-evet{animation:none}}`;
+@media (prefers-reduced-motion:reduce){#kumbaraD .kr-pip,#kumbaraD.dolu,.kr-kavanoz.dolu,.kr-b.secilebilir,.kr-evet{animation:none}}`;
     document.head.appendChild(s);
   }
 
@@ -147,7 +154,11 @@ window.BiscoKarakter = (function () {
   function guncelle() {
     if (!dugme) return;
     const e = Math.max(0, elde() - bekleyen), n = Math.min(e, BEDEL);
-    dugme.innerHTML = kavanoz(n) + `<span class="kr-sayi">${e}</span>`;
+    // 13 Aralık 2026, kullanıcı: "yıldız kavanozunun oraya karakterle ilgili birşey ekleyelim ki anlaşılsın". Kavanozun arkasından sıradaki kilitli
+    // karakter bakar (kilitli rozetiyle; kavanoz dolunca zıplar). Hepsi açıksa eşlikçi bakar.
+    const pip = LISTE.find(c => !acikMi(c.k)) || LISTE.find(c => c.k === secili()), pipKilit = !acikMi(pip.k);
+    dugme.innerHTML = `<img class="kr-pip" alt="" src="${resim(pip)}" onerror="this.remove()">` + kavanoz(n) + `<span class="kr-sayi">${e}</span>` +
+      (pipKilit ? KILIT.replace('class="kr-kl"', 'class="kr-kl kr-pipk"') : '');
     dugme.classList.toggle('dolu', e >= BEDEL && LISTE.some(c => !acikMi(c.k)));
     dugme.setAttribute('aria-label', 'Characters: ' + e + ' stars');
     const ys = document.getElementById('yildizN'); if (ys) ys.textContent = e;   // üst çubuktaki sayı da elde kalan yıldız
@@ -231,11 +242,18 @@ window.BiscoKarakter = (function () {
     });
     function dokun(c, b, img) {
       if (b.classList.contains('yok')) { if (sesCal) sesCal.tik(); salla(b); return; }
-      if (acikMi(c.k)) { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop');
+      if (acikMi(c.k)) {
+        seciliYap(c.k); ustBoya();                                                     // dokunulan açık karakter eşlikçi olur
+        // 13 Aralık 2026, kullanıcı: "bir karakter seçilince animasyonlu bir şekilde ön plana çıksın ve bir hareket yapsın", "her karakterin farklı bir özel
+        // animasyonu olursa daha iyi olur". Karakter kartından büyüyerek ortaya gelir, kendi özel hareketini yapar (adını söyler), kartına döner.
+        if (window.BiscoOzel && window.BiscoHareket) {
+          BiscoOzel.goster(c.k, { kaynak: b, ses: sesCal, kelime: c.ses || null }).then(() => { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); });
+          if (sesCal && !c.ses) sesCal.parilti(); return; }
+        b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop');
         // 5 Aralık 2026: hoplarken varsa sevinme pozu (ortak/karakter-hareket.js; kartın kendi hoplaması kalır)
         if (window.BiscoHareket && !b.classList.contains('bh')) BiscoHareket.kur(b, c.k, { bekle: false });
         if (window.BiscoHareket) BiscoHareket.oyna(b, 'zipla', { sinif: false }); if (sesCal && c.ses) sesCal.kelime(c.ses); else if (sesCal) sesCal.parilti();
-        seciliYap(c.k); ustBoya(); return; }                                          // dokunulan açık karakter eşlikçi olur
+        return; }
       if (elde() < BEDEL) { if (sesCal) { sesCal.bip(); sesCal.soz('daha-yildiz'); } salla(b); salla(kv); return; }
       if (sesCal) sesCal.tik(); sec(c, img.src);
     }
@@ -273,6 +291,8 @@ window.BiscoKarakter = (function () {
         await new Promise(r => setTimeout(r, 500));
         p.remove();
         const kb = kartlar[c.k]; if (kb) { kb.scrollIntoView({ block: 'nearest' }); kb.classList.remove('hop'); void kb.offsetWidth; kb.classList.add('hop'); }
+        // 13 Aralık 2026: yeni arkadaş kartına inmeden önce kendi özel hareketini bir kez gösterir (adı az önce söylendi; gösteri videosunun akışı bozulmasın diye orada yok)
+        if (kb && window.BiscoOzel && window.BiscoHareket && !window.BISCO_GOSTERI) BiscoOzel.goster(c.k, { kaynak: kb, ses: sesCal });
       });
     }
     function salla(e) { e.classList.remove('kr-salla'); void e.offsetWidth; e.classList.add('kr-salla'); }

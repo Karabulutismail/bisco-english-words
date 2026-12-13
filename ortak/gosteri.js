@@ -23,7 +23,9 @@
     const mod = A.get('mod') === 'yazili' ? 'yazili' : 'yazisiz';
     ayar = { bolge: Math.max(1, +(A.get('bolge') || 1) | 0), mod, dil: A.get('dil') || (mod === 'yazili' ? 'en' : 'tr'),
       yanlis: Math.min(.5, Math.max(0, parseFloat(A.get('yanlis') || '0') || 0)), hiz: Math.min(3, Math.max(.3, parseFloat(A.get('hiz') || '1') || 1)),
-      harita: location.pathname.includes('/dunya/') };
+      harita: location.pathname.includes('/dunya/') || A.has('acilis'),
+      diorama: Math.max(0, +(A.get('diorama') || 0) | 0),   // Diorama Shorts: bolge … diorama arası haritada parmakla gezilir (13 Aralık 2026)
+      acilis: A.has('acilis') };   // açılış sayfasından başla (ilk kullanıcı kapağı, hikâye geçilir; 13 Aralık 2026): harita biçimindeki kayıtla sürer
   } else if (icerde) {
     // haritadan derse, dersten haritaya geçişte adreste "gosteri" yok: ayar stüdyonun sekmesindeki sessionStorage'dan okunur (yalnızca çerçeve içinde)
     try { ayar = JSON.parse(sessionStorage.getItem(AYAR_ANAHTAR) || 'null'); } catch (e) { }
@@ -49,7 +51,8 @@
       if (d) { const b = d.getBoundingClientRect(); lg.classList.add('kosede'); lg.style.left = Math.round(b.left + b.width / 2 - 29) + 'px'; lg.style.top = Math.round(b.bottom + 3) + 'px'; document.body.classList.remove('g-logo-ust'); }
       else { lg.classList.remove('kosede'); lg.style.left = ''; lg.style.top = ''; document.body.classList.add('g-logo-ust'); }
     }
-    if (document.body) logoKoy(); else addEventListener('DOMContentLoaded', logoKoy);
+    const acilisSayfasi = !/\/(dunya|ders)\//.test(location.pathname);   // açılış sayfasında büyük logo zaten var
+    if (acilisSayfasi) { } else if (document.body) logoKoy(); else addEventListener('DOMContentLoaded', logoKoy);
   }
   // 6 Aralık 2026, kullanıcı: "gösteri modunda premium hesap kullanıcısı gibi hareket edeceğiz". Video, gerçek bir premium kullanıcının gördüğünü gösterir:
   //  - tam sürüm açık: kayıtta tamSurum: true (100 bölge, 100 sesli sayfa, hediye kutusunda 100'lük yapboz açık; aşağıda her sayfa açılışında da korunur);
@@ -83,9 +86,10 @@
     // 3 Aralık 2026, kullanıcı: "ilk açılışta anadil seçilsin hızlı bir şekilde ben ne seçtiysem". Tema 1 videosu uygulamanın ilk açılışı gibi başlar:
     // önce ana dil, sonra "Learn the spelling too?" sorusu çıkar (3 Aralık 2026'dan beri bu sırayla), parmak stüdyoda seçilen cevaplara hızlıca dokunur.
     if (HARITA_MODU && ayar.bolge === 1 && !(ayar.mod === 'yazili' && ayar.dil === 'en')) { delete k.mod; delete k.anaDil; }
-    for (let b = 1; b < ayar.bolge; b++) { k.sayfalar[b] = t; k.sayfaGor[b] = t; for (const d of [1, 2, 3, 4]) k.dersler[b + '-' + d] = { yildiz: 3, son: t }; k.konus[b] = { t, n: 10, atla: false, mik: true, tani: 10 }; k.parca[b] = t; }
+    // Diorama Shorts: önceki bölgeler bitmiş sayılmaz (harita her videoda yeni kullanıcınınki gibi); bolge yalnızca turun ilk dioramasıdır
+    for (let b = 1; b < ayar.bolge && !ayar.diorama; b++) { k.sayfalar[b] = t; k.sayfaGor[b] = t; for (const d of [1, 2, 3, 4]) k.dersler[b + '-' + d] = { yildiz: 3, son: t }; k.konus[b] = { t, n: 10, atla: false, mik: true, tani: 10 }; k.parca[b] = t; }
     sahte.setItem('bisco-words-ilerleme', JSON.stringify(k));
-    sahte.setItem('bisco-words-hikaye', t);
+    if (!ayar.acilis) sahte.setItem('bisco-words-hikaye', t);   // açılıştan başlayan gösteride ilk kullanıcı kapağı ve hikâye çıkar (parmak geçer)
     if (HARITA_MODU && ss) ss.setItem(AYAR_ANAHTAR, JSON.stringify(ayar));
   } else {
     // sayfalar arası geçişte de premium kalır (kayıt başka bir yerde yeniden yazılıp tamSurum düşerse)
@@ -101,6 +105,8 @@
   const KAR_KAYIT = 'bisco-words-karakter';
   const acikListe = () => { try { return (JSON.parse(sahte.getItem(KAR_KAYIT)) || {}).acik || []; } catch (e) { return []; } };
   window.BISCO_AVATAR = () => { const a = acikListe(); return a.length ? a[a.length - 1] : 'biscokid'; };   // açılış sırasıyla tutulur: sonuncusu en son açılan
+  // 13 Aralık 2026, kullanıcı: "tüm diorama çekimleri biscokid ile" (karakter Shorts'larına benzemesin): Diorama Shorts'ta yürüyen hep BiscoKid
+  if (ayar.diorama) window.BISCO_AVATAR = () => 'biscokid';
   if (BAS && !DEVAM) {   // devam eden temada karakterler önceki videonun kaydından gelir
     // karakterler.js bu dosyadan sonra yüklenir; window.BiscoKarakter atanınca (harita kurulmadan önce) önceden açılacaklar yazılır
     let bk;
@@ -317,8 +323,130 @@
     try { kidAvatarYenile(); odakla(kidYeri(S.kidG).y, true); kidEl.classList.remove('bul'); void kidEl.offsetWidth; kidEl.classList.add('bul'); } catch (e) { }
     await w(1600);
   }
+  // ---- Diorama Shorts (13 Aralık 2026) ----
+  // Kullanıcı: "bir diorama shorts da yapmak isterim, kullanıcılar dioramanın zenginliğini görsünler diye önce oyun başlangıcı, pul videosunu atla, sonra da
+  // gerekirse anadil seç, yazı seç, ve bizim saydam elimizle yavaş yavaş kaydırarak yukarı doğru çıkıp dioramaları göstereceğiz".
+  // Harita alttan (1. bölge) yukarı doğru gider. Parmak ekrana basar ve aşağı çeker; harita parmakla birlikte kayar (yukarıdaki dioramalar iner), parmak kalkar,
+  // yukarı döner, yeniden çeker … Her dioramanın ortası ekranın ortasına gelince DIO_BEKLE kadar durulur.
+  const DIO_HIZ = 170;      // çekiş hızı (CSS piksel/sn); yavaş: izleyen ayrıntıyı görsün
+  const DIO_BEKLE = 1400;   // her dioramada duruş (ms)
+  const DIO_CEKIS = 0.42;   // bir çekişte en çok ekran boyunun bu kesri kadar kayar
+  const yumusa = t => .5 - Math.cos(Math.PI * t) / 2;
+  async function cek(mesafe) {   // haritayı mesafe kadar yukarı kaydırır (scrollTop azalır); parmak aynı yolu aşağı çeker
+    const vh = kaydir.clientHeight, r = kaydir.getBoundingClientRect(), x = r.left + r.width * .62;
+    const y0 = r.top + vh * .26, bas0 = kaydir.scrollTop, sure = Math.max(500, mesafe / DIO_HIZ * 1000);
+    parmakKur(); parmak.style.opacity = String(EL_SAYDAM);
+    parmak.style.transform = `translate(${x - UC.x}px,${y0 - UC.y}px)`; await w(560);   // basılacak yere gider
+    parmak.classList.add('bas'); await w(140);
+    parmak.style.transition = 'opacity .3s';                                      // çekişte parmak haritayla birebir gider
+    await new Promise(son => { const t0 = performance.now(); const adim = t => { const k = Math.min(1, (t - t0) / sure), e = yumusa(k);
+      kaydir.scrollTop = bas0 - mesafe * e; parmak.style.transform = `translate(${x - UC.x}px,${y0 + mesafe * e - UC.y}px)`;
+      if (k < 1) requestAnimationFrame(adim); else son(); }; requestAnimationFrame(adim); });
+    parmak.style.transition = ''; await w(90); parmak.classList.remove('bas');   // kalkar
+  }
+  const dioHedef = no => Math.max(0, alanUst(no - 1) + S.H * .5 - kaydir.clientHeight * .5);   // diorama no'nun ortası ekranın ortasında
+  // 13 Aralık 2026: 11–20 kaydında video ilk 5 sn 1. bölgede açıldı, sonra 11'e atladı ve resim yüklenene kadar düz yeşil göründü (kayıt baştan kesildi).
+  // Artık 1. dioramadan başlamayan videoda kamera ilk dioramaya "basladi" iletisinden (stüdyo kaydı o an başlatır) önce gider ve görünen resimler yüklenene kadar beklenir.
+  async function dioramaBasaAtla() {
+    let t = Date.now(); while (Date.now() - t < 10000) { try { if (S.H > 0 && kaydir.scrollHeight > kaydir.clientHeight) break; } catch (e) { } await w(100); }
+    const no = Math.min(N, Math.max(1, ayar.bolge));
+    t = Date.now(); while (Date.now() - t < 1500) { try { kaydir.scrollTop = dioHedef(no); } catch (e) { } await w(50); }   // haritanın kendi açılış kaydırmasını ezer
+    const gorunenler = () => [...document.querySelectorAll('#dunya img')].filter(i => { const r = i.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; });
+    t = Date.now(); while (Date.now() - t < 10000 && !gorunenler().every(i => i.complete && i.naturalWidth > 0)) { try { kaydir.scrollTop = dioHedef(no); } catch (e) { } await w(100); }
+    await w(500);
+  }
+  async function dioramaTuru() {
+    const ilk = Math.max(1, ayar.bolge), son = Math.min(N, Math.max(ilk, ayar.diorama));
+    const t0 = Date.now();
+    // 13 Aralık 2026, kullanıcı: "ilk videoda oyun girişi olacak diğerlerinde olmayacak": 1. dioramadan başlamayan video soru sormadan, doğrudan
+    // kendi ilk dioramasında açılır (kamera oraya atlar; kaydırma oradan başlar)
+    if (ilk > 1) { kaydir.scrollTop = dioHedef(ilk); await w(400); }   // (kayıt başlamadan dioramaBasaAtla zaten oraya getirdi)
+    for (let no = ilk; no <= son; no++) {
+      const vh = kaydir.clientHeight, hedef = Math.max(0, alanUst(no - 1) + S.H * .5 - vh * .5);   // dioramanın ortası ekranın ortasında
+      let kalan = kaydir.scrollTop - hedef;
+      while (kalan > 4) { const m = Math.min(kalan, vh * DIO_CEKIS); await cek(m); kalan = kaydir.scrollTop - hedef; if (kalan > 4) await w(160); }
+      parmak && (parmak.style.transform = `translate(${innerWidth * .78}px,${innerHeight * .74}px)`);   // parmak kenara çekilir, diorama açıkta kalır
+      await w(DIO_BEKLE);
+      try { console.log('[diorama]', no, Math.round((Date.now() - t0) / 1000) + ' sn'); } catch (e) { }
+    }
+    // 13 Aralık 2026, kullanıcı: "bu sefer kaleyi de göstermeni isterim, az önce kale görünmedi". Son dioramaya (100) varan tur, yolun sonundaki
+    // "Bisco English 2" kalesine (dunya/index.html bw2El) kadar aynı çekişlerle çıkar; kale ekranın ortasına gelince biraz daha uzun durulur.
+    let kale = null; try { kale = son === N && typeof bw2El !== 'undefined' ? bw2El : null; } catch (e) { }
+    if (kale) {
+      const vh = kaydir.clientHeight;
+      const kaleHedef = () => { const r = kale.getBoundingClientRect(), k = kaydir.getBoundingClientRect(); return Math.max(0, kaydir.scrollTop + (r.top + r.height * .5) - (k.top + vh * .5)); };
+      let kalan = kaydir.scrollTop - kaleHedef();
+      while (kalan > 4) { const m = Math.min(kalan, vh * DIO_CEKIS); await cek(m); const yeni = kaydir.scrollTop - kaleHedef(); if (yeni > kalan - 2) break; kalan = yeni; if (kalan > 4) await w(160); }
+      parmak && (parmak.style.transform = `translate(${innerWidth * .78}px,${innerHeight * .74}px)`);
+      await w(DIO_BEKLE + 1600);
+      try { console.log('[diorama] kale', Math.round((Date.now() - t0) / 1000) + ' sn'); } catch (e) { }
+    }
+    await w(600); if (parmak) parmak.style.opacity = '0'; await w(500);
+  }
+  // ---- açılış sayfasından başlayan Diorama Shorts (13 Aralık 2026) ----
+  // Kullanıcı: "oyuna ilk tıklayınca gökyüzündeki logomuzdan başlayacağız, pul hikayesi çıkarsa atla, dili seç, yazılıyı seç, karakter kavanozunu seç geri çık,
+  // puzzle seç geri çık, pul seç geri çık (çok oyalanma bu odalarda, 2 saniye falan bekle çık) ve 1-10 gösterime başla".
+  // 1) açılış sayfası (index.html): ilk kullanıcı kapağı (gökyüzü, logo, turuncu düğme) → dokun → hikâye videosu başlar → geç → açılış ekranı → Oyna → harita
+  async function acilisSurucu() {
+    const bekleEl = async (s, ms) => { const t = Date.now(); let e; while (!gorunur(e = $(s)) && Date.now() - t < (ms || 8000)) await w(80); return gorunur(e) ? e : null; };
+    await bekleEl('.bh-kapak .bh-zemin', 6000);
+    await w(300); ilet('basladi');                                                  // kayıt kapakla başlar
+    await w(2200);
+    const kapak = $('.bh-kapak');
+    if (gorunur(kapak)) await dokun(kapak.querySelector('.bh-dugme') || kapak, 1800);  // hikâye videosu başlar
+    const gec = await bekleEl('.bh-ortu .bh-gec', 3000);
+    if (gec) await dokun(gec, 1600);                                                // hikâye geçilir, açılış ekranı gelir
+    const oyna = await bekleEl('#oyna', 5000);
+    await w(600);
+    if (oyna) await dokun(oyna, 400);                                               // "Let's go!", kamera adaya dalar, harita açılır
+  }
+  // 2) haritada sorulardan sonra, turdan önce: karakter kavanozu, yapboz ve pul defteri sırayla açılıp ~2 sn sonra kapanır.
+  // Yapılanlar sekmenin sessionStorage'ında (pul defteri kapanınca harita yeniden yüklenir). true dönerse sürücü döngüyü yeniden dener.
+  const VITRIN_KAYIT = KAYIT_ON + 'gosteri-vitrin';   // stüdyo her videoda bisco-gosteri-kayit:* anahtarlarını temizler
+  const vitrinYapilan = () => { try { return JSON.parse(ss.getItem(VITRIN_KAYIT) || '[]'); } catch (e) { return []; } };
+  const vitrinIsaretle = a => { try { ss.setItem(VITRIN_KAYIT, JSON.stringify(vitrinYapilan().concat(a))); } catch (e) { } };
+  const VITRIN_BEKLE = 2000;
+  async function vitrinTuru() {
+    const yapilan = vitrinYapilan();
+    if (!yapilan.includes('kavanoz')) {
+      vitrinIsaretle('kavanoz');
+      await duraksa(700, 1000);
+      if (await dokun($('#kumbaraD'), 300)) {
+        const t = Date.now(); while (!$('.bo-ortu') && Date.now() - t < 3000) await w(60);
+        await w(VITRIN_BEKLE);
+        const oda = $('.bo-ortu'); if (oda) await dokun(oda.querySelector('.bo-kapat'), 700);
+      }
+      return true;
+    }
+    if (!yapilan.includes('yapboz')) {
+      vitrinIsaretle('yapboz');
+      if (await dokun($('#yapbozD'), 300)) {
+        const t = Date.now(); while (!$('.yp-ortu') && Date.now() - t < 3000) await w(60);
+        await w(VITRIN_BEKLE);
+        const o = $('.yp-ortu'); if (o) await dokun(o.querySelector('.bo-kapat'), 700);
+      }
+      return true;
+    }
+    if (!yapilan.includes('pul')) {
+      vitrinIsaretle('pul');
+      if (await dokun($('#albumD'), 300)) {
+        // pul defteri haritanın üstündeki çerçevede açılır (önce kapağı 3B açılır); geri düğmesi haritaya döner, harita yeniden yüklenir
+        let t = Date.now(), geri = null;
+        while (Date.now() - t < 8000) { try { const d = $('#dersCerceve').contentDocument; geri = d && d.querySelector('.album') && d.querySelector('.sayfa-ust .ikon-dugme'); } catch (e) { } if (geri) break; await w(100); }
+        await w(VITRIN_BEKLE + 1200);                                               // kapağın açılışı (~1 sn) + 2 sn
+        if (geri && geri.isConnected) { await dokun(geri, 300); await w(6000); }   // sayfa yeniden yüklenir; bu sürücü orada biter
+      }
+      return true;
+    }
+    return false;
+  }
   // harita: izleyici önce haritayı görür; parmak parlayan durağa dokunur, ders biter, Kid yürür … bölgenin pulu kazanılıp Kid sonraki bölgeye varınca biter
   async function haritaSurucu() {
+    // 13 Aralık 2026, kullanıcı: "2yi tekrar çekeceğiz, müzik yok çünkü". Fon müziği ilk dokunuşla başlar (ortak/muzik.js); 11–20'de soru olmadığı, parmak yalnızca
+    // kaydırdığı için hiç başlamadı. Diorama videosunda müzik kayıt başlamadan açılır (stüdyonun çerçevesi allow="autoplay": stüdyodaki tıklama sesi açar).
+    // (açılıştan gelen ve pul defterinden dönen harita BAS değildir: müzik yine hemen başlar)
+    if (ayar.diorama && window.BiscoSes) { try { BiscoSes.muzikBaslat(); BiscoSes.ac(); } catch (e) { } }
+    if (BAS && ayar.diorama && ayar.bolge > 1) await dioramaBasaAtla();
     const t0 = Date.now(); let sonImza = '', imzaZaman = Date.now();
     if (BAS) ilet('basladi');
     // abone ol animasyonu (12 Aralık 2026, kullanıcı: "subscribe sonda outroda çıkıyor zaten, başta da çıksın sesli sayfa bir de ortada çıksa yeter galiba"):
@@ -352,6 +480,15 @@
         if (dil) { dil.scrollIntoView({ block: 'center', behavior: 'smooth' }); await w(700); await dokun(dil, 1800); continue; }   // sonra harita biraz görünsün
         const kapat = soru.querySelector('.bd-kapat'); if (kapat) await dokun(kapat, 300);
         continue;
+      }
+      // Diorama Shorts: sorular yanıtlanınca ders oynanmaz; parmak haritayı yavaşça kaydırıp dioramaları gezer, sonda video biter
+      if (ayar.diorama) {
+        if (window.BiscoDil && !BiscoDil.secildi()) continue;
+        if (yuruyor || document.querySelector('.bo-ortu')) continue;
+        if (ayar.acilis && await vitrinTuru()) continue;   // pul defteri haritayı yeniden yükler; yüklenen sayfa kalan adımlardan sürer
+        await w(1500);
+        await dioramaTuru();
+        ilet('bitti', { sn: Math.round((Date.now() - t0) / 1000) }); return;
       }
       // ders haritanın üstünde bir çerçevede (#dersCerceve) oynar: o sürerken harita bekler (dersin kendi sürücüsü var; takılırsa iletisi aşağıda stüdyoya geçer)
       { const dc = document.getElementById('dersCerceve'); if (dc) { aboneZamani(dc.src); imzaZaman = Date.now(); continue; } }
@@ -429,5 +566,7 @@
     const m = e.data, c = document.getElementById('dersCerceve');
     if (m && m.bisco === 'gosteri' && c && e.source === c.contentWindow && m.durum === 'takildi') ilet('takildi', { sn: m.sn, yer: 'ders ' + (m.yer || '') });
   });
-  addEventListener('load', () => setTimeout(haritada ? haritaSurucu : surucu, 300));
+  // Diorama Shorts'ta ders sayfası yalnızca pul defteri için açılır (vitrinTuru): orada ders sürücüsü çalışmaz, haritadaki sürücü geri düğmesine dokunur
+  const dersSayfasi = location.pathname.includes('/ders/');
+  addEventListener('load', () => setTimeout(haritada ? haritaSurucu : !/\/(dunya|ders)\//.test(location.pathname) ? (ayar.acilis ? acilisSurucu : () => { }) : (ayar.diorama && dersSayfasi ? () => { } : surucu), 300));
 })();

@@ -283,6 +283,19 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .kemer.bw2 .kl2{position:absolute;left:50%;top:65%;width:11%;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 .bw2-pirilti{position:absolute;width:4.5%;aspect-ratio:1;transform:translate(-50%,-50%) scale(0);background:radial-gradient(closest-side,#fff,#FFE27A 45%,rgba(255,226,122,0));clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:bw2Pir 2.6s ease-in-out infinite}
 @keyframes bw2Pir{0%,100%{transform:translate(-50%,-50%) scale(0) rotate(0)}45%{transform:translate(-50%,-50%) scale(1) rotate(45deg)}70%{transform:translate(-50%,-50%) scale(.2) rotate(70deg)}}
+.bw2-basamak{position:absolute;left:50%;top:98.7%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.bw2-basamak i{display:block;border-radius:2px 2px 3px 3px;background:linear-gradient(#F4E2BF 0 40%,#E2C495 40% 82%,#C9A570 82%);
+  box-shadow:inset 0 0 0 1px rgba(150,105,50,.35),0 2px 2px rgba(60,40,10,.22)}
+.mesale{position:absolute;transform:translate(-50%,-97%);pointer-events:none;filter:drop-shadow(1px 1px 1px rgba(25,35,5,.25))}
+.mesale svg{display:block;width:100%;overflow:visible}
+.mesale .alev{transform-box:fill-box;transform-origin:50% 95%;animation:mAlev .8s ease-in-out infinite alternate;animation-delay:var(--gec)}
+.mesale .alev.orta{animation-duration:.65s}.mesale .alev.ic{animation-duration:.5s}
+.mesale .kiv{transform-box:fill-box;animation:mKiv 1.5s ease-out infinite;animation-delay:var(--gec)}.mesale .kiv.k2{animation-duration:1.9s}
+@keyframes mKiv{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(2px,-12px);opacity:0}}
+.mesale .isik{animation:mIsik 1.3s ease-in-out infinite alternate;animation-delay:var(--gec)}
+@keyframes mAlev{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.9,1.1) skewX(4deg)}100%{transform:scale(1.06,.94) skewX(-4deg)}}
+@keyframes mIsik{from{opacity:.55}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.mesale .alev,.mesale .isik,.mesale .kiv{animation:none}.mesale .kiv{display:none}}
 @media (prefers-reduced-motion:reduce){.kemer.bw2>img,.bw2-pirilti{animation:none}.bw2-pirilti{display:none}}
 @media (prefers-reduced-motion:reduce){.fig img,#golgeler i,.durak.siradaki .ikon,.durak .ikon.pul,#kid.bul img,.yp-kutu{animation:none}}
 </style>
@@ -776,21 +789,61 @@ async function ypYenilikler() {
   const bit = ypBitenler(), yeniK = bit.filter(k => !S.yp.has(k));
   if (yeniK.length) { await hediyeAc(yeniK); yeniK.forEach(k => S.yp.add(k)); kaydet(); }
 }
-let bw2El = null, bwEl = null, spotEl = null, bw1El = null, startEl = null;
+let bw2El = null, bwEl = null, spotEl = null, bw1El = null, startEl = null, mesEl = null;
+// 13 Aralık 2026, kullanıcı: "yolun iki yanlarına meşaleler dikelim": kaleye çıkan düz yolun iki yanında meşale çiftleri (alev titrer, etrafı ışır)
+// 13 Aralık 2026, kullanıcı: "meşaleleri biraz büyütelim daha gerçekçi olsun havada durmasın yere saplansın": sivrilen tahta sap toprağa girer
+// (toprak tümseği, taşlar, yer gölgesi), tepede katran sarılı bez, üç katlı alev ve yükselen kıvılcımlar
+const MESALE_SVG = '<svg viewBox="0 0 30 92" aria-hidden="true"><defs><radialGradient id="mIs"><stop offset="0" stop-color="#FFD877" stop-opacity=".8"/><stop offset="1" stop-color="#FFB13B" stop-opacity="0"/></radialGradient>' +
+  '<linearGradient id="mAl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#C9301A"/><stop offset=".35" stop-color="#F06A1C"/><stop offset=".75" stop-color="#FFA726"/><stop offset="1" stop-color="#FFD54F" stop-opacity=".85"/></linearGradient>' +
+  '<linearGradient id="mAl2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF8F1F"/><stop offset="1" stop-color="#FFE47A"/></linearGradient>' +
+  '<linearGradient id="mDi" x1="0" x2="1"><stop offset="0" stop-color="#5E3818"/><stop offset=".35" stop-color="#A86C38"/><stop offset=".6" stop-color="#8E5A2C"/><stop offset="1" stop-color="#4E2E14"/></linearGradient>' +
+  '<linearGradient id="mBez" x1="0" x2="1"><stop offset="0" stop-color="#2E1D10"/><stop offset=".45" stop-color="#5C3C22"/><stop offset="1" stop-color="#24170C"/></linearGradient>' +
+  '<radialGradient id="mTop" cx=".5" cy=".3"><stop offset="0" stop-color="#9C7650"/><stop offset="1" stop-color="#6A4A2C"/></radialGradient></defs>' +
+  '<circle class="isik" cx="15" cy="17" r="24" fill="url(#mIs)"/>' +
+  '<ellipse cx="15" cy="88.5" rx="12.5" ry="3" fill="rgba(30,22,8,.35)"/>' +
+  '<path d="M13 30h4.6l-.7 53.5-1.6 4-1.6-4z" fill="url(#mDi)"/><path d="M14.4 40l.3 9M15.6 55l-.2 10M14.6 70l.2 8" stroke="#3E2410" stroke-width=".5" opacity=".6"/>' +
+  '<path d="M12.6 32.5l5.4 1.6M12.6 35.3l5.4 1.6" stroke="#C9A36A" stroke-width="1.1"/>' +
+  '<path d="M4.5 89c1.5-4.4 5.4-6.6 10.5-6.6s9 2.2 10.5 6.6z" fill="url(#mTop)"/><path d="M9 85.5c2-1.4 4-2 6-2" stroke="#B89468" stroke-width=".8" fill="none"/>' +
+  '<ellipse cx="7.3" cy="88" rx="2.6" ry="1.7" fill="#A39A88"/><ellipse cx="23" cy="88.4" rx="2.2" ry="1.4" fill="#8F8676"/><ellipse cx="19.5" cy="85.8" rx="1.3" ry=".9" fill="#B5AC9A"/>' +
+  '<path d="M10.2 20.5c3-1.6 6.6-1.6 9.6 0l-1.1 10.2c-2.4 1.2-5 1.2-7.4 0z" fill="url(#mBez)"/><path d="M10.6 24c2.9 1 5.9 1 8.8 0M11 27.4c2.6.9 5.4.9 8 0" stroke="#7A5634" stroke-width=".9" fill="none"/>' +
+  '<path class="alev" d="M15 .8c2.6 3.6 7.4 7 7.4 12.6 0 4.4-3.3 7.8-7.4 7.8s-7.4-3.4-7.4-7.8c0-3.4 2-5.2 3.4-7.6.5 2 1.4 3.2 2.6 3.9-.3-3.4.4-6.2 1.4-8.9z" fill="url(#mAl)"/>' +
+  '<path class="alev orta" d="M15 6.5c1.9 2.5 4.4 4.6 4.4 8 0 2.9-2 4.9-4.4 4.9s-4.4-2-4.4-4.9c0-2.1 1.2-3.4 2.2-4.9.3 1.1.8 1.8 1.4 2.2-.1-1.9.2-3.6.8-5.3z" fill="url(#mAl2)"/>' +
+  '<path class="alev ic" d="M15 11.5c1 1.4 2 2.5 2 3.9 0 1.3-.9 2.2-2 2.2s-2-.9-2-2.2c0-1.1.8-2.1 2-3.9z" fill="#FFF8D2"/>' +
+  '<circle class="kiv" cx="12.5" cy="6" r=".8" fill="#FFD54F"/><circle class="kiv k2" cx="17.5" cy="4" r=".6" fill="#FFE9A0"/></svg>';
 const BW1_TABELA_GOSTER = false;   // girişteki BiscoWorld 1 tabelası (6 Aralık 2026'da eklendi, aynı gün kaldırıldı: "buraya yakışmadı")
 const BW_TABELA_GOSTER = false;   // yolun başındaki "BiscoWorld" tabelası (6 Aralık 2026'da kaldırıldı)
 function sonKur() {
-  [bw2El, bwEl].forEach(e => e && e.remove());
+  [bw2El, bwEl, mesEl].forEach(e => e && e.remove());
   const P = YOL.P, son = P[P.length - 1];
   // BiscoWorld 2 kapısı: yolun sonunda, kapalı (ikinci dünya henüz yok; BiscoEnglish.md: "Birinci haritanın sonundaki kapı ikinci dünyaya açılır")
   // 5 Aralık 2026, kullanıcı: "harita sonu bisco english için çok görkemli gösterişli bir kapı oluştur": kuleli, kemerli, kapalı altın kapılı
   // ayrı resim (gorseller/harita/bw2-kapi.webp; Flow, macenta zeminden kapi-kes.ps1 ile kesildi). Gri değil; altın ışıltı ve parıltılar CSS'te.
   const w = Math.min(S.W * .84, 430), h = w * BW2_ORAN;
   bw2El = el('div', 'kemer bw2');
-  bw2El.style.cssText = `left:${son.x}px;top:${son.y}px;width:${w}px;height:${h}px;z-index:${5 + Math.round(son.y / 10)};--bw2-yazi:${(w * .047).toFixed(1)}px`;   // "BiscoWorld 2" tek satır
-  bw2El.innerHTML = `<img alt="" src="${BW2_RESIM}"><div class="tabela"><b>BiscoWorld 2</b></div>` + SVGS.kilit.replace('class="kilit"', 'class="kl2"') +
+  bw2El.style.cssText = `left:${son.x}px;top:${son.y}px;width:${w}px;height:${h}px;z-index:${5 + Math.round(son.y / 10)};--bw2-yazi:${(w * .038).toFixed(1)}px`;   // "Bisco English 2" tek satır
+  // 13 Aralık 2026, kullanıcı: "bisco world ifadesini bırakalım artık. en sondaki kalenin üzerinde 'Bisco English 2' yazsın"
+  bw2El.innerHTML = `<img alt="" src="${BW2_RESIM}"><div class="tabela"><b>Bisco English 2</b></div>` + SVGS.kilit.replace('class="kilit"', 'class="kl2"') +
     [[8, 4], [90, 3], [50, 2], [20, 42], [80, 40], [3, 70], [97, 66]].map(([x, y], i) => `<i class="bw2-pirilti" style="left:${x}%;top:${y}%;animation-delay:${i * .37}s"></i>`).join('');
+  // 13 Aralık 2026, kullanıcı: "kalenin basamakları küçülerek aşağı yol kalınlığına kadar inecek". Resimdeki en alt basamak kale genişliğinin %45'i
+  // (x 249–652 / 900, alt kenarın %1,3 yukarısında); altına aynı taş renginde, her biri biraz daha dar basamaklar iner, sonuncusu yol kalınlığında.
+  const yolKal = Math.min(S.W * .058, 31) * 1.12, ilkGen = w * .448, BAS_N = 6, basY = Math.max(5, w * .021);
+  bw2El.insertAdjacentHTML('beforeend', '<div class="bw2-basamak">' + Array.from({ length: BAS_N }, (_, i) =>
+    `<i style="width:${(ilkGen - (ilkGen - yolKal) * (i + 1) / BAS_N).toFixed(1)}px;height:${basY.toFixed(1)}px"></i>`).join('') + '</div>');
   dunya.appendChild(bw2El);   // yazı boyu --bw2-yazi ile (yaziSigdir iki satıra bölüyordu)
+  // meşaleler: basamakların altından son durağın biraz yukarısına kadar, yolun iki yanında 1–3 çift (boşluğa göre)
+  const onceki = P[P.length - 2], mGen = Math.max(18, w * .085), mUst = son.y + BAS_N * basY + mGen * .9, mAlt = onceki.y - w * .12, mAra = yolKal / 2 + mGen * .7;
+  if (mAlt > mUst) {
+    mesEl = el('div', 'mesaleler');
+    const mN = Math.max(1, Math.min(3, Math.floor((mAlt - mUst) / (mGen * 2.2)) + 1));
+    for (let i = 0; i < mN; i++) {
+      const y = mN === 1 ? (mUst + mAlt) / 2 : mUst + (mAlt - mUst) * i / (mN - 1);
+      // 13 Aralık 2026, kullanıcı: "öndeki meşaleleri yanlara aç ki direk gibi durmasın hepsi": aşağıdaki (öndeki) çift daha açık ve biraz daha büyük
+      const on = mN === 1 ? 0 : i / (mN - 1), ara = mAra + mGen * 1.3 * on, gen = mGen * (1 + .12 * on);
+      [-1, 1].forEach((yon, j) => { const m = el('div', 'mesale'); m.innerHTML = MESALE_SVG;
+        m.style.cssText = `left:${son.x + yon * ara}px;top:${y}px;width:${gen}px;z-index:${5 + Math.round(y / 10)};--gec:${((i * 2 + j) * .23).toFixed(2)}s`; mesEl.appendChild(m); });
+    }
+    dunya.appendChild(mesEl);
+  }
   // (5 Aralık 2026: kapının üstündeki yapboz tahtası kaldırıldı; yapboz yalnızca üst çubuktaki düğmeyle açılan defterde)
   // BiscoWorld adı: yolun başında, başlangıç çiminde, yolun solunda direkli tabela
   const b0 = P[0], fs = Math.min(S.W * .06, 28);

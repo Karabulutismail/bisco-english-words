@@ -53,6 +53,10 @@ button.yesil{background:var(--yesil);color:#fff;box-shadow:0 3px 0 #2A8A50}
 #telefon iframe{width:100%;height:100%;border:0;border-radius:36px;background:#fff;display:block}
 #sahne.dikey #telefon{border-radius:0;padding:0;background:none;box-shadow:none}
 #sahne.dikey #telefon iframe{border-radius:0}
+/* 13 Aralık 2026: dikey (9:16) kayıtta sahne ekranda yan yatar (ekranın uzun kenarı videonun uzun kenarı olur), panel gizlenir; kayıt dik çevrilir */
+.duzen.yan-kayit{grid-template-columns:1fr}
+.duzen.yan-kayit .panel{display:none}
+.duzen.yan-kayit .alan{padding:0}
 </style>
 </head>
 <body>
@@ -62,7 +66,7 @@ button.yesil{background:var(--yesil);color:#fff;box-shadow:0 3px 0 #2A8A50}
     <div class="kutu">
       <b>1. Ne kaydedilsin?</b>
       <!-- 11 Aralık 2026, kullanıcı: tema başına 2 farklı video ("1 interactive picture book + 1 app theme walkthrough") -->
-      <label>Video türü<select id="tur"><option value="uygulama">App Theme Walkthrough (harita ve dersler)</option><option value="kitap">Interactive Picture Book (sayfa ve oyun)</option></select></label>
+      <label>Video türü<select id="tur"><option value="uygulama">App Theme Walkthrough (harita ve dersler)</option><option value="kitap">Interactive Picture Book (sayfa ve oyun)</option><option value="diorama">Diorama Shorts (haritada diorama turu)</option></select></label>
       <!-- 11 Aralık 2026, kullanıcı: "kısa olacağı içiin 1 videoda 5 ya da 10 tema olabilir" -->
       <label id="adetKutu" hidden>Bir videoda kaç tema<select id="adet"><option value="1">1 tema</option><option value="5" selected>5 tema (yaklaşık 9 dk)</option><option value="10">10 tema (yaklaşık 18 dk)</option></select></label>
       <div class="satir">
@@ -104,6 +108,7 @@ button.yesil{background:var(--yesil);color:#fff;box-shadow:0 3px 0 #2A8A50}
     <div class="kutu">
       <b>İpuçları</b>
       <p class="not">• Kalite için pencereyi büyüt (F11 tam ekran). Video, sahnenin ekrandaki boyunda kaydedilir.</p>
+      <p class="not">• Shorts / Reels 9:16 kaydında panel gizlenir ve sahne ekranda yan yatar (ekranın uzun kenarı videonun boyu olur); dosya dik kaydedilir. Durdurmak için Esc. En iyi kalite için önce F11.</p>
       <p class="not">• Kayıt sürerken bu sekmeyi önde tut; başka sekmeye geçme, pencereyi küçültme (tarayıcı arka plandaki sekmeyi yavaşlatır).</p>
       <p class="not">• Bir tema yaklaşık 10–15 dakika sürer. 100 tema için gece boyu çalıştırılabilir; bilgisayarın uykuya geçmemesi gerekir.</p>
       <p class="not">• App Theme Walkthrough: video haritada, temanın ilk durağında başlar; pul kazanılıp Kid sonraki bölgeye yürüyünce biter.</p>
@@ -129,6 +134,7 @@ const iki = n => String(n).padStart(3, '0');
 const ad = no => (VERI.find(v => v.no === no) || {}).baslik || ('Tema ' + no);
 const adParca = no => ad(no).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const dosyaAdi = (no, mod, uzanti) => {
+  if ($('#tur').value === 'diorama') return `${iki(no)}-${iki(isSon(no))}-Bisco-English-diorama.${uzanti}`;
   if ($('#tur').value !== 'kitap') return `${iki(no)}-${adParca(no)}-${mod}.${uzanti}`;
   const s = isSon(no);                                                          // kitap: 006-010-Bisco-English-yazisiz.webm (tek temada adıyla)
   // 11 Aralık 2026, kullanıcı: "picturebook ya da words diye ayırma, bisco english ana markamızı kullanacağız" (dosya adı yükleyince varsayılan başlık olabiliyor)
@@ -149,9 +155,12 @@ function ayarSakla() { try { const k = {}; for (const a of AYAR_ALANLARI) k[a] =
 for (const a of AYAR_ALANLARI) $('#' + a).addEventListener('change', ayarSakla);
 // kitap videosunda bir video birden çok tema (sayfa) içerebilir: iş = [ilk, son] tema aralığı; uygulama videosunda her iş tek tema
 const kitapMi = () => $('#tur').value === 'kitap';
+// 13 Aralık 2026: Diorama Shorts tek videodur: ilk … son tema arasındaki dioramalar haritada gezilir (ders oynanmaz)
+const dioramaMi = () => $('#tur').value === 'diorama';
 const temaBasina = () => kitapMi() ? Math.max(1, +$('#adet').value | 0) : 1;
 function isler() {
   const a = Math.max(1, +$('#ilk').value | 0), b = Math.min(VERI.length, +$('#son').value | 0), n = temaBasina(), l = [];
+  if (dioramaMi()) return b >= a ? [[a, b]] : [];
   for (let i = a; i <= b; i += n) l.push([i, Math.min(b, i + n - 1)]);
   return l;
 }
@@ -162,6 +171,7 @@ function temaYaz() {
   $('#temaAd').textContent = a && b ? (a === b ? `${a}. ${ad(a)}` : `${a}. ${ad(a)} … ${b}. ${ad(b)} (${n} video)`) : '';
   // başlangıç durumu: tema 1 sıfırdan; sonrakiler önceki temanın bitişinden (varsa)
   const bd = $('#baslangic'); if (!bd) return;
+  if (dioramaMi()) { $('#temaAd').textContent = a && b >= a ? `${a}. ${ad(a)} … ${b}. ${ad(b)}: ${b - a + 1} diorama, tek video` : ''; bd.textContent = (a === 1 ? 'Uygulamanın ilk açılışı (giriş videosu yok): ana dil ve yazılış soruları, sonra' : `Oyun girişi yok: video doğrudan ${a}. dioramada açılır,`) + ' parmak haritayı yavaşça kaydırıp dioramaları gezer. Ders oynanmaz. Yürüyen hep BiscoKid. Shorts için Biçim: 9:16.'; return; }
   if (kitapMi() || !a) { bd.textContent = ''; return; }
   if (a === 1) { bd.textContent = 'Başlangıç: sıfırdan (0 yıldız, 0 pul, yalnızca BiscoKid); ilk açılışta dil ve yazılış soruları.'; return; }
   const d = (devamOku()[devamAnahtar()] || {})[a - 1] || {}, s = d.kayit || d.onizleme, o = s && devamOzet(s.kayit);
@@ -173,12 +183,19 @@ for (const s of ['#son', '#tur', '#adet', '#mod', '#dil']) { $(s).addEventListen
 temaYaz();
 
 // ---- sahne: 16:9 (telefon ortada) ya da 9:16 (tam ekran) ----
+// yanKayit (13 Aralık 2026, kullanıcı: "kalite bizim için çok önemli"): 9:16 kayıtta sahne ekranda yatay (16:9) bir kutudur, telefon onun içinde 90° döner.
+// 9:16 sahne pencerenin yüksekliğine sığınca ilk diorama kaydı 340×608 çıkmıştı; yan yatınca ekranın genişliği videonun boyu olur. Kayıt dik çevrilir (dikCevir).
+let yanKayit = false;
 function sahneKur() {
-  const dikey = $('#bicim').value === 'dikey', alan = $('#alan').getBoundingClientRect();
-  const oran = dikey ? 9 / 16 : 16 / 9;
-  let w = alan.width - 20, h = w / oran; if (h > alan.height - 20) { h = alan.height - 20; w = h * oran; }
+  const dikey = $('#bicim').value === 'dikey', alan = $('#alan').getBoundingClientRect(), yan = dikey && yanKayit;
+  const oran = dikey && !yan ? 9 / 16 : 16 / 9, pay = yan ? 0 : 20;
+  let w = alan.width - pay, h = w / oran; if (h > alan.height - pay) { h = alan.height - pay; w = h * oran; }
   w = Math.floor(w / 2) * 2; h = Math.floor(h / 2) * 2;                          // video kodlayıcılar çift boyut ister
   sahne.style.width = w + 'px'; sahne.style.height = h + 'px'; sahne.classList.toggle('dikey', dikey);
+  if (yan) {   // telefonun dik boyu sahnenin eni, eni sahnenin boyu; 90° saat yönünde döner
+    telefon.style.width = TEL.w + 'px'; telefon.style.height = (TEL.w * w / h) + 'px';
+    telefon.style.transform = `translate(-50%,-50%) rotate(90deg) scale(${h / TEL.w})`; return;
+  }
   // telefonun mantıksal boyu: dikeyde sahnenin oranı (390 genişlik), yatayda 390×844 + çerçeve
   if (dikey) { telefon.style.width = TEL.w + 'px'; telefon.style.height = (TEL.w * h / w) + 'px'; }   // sahnenin oranı birebir (kenarda boşluk kalmaz)
   else { telefon.style.width = (TEL.w + 24) + 'px'; telefon.style.height = (TEL.h + 24) + 'px'; }
@@ -219,7 +236,7 @@ function devamOzet(s) {   // { yildiz, pul, karakter } (panelde gösterilir)
 let kayitSurecek = false;   // bitiş kaydının kaynağı: gerçek kayıt mı, önizleme mi
 addEventListener('message', e => {
   const m = e.data; if (!m || m.bisco !== 'gosteri' || e.source !== ekran.contentWindow) return;
-  if (m.durum === 'bitti' && !kitapMi() && m.bolge) devamSakla(m.bolge, kayitSurecek ? 'kayit' : 'onizleme');   // temizlenmeden önce
+  if (m.durum === 'bitti' && !kitapMi() && !dioramaMi() && m.bolge) devamSakla(m.bolge, kayitSurecek ? 'kayit' : 'onizleme');   // temizlenmeden önce
   if (bekleyen && bekleyen.durumlar.includes(m.durum)) { const b = bekleyen; bekleyen = null; b.coz(m); }
 });
 const iletiBekle = (durumlar, ms) => new Promise(coz => {
@@ -230,7 +247,7 @@ const iletiBekle = (durumlar, ms) => new Promise(coz => {
 // ilk durağında, önceki bölgeler bitmiş. Parmak durağa dokunur, ders oynanır, haritaya dönülür … pul kazanılınca Kid sonraki bölgeye yürür ve video biter.
 // Gösteri ayarı ve geçici ilerleme bu sekmenin sessionStorage'ındadır (çerçeve aynı kökende, sayfalar arası korunur); her temada ve durdurunca silinir.
 function gosteriTemizle() {
-  try { Object.keys(sessionStorage).filter(k => k === 'bisco-gosteri' || k.startsWith('bisco-gosteri-kayit:')).forEach(k => sessionStorage.removeItem(k)); } catch (e) { }
+  try { Object.keys(sessionStorage).filter(k => k === 'bisco-gosteri' || k === 'bisco-gosteri-abone' || k.startsWith('bisco-gosteri-kayit:')).forEach(k => sessionStorage.removeItem(k)); } catch (e) { }
 }
 function temaAc(no) {
   gosteriTemizle();
@@ -242,6 +259,13 @@ function temaAc(no) {
       .then(rs => Promise.all(rs.filter(r => r.scope.includes('PICTURE%20BOOK')).map(r => r.unregister()))).catch(() => { }) : Promise.resolve();
     swKaldir.then(() => { ekran.src = '../../PICTURE%20BOOK%20APP/UYGULAMA/index.html?' + k.toString(); }); return;
   }
+  // Diorama Shorts (13 Aralık 2026): harita sıfırdan (giriş videosu yok). 1. dioramadan başlayan videoda oyun girişi (dil ve yazılış soruları) olur;
+  // ötekiler soru sormadan kendi ilk dioramasında açılır (kullanıcı: "ilk videoda oyun girişi olacak diğerlerinde olmayacak")
+  // 13 Aralık 2026, kullanıcı: "1i tekrar çekeceğiz, oyuna ilk tıklayınca gökyüzündeki logomuzdan başlayacağız, pul hikayesi çıkarsa atla, dili seç,
+  // yazılıyı seç, karakter kavanozunu seç geri çık, puzzle seç geri çık, pul seç geri çık … ve 1-10 gösterime başla" → 1. dioramadan başlayan video
+  // uygulamanın açılış sayfasından (../index.html, ilk kullanıcı kapağı) başlar (acilis=1; ortak/gosteri.js acilisSurucu ve vitrinTuru).
+  if (dioramaMi()) { const p = new URLSearchParams({ gosteri: 1, bas: 1, bolge: no, diorama: isSon(no), mod: $('#mod').value, dil: dilSec.value });
+    if (no === 1) { p.set('acilis', 1); ekran.src = '../?' + p.toString(); } else ekran.src = '../dunya/?' + p.toString(); return; }
   const p = new URLSearchParams({ gosteri: 1, bas: 1, bolge: no, mod: $('#mod').value, yanlis: $('#yanlis').value });
   p.set('dil', dilSec.value);   // 3 Aralık 2026: ilk açılışta ana dil artık her iki kolda önce sorulur
   // önceki temanın bitiş kaydı varsa tema oradan sürer (12 Aralık 2026); yoksa hazır başlangıç (önceki her bölge 3 yıldızlı)
@@ -299,6 +323,23 @@ $('#onizle').addEventListener('click', async () => {
 // indirilir ve önce WebM (VP9/VP8) denenir; Chrome'un MP4 kaydı yeni ve kararsız. YouTube WebM'i kabul eder; MP4 gerekirse gosteri\donustur.ps1.
 const BICIMLER = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4'];
 const EN_COK = { w: 1920, h: 1080 };
+// yan yatmış sahnenin görüntüsü (telefon 90° saat yönünde) tuvalde 90° geri döndürülür: kaydedilen dosya dik (9:16) olur. Ses aynı akıştan gelir.
+function dikCevir(akis) {
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true;
+  v.style.cssText = 'position:fixed;left:-10px;top:-10px;width:2px;height:2px;opacity:0;pointer-events:none';   // sahnenin dışında
+  document.body.appendChild(v); v.srcObject = new MediaStream(akis.getVideoTracks()); v.play().catch(() => { });
+  const c = document.createElement('canvas'), x = c.getContext('2d', { alpha: false });
+  let calis = true;
+  const ciz = () => {
+    if (!calis) return;
+    const W = v.videoWidth, H = v.videoHeight;                                   // yatay kare: W × H → dik kare: H × W
+    if (W && H) { if (c.width !== H || c.height !== W) { c.width = H; c.height = W; } x.setTransform(0, -1, 1, 0, 0, W); x.drawImage(v, 0, 0, W, H); }
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(ciz); else requestAnimationFrame(ciz);
+  };
+  if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(ciz); else requestAnimationFrame(ciz);
+  const ct = c.captureStream(30).getVideoTracks()[0];
+  return { akis: new MediaStream([ct, ...akis.getAudioTracks()]), boyut: () => [c.width, c.height], dur: () => { calis = false; ct.stop(); v.srcObject = null; v.remove(); } };
+}
 $('#kaydet').addEventListener('click', async () => {
   const temalar = temaListesi(); if (!temalar.length) return;
   uyar(''); sahneKur();
@@ -308,16 +349,23 @@ $('#kaydet').addEventListener('click', async () => {
     akis = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: { suppressLocalAudioPlayback: false },
       preferCurrentTab: true, selfBrowserSurface: 'include', surfaceSwitching: 'exclude', systemAudio: 'exclude' });
   } catch (e) { uyar('Kayıt izni verilmedi.'); return; }
+  // dikey kayıt: panel gizlenir, sahne yan yatar (paylaşım çubuğu açıldıktan sonra ölçülür)
+  const yan = $('#bicim').value === 'dikey';
+  const yanBitir = () => { if (!yanKayit) return; yanKayit = false; $('.duzen').classList.remove('yan-kayit'); sahneKur(); };
+  if (yan) { yanKayit = true; $('.duzen').classList.add('yan-kayit'); await bekle(400); sahneKur(); await bekle(300); }
   const [vt] = akis.getVideoTracks();
   // yalnızca sahne: Region Capture (Chrome/Edge 104+). Yoksa bütün sekme kaydedilir.
   try { if (window.CropTarget && vt.cropTo) await vt.cropTo(await CropTarget.fromElement(sahne)); else uyar('Bu tarayıcı yalnızca sahneyi kesemiyor; bütün sekme kaydedilecek. Chrome ya da Edge önerilir.'); }
   catch (e) { uyar('Sahne kesilemedi (bu sekmeyi mi seçtin?); bütün paylaşılan alan kaydedilecek.'); }
   // boyut sınırı: kesilen alan büyük ekranda 1920×1080'i aşabiliyor; oranı koruyarak küçültülür (yatayda 1920×1080, dikeyde 1080×1920 en çok)
   try {
-    const dikey = $('#bicim').value === 'dikey', mw = dikey ? EN_COK.h : EN_COK.w, mh = dikey ? EN_COK.w : EN_COK.h;
+    const dikey = $('#bicim').value === 'dikey' && !yan, mw = dikey ? EN_COK.h : EN_COK.w, mh = dikey ? EN_COK.w : EN_COK.h;   // yan yatmış sahne yatay kaydedilir
     await vt.applyConstraints({ width: { max: mw }, height: { max: mh }, frameRate: { max: 30 } });
   } catch (e) { }
-  { const a = vt.getSettings(); if (a.width) durumYaz(`Kayıt boyutu: ${a.width}×${a.height}`); }
+  const cevir = yan ? dikCevir(akis) : null, kayitAkis = cevir ? cevir.akis : akis;
+  if (cevir) { const t = Date.now(); while (Date.now() - t < 5000 && cevir.boyut()[0] === 300 && cevir.boyut()[1] === 150) await bekle(100); }   // tuval ilk kareyle boyutlanır (300×150 varsayılan)
+  await bekle(300);
+  { const a = vt.getSettings(), b = cevir ? cevir.boyut() : null; if (a.width) durumYaz(`Kayıt boyutu: ${b && b[0] ? b[0] + '×' + b[1] : a.width + '×' + a.height}`); }
   if (!akis.getAudioTracks().length) uyar('Ses yok: paylaşırken "sekme sesini de paylaş" işaretlenmemiş. Durdurup yeniden başlatabilirsin.');
   const tip = BICIMLER.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
   const uzanti = tip.startsWith('video/mp4') ? 'mp4' : 'webm';
@@ -334,7 +382,7 @@ $('#kaydet').addEventListener('click', async () => {
     const ad_ = dosyaAdi(no, $('#mod').value, uzanti);
     let yazici = null, zincir = Promise.resolve(); const parcalar = [];
     if (klasor) { try { yazici = await (await klasor.getFileHandle(ad_, { create: true })).createWritable(); } catch (e) { uyar('Klasöre yazılamadı: ' + e.message); } }
-    const rec = new MediaRecorder(akis, Object.assign({ videoBitsPerSecond: 6e6, audioBitsPerSecond: 160e3 }, tip ? { mimeType: tip } : {}));
+    const rec = new MediaRecorder(kayitAkis, Object.assign({ videoBitsPerSecond: cevir ? 12e6 : 6e6, audioBitsPerSecond: 160e3 }, tip ? { mimeType: tip } : {}));
     rec.ondataavailable = e => { if (!e.data || !e.data.size) return; if (yazici) zincir = zincir.then(() => yazici.write(e.data)); else parcalar.push(e.data); };
     const durdu = new Promise(r => { rec.onstop = r; });
     rec.start(2000);
@@ -349,6 +397,7 @@ $('#kaydet').addEventListener('click', async () => {
     else satir(no, 'hata', (m.durum === 'takildi' ? 'takıldı ' : m.durum === 'durdu' ? 'durdu ' : 'süre doldu ') + sure(sn));
     await bekle(800);
   }
+  if (cevir) cevir.dur(); yanBitir();
   akis.getTracks().forEach(t => t.stop()); $('#isik').classList.remove('acik'); kayitSurecek = false;
   ekran.src = 'about:blank'; gosteriTemizle();
   durumYaz(`${biten} video bitti` + (durdurIstek ? ' (durduruldu).' : '.')); dugmeler(false);

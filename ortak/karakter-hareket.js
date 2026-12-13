@@ -21,7 +21,7 @@ window.BiscoHareket = (function () {
   const POZ = {
     biscokid: { walk: ['biscokid-walk.png', 1], jump: ['biscokid-jump.png', 1.15], think: ['biscokid-think.png', 1], sad: ['biscokid-sad.png', 1] },
     // 5 Aralık 2026: Flow ("Nov 19 - 17:28", ajan, Nano Banana 2.1, 17 resim tek istekle): dokuz aile karakterinin yürüme (walk, sağa doğru) ve sevinme (jump) pozları
-    biscocousin: { walk: ['biscocousin-walk.png', 1], jump: ['~biscocousin-cheer.png', 1.12], clap: ['~biscocousin-clap.png', 1] },
+    biscocousin: { walk: ['biscocousin-walk.png', 1], jump: ['~biscocousin-cheer.png', 1.12], clap: ['~biscocousin-clap.png', 1] },   // 13 Aralık 2026, kullanıcı: "kısa saçlı halini daha çok beğendim, onu koyalım her yere" (cheer ve clap kısa saçlı asıl örnek)
     biscomom: { walk: ['biscomom-walk.png', 1], jump: ['biscomom-jump.png', 1.12] },
     biscodad: { walk: ['biscodad-walk.png', 1], jump: ['biscodad-jump.png', 1.14] },
     biscosister: { walk: ['biscosister-walk.png', 1], jump: ['biscosister-jump.png', 1.1] },
@@ -33,22 +33,62 @@ window.BiscoHareket = (function () {
     // 12 Aralık 2026, kullanıcı: "yıldızla açılacak olan farklı karakterlerin animasyon hareketleri eksik" → "Poz resmi + kod". 41 arkadaşın yürüme ve sevinme
     // pozları (Flow, Nano Banana 3 düzenleme, saydam zemin, 0 kredi). Aşağıdaki blok gorseller\arkadaslar\poz-hazirla.ps1 tarafından yazılır; elle düzeltilmez.
     // @ARKADAS-POZ-BAS
-    'alien': { walk: ['@alien-walk.webp', 1], jump: ['@alien-jump.webp', 1] },
-    'cook': { walk: ['@cook-walk.webp', 0.88] },
-    'dragon': { walk: ['@dragon-walk.webp', 0.99], jump: ['@dragon-jump.webp', 0.99] },
-    'hero': { walk: ['@hero-walk.webp', 0.8], jump: ['@hero-jump.webp', 0.8] },
-    'king': { walk: ['@king-walk.webp', 0.99], jump: ['@king-jump.webp', 0.91] },
-    'octopus': { walk: ['@octopus-walk.webp', 0.86], jump: ['@octopus-jump.webp', 0.87] },
-    'owl': { walk: ['@owl-walk.webp', 0.99] },
-    'penguin': { walk: ['@penguin-walk.webp', 0.93], jump: ['@penguin-jump.webp', 0.93] },
-    'queen': { walk: ['@queen-walk.webp', 0.99], jump: ['@queen-jump.webp', 0.99] },
-    'robot': { walk: ['@robot-walk.webp', 1], jump: ['@robot-jump.webp', 0.95] },
-    'snowman': { walk: ['@snowman-walk.webp', 0.99], jump: ['@snowman-jump.webp', 1] },
+    'alien': { walk: ['@alien-walk.webp', 1, -0.049], jump: ['@alien-jump.webp', 1, -0.005], think: ['@alien-think.webp', 0.89], sad: ['@alien-sad.webp', 0.87, -0.004], clap: ['@alien-clap.webp', 0.93, -0.003], no: ['@alien-no.webp', 0.86, -0.085] },
+    'apple': { walk: ['@apple-walk.webp', 0.8, -0.02], jump: ['@apple-jump.webp', 0.8, -0.001], think: ['@apple-think.webp', 0.85, -0.024], sad: ['@apple-sad.webp', 0.88, 0.001], clap: ['@apple-clap.webp', 0.93, 0.002], no: ['@apple-no.webp', 0.87, -0.07] },
+    'astronaut': { walk: ['@astronaut-walk.webp', 0.85, -0.063], jump: ['@astronaut-jump.webp', 0.97, 0.034], think: ['@astronaut-think.webp', 0.86, -0.023], sad: ['@astronaut-sad.webp', 0.84, -0.043], clap: ['@astronaut-clap.webp', 0.88, 0.082], no: ['@astronaut-no.webp', 0.89, 0.03] },
+    'baker': { walk: ['@baker-walk.webp', 0.8, -0.042], jump: ['@baker-jump.webp', 0.8, -0.011], think: ['@baker-think.webp', 0.94, 0.008], sad: ['@baker-sad.webp', 0.94, -0.001], clap: ['@baker-clap.webp', 0.93, 0.002], no: ['@baker-no.webp', 0.94, 0.017] },
+    'bear': { walk: ['@bear-walk.webp', 0.8, -0.025], jump: ['@bear-jump.webp', 0.8, 0.002], think: ['@bear-think.webp', 0.9], sad: ['@bear-sad.webp', 0.85, -0.001], clap: ['@bear-clap.webp', 0.94], no: ['@bear-no.webp', 0.85, 0.005], wave1: ['@bear-wave1.webp', 0.91, 0.05], wave2: ['@bear-wave2.webp', 0.85, 0.06], clap2: ['@bear-clap2.webp', 0.94], cheer: ['@bear-cheer.webp', 0.83], surprise: ['@bear-surprise.webp', 0.92, 0.001], blink: ['@bear-blink.webp', 0.93, -0.001] },
+    'bee': { walk: ['@bee-walk.webp', 1.01, 0.079], jump: ['@bee-jump.webp', 0.87, 0.019], think: ['@bee-think.webp', 0.94, 0.021], sad: ['@bee-sad.webp', 0.95], clap: ['@bee-clap.webp', 0.97], no: ['@bee-no.webp', 0.94, -0.017] },
+    'builder': { walk: ['@builder-walk.webp', 0.89, -0.032], jump: ['@builder-jump.webp', 0.8, 0.012], think: ['@builder-think.webp', 0.94, -0.009], sad: ['@builder-sad.webp', 0.93, -0.002], clap: ['@builder-clap.webp', 0.92, -0.001], no: ['@builder-no.webp', 0.93, 0.001] },
+    'butterfly': { walk: ['@butterfly-walk.webp', 0.91, 0.012], jump: ['@butterfly-jump.webp', 0.8, 0.002], think: ['@butterfly-think.webp', 0.93], sad: ['@butterfly-sad.webp', 0.8], clap: ['@butterfly-clap.webp', 0.8, -0.001], no: ['@butterfly-no.webp', 0.95] },
+    'cat': { walk: ['@cat-walk.webp', 0.85, -0.001], jump: ['@cat-jump.webp', 0.8, -0.001], think: ['@cat-think.webp', 0.92, 0.016], sad: ['@cat-sad.webp', 0.97, -0.001], clap: ['@cat-clap.webp', 0.92, 0.009], no: ['@cat-no.webp', 0.94, 0.017], wave1: ['@cat-wave1.webp', 0.86, 0.056], wave2: ['@cat-wave2.webp', 0.86, 0.051], clap2: ['@cat-clap2.webp', 0.94], cheer: ['@cat-cheer.webp', 0.91, -0.001], surprise: ['@cat-surprise.webp', 0.99], blink: ['@cat-blink.webp', 0.94] },
+    'cloud': { walk: ['@cloud-walk.webp', 0.89, -0.173], jump: ['@cloud-jump.webp', 0.82, -0.06], think: ['@cloud-think.webp', 0.96, -0.134], sad: ['@cloud-sad.webp', 0.86, -0.147], clap: ['@cloud-clap.webp', 0.87], no: ['@cloud-no.webp', 0.8, -0.119] },
+    'cook': { walk: ['@cook-walk.webp', 0.88, -0.042], jump: ['@cook-jump.webp', 1, 0.063], think: ['@cook-think.webp', 0.87, 0.057], sad: ['@cook-sad.webp', 0.94, 0.052], clap: ['@cook-clap.webp', 0.98, -0.003], no: ['@cook-no.webp', 0.97, 0.013] },
+    'cupcake': { walk: ['@cupcake-walk.webp', 0.94, -0.003], jump: ['@cupcake-jump.webp', 0.8, -0.007], think: ['@cupcake-think.webp', 0.89, -0.02], sad: ['@cupcake-sad.webp', 0.89, -0.001], clap: ['@cupcake-clap.webp', 0.92], no: ['@cupcake-no.webp', 0.9, -0.019] },
+    'doctor': { walk: ['@doctor-walk.webp', 0.93, -0.016], jump: ['@doctor-jump.webp', 0.8, 0.022], think: ['@doctor-think.webp', 0.9, -0.003], sad: ['@doctor-sad.webp', 0.9, 0.006], clap: ['@doctor-clap.webp', 0.97, 0.003], no: ['@doctor-no.webp', 0.91, -0.013] },
+    'dog': { walk: ['@dog-walk.webp', 0.8, 0.023], jump: ['@dog-jump.webp', 0.8, 0.008], think: ['@dog-think.webp', 0.85], sad: ['@dog-sad.webp', 0.89, 0.001], clap: ['@dog-clap.webp', 0.94], no: ['@dog-no.webp', 0.91, 0.021] },
+    'dragon': { walk: ['@dragon-walk.webp', 0.99, -0.009], jump: ['@dragon-jump.webp', 0.99, 0.023], think: ['@dragon-think.webp', 0.92, 0.033], sad: ['@dragon-sad.webp', 0.87, 0.019], clap: ['@dragon-clap.webp', 0.88, 0.022], no: ['@dragon-no.webp', 0.9, 0.021] },
+    'farmer': { walk: ['@farmer-walk.webp', 0.88, -0.059], jump: ['@farmer-jump.webp', 0.95, -0.002], think: ['@farmer-think.webp', 0.96, -0.068], sad: ['@farmer-sad.webp', 0.95, -0.095], clap: ['@farmer-clap.webp', 0.88, 0.007], no: ['@farmer-no.webp', 0.89, -0.031] },
+    'firefighter': { walk: ['@firefighter-walk.webp', 0.8, 0.057], jump: ['@firefighter-jump.webp', 0.8, -0.119], think: ['@firefighter-think.webp', 0.91, 0.043], sad: ['@firefighter-sad.webp', 0.88, -0.014], clap: ['@firefighter-clap.webp', 0.91], no: ['@firefighter-no.webp', 0.98, 0.028] },
+    'flower': { walk: ['@flower-walk.webp', 0.81, -0.027], jump: ['@flower-jump.webp', 0.8, 0.003], think: ['@flower-think.webp', 0.87, 0.015], sad: ['@flower-sad.webp', 0.91, 0.001], clap: ['@flower-clap.webp', 0.91], no: ['@flower-no.webp', 0.88, 0.036] },
+    'heart': { walk: ['@heart-walk.webp', 0.86, -0.04], jump: ['@heart-jump.webp', 0.82, 0.038], think: ['@heart-think.webp', 1.01, 0.027], sad: ['@heart-sad.webp', 0.8], clap: ['@heart-clap.webp', 1.01, -0.003], no: ['@heart-no.webp', 0.99, 0.034] },
+    'hero': { walk: ['@hero-walk.webp', 0.8, -0.095], jump: ['@hero-jump.webp', 0.8, 0.02], think: ['@hero-think.webp', 1, -0.018], sad: ['@hero-sad.webp', 0.83], clap: ['@hero-clap.webp', 0.91, 0.002], no: ['@hero-no.webp', 0.92, -0.03] },
+    'king': { walk: ['@king-walk.webp', 0.99, -0.048], jump: ['@king-jump.webp', 0.91, 0.025], think: ['@king-think.webp', 0.87, -0.001], sad: ['@king-sad.webp', 0.92, -0.001], clap: ['@king-clap.webp', 0.89, 0.001], no: ['@king-no.webp', 0.92, 0.035] },
+    'moon': { walk: ['@moon-walk.webp', 0.9, -0.003], jump: ['@moon-jump.webp', 0.8, -0.007], think: ['@moon-think.webp', 0.96, 0.025], sad: ['@moon-sad.webp', 0.91, 0.012], clap: ['@moon-clap.webp', 0.96], no: ['@moon-no.webp', 0.99, 0.035] },
+    'octopus': { walk: ['@octopus-walk.webp', 0.86, -0.011], jump: ['@octopus-jump.webp', 0.87, -0.004], think: ['@octopus-think.webp', 0.81, -0.006], sad: ['@octopus-sad.webp', 0.96, -0.001], clap: ['@octopus-clap.webp', 0.98], no: ['@octopus-no.webp', 0.98, -0.002] },
+    'owl': { walk: ['@owl-walk.webp', 0.99, -0.019], jump: ['@owl-jump.webp', 0.95, -0.001], think: ['@owl-think.webp', 0.86, 0.007], sad: ['@owl-sad.webp', 0.9], clap: ['@owl-clap.webp', 0.95], no: ['@owl-no.webp', 0.81, -0.061] },
+    'painter': { walk: ['@painter-walk.webp', 0.89, -0.048], jump: ['@painter-jump.webp', 0.8, 0.041], think: ['@painter-think.webp', 1, -0.021], sad: ['@painter-sad.webp', 1, 0.002], clap: ['@painter-clap.webp', 1], no: ['@painter-no.webp', 0.97, -0.021] },
+    'penguin': { walk: ['@penguin-walk.webp', 0.93, -0.014], jump: ['@penguin-jump.webp', 0.93, 0.001], think: ['@penguin-think.webp', 0.97, -0.018], sad: ['@penguin-sad.webp', 0.94, -0.001], clap: ['@penguin-clap.webp', 0.91, 0.003], no: ['@penguin-no.webp', 0.95, -0.025] },
+    'pilot': { walk: ['@pilot-walk.webp', 0.8, -0.031], jump: ['@pilot-jump.webp', 0.88, 0.001], think: ['@pilot-think.webp', 0.9, -0.014], sad: ['@pilot-sad.webp', 0.95, -0.001], clap: ['@pilot-clap.webp', 1, 0.001], no: ['@pilot-no.webp', 0.99, 0.031] },
+    'police-officer': { walk: ['@police-officer-walk.webp', 0.88, -0.029], jump: ['@police-officer-jump.webp', 0.8, 0.016], think: ['@police-officer-think.webp', 0.9, -0.006], sad: ['@police-officer-sad.webp', 0.95], clap: ['@police-officer-clap.webp', 0.96, 0.001], no: ['@police-officer-no.webp', 0.9, -0.066] },
+    'queen': { walk: ['@queen-walk.webp', 0.99, -0.017], jump: ['@queen-jump.webp', 0.99, -0.001], think: ['@queen-think.webp', 0.94, -0.007], sad: ['@queen-sad.webp', 0.95, -0.001], clap: ['@queen-clap.webp', 0.92], no: ['@queen-no.webp', 0.89, -0.039] },
+    'rabbit': { walk: ['@rabbit-walk.webp', 0.82, -0.008], jump: ['@rabbit-jump.webp', 0.8, -0.017], think: ['@rabbit-think.webp', 0.92, 0.009], sad: ['@rabbit-sad.webp', 0.89, -0.002], clap: ['@rabbit-clap.webp', 0.92, -0.004], no: ['@rabbit-no.webp', 0.94, 0.02] },
+    'robot': { walk: ['@robot-walk.webp', 1, -0.021], jump: ['@robot-jump.webp', 0.95, 0.009], think: ['@robot-think.webp', 0.9, 0.013], sad: ['@robot-sad.webp', 0.89, -0.003], clap: ['@robot-clap.webp', 0.98, 0.002], no: ['@robot-no.webp', 0.89, 0.069] },
+    'scientist': { walk: ['@scientist-walk.webp', 0.8, -0.079], jump: ['@scientist-jump.webp', 0.8, -0.033], think: ['@scientist-think.webp', 0.94, -0.052], sad: ['@scientist-sad.webp', 0.82, -0.003], clap: ['@scientist-clap.webp', 0.85, 0.008], no: ['@scientist-no.webp', 0.84, 0.006] },
+    'shell': { walk: ['@shell-walk.webp', 0.94, -0.034], jump: ['@shell-jump.webp', 0.8, -0.033], think: ['@shell-think.webp', 0.94, 0.062], sad: ['@shell-sad.webp', 0.88, 0.044], clap: ['@shell-clap.webp', 0.86, -0.068], no: ['@shell-no.webp', 0.86, 0.108] },
+    'singer': { walk: ['@singer-walk.webp', 0.8, 0.025], jump: ['@singer-jump.webp', 0.8, 0.046], think: ['@singer-think.webp', 0.8, -0.056], sad: ['@singer-sad.webp', 0.8, -0.024], clap: ['@singer-clap.webp', 0.92, 0.003], no: ['@singer-no.webp', 0.95, 0.002] },
+    'snowflake': { walk: ['@snowflake-walk.webp', 1, -0.052], jump: ['@snowflake-jump.webp', 0.8, 0.005], think: ['@snowflake-think.webp', 0.95, 0.012], sad: ['@snowflake-sad.webp', 0.94, -0.001], clap: ['@snowflake-clap.webp', 1, -0.002], no: ['@snowflake-no.webp', 1.03, 0.055] },
+    'snowman': { walk: ['@snowman-walk.webp', 0.99, -0.022], jump: ['@snowman-jump.webp', 1, -0.002], think: ['@snowman-think.webp', 0.94, -0.017], sad: ['@snowman-sad.webp', 0.96, 0.003], clap: ['@snowman-clap.webp', 0.94, -0.013], no: ['@snowman-no.webp', 0.99, 0.034] },
+    'star': { walk: ['@star-walk.webp', 1, -0.003], jump: ['@star-jump.webp', 0.8, 0.029], think: ['@star-think.webp', 0.88, 0.014], sad: ['@star-sad.webp', 0.86, -0.001], clap: ['@star-clap.webp', 0.93], no: ['@star-no.webp', 0.88, 0.022] },
+    'sun': { walk: ['@sun-walk.webp', 0.8, -0.042], jump: ['@sun-jump.webp', 0.8, -0.014], think: ['@sun-think.webp', 0.93, 0.001], sad: ['@sun-sad.webp', 0.87], clap: ['@sun-clap.webp', 0.9], no: ['@sun-no.webp', 0.86, 0.03] },
+    'teacher': { walk: ['@teacher-walk.webp', 0.8, -0.02], jump: ['@teacher-jump.webp', 0.8, 0.081], think: ['@teacher-think.webp', 1.1, 0.101], sad: ['@teacher-sad.webp', 1.1, 0.083], clap: ['@teacher-clap.webp', 1.12], no: ['@teacher-no.webp', 1.03, 0.02] },
+    'turtle': { walk: ['@turtle-walk.webp', 0.83, -0.018], jump: ['@turtle-jump.webp', 0.8, -0.004], think: ['@turtle-think.webp', 0.91, 0.016], sad: ['@turtle-sad.webp', 0.84, -0.007], clap: ['@turtle-clap.webp', 0.93, 0.008], no: ['@turtle-no.webp', 0.92, 0.009] },
+    'vet': { walk: ['@vet-walk.webp', 0.8, -0.009], jump: ['@vet-jump.webp', 0.8, 0.022], think: ['@vet-think.webp', 0.97, -0.006], sad: ['@vet-sad.webp', 0.91, -0.006], clap: ['@vet-clap.webp', 0.94, -0.004], no: ['@vet-no.webp', 0.97, 0.002] },
     // @ARKADAS-POZ-SON
   };
   // 13 Aralık 2026, kullanıcı: "yanlış yapınca üzülme ve çeşitli pozlar yok mu" → aile karakterlerine düşünme (think), üzülme (sad) ve alkış (clap) pozları.
   // Aşağıdaki blok da poz-hazirla.ps1 tarafından yazılır (resimler KAR_KOK'ta, <anahtar>-<poz>.png).
   // @AILE-POZ-BAS
+  Object.assign(POZ.biscoaunt, { think: ['biscoaunt-think.png', 0.82, 0.006], sad: ['biscoaunt-sad.png', 0.8, -0.002], clap: ['biscoaunt-clap.png', 0.86, -0.002], no: ['biscoaunt-no.png', 0.86, -0.069] });
+  Object.assign(POZ.biscobrother, { think: ['biscobrother-think.png', 0.86, 0.005], sad: ['biscobrother-sad.png', 0.85, -0.01], clap: ['biscobrother-clap.png', 0.84, -0.014], no: ['biscobrother-no.png', 0.86, 0.042] });
+  Object.assign(POZ.biscocousin, { think: ['biscocousin-think.png', 0.8, 0.024], sad: ['biscocousin-sad.png', 0.8, 0.001], no: ['biscocousin-no.png', 0.8, -0.052] });
+  Object.assign(POZ.biscodad, { think: ['biscodad-think.png', 0.83, 0.014], sad: ['biscodad-sad.png', 0.8, 0.003], clap: ['biscodad-clap.png', 0.88, 0.014], no: ['biscodad-no.png', 0.8, -0.091] });
+  Object.assign(POZ.biscograndma, { think: ['biscograndma-think.png', 0.86, 0.003], sad: ['biscograndma-sad.png', 0.87], clap: ['biscograndma-clap.png', 0.87, 0.001], no: ['biscograndma-no.png', 0.87, 0.053] });
+  Object.assign(POZ.biscograndpa, { think: ['biscograndpa-think.png', 0.94, -0.022], sad: ['biscograndpa-sad.png', 0.9, -0.001], clap: ['biscograndpa-clap.png', 0.97, 0.019], no: ['biscograndpa-no.png', 0.93, -0.028] });
+  Object.assign(POZ.biscokid, { clap: ['biscokid-clap.png', 0.8, -0.001], no: ['biscokid-no.png', 0.8, 0.044] });
+  Object.assign(POZ.biscomom, { think: ['biscomom-think.png', 0.9, -0.011], sad: ['biscomom-sad.png', 0.84, 0.007], clap: ['biscomom-clap.png', 0.9, 0.014], no: ['biscomom-no.png', 0.9, 0.053] });
+  Object.assign(POZ.biscosister, { think: ['biscosister-think.png', 0.8], sad: ['biscosister-sad.png', 0.8, -0.007], clap: ['biscosister-clap.png', 0.8, 0.001], no: ['biscosister-no.png', 0.8, -0.099] });
+  Object.assign(POZ.biscouncle, { think: ['biscouncle-think.png', 0.89, -0.008], sad: ['biscouncle-sad.png', 0.83, 0.003], clap: ['biscouncle-clap.png', 0.83, 0.018], no: ['biscouncle-no.png', 0.87, -0.067] });
   // @AILE-POZ-SON
   // dosya öneki: ~ bu oyunun gorseller/karakterler klasörü, @ arkadaşların klasörü (gorseller/arkadaslar), / ya da adres olduğu gibi, yoksa KAR_KOK
   const yol = f => f[0] === '~' ? OYUN_KOK + f.slice(1) : f[0] === '@' ? BURASI + 'gorseller/arkadaslar/' + f.slice(1) : f[0] === '/' || /^\w+:/.test(f) ? f : KAR_KOK + f;
@@ -72,21 +112,17 @@ window.BiscoHareket = (function () {
 .bh{--bh-sx:1}
 .bh.bh-ayna{--bh-sx:-1}
 .bh>img{transform-origin:50% 100%;transform:scaleX(var(--bh-sx))}
-.bh.bh-bekle>img{animation:bhBekle 3s ease-in-out infinite;animation-delay:var(--bh-gecikme,0s)}
-.bh.bh-yuru>img{animation:bhYuru .32s ease-in-out infinite}
+.bh.bh-bekle>img{animation:bhBekle 4s ease-in-out infinite;animation-delay:var(--bh-gecikme,0s)}
+.bh.bh-yuru>img{animation:bhYuru .5s ease-in-out infinite}
 .bh.bh-zipla>img{animation:bhZipla .65s cubic-bezier(.3,1.3,.6,1)}
 .bh.bh-sevin>img{animation:bhZipla .6s cubic-bezier(.3,1.3,.6,1) 2}
-.bh.bh-dusun>img{animation:bhDusun 1.3s ease-in-out}
-.bh.bh-uzgun>img{animation:bhUzgun 1.6s ease-in-out}
-.bh.bh-alkis>img{animation:bhAlkis .32s ease-in-out 5}
-.bh.bh-hayir>img{transform-origin:50% 75%;animation:bhHayir 1.4s ease-in-out}
-@keyframes bhBekle{0%,100%{transform:scaleX(var(--bh-sx)) scale(1,1) rotate(0)}25%{transform:scaleX(var(--bh-sx)) scale(1.015,.985) rotate(-1.5deg)}50%{transform:scaleX(var(--bh-sx)) scale(.99,1.02) rotate(0)}75%{transform:scaleX(var(--bh-sx)) scale(1.015,.985) rotate(1.5deg)}}
-@keyframes bhYuru{0%,100%{transform:scaleX(var(--bh-sx)) translateY(0) rotate(-3deg)}50%{transform:scaleX(var(--bh-sx)) translateY(-8%) rotate(3deg)}}
+/* 13 Aralık 2026, kullanıcı: "poz ile yapılan titreşimli kısımları beğenmedim". Düşünme, üzülme, alkış ve hayır artık sallanmaz: poz yumuşakça gelir ve sabit durur.
+   Yürüme sallanması dönmesiz ve yavaş, duruştaki kıpırdama dönmesiz. Gerçek kol ve yüz hareketi Flow klipleriyle gelecek (ortak/kid-animasyon.js). */
+.bh.bh-dusun>img,.bh.bh-uzgun>img,.bh.bh-alkis>img,.bh.bh-hayir>img{animation:bhPoz .45s cubic-bezier(.3,1.4,.6,1)}
+@keyframes bhBekle{0%,100%{transform:scaleX(var(--bh-sx)) scale(1,1)}50%{transform:scaleX(var(--bh-sx)) scale(1.008,1.012)}}
+@keyframes bhYuru{0%,100%{transform:scaleX(var(--bh-sx)) translateY(0)}50%{transform:scaleX(var(--bh-sx)) translateY(-4%)}}
 @keyframes bhZipla{0%,100%{transform:scaleX(var(--bh-sx)) translateY(0) scale(1,1)}15%{transform:scaleX(var(--bh-sx)) translateY(0) scale(1.08,.9)}45%{transform:scaleX(var(--bh-sx)) translateY(-26%) scale(.96,1.05)}80%{transform:scaleX(var(--bh-sx)) translateY(0) scale(1.06,.92)}}
-@keyframes bhDusun{0%,100%{transform:scaleX(var(--bh-sx)) rotate(0)}25%{transform:scaleX(var(--bh-sx)) rotate(-6deg)}55%{transform:scaleX(var(--bh-sx)) rotate(4deg)}80%{transform:scaleX(var(--bh-sx)) rotate(-3deg)}}
-@keyframes bhUzgun{0%,100%{transform:scaleX(var(--bh-sx)) scale(1,1)}30%,70%{transform:scaleX(var(--bh-sx)) scale(1.04,.93) rotate(-2deg)}}
-@keyframes bhAlkis{0%,100%{transform:scaleX(var(--bh-sx)) translateY(0) rotate(0)}50%{transform:scaleX(var(--bh-sx)) translateY(-5%) rotate(-2deg)}}
-@keyframes bhHayir{0%,100%{transform:scaleX(var(--bh-sx)) translateX(0) rotate(0)}12%,44%,76%{transform:scaleX(var(--bh-sx)) translateX(-3%) rotate(-5deg)}28%,60%{transform:scaleX(var(--bh-sx)) translateX(3%) rotate(5deg)}90%{transform:scaleX(var(--bh-sx)) translateX(0) rotate(0)}}
+@keyframes bhPoz{0%{transform:scaleX(var(--bh-sx)) scale(.96)}60%{transform:scaleX(var(--bh-sx)) scale(1.02)}100%{transform:scaleX(var(--bh-sx)) scale(1)}}
 @media (prefers-reduced-motion:reduce){.bh>img{animation:none!important}}`;
     document.head.appendChild(s);
   }
