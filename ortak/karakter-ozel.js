@@ -277,6 +277,9 @@ window.BiscoOzel = (function () {
   const tonlar = (k, hareket) => (HAREKET[hareket === 'ozel' ? ozelOf(k)[0] : hareket] || {}).ton || [];
 
   // ---- karakter odası: seçilen karakter ön plana çıkar ----
+  // Klibi eski görünüşte kalan karakter odada klip yerine poz resimleriyle (sakin) oynar. BiscoCousin: klipler örgülü, resimler kısa saçlı
+  // (13 Aralık 2026, kullanıcı: "Evet, resim oynasın"). Flow kredisi gelince (24 Aralık) klip kısa saçla yenilenir ve buradan çıkarılır.
+  const ESKI_KLIP = new Set(['biscocousin']);
   let stilVar = false;
   function stil() {
     if (stilVar) return; stilVar = true;
@@ -305,7 +308,7 @@ window.BiscoOzel = (function () {
     let t0 = 0, atla = false, bitti, zamanlar = [];
     const son = new Promise(r => bitti = r);
     ortu.addEventListener('click', () => { atla = true; });
-    klipListe().then(() => { if (klip(k, 'ozel')) { HAR = 'ozel'; HS = sure(k, HAR); } return hazirla(k, [HAR]); }).then(() => {
+    klipListe().then(() => { if (!ESKI_KLIP.has(k) && klip(k, 'ozel')) { HAR = 'ozel'; HS = sure(k, HAR); } return hazirla(k, [HAR]); }).then(() => {
       t0 = performance.now();
       // tınılar ve karakterin adı (kelime): büyüme bitince
       if (sec.ses && sec.ses.ton) tonlar(k, 'ozel').forEach(([m, f, d, tip]) => zamanlar.push(setTimeout(() => sec.ses.ton(f, d, tip, .07), GIR + m)));
