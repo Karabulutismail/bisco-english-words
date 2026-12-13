@@ -21,7 +21,7 @@ window.BiscoHareket = (function () {
   const POZ = {
     biscokid: { walk: ['biscokid-walk.png', 1], jump: ['biscokid-jump.png', 1.15], think: ['biscokid-think.png', 1], sad: ['biscokid-sad.png', 1] },
     // 5 Aralık 2026: Flow ("Nov 19 - 17:28", ajan, Nano Banana 2.1, 17 resim tek istekle): dokuz aile karakterinin yürüme (walk, sağa doğru) ve sevinme (jump) pozları
-    biscocousin: { walk: ['biscocousin-walk.png', 1], jump: ['~biscocousin-cheer.png', 1.12], clap: ['~biscocousin-clap.png', 1] },   // 13 Aralık 2026, kullanıcı: "kısa saçlı halini daha çok beğendim, onu koyalım her yere" (cheer ve clap kısa saçlı asıl örnek)
+    biscocousin: { walk: ['biscocousin-walk.png', 1], jump: ['~biscocousin-cheer.png', 1.12] },   // 13 Aralık 2026, kullanıcı: "kısa saçlı halini daha çok beğendim, onu koyalım her yere" (cheer kısa saçlı asıl örnek); "alkışı da diğerlerine uydur" → clap poz-hazirla'dan
     biscomom: { walk: ['biscomom-walk.png', 1], jump: ['biscomom-jump.png', 1.12] },
     biscodad: { walk: ['biscodad-walk.png', 1], jump: ['biscodad-jump.png', 1.14] },
     biscosister: { walk: ['biscosister-walk.png', 1], jump: ['biscosister-jump.png', 1.1] },
@@ -81,7 +81,7 @@ window.BiscoHareket = (function () {
   // @AILE-POZ-BAS
   Object.assign(POZ.biscoaunt, { think: ['biscoaunt-think.png', 0.82, 0.006], sad: ['biscoaunt-sad.png', 0.8, -0.002], clap: ['biscoaunt-clap.png', 0.86, -0.002], no: ['biscoaunt-no.png', 0.86, -0.069] });
   Object.assign(POZ.biscobrother, { think: ['biscobrother-think.png', 0.86, 0.005], sad: ['biscobrother-sad.png', 0.85, -0.01], clap: ['biscobrother-clap.png', 0.84, -0.014], no: ['biscobrother-no.png', 0.86, 0.042] });
-  Object.assign(POZ.biscocousin, { think: ['biscocousin-think.png', 0.8, 0.024], sad: ['biscocousin-sad.png', 0.8, 0.001], no: ['biscocousin-no.png', 0.8, -0.052] });
+  Object.assign(POZ.biscocousin, { think: ['biscocousin-think.png', 0.8, 0.024], sad: ['biscocousin-sad.png', 0.8, 0.001], clap: ['biscocousin-clap.png', 0.82, 0.002], no: ['biscocousin-no.png', 0.8, -0.052] });
   Object.assign(POZ.biscodad, { think: ['biscodad-think.png', 0.83, 0.014], sad: ['biscodad-sad.png', 0.8, 0.003], clap: ['biscodad-clap.png', 0.88, 0.014], no: ['biscodad-no.png', 0.8, -0.091] });
   Object.assign(POZ.biscograndma, { think: ['biscograndma-think.png', 0.86, 0.003], sad: ['biscograndma-sad.png', 0.87], clap: ['biscograndma-clap.png', 0.87, 0.001], no: ['biscograndma-no.png', 0.87, 0.053] });
   Object.assign(POZ.biscograndpa, { think: ['biscograndpa-think.png', 0.94, -0.022], sad: ['biscograndpa-sad.png', 0.9, -0.001], clap: ['biscograndpa-clap.png', 0.97, 0.019], no: ['biscograndpa-no.png', 0.93, -0.028] });

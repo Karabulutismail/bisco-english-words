@@ -390,10 +390,13 @@
   async function acilisSurucu() {
     const bekleEl = async (s, ms) => { const t = Date.now(); let e; while (!gorunur(e = $(s)) && Date.now() - t < (ms || 8000)) await w(80); return gorunur(e) ? e : null; };
     await bekleEl('.bh-kapak .bh-zemin', 6000);
+    // ilk kayıtta kapakta 3 sn sessizlik oldu (hikâye kapağı müziği kısar): gösteride kapakta açılış müziği çalar, video başlarken yine kısılır
+    const sesModu = v => { try { BiscoSes.videoModu(v); } catch (e) { } };
+    sesModu(false);
     await w(300); ilet('basladi');                                                  // kayıt kapakla başlar
     await w(2200);
     const kapak = $('.bh-kapak');
-    if (gorunur(kapak)) await dokun(kapak.querySelector('.bh-dugme') || kapak, 1800);  // hikâye videosu başlar
+    if (gorunur(kapak)) { sesModu(true); await dokun(kapak.querySelector('.bh-dugme') || kapak, 1800); }  // hikâye videosu (kendi sesiyle) başlar
     const gec = await bekleEl('.bh-ortu .bh-gec', 3000);
     if (gec) await dokun(gec, 1600);                                                // hikâye geçilir, açılış ekranı gelir
     const oyna = await bekleEl('#oyna', 5000);
@@ -433,6 +436,8 @@
         // pul defteri haritanın üstündeki çerçevede açılır (önce kapağı 3B açılır); geri düğmesi haritaya döner, harita yeniden yüklenir
         let t = Date.now(), geri = null;
         while (Date.now() - t < 8000) { try { const d = $('#dersCerceve').contentDocument; geri = d && d.querySelector('.album') && d.querySelector('.sayfa-ust .ikon-dugme'); } catch (e) { } if (geri) break; await w(100); }
+        // ders çerçevesi açılınca harita müziği susar, pul defterinin kendi müziği yok (ilk kayıtta 9 sn sessizlik): gösteride harita müziği sürer
+        try { BiscoSes.videoModu(false); } catch (e) { }
         await w(VITRIN_BEKLE + 1200);                                               // kapağın açılışı (~1 sn) + 2 sn
         if (geri && geri.isConnected) { await dokun(geri, 300); await w(6000); }   // sayfa yeniden yüklenir; bu sürücü orada biter
       }
@@ -568,5 +573,8 @@
   });
   // Diorama Shorts'ta ders sayfası yalnızca pul defteri için açılır (vitrinTuru): orada ders sürücüsü çalışmaz, haritadaki sürücü geri düğmesine dokunur
   const dersSayfasi = location.pathname.includes('/ders/');
+  // 13 Aralık 2026: açılıştan gelen 1–10 kaydında haritada 1,5 sn tam sessizlik kaldı (sürücü ve müzik sayfanın 'load' olayını, yani bütün resimleri bekliyordu).
+  // Diorama gösterisinde harita müziği sayfa kurulur kurulmaz (DOMContentLoaded; muzik.js bu dosyadan sonra yüklenir) başlar.
+  if (haritada && ayar.diorama) document.addEventListener('DOMContentLoaded', () => { try { BiscoSes.muzikBaslat(); BiscoSes.ac(); } catch (e) { } });
   addEventListener('load', () => setTimeout(haritada ? haritaSurucu : !/\/(dunya|ders)\//.test(location.pathname) ? (ayar.acilis ? acilisSurucu : () => { }) : (ayar.diorama && dersSayfasi ? () => { } : surucu), 300));
 })();

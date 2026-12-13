@@ -171,7 +171,7 @@ function temaYaz() {
   $('#temaAd').textContent = a && b ? (a === b ? `${a}. ${ad(a)}` : `${a}. ${ad(a)} … ${b}. ${ad(b)} (${n} video)`) : '';
   // başlangıç durumu: tema 1 sıfırdan; sonrakiler önceki temanın bitişinden (varsa)
   const bd = $('#baslangic'); if (!bd) return;
-  if (dioramaMi()) { $('#temaAd').textContent = a && b >= a ? `${a}. ${ad(a)} … ${b}. ${ad(b)}: ${b - a + 1} diorama, tek video` : ''; bd.textContent = (a === 1 ? 'Uygulamanın ilk açılışı (giriş videosu yok): ana dil ve yazılış soruları, sonra' : `Oyun girişi yok: video doğrudan ${a}. dioramada açılır,`) + ' parmak haritayı yavaşça kaydırıp dioramaları gezer. Ders oynanmaz. Yürüyen hep BiscoKid. Shorts için Biçim: 9:16.'; return; }
+  if (dioramaMi()) { $('#temaAd').textContent = a && b >= a ? `${a}. ${ad(a)} … ${b}. ${ad(b)}: ${b - a + 1} diorama, tek video` : ''; bd.textContent = (a === 1 ? 'Uygulamanın ilk açılışı: gökyüzü kapağı, hikâye videosu başlar ve geçilir, Oyna; ana dil ve yazılış soruları; karakter kavanozu, yapboz ve pul defteri ~2 sn açılıp kapanır, sonra' : `Oyun girişi yok: video doğrudan ${a}. dioramada açılır,`) + ' parmak haritayı yavaşça kaydırıp dioramaları gezer. Ders oynanmaz. Yürüyen hep BiscoKid. Shorts için Biçim: 9:16.'; return; }
   if (kitapMi() || !a) { bd.textContent = ''; return; }
   if (a === 1) { bd.textContent = 'Başlangıç: sıfırdan (0 yıldız, 0 pul, yalnızca BiscoKid); ilk açılışta dil ve yazılış soruları.'; return; }
   const d = (devamOku()[devamAnahtar()] || {})[a - 1] || {}, s = d.kayit || d.onizleme, o = s && devamOzet(s.kayit);
