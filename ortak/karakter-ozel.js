@@ -22,7 +22,12 @@ window.BiscoOzel = (function () {
   // Klibi olan karakterde poz hareketi hiç kullanılmaz (13 Aralık 2026, kullanıcı: "hello super olanlarda karakter hareketi yok ve basit görünüyor
   // o titreşim gibi olanlar"): klibi olmayan hareket en yakın klibe bağlanır.
   const KLIP_YEDEK = { salla: 'zipla', ozel: 'hopla', sasir: 'zipla', uzgun: 'silk', hayir: 'silk' };
+  // Klibi eski görünüşte kalan karakter klip yerine poz resimleriyle oynar (karakter odası ve hareket short stüdyosu). BiscoCousin: klipler örgülü,
+  // resimler kısa saçlı (13 Aralık 2026, kullanıcı: "Evet, resim oynasın", "cousin hareket shortsunu kısa saçla yeniden kaydet").
+  // Flow kredisi gelince (24 Aralık) klip kısa saçla yenilenir ve buradan çıkarılır.
+  const ESKI_KLIP = new Set(['biscocousin']);
   function klip(k, ad) {
+    if (ESKI_KLIP.has(k)) return null;
     const K = window.BISCO_KLIP_HD, kad = KLIP_ESLE[ad] || KLIP_YEDEK[ad]; if (!K || !kad || !K.k[k] || !K.k[k][kad]) return null;
     const c = K.k[k][kad]; return { ad: kad, n: c.n, w: c.w, h: K.h, fps: K.fps, kol: K.kol, url: BURASI + 'gorseller/karakter-klip/hd/' + k + '-' + kad + '.webp', sure: c.n / K.fps * 1000 };
   }
@@ -277,9 +282,6 @@ window.BiscoOzel = (function () {
   const tonlar = (k, hareket) => (HAREKET[hareket === 'ozel' ? ozelOf(k)[0] : hareket] || {}).ton || [];
 
   // ---- karakter odası: seçilen karakter ön plana çıkar ----
-  // Klibi eski görünüşte kalan karakter odada klip yerine poz resimleriyle (sakin) oynar. BiscoCousin: klipler örgülü, resimler kısa saçlı
-  // (13 Aralık 2026, kullanıcı: "Evet, resim oynasın"). Flow kredisi gelince (24 Aralık) klip kısa saçla yenilenir ve buradan çıkarılır.
-  const ESKI_KLIP = new Set(['biscocousin']);
   let stilVar = false;
   function stil() {
     if (stilVar) return; stilVar = true;
@@ -308,7 +310,7 @@ window.BiscoOzel = (function () {
     let t0 = 0, atla = false, bitti, zamanlar = [];
     const son = new Promise(r => bitti = r);
     ortu.addEventListener('click', () => { atla = true; });
-    klipListe().then(() => { if (!ESKI_KLIP.has(k) && klip(k, 'ozel')) { HAR = 'ozel'; HS = sure(k, HAR); } return hazirla(k, [HAR]); }).then(() => {
+    klipListe().then(() => { if (klip(k, 'ozel')) { HAR = 'ozel'; HS = sure(k, HAR); } return hazirla(k, [HAR]); }).then(() => {
       t0 = performance.now();
       // tınılar ve karakterin adı (kelime): büyüme bitince
       if (sec.ses && sec.ses.ton) tonlar(k, 'ozel').forEach(([m, f, d, tip]) => zamanlar.push(setTimeout(() => sec.ses.ton(f, d, tip, .07), GIR + m)));

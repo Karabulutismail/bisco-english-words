@@ -624,10 +624,13 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 <script src="../arsiv/ses/kelime/manifest.js"></script>
 <script src="../arsiv/ses/kelime/Puck/manifest.js"></script>
 <script src="../arsiv/ses/kelime/Frankie/manifest.js"></script>
+<script src="../arsiv/ses/kelime/Brittney/manifest.js"></script>
 <script src="../arsiv/ses/kelime/Lila/manifest.js"></script>
 <script src="../arsiv/ses/soz/manifest.js"></script>
 <script src="../arsiv/ses/soz/Frankie/manifest.js"></script>
 <script src="../arsiv/ses/soz/Lila/manifest.js"></script>
+<script src="../arsiv/ses/soz/Brittney/manifest.js"></script>
+<script src="../arsiv/ses/cumle/Brittney/manifest.js"></script>
 <script src="../app/kelime/liste.js"></script>
 <script src="../yol-plani/ders-plani-veri.js"></script>
 <script src="../ortak/arayuz-yazilari.js"></script>
@@ -812,6 +815,9 @@ function kelimeSesi(w, kim) {
   // 11 Aralık 2026, kullanıcı: "seçtiklerimi uygulamaya kur". Kulakla seçilen yetişkin ses önce (ortak/ses-secimi.js).
   const sec = ad === 'Heart' && window.BISCO_SES_SECIMI && BISCO_SES_SECIMI[w.s];
   const SM = sec === 'Frankie' ? F : sec === 'Lila' ? L : sec === 'Heart' ? K && K.Heart : null;
+  // 15 Aralık 2026, kullanıcı: "kontrol ettim, hatalıları işaretledim". Yetişkin kelime sesi önce Brittney (hatalı işaretlenenler manifestte yok, eski sıra sürer).
+  const B = window.SES_BRITTNEY && SES_BRITTNEY.sesler && SES_BRITTNEY.sesler.Brittney;
+  if (ad === 'Heart' && B && B[w.s]) return SES_KOK + B[w.s];
   if (SM && SM[w.s]) return SES_KOK + SM[w.s];
   if (ad === 'Heart' && F && F[w.s]) return SES_KOK + F[w.s];
   if (ad === 'Heart' && L && L[w.s]) return SES_KOK + L[w.s];
@@ -850,9 +856,11 @@ async function soyle(w, kim) {
 // 2 Aralık 2026, kullanıcı: "yönerge ve feedback sözlerini de üret". Sözler artık Frankie (ElevenLabs); Frankie dosyası yoksa Puck.
 // 3 Aralık 2026, kullanıcı: "yönerge ve dönütleri pucktan deneyelim bi, frankie nin yönerge ve dönütlerini pek beğenmedim". Önce Puck, Puck dosyası yoksa Frankie.
 // 3 Aralık 2026, kullanıcı (6 aday karşılaştırmasından sonra): "hepsi lila olsun, lila harika". Övgü ve yönerge sözleri önce ElevenLabs Lila (Upbeat Kids Learning), yoksa Puck, o da yoksa Frankie.
+// 14 Aralık 2026, kullanıcı: "BrittneyPeppy kötü değil gibi ... kelime dışındaki ifadeleri onunla yapalım; yönergeler dönütler etc". Önce Brittney, yoksa Lila, Puck, Frankie.
 function soz(anahtar) {
+  const B = window.SES_SOZ_BRITTNEY && SES_SOZ_BRITTNEY.sesler && SES_SOZ_BRITTNEY.sesler.Brittney;
   const L = window.SES_SOZ_LILA && SES_SOZ_LILA.sesler && SES_SOZ_LILA.sesler.Lila, F = window.SES_SOZ_FRANKIE && SES_SOZ_FRANKIE.sesler && SES_SOZ_FRANKIE.sesler.Frankie, P = window.SES_SOZ && SES_SOZ.sesler && SES_SOZ.sesler.Puck;
-  return cal(L && L[anahtar] ? SOZ_KOK + L[anahtar] : P && P[anahtar] ? SOZ_KOK + P[anahtar] : F && F[anahtar] ? SOZ_KOK + F[anahtar] : null);
+  return cal(B && B[anahtar] ? SOZ_KOK + B[anahtar] : L && L[anahtar] ? SOZ_KOK + L[anahtar] : P && P[anahtar] ? SOZ_KOK + P[anahtar] : F && F[anahtar] ? SOZ_KOK + F[anahtar] : null);
 }
 const OVGU = ['great-job', 'well-done', 'you-got-it', 'super', 'awesome'];
 let ovguSira = 0;
@@ -1754,7 +1762,9 @@ const CUMLE_KOK = '../arsiv/ses/cumle/';
 const CUMLE_SAYI = 3;
 const CUMLE_SIMGE = { kalp: 'cumleKalp', gulen: 'cumleGulen', degil: 'cumleDegil', kol: 'cumleKol', kolDegil: 'cumleKolDegil', sahip: 'cumleSahip', begen: 'cumleBegen', begenme: 'cumleBegenme' };   // kol = can, kolDegil = can't, sahip = have/has, begen = like 👍, begenme = don't like 👎 (9 Aralık 2026)
 // 2 Aralık 2026, kullanıcı: "önce cümlelerimizi … üret". Cümle sesi Frankie (ElevenLabs, Starter, ticari lisanslı); Heart klasörü yedek olarak duruyor.
-const cumleSesi = c => cal(CUMLE_KOK + 'Frankie/' + c.id + '.m4a');
+// 14 Aralık 2026, kullanıcı: "200 çekirdek cümle"; 15 Aralık 2026: "kalan 513 cümleyi de brittney ile üret". Cümleler Brittney (SES_CUMLE_BRITTNEY); manifestte olmayan cümle Frankie'den çalar.
+const cumleYolu = c => { const B = window.SES_CUMLE_BRITTNEY && SES_CUMLE_BRITTNEY.sesler && SES_CUMLE_BRITTNEY.sesler.Brittney; return CUMLE_KOK + (B && B[c.id] ? B[c.id] : 'Frankie/' + c.id + '.m4a'); };
+const cumleSesi = c => cal(cumleYolu(c));
 const kelimeBolgesi = s => { const b = VERI.find(v => v.dersler.slice(0, 3).some(d => d.yeni.some(w => w.s === s))); return b ? b.no : null; };
 const kelimeNesne = s => bolgeKelimeleri(kelimeBolgesi(s)).find(w => w.s === s) || { s, en: s };
 // 3 Aralık 2026: sesi henüz üretilmemiş bölgelerde (BISCO_CUMLE_SESLI'den büyük) cümle bölümü atlanır; sessiz cümle gösterilmez.
@@ -3186,7 +3196,7 @@ else acilis();
   const L = [], sh = SAHNE[BOLGE_NO];
   if (sh && sh.resim) L.push(encodeURI(SAHNE_KOK + sh.resim));
   for (const w of bolgeKelimeleri(BOLGE_NO)) L.push(resimYolu(w), kelimeSesi(w, 'Heart'), kelimeSesi(w));
-  for (const c of cumleAdaylari()) { L.push(CUMLE_KOK + 'Frankie/' + c.id + '.m4a'); c.serit.forEach(t => { if (RESIM[t]) L.push(resimYolu({ s: t })); }); }
+  for (const c of cumleAdaylari()) { L.push(cumleYolu(c)); c.serit.forEach(t => { if (RESIM[t]) L.push(resimYolu({ s: t })); }); }
   // kolay yanlış seçenek havuzu (KOLAY_BOLGE): her temada şaşırtmaca olarak çıkabilir
   VERI.filter(v => KOLAY_BOLGE.includes(v.no)).forEach(v => v.dersler[0].yeni.forEach(w => L.push(resimYolu(w))));
   setTimeout(() => sw.postMessage({ sakla: [...new Set(L.filter(Boolean).map(u => new URL(u, location.href).href))] }), 3000);   // sayfanın kendi yüklemesinden sonra

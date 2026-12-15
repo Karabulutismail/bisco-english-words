@@ -270,7 +270,10 @@ window.BiscoSes = (function () {
     const L = window.SES_LILA && SES_LILA.sesler && SES_LILA.sesler.Lila;
     // 11 Aralık 2026, kullanıcı: "seçtiklerimi uygulamaya kur". Kulakla seçilen yetişkin ses önce (ortak/ses-secimi.js).
     const sec = window.BISCO_SES_SECIMI && BISCO_SES_SECIMI[s], SM = sec === 'Frankie' ? F : sec === 'Lila' ? L : sec === 'Heart' ? K && K.Heart : null;
-    const h = SM && SM[s] ? SES_KOK + SM[s] : F && F[s] ? SES_KOK + F[s] : L && L[s] ? SES_KOK + L[s] : K && K.Heart && K.Heart[s] ? SES_KOK + K.Heart[s] : null, p = P && P[s] ? SES_KOK + P[s] : null;
+    // 15 Aralık 2026, kullanıcı: "kalanlar için britney üret, sonra kontrol ederim" → "kontrol ettim, hatalıları işaretledim". Yetişkin kelime sesi önce Brittney;
+    // hatalı işaretlenenler (brittney-istisna.txt) manifestte yok, onlarda eski sıra: seçilen ses, Frankie, Lila, Heart.
+    const B = window.SES_BRITTNEY && SES_BRITTNEY.sesler && SES_BRITTNEY.sesler.Brittney;
+    const h = B && B[s] ? SES_KOK + B[s] : SM && SM[s] ? SES_KOK + SM[s] : F && F[s] ? SES_KOK + F[s] : L && L[s] ? SES_KOK + L[s] : K && K.Heart && K.Heart[s] ? SES_KOK + K.Heart[s] : null, p = P && P[s] ? SES_KOK + P[s] : null;
     const ilk = cal(h || p), sira = calSira; await ilk;
     if (!ikili || !h || !p || sira !== calSira) return;
     await new Promise(r => setTimeout(r, 150)); if (sira !== calSira) return;
@@ -278,9 +281,11 @@ window.BiscoSes = (function () {
   }
   // 2 Aralık 2026: sözler Frankie (ElevenLabs). 3 Aralık 2026, kullanıcı: "yönerge ve dönütleri pucktan deneyelim bi". Önce Puck, Puck dosyası yoksa Frankie.
   // 3 Aralık 2026, kullanıcı (6 aday karşılaştırmasından sonra): "hepsi lila olsun, lila harika". Övgü ve yönerge sözleri önce ElevenLabs Lila (Upbeat Kids Learning), yoksa Puck, o da yoksa Frankie.
+  // 14 Aralık 2026, kullanıcı: "kelime dışındaki ifadeleri onunla yapalım; yönergeler dönütler etc" (ElevenLabs Brittney - Young, Peppy). Önce Brittney, yoksa Lila, Puck, Frankie.
   function soz(anahtar) {
+    const B = window.SES_SOZ_BRITTNEY && SES_SOZ_BRITTNEY.sesler && SES_SOZ_BRITTNEY.sesler.Brittney;
     const L = window.SES_SOZ_LILA && SES_SOZ_LILA.sesler && SES_SOZ_LILA.sesler.Lila, F = window.SES_SOZ_FRANKIE && SES_SOZ_FRANKIE.sesler && SES_SOZ_FRANKIE.sesler.Frankie, P = window.SES_SOZ && SES_SOZ.sesler && SES_SOZ.sesler.Puck;
-    return cal(L && L[anahtar] ? SOZ_KOK + L[anahtar] : P && P[anahtar] ? SOZ_KOK + P[anahtar] : F && F[anahtar] ? SOZ_KOK + F[anahtar] : null);
+    return cal(B && B[anahtar] ? SOZ_KOK + B[anahtar] : L && L[anahtar] ? SOZ_KOK + L[anahtar] : P && P[anahtar] ? SOZ_KOK + P[anahtar] : F && F[anahtar] ? SOZ_KOK + F[anahtar] : null);
   }
   function sesAc(v) { M.ses = v; try { localStorage.setItem('bisco-ses', v ? 'acik' : 'kapali'); } catch (e) {} if (!v && calan) calan.pause(); duzey(); }
   // 12 Aralık 2026, kullanıcı: "müziği ayrı kapatma seçeneği ekle". Yalnızca fon müziği (ve açılış girişi) susar; kelime, söz ve efekt sesleri sürer.
