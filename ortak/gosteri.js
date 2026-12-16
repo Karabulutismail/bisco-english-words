@@ -104,7 +104,9 @@
   // sayım videodan videoya sürer, her video bir önceki videonun son karakteriyle başlar.
   const KAR_KAYIT = 'bisco-words-karakter';
   const acikListe = () => { try { return (JSON.parse(sahte.getItem(KAR_KAYIT)) || {}).acik || []; } catch (e) { return []; } };
-  window.BISCO_AVATAR = () => { const a = acikListe(); return a.length ? a[a.length - 1] : 'biscokid'; };   // açılış sırasıyla tutulur: sonuncusu en son açılan
+  // 15 Aralık 2026, kullanıcı: "yıldız kazandıkça yeni karakter açılsın ama biscokid tekrar seçilsin ve oyuna onunla devam edilsin hep".
+  // Yürüyen karakter artık odada seçili olan (eşlikçi, karakterler.js 'secili'); karakterAc yeni karakteri açtıktan sonra BiscoKid'e dokunup onu yeniden seçer.
+  window.BISCO_AVATAR = () => { try { const k = JSON.parse(sahte.getItem(KAR_KAYIT)) || {}; return k.secili && (k.acik || []).includes(k.secili) ? k.secili : 'biscokid'; } catch (e) { return 'biscokid'; } };
   // 13 Aralık 2026, kullanıcı: "tüm diorama çekimleri biscokid ile" (karakter Shorts'larına benzemesin): Diorama Shorts'ta yürüyen hep BiscoKid
   if (ayar.diorama) window.BISCO_AVATAR = () => 'biscokid';
   if (BAS && !DEVAM) {   // devam eden temada karakterler önceki videonun kaydından gelir
@@ -317,9 +319,18 @@
     await duraksa(500, 800); await dokun(evet, 200);
     t = Date.now(); while ($('.kr-sec') && Date.now() - t < 20000) await w(100);   // yıldızlar uçar, karakter renklenir, "Yay! You have a new friend!" ve adı
     await w(1400);
+    // yeni karakter kendiliğinden seçili olur; parmak BiscoKid'in kartına dokunur, BiscoKid yeniden seçilir (kendi özel hareketini yapar)
+    const kid = $$('.kr-izgara .kr-b', oda).find(b => b.getAttribute('aria-label') === 'BiscoKid');
+    if (kid) {
+      kid.scrollIntoView({ block: 'center', behavior: 'smooth' }); await w(900);
+      await dokun(kid, 400);
+      t = Date.now(); while (!$('.bz-ortu') && Date.now() - t < 1500) await w(60);                       // özel hareket başladı mı
+      t = Date.now(); while ($('.bz-ortu') && Date.now() - t < 9000) await w(100);                       // bitti mi
+      await w(900);
+    }
     await kapat();
     karakterDeneme = 0;
-    // haritada artık yeni karakter yürür: kamera ona kayar, bir kez zıplar
+    // haritada yürüyen seçili karakter (BiscoKid): kamera ona kayar, bir kez zıplar
     try { kidAvatarYenile(); odakla(kidYeri(S.kidG).y, true); kidEl.classList.remove('bul'); void kidEl.offsetWidth; kidEl.classList.add('bul'); } catch (e) { }
     await w(1600);
   }

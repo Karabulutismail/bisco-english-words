@@ -16,7 +16,7 @@ window.BiscoOzel = (function () {
   const H_ = () => window.BiscoHareket;
   const BURASI = ((document.currentScript && document.currentScript.src) || '').replace(/ortak\/karakter-ozel\.js.*$/, '');
   // ---- hareketli klipler (13 Aralık 2026, kullanıcı: "evet, klipleri short stüdyosuna bağla") ----
-  // BiscoKid, BiscoCousin, BiscoMom ve BiscoDad'in Flow klipleri (kollar ve yüz gerçekten hareket eder). Sayfa gorseller/karakter-klip/hd/klipler.js'i
+  // BiscoKid, BiscoCousin, BiscoMom, BiscoDad ve BiscoSister'ın (16 Aralık 2026) Flow klipleri (kollar ve yüz gerçekten hareket eder). Sayfa gorseller/karakter-klip/hd/klipler.js'i
   // yüklediyse (window.BISCO_KLIP_HD; gosteri\klip-hd.ps1 yazar, 720 piksel, 24 kare/sn) bu hareketler poz yerine klip kareleriyle çizilir.
   const KLIP_ESLE = { zipla: 'zipla', sevin: 'hopla', alkis: 'alkis', dusun: 'dusun', guldur: 'hopla', silk: 'silk' };
   // Klibi olan karakterde poz hareketi hiç kullanılmaz (13 Aralık 2026, kullanıcı: "hello super olanlarda karakter hareketi yok ve basit görünüyor

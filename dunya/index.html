@@ -62,6 +62,14 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .durak .yildizlar{position:absolute;left:50%;bottom:-30%;transform:translateX(-50%);display:flex;gap:1px;width:96%;justify-content:center}
 .durak .yildizlar svg{width:31%;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
 .durak.salla{animation:salla .45s}
+/* bonus durak (16 Aralık 2026): hediye kutusunun yanında, yolun dışında; oyun parkı oyunlarından biri (memory, Bisco Radio, balon). Simge oyuna göre. */
+.durak.bonus{--p2:calc(var(--p)*.86);width:var(--p2);height:calc(var(--p2)*1.3);transform:translate(-50%,calc(-100% + var(--p2)*.25))}
+.durak.bonus .platform{background:radial-gradient(ellipse at 50% 32%,#FFF2FB,#F6C7E6 60%,#C46FA8);border-color:#9C4C84;box-shadow:0 calc(var(--p2)*.085) 0 #6E2F5C,0 calc(var(--p2)*.13) calc(var(--p2)*.12) rgba(0,0,0,.38)}
+.durak.bonus.bitti .platform{border-color:var(--altin);background:radial-gradient(ellipse at 50% 32%,#FFFBE6,#FFE07A 60%,#E0A100);box-shadow:0 calc(var(--p2)*.085) 0 #A8730A,0 calc(var(--p2)*.13) calc(var(--p2)*.12) rgba(0,0,0,.38)}
+.durak.bonus.acik .ikon{animation:hop 1.4s ease-in-out infinite}
+.durak.bonus.acik .halka{position:absolute;left:-15%;bottom:-12%;width:130%;height:74%;border-radius:50%;border:4px solid rgba(255,214,240,.9);animation:halka 1.8s ease-out infinite}
+.durak.bonus img.ikon.dad{left:-4%;width:108%;height:112%;bottom:22%}
+.durak.bonus svg.ikon{left:-8%;width:116%;height:96%;bottom:26%}
 @keyframes hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-14%)}60%{transform:translateY(-12%) scaleY(1.03)}}
 @keyframes halka{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.35);opacity:0}}
 @keyframes salla{0%,100%{margin-left:0}20%{margin-left:-7px}40%{margin-left:7px}60%{margin-left:-5px}80%{margin-left:4px}}
@@ -622,7 +630,53 @@ function duraklarKur() {
     e.addEventListener('click', () => durakTik(d));
     dunya.appendChild(e); durakEl.push(e);
   });
+  bonuslarKur(kay, sinir, p);
   durumBoya();
+}
+// =====================================================================
+// Bonus durak (16 Aralık 2026). Kullanıcı: "bonus durak olarak uygulamaya ekleyelim, sırayla bir memory, bir radio ve bir balon şeklinde dağıtalım temalara,
+// durağın üzerinde ilgili etkinliğe göre kareler, biscoDad ve balonlar işareti olabilir".
+// - Yolun dışında, bölgenin hediye kutusu (bölge dersi) durağının yanında durur; DUGUM'a girmez: ilerlemeyi kesmez, kayıt düzeni (KAYIT_V) değişmez.
+// - Hediye kutusu (pul) alınınca açılır; önce gri, dokununca sallanır. Bitince altın ve yıldızlı.
+// - Oyun bölge sırasıyla: 1 memory (eslestirme), 2 Bisco Radio (radyo), 3 balon, 4 memory … Sayfa haritanın çerçevesinde açılır (dersAc), dönüşte harita yenilenir.
+// - Kayıt: oyun sayfası bitince bisco-words-ilerleme → dersler['<bölge>-7'] = { yildiz, puan, son } yazar; yıldızlar kavanoza (karakterler.js kazanilan) eklenir.
+// =====================================================================
+const BONUS_DERS = 7, BONUS_OYUN = ['eslestirme', 'radyo', 'balon'];
+const bonusOyun = no => BONUS_OYUN[(no - 1) % BONUS_OYUN.length];
+const BONUS_SVG = {
+  eslestirme: '<svg class="ikon" viewBox="0 0 64 56"><g stroke="#7A4524" stroke-width="2.4"><rect x="6" y="4" width="24" height="22" rx="5" fill="#E9A85C"/><rect x="34" y="4" width="24" height="22" rx="5" fill="#fff"/><rect x="6" y="30" width="24" height="22" rx="5" fill="#fff"/><rect x="34" y="30" width="24" height="22" rx="5" fill="#E9A85C"/></g><text x="18" y="21" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="15" fill="#fff">?</text><text x="46" y="47" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="15" fill="#fff">?</text><circle cx="46" cy="15" r="6" fill="#E53935"/><circle cx="18" cy="41" r="6" fill="#E53935"/></svg>',
+  balon: '<svg class="ikon" viewBox="0 0 64 64"><g stroke="#8A6A3A" stroke-width="1.4" fill="none"><path d="M18 34q4 12 14 26"/><path d="M32 30v30"/><path d="M46 34q-4 12-14 26"/></g><ellipse cx="18" cy="22" rx="11" ry="13" fill="#4FA3E8" stroke="#2C6FA8" stroke-width="2"/><ellipse cx="46" cy="22" rx="11" ry="13" fill="#FFC93C" stroke="#C79500" stroke-width="2"/><ellipse cx="32" cy="17" rx="12" ry="14" fill="#E8557A" stroke="#A8304F" stroke-width="2"/><ellipse cx="28" cy="11" rx="3" ry="4.5" fill="#fff" opacity=".6"/><ellipse cx="14" cy="17" rx="2.5" ry="4" fill="#fff" opacity=".55"/><ellipse cx="42" cy="17" rx="2.5" ry="4" fill="#fff" opacity=".55"/></svg>'
+};
+let bonusEl = [];
+function bonuslarKur(kay, sinir, p) {
+  bonusEl.forEach(e => e.remove()); bonusEl = [];
+  DUGUM.filter(d => d.ders === 4).forEach(d => {
+    const b = BOLGELER[d.k], pt = YOL.P[d.g + 1], oyun = bonusOyun(b.no), e = el('button', 'durak bonus');
+    const x = pt.x + p * 1.25 * (pt.x < S.W / 2 ? 1 : -1), y = pt.y + p * .22;
+    e.style.cssText = `left:${x}px;top:${y}px;--p:${p}px;z-index:${5 + Math.round(y / 10)}`;
+    e.setAttribute('aria-label', `${temaAdi(b)}, bonus game`);
+    const ikon = oyun === 'radyo' ? `<img class="ikon dad" alt="" loading="lazy" src="${encodeURI(KAR_KOK + 'biscodad-point.png')}">` : BONUS_SVG[oyun];
+    e.innerHTML = '<span class="halka"></span><span class="platform"></span>' + ikon;
+    const dk = (kay.dersler || {})[b.no + '-' + BONUS_DERS];
+    if (dk && dk.yildiz) e.insertAdjacentHTML('beforeend', '<span class="yildizlar">' + [1, 2, 3].map(i => SVGS.yildiz(i <= dk.yildiz)).join('') + '</span>');
+    if (b.no > sinir) e.insertAdjacentHTML('beforeend', SVGS.kilit);
+    const acik = KILITSIZ || (durakBitti(d, kay) && b.no <= sinir);
+    e.classList.toggle('bitti', !!dk); e.classList.toggle('acik', acik && !dk); e.classList.toggle('uzak', !acik);
+    e.addEventListener('click', () => bonusTik(d, e, acik));
+    dunya.appendChild(e); bonusEl.push(e);
+  });
+}
+function bonusTik(d, e, acik) {
+  if (S.yuruyor || dersAciliyor || document.getElementById('dersCerceve')) return;
+  window.BiscoRehber && BiscoRehber.iptal();
+  const b = BOLGELER[d.k];
+  if (!acik) {
+    BiscoSes.bip(); e.classList.remove('salla'); void e.offsetWidth; e.classList.add('salla');
+    if (b.no > acikSinir() && window.BiscoPremium) { const kalan = N - acikSinir(); BiscoPremium.tesvik(e, { kalan, kelime: kalan * 10 }); }
+    return;
+  }
+  BiscoSes.tik(); dersAciliyor = true; kaydet(); $('#perde').classList.remove('ac');
+  setTimeout(() => dersAc(`../${bonusOyun(b.no)}/?bolge=${b.no}&harita=dunya`), 250);
 }
 function durumBoya() {
   const sinir = acikSinir();
