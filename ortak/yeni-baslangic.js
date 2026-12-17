@@ -36,7 +36,8 @@
       }
       localStorage.setItem('bisco-words-ilerleme', JSON.stringify(k));
       // karakterler (ortak/karakterler.js sırası): 10 aile + 41 arkadaş; 1200 yıldızın 1000'i harcanmış sayılır, 200 kalır
-      localStorage.setItem('bisco-words-karakter', JSON.stringify({ acik: ['biscokid', 'biscocousin', 'biscomom', 'biscodad', 'biscosister', 'biscobrother', 'biscouncle', 'biscoaunt', 'biscograndma', 'biscograndpa',
+      // 17 Aralık 2026: altın BiscoKid (oyunun son ödülü) hazır kazanılmış başlar; kullanıcı: "Hazır kazanılmış olsun" (kutudan çıkmaz, eşlikçi normal Kid kalır)
+      localStorage.setItem('bisco-words-karakter', JSON.stringify({ altin: ['biscokid'], acik: ['biscokid', 'biscocousin', 'biscomom', 'biscodad', 'biscosister', 'biscobrother', 'biscouncle', 'biscoaunt', 'biscograndma', 'biscograndpa',
         'cook', 'astronaut', 'doctor', 'firefighter', 'farmer', 'pilot', 'police-officer', 'builder', 'scientist', 'vet', 'teacher', 'painter', 'baker', 'singer',
         'flower', 'star', 'heart', 'sun', 'moon', 'cloud', 'snowflake', 'apple', 'shell', 'cupcake', 'bear', 'cat', 'dog', 'rabbit', 'owl', 'turtle',
         'bee', 'butterfly', 'penguin', 'octopus', 'hero', 'robot', 'dragon', 'alien', 'snowman', 'king', 'queen'] }));

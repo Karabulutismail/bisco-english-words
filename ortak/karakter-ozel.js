@@ -189,9 +189,9 @@ window.BiscoOzel = (function () {
     if (!klipSoz) klipSoz = new Promise(r => { const s = document.createElement('script'); s.src = BURASI + 'gorseller/karakter-klip/hd/klipler.js'; s.onload = s.onerror = () => r(); document.head.appendChild(s); });
     return klipSoz;
   }
-  function hazirla(k, hareketler) {
+  function hazirla(k, hareketler, altin) {
     const B = H_(); if (!B) return Promise.resolve();
-    const urller = [B.resim(k, null)].concat(POZLAR.filter(p => B.pozVar(k, p)).map(p => B.resim(k, p)));
+    const urller = [B.resim(k, null)].concat(altin && B.altinResim && B.altinResim(k) ? [B.altinResim(k)] : []).concat(POZLAR.filter(p => B.pozVar(k, p)).map(p => B.resim(k, p)));
     const klipler = (hareketler || Object.keys(KLIP_ESLE)).map(a => klip(k, a)).filter(Boolean);
     return Promise.all(urller.map(u => img(u)._hazir).concat(klipler.map(klipOlc)));
   }
@@ -216,7 +216,8 @@ window.BiscoOzel = (function () {
         const n = Math.min(kl.n - 1, Math.floor((o.ms || 0) / 1000 * kl.fps)), sx = (n % kl.kol) * kl.w, sy = Math.floor(n / kl.kol) * kl.h;
         const olc = H / (kt.alt - kt.ust), w = kl.w * olc, h = kl.h * olc, x = o.cx - kt.orta * olc, y = o.by - kt.alt * olc;
         if (o.golge !== false) { ctx.save(); ctx.globalAlpha = .22; ctx.fillStyle = '#3a2410'; ctx.beginPath(); ctx.ellipse(o.cx, o.by, H * .26, H * .045, 0, 0, PI2); ctx.fill(); ctx.restore(); }
-        ctx.drawImage(i, sx, sy, kl.w, kl.h, x, y, w, h);
+        if (o.altin) { ctx.save(); ctx.filter = ALTIN_FILTRE; ctx.drawImage(i, sx, sy, kl.w, kl.h, x, y, w, h); ctx.restore(); }   // klipler altın çizilmedi: filtre
+        else ctx.drawImage(i, sx, sy, kl.w, kl.h, x, y, w, h);
         return { x: 0, y: 0, r: 0, sx: 1, sy: 1, s: 1, piv: 0 };
       }
     }
@@ -225,8 +226,11 @@ window.BiscoOzel = (function () {
     let p = pozSec(k, d.h.poz ? d.h.poz(d.t, o.ms || 0) : null);
     // duruş resmindeyken ara sıra göz kırpar (blink karesi varsa; 2,8 sn'de bir 130 ms)
     if (!p && o.kirp !== false && ((o.saat != null ? o.saat : o.ms || 0) + 900) % 2800 < 130) p = pozSec(k, ['blink']);
-    const url = B ? B.resim(k, p) : null; if (!url) return v;
-    let im = img(url); if (!im.complete || !im.naturalWidth) { im = img(B.resim(k, null)); if (!im.complete || !im.naturalWidth) return v; }
+    // 17 Aralık 2026: altın halde duruş karesi gerçek altın resimdir (filtresiz); poz karelerine altın filtre uygulanır
+    const agUrl = o.altin && !p && B && B.altinResim ? B.altinResim(k) : null;
+    const url = agUrl || (B ? B.resim(k, p) : null); if (!url) return v;
+    let im = img(url), filtre = o.altin && !agUrl;
+    if (!im.complete || !im.naturalWidth || im._bozuk) { im = img(B.resim(k, null)); filtre = !!o.altin; if (!im.complete || !im.naturalWidth) return v; }
     const kat = p && B.POZ[k] && B.POZ[k][p] ? B.POZ[k][p][1] || 1 : 1, fark = p && B.POZ[k] && B.POZ[k][p] ? B.POZ[k][p][2] || 0 : 0;   // fark: gövde ortasının kutu ortasından kayması (poz-hazirla.ps1)
     const h = H * v.s * kat, w = h * im.naturalWidth / im.naturalHeight;
     const ax = o.cx + v.x * H, ay = o.by + v.y * H;
@@ -235,7 +239,7 @@ window.BiscoOzel = (function () {
       ctx.beginPath(); ctx.ellipse(o.cx + v.x * H, o.by, H * .26 * v.s * (1 - yuk * .5), H * .045 * (1 - yuk * .5), 0, 0, PI2); ctx.fill(); ctx.restore();
     }
     const py = -v.piv * H * v.s;
-    ctx.save(); ctx.translate(ax, ay); ctx.translate(0, py); ctx.rotate(v.r * Math.PI / 180); ctx.scale(v.sx * (o.ayna ? -1 : 1), v.sy); ctx.translate(0, -py);
+    ctx.save(); if (filtre) ctx.filter = ALTIN_FILTRE; ctx.translate(ax, ay); ctx.translate(0, py); ctx.rotate(v.r * Math.PI / 180); ctx.scale(v.sx * (o.ayna ? -1 : 1), v.sy); ctx.translate(0, -py);
     ctx.drawImage(im, -w / 2 - fark * h, -h, w, h); ctx.restore();
     return v;
   }
@@ -269,10 +273,23 @@ window.BiscoOzel = (function () {
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * .55); g.addColorStop(0, 'rgba(255,250,220,.9)'); g.addColorStop(1, 'rgba(255,250,220,0)');
     ctx.globalAlpha = alfa; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R * .55, 0, PI2); ctx.fill(); ctx.restore();
   }
+  // 17 Aralık 2026: altın hal (51–100. temaların ödülü; kullanıcı: "51-100 için de aynı karakterlerin parlayan altın hallerini kazansın").
+  // İlk gün yeni resim yoktu: karakter altın tonla çizilirdi. 17 Aralık 2026 akşamından beri duruş karesi gerçek altın resim (gorseller/altin-karakterler),
+  // poz ve klip kareleri altın tonla (filtre karakter-hareket.js ALTIN_FILTRE ile aynı); çevresinde ışıltılar döner.
+  const ALTIN_FILTRE = 'sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(1.1) contrast(1.05)';
+  function altinIsilti(ctx, o) {
+    const H = o.H, t = (o.saat != null ? o.saat : o.ms || 0) / 1000;
+    for (let i = 0; i < 6; i++) {
+      const a = i * PI2 / 6 + t * .6, r = H * (.38 + .08 * S(t * 2 + i)), x = o.cx + Math.cos(a) * r, y = o.by - H * .55 + Math.sin(a) * r * .9;
+      const parla = .5 + .5 * S(t * 4 + i * 1.7); sekil(ctx, 'pirilti', x, y, H * (.035 + .03 * parla), i % 2 ? '#FFFFFF' : '#FFF3B0', t + i, .35 + .65 * parla);
+    }
+  }
   function ciz(ctx, o, ek) {
     const d = durum(o);
     if (d.h.isik && o.isik !== false) isinlar(ctx, o.cx, o.by - o.H * .55, o.H * 1.1, o.ms || 0, '#FFE58A', .35 * Math.min(1, (o.ms || 0) / 300));
-    const v = cizKarakter(ctx, o, d, ek);
+    let v;
+    if (o.altin) { ctx.save(); ctx.shadowColor = 'rgba(255,205,60,.85)'; ctx.shadowBlur = o.H * .06; v = cizKarakter(ctx, o, d, ek); ctx.restore(); altinIsilti(ctx, o); }
+    else v = cizKarakter(ctx, o, d, ek);
     if (o.parcacik !== false) cizParcacik(ctx, o, d);
     return v;
   }
@@ -290,7 +307,8 @@ window.BiscoOzel = (function () {
 .bz-ortu canvas{position:absolute;inset:0;width:100%;height:100%;display:block}`;
     document.head.appendChild(s);
   }
-  // sec: { kaynak: kart ya da resim öğesi (karakter oradan büyüyerek çıkar ve oraya döner), ses: {ton, kelime}, kelime: söylenecek kelime }
+  // sec: { kaynak: kart ya da resim öğesi (karakter oradan büyüyerek çıkar ve oraya döner), ses: {ton, kelime}, kelime: söylenecek kelime,
+  //        hedef: (isteğe bağlı) çıkışta inilecek öğe, basladi: (isteğe bağlı) çizim başlarken çağrılır }
   function goster(k, sec) {
     sec = sec || {};
     if (matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { if (sec.ses && sec.kelime) sec.ses.kelime(sec.kelime); return Promise.resolve(); }
@@ -307,11 +325,14 @@ window.BiscoOzel = (function () {
     const GIR = 420, CIK = 400, BEKLE = 420;
     const hedefH = () => Math.min(Hh * .42, W * .72 / Math.max(.7, oran(k)), 420);
     const bas = () => r0 ? { cx: r0.left + r0.width / 2, by: r0.top + r0.height * .9, H: r0.height * .8 } : { cx: W / 2, by: Hh / 2 + hedefH() / 2, H: hedefH() * .2 };
+    // 17 Aralık 2026: sec.hedef verilirse karakter çıkışta kaynağına değil oraya iner (haritada yeni karakter → karakter düğmesi)
+    const varis = () => { const r = sec.hedef && sec.hedef.getBoundingClientRect ? sec.hedef.getBoundingClientRect() : null; return r ? { cx: r.left + r.width / 2, by: r.top + r.height * .9, H: r.height * .8 } : bas(); };
     let t0 = 0, atla = false, bitti, zamanlar = [];
     const son = new Promise(r => bitti = r);
     ortu.addEventListener('click', () => { atla = true; });
-    klipListe().then(() => { if (klip(k, 'ozel')) { HAR = 'ozel'; HS = sure(k, HAR); } return hazirla(k, [HAR]); }).then(() => {
+    klipListe().then(() => { if (klip(k, 'ozel')) { HAR = 'ozel'; HS = sure(k, HAR); } return hazirla(k, [HAR], !!sec.altin); }).then(() => {
       t0 = performance.now();
+      if (typeof sec.basladi === 'function') try { sec.basladi(); } catch (e) {}   // çizim başlıyor (kaynak resim gizlenebilir)
       // tınılar ve karakterin adı (kelime): büyüme bitince
       if (sec.ses && sec.ses.ton) tonlar(k, 'ozel').forEach(([m, f, d, tip]) => zamanlar.push(setTimeout(() => sec.ses.ton(f, d, tip, .07), GIR + m)));
       if (sec.ses && sec.kelime) zamanlar.push(setTimeout(() => sec.ses.kelime(sec.kelime), GIR + 150));
@@ -324,7 +345,7 @@ window.BiscoOzel = (function () {
       if (atla && cikisBas === null) { cikisBas = ms; zamanlar.forEach(clearTimeout); }
       if (cikisBas === null && ms >= GIR + HS + BEKLE) cikisBas = ms;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, Hh);
-      const a0 = bas(), hH = hedefH(), hed = { cx: W / 2, by: Hh / 2 + hH * .55, H: hH };
+      const a0 = cikisBas !== null ? varis() : bas(), hH = hedefH(), hed = { cx: W / 2, by: Hh / 2 + hH * .55, H: hH };
       let u, poz, hm = 0, cik = 0;
       if (cikisBas !== null) { cik = Math.min(1, (ms - cikisBas) / CIK); u = 1 - yumusak(cik); hm = Math.min(HS, Math.max(0, ms - GIR)); }
       else if (ms < GIR) u = geriTep(ms / GIR);
@@ -339,7 +360,7 @@ window.BiscoOzel = (function () {
       ctx.beginPath(); ctx.ellipse(hed.cx, hed.by, hH * .75, hH * .2, 0, 0, PI2); ctx.fill(); ctx.restore();
       const cx = a0.cx + (hed.cx - a0.cx) * u, by = a0.by + (hed.by - a0.by) * u, H = a0.H + (hed.H - a0.H) * u;
       const ozelAnda = cikisBas === null && ms >= GIR;
-      ciz(ctx, { k, hareket: HAR, ms: ozelAnda ? hm : (cikisBas !== null ? HS : 0), cx, by, H, parcacik: ozelAnda || (cikisBas !== null && cik < .4), golge: u > .3 });
+      ciz(ctx, { k, hareket: HAR, ms: ozelAnda ? hm : (cikisBas !== null ? HS : 0), cx, by, H, parcacik: ozelAnda || (cikisBas !== null && cik < .4), golge: u > .3, altin: !!sec.altin, saat: ms });
       if (cikisBas !== null && cik >= 1) { removeEventListener('resize', boyla); ortu.remove(); return bitti(); }
       requestAnimationFrame(kare);
     }

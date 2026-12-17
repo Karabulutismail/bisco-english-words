@@ -21,7 +21,7 @@
   - Kelime sesi uygulamanın ortak kodundan: ortak/muzik.js BiscoSes.kelime (önce Brittney; brittney-istisna kelimelerinde ses-secimi.js, Frankie, Lila, Heart).
     Yönerge ve kutlama sözleri BiscoSes.soz (önce Brittney): find-the-pairs, you-did-it.
   - Resim: ders sayfasının resimYolu ile aynı kural (aile kelimelerinde karakterin kendi resmi, öteki kelimelerde 3B kelime resmi).
-  - Gösteri modu sonra eklenecek: kartlar <button class="kart" data-s data-tur="resim|yazi">; durum ve olaylar window.BiscoEslestirme ve
+  - Gösteri modu (17 Aralık 2026): eslestirme/gosteri.js (?gosteri=1); Gösteri stüdyosunda "Memory Game Shorts" türü kaydeder. Kartlar <button class="kart" data-s data-tur="resim|yazi">; durum ve olaylar window.BiscoEslestirme ve
     document üzerinde 'eslestirme' olayı (detail.tur: basladi | acildi | eslesti | yanlis | bitti). Parmak, ortak/gosteri.js'teki dokun() ile bu düğmelere basar.
   - Veri toplanmaz; ilerleme yazılmaz.
 -->
@@ -141,8 +141,10 @@ img{-webkit-user-drag:none;user-select:none}
   <div id="uyari"></div>
 </div>
 
+<!-- gösteri modu (?gosteri=1, 17 Aralık 2026): öteki betiklerden önce yüklenir, gerçek kaydı (localStorage) geçici kayıtla değiştirir; Gösteri stüdyosu kaydeder -->
 <script>window.BISCO_KOK = '../';</script>
 <script>if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => { const gonder = k => { if (document.querySelector('.bh-ortu')) return setTimeout(() => gonder(k), 2000); k.active && k.active.postMessage({ sakla: performance.getEntriesByType('resource').map(x => x.name) }); }; navigator.serviceWorker.register(window.BISCO_KOK + 'sw.js').then(() => navigator.serviceWorker.ready).then(k => setTimeout(() => gonder(k), 1500)).catch(() => {}); });</script>
+<script src="gosteri.js"></script>
 <script src="../arsiv/ses/kelime/manifest.js"></script>
 <script src="../arsiv/ses/kelime/Puck/manifest.js"></script>
 <script src="../arsiv/ses/kelime/Frankie/manifest.js"></script>

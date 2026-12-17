@@ -376,6 +376,9 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 @keyframes telIpucu{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.35)}}
 .telaffuz-alt{gap:18px;min-height:84px}
 .telaffuz-ekran .konus-mom{height:84px}
+/* "Listen and repeat." (konuşma durağının ilk turları, 17 Aralık 2026): rehber yazısıyla aynı görünüm */
+.konus-ornek-yazi{max-width:min(56vw,260px);padding:7px 12px;border-radius:14px;background:rgba(255,253,246,.96);border:2px solid #F2C14E;box-shadow:0 3px 10px rgba(0,0,0,.15);color:#5B2F1C;font:600 15px/1.3 "Arial Rounded MT Bold","Nunito","Segoe UI",system-ui,sans-serif;animation:gir .4s ease-out}
+.konus-ornek-yazi[hidden],.konus-ornek-yazi.kapali{display:none}
 .telaffuz-ekran .konus-mom[hidden]{display:none}
 .telaffuz-ekran .konus-atla[hidden]{display:none}
 .telaffuz-ekran .konus-atla small{max-width:58px}
@@ -641,6 +644,7 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 <script src="../ortak/kid-animasyon.js"></script>
 <script src="../ortak/karakter-hareket.js"></script>
 <script src="../ortak/yapboz.js"></script>
+<script src="../ortak/hediye-kutusu.js"></script><!-- ortak hediye kutusu: pul burada, anahtar, yapboz parçası ve sticker haritada aynı kutudan çıkar (17 Aralık 2026) -->
 <script src="../ortak/ses-secimi.js"></script><!-- kulakla seçilen yetişkin kelime sesleri (11 Aralık 2026) -->
 <script src="../gorseller/sayfalar/sahneler.js"></script>
 <script src="../ortak/sahne-sayfa.js"></script><!-- sesli sayfa sahnesi: Bisco Picture Book ile ortak (10 Aralık 2026) -->
@@ -687,6 +691,7 @@ function dersAyarla(b, d) {
 // sesli sayfa (5) → Ders 1 → 2 → 3 → bölge dersi (4). Pul, bölge dersi bitince kazanılır (ayrı durağı yok).
 // Ders numaraları değişmedi (5 = sesli sayfa); yalnızca sıra değişti.
 const DURAK_SIRA = [5, 1, 2, 3, 4];
+const DERS_VERI_RADYO = b => !!(b && b.dersler[2] && b.dersler[2].radyo);   // 16 Aralık 2026: Ders 3 durağı Bisco Radio
 const durakYeri = d => DURAK_SIRA.indexOf(d);
 // sesli sayfa görüldü = 10 noktanın hepsine dokunuldu (sayfaGor). Eski kayıtlarda pulu ya da bir dersi olan bölgede görülmüş sayılır.
 const sayfaGoruldu = b => { const k = kayitOku(); return !!((k.sayfaGor || {})[b] || (k.sayfalar || {})[b] || [1, 2, 3, 4].some(d => (k.dersler || {})[b + '-' + d])); };
@@ -1689,6 +1694,17 @@ async function bitis() {
   // pulu olan bölgede bölge dersi ilk kez 3 yıldızla biterse pul altın kenarlıya döner (ödül gösterisi yeniden oynar)
   D.altinYukselt = DERS_NO === 4 && !pulYok && yildiz === 3 && oncekiYildiz < 3;
   if (D.yeniPul) { k.sayfalar = k.sayfalar || {}; k.sayfalar[BOLGE_NO] = new Date().toLocaleDateString('sv'); }
+  // 17 Aralık 2026, kullanıcı: "memory oyunu başta kilitli olsun, her hediye kutusunda 1 anahtar çıksın ve o bölümün memory oyununun kilitli kapısını açsın".
+  // Aynı gün kullanıcı kararı değiştirdi: "3. durak (Ders 2)". Anahtar hediye kutusundan değil, haritada üstünde anahtar duran Ders 2 durağından gelir:
+  // Ders 1 ve Ders 2 beşer kelime öğretir, Ders 2 bitince temanın 10 kelimesi görülmüş olur. Ders 2 bitince anahtar[bölge] = tarih yazılır;
+  // haritaya dönünce anahtar duraktan Memory düğmesine uçar (dunya/index.html anahtarYenilikler, memoryTema).
+  if (DERS_NO === 2) { k.anahtar = k.anahtar || {}; k.anahtar[BOLGE_NO] = k.anahtar[BOLGE_NO] || new Date().toLocaleDateString('sv'); }
+  // 17 Aralık 2026, kullanıcı: "1.derste 3 yıldızı toplarsa da bir karakter açılsın. böylece her durağı bir ödüle bağlamış oluruz" ve "Kumbara kalksın".
+  // Ders 1 ilk kez 3 yıldızla biterse karakter[bölge] = tarih yazılır; haritaya dönünce temanın karakteri Ders 1 durağındaki gölgeden çıkar, karakter
+  // odasına gider (dunya/index.html karakterYenilikler, ortak/karakterler.js). Önceden 3 yıldızı olan Ders 1 yeniden oynanınca yazılmaz (karakter zaten açık).
+  // 17 Aralık 2026, kullanıcı onayı ("İkisini de yap"): eşik 2 yıldız (pul kuralıyla aynı). 3 yıldız ayrıca karaktere yıldız parıltısı katar; kayıt gerekmez,
+  // harita Ders 1'in yıldızına bakar (ortak/karakterler.js parlakTema, parlat). 2 yıldızla alıp sonra 3 yapan çocukta parıltı haritaya dönüşte eklenir.
+  if (DERS_NO === 1 && yildiz >= 2 && oncekiYildiz < 2) { k.karakter = k.karakter || {}; k.karakter[BOLGE_NO] = k.karakter[BOLGE_NO] || new Date().toLocaleDateString('sv'); }
   // derste sorulan bütün kelimelerin (tekrar soruları dahil) doğru/yanlış sayıları cihazda tutulur; görünmez tekrar buna bakar
   // 30 Kasım 2026: görünmez tekrarın zamanlaması. dersSayac biten her derste bir artar; kelimenin kutusu bu derste hiç yanlış yoksa bir büyür (en çok 6),
   // yanlış varsa iki küçülür (en az 0); son = bu dersin sırası. Çocuğa gösterilmez.
@@ -2099,7 +2115,7 @@ function acilis() {
     const b = el('button', 'durak' + (d === DERS_NO ? ' secili' : '') + (bitti ? ' bitti' : '') + (acik ? '' : ' kapali') + (d === 4 ? ' bolge' : '') + (d === 5 ? ' sayfa' : ''));
     b.innerHTML = d <= 3 ? `<b>${d}</b>` : d === 4 ? SVG.pul : SVG.resim;   // 30 Kasım 2026: kupa yerine pul (bölge dersinin ödülü pul)   // ilk durak: sesli sayfa (resim simgesi)
     if (kayit && !kayit.sayfa) b.appendChild(el('span', 'durak-yildiz', [0, 1, 2].map(i => SVG.yildiz(i < kayit.yildiz)).join('')));
-    b.setAttribute('aria-label', d <= 3 ? 'Lesson ' + d : d === 4 ? 'Region lesson' : 'Picture page');
+    b.setAttribute('aria-label', d === 3 && DERS_VERI_RADYO(BOLGE) ? 'Bisco Radio' : d <= 3 ? 'Lesson ' + d : d === 4 ? 'Region lesson' : 'Picture page');
     if (acik) b.addEventListener('click', () => { dersAyarla(BOLGE_NO, d); acilis(); });
     duraklar.appendChild(b);
   }
@@ -2229,7 +2245,11 @@ async function odul(yukselt) {                                                  
   // 11 Aralık 2026, ödül vitrininde seçilen "A · Sallan, patla": "present" kelime resmi gelir, her seferinde daha çok olmak üzere üç kez sallanır,
   // parlar, ezilir ve patlar (beyaz parlama, iki şok halkası). Resim yoksa eski CSS kutusu.
   const hediyeR = resimYolu({ s: 'present' });
-  if (hediyeR) {
+  // 17 Aralık 2026: kutu açılışı ortak/hediye-kutusu.js'e taşındı (haritada anahtar, yapboz parçası ve sticker da aynı kutudan çıkar); kıvılcım ve konfeti bu sayfanınki
+  if (window.BiscoHediye) {
+    await BiscoHediye.ac({ kap: ortu, resim: hediyeR, hizli: HIZLI, sessiz: SESSIZ, ac: acSes,
+      efekt: (x, y) => { kivilcim(x, y, 40); sokDalgasi(x, y, '#FFFFFF'); setTimeout(() => sokDalgasi(x, y, '#FFD23F'), 130); konfetiYagdir(90); } });
+  } else if (hediyeR) {
     const kutu = el('div', 'hediye-resim', `<img alt="" src="${hediyeR}">`); ortu.appendChild(kutu);
     await bekle(HIZLI ? 50 : 520); davulSesi(1.6);
     for (const g of [4, 8, 13]) {
@@ -2811,6 +2831,10 @@ async function konusmaAc(b) {
   mikrofonKapat();
   {
     const k = kayitOku(); if (k.konus && k.konus[b]) k.konus[b].h = { n: sorular.length, kendi, yardim, tani: Object.keys(sonuc).length };
+    // yedek akış (sahne yüklenemezse telaffuzAc buraya düşer): sticker telaffuzAc'deki kuralla verilir. 17 Aralık 2026, kullanıcı: "Çocuğun konuşmasını
+    // gerektirecek etkinliklerde ödülü almak için hepsini doğru yapmayı şart koşmayalım … küstürmeyelim": tanımayla sınanan soruların en az yarısı
+    // (kendi ya da BiscoMom'dan duyup tekrar) yeter; ölçülemediyse (mikrofon/tanıma yok) sticker yok, durak yine bitmiş sayılır.
+    { const sn = Object.keys(sonuc).length; if (GOSTERI || (sn && (kendi + yardim) / sn >= .5)) { k.sticker = k.sticker || {}; k.sticker[b] = k.sticker[b] || new Date().toLocaleDateString('sv'); } }
     if (Object.keys(sonuc).length) {
       k.kelimeler = k.kelimeler || {}; k.dersSayac = (k.dersSayac || 0) + 1;
       for (const s in sonuc) { const e = k.kelimeler[s] || { d: 0, y: 0 }, iyi = sonuc[s] === 'kendi';
@@ -2849,7 +2873,7 @@ async function konusmaAc(b) {
   if (devam.isConnected) { devam.hidden = false; devam.classList.add('parla'); }
 }
 
-// ---------- telaffuz durağı (ders 6; 11 Aralık 2026): sahnede bul, seçili olanı söyle; ödülü yapboz parçası ----------
+// ---------- telaffuz durağı (ders 6; 11 Aralık 2026): sahnede bul, seçili olanı söyle; ödülü 17 Aralık 2026'dan beri temanın altın sticker'ı (önce yapboz parçası) ----------
 // Kullanıcı: "sesli sayfadaki 10 soruluk telaffuz etkinliğini bisco words appe koyalım sanırım 5.adımdı oraya alalım diğerini iptal edip ve ödüllerden
 // birine bağlayalım o sayfayı, yani telaffuz adımında puzzle parçaları kazansın, sonraki hediye adımında da pul kazansın".
 // Eski konuşma durağı (konusmaAc: dinle-tekrar et + resmi gör söyle) kodda duruyor; yalnızca sahnesi olmayan bölgede açılır.
@@ -2902,17 +2926,34 @@ async function telaffuzAc(b) {
   if (!canli()) { mikrofonKapat(); return; }
   if (!konusmasiz) mom.hidden = false;
   const sozler = kelimeler.map(tanimaSoz);
-  await yonergeBirKez('rehber-bul'); if (!canli()) return;                       // "Listen and find it in the picture." (cihazda bir kez)
+  // 17 Aralık 2026, kullanıcı: "konuşma etkinliği istediğim gibi olmamış. sadece sorsun ve cevap olarak konuşma istesin".
+  // "Dinle, bul ve dokun" turu kalktı (dinle-seç etkinlikleri 16 Aralık'ta derslerden de çıkmıştı). Her turda nesne sahnede seçili gelir, kelime söylenmez:
+  // ilk turda "Now it's your turn! What is this?" (konus-sira), sonrakilerde "What is this?" (what-is-this, Brittney). Çocuk adını söyler; tanınmazsa
+  // BiscoMom söyler, çocuk tekrar eder (sarı). Hoparlör soruyu yineler. Konuşmasızda (mikrofon yok / "Şimdi konuşamam") kısa düşünme süresinden sonra adı söylenir.
+  // Eski bul turu aşağıda BUL_TURU = true ile duruyor (silinmedi).
+  const BUL_TURU = false;
   let bulIlk = 0, kendi = 0, yardim = 0, sirayaSoz = true, dalgaNo = 0;
-  const sonuc = {};
+  const sonuc = {}, ornekSonuc = {};                                             // ornekSonuc: "dinle ve tekrar et" turları (kelime kutusuna girmez)
+  const ORNEK_TUR = Math.min(3, Math.max(0, sira.length - 3));
+  // "Listen and repeat." yazısı: rehber yazısıyla aynı (REHBER_YAZI.konus; Türkçe, İngilizce ve ortak/veli-yazilari.js'teki 24 dil); veli yazıyı kapattıysa görünmez
+  const ornekYazi = el('div', 'konus-ornek-yazi'); ornekYazi.hidden = true;
+  { const kk = kayitOku(), d = kk.anaDil, y = REHBER_YAZI.konus, V = window.BISCO_VELI_YAZI;
+    const [m, dl] = d === 'tr' ? [y.tr, 'tr'] : (d && d !== 'en' && V && V[d] && V[d][y.ses]) ? [V[d][y.ses], d] : [y.en, 'en'];
+    ornekYazi.textContent = m; ornekYazi.lang = dl; ornekYazi.dir = 'auto'; if (kk.rehberYazi === false) ornekYazi.classList.add('kapali'); }
+  alt.appendChild(ornekYazi);
   const gos = g => mom.style.setProperty('--d', g.toFixed(2));
   const indir = () => { mom.classList.remove('uzat'); mom.style.setProperty('--d', 0); };
+  const soruSor = async () => {                                                   // "What is this?" (hoparlör dalgalanır)
+    const n = ++dalgaNo; hepsi.classList.add('dalgali');
+    try { await soz(sirayaSoz ? 'konus-sira' : 'what-is-this'); } finally { sirayaSoz = false; if (n === dalgaNo) hepsi.classList.remove('dalgali'); }
+  };
+  if (BUL_TURU) { await yonergeBirKez('rehber-bul'); if (!canli()) return; }      // "Listen and find it in the picture." (eski bul turu)
   for (let r = 0; r < sira.length; r++) {
     if (!canli()) return;
     const h = sira[r], w = kelimeler[h], e = etiketler[h];
     sayacGuncel(r);
-    // 1) bul: kelime söylenir, çocuk işaretine dokunur
-    const hata = await new Promise(son => {
+    // 1) bul (eski, BUL_TURU): kelime söylenir, çocuk işaretine dokunur
+    const hata = !BUL_TURU ? 0 : await new Promise(son => {
       let say = 0, kilit = false;
       // 12 Aralık 2026 (oyun denetimi: dokunulmazsa ~40 sn ne ses ne ipucu geliyordu): derslerdeki gibi BOSTA_SN sn sonra kelime yeniden söylenir;
       // ikinci hatırlatmada aranan işaret de parlar. En çok 3 hatırlatma; dokunuş, durak çıkışı ve doğru cevap süreyi durdurur.
@@ -2951,23 +2992,57 @@ async function telaffuzAc(b) {
     });
     delete e.dataset.gosteriHedef;
     if (hata == null || !canli()) return;
-    if (!hata) bulIlk++;
+    if (BUL_TURU && !hata) bulIlk++;
     e.classList.remove('oyun-ipucu', 'yanlis'); c.classList.remove('ipuclu');
-    e.classList.add('secili'); c.classList.add('secimli'); tonDogru(2);
-    { const [x0, y0] = merkez(e.querySelector('.isaret') || e); kivilcim(x0, y0, 12); }
-    await bekle(450); if (!canli()) return;
+    e.classList.add('secili'); c.classList.add('secimli');
+    if (BUL_TURU) { tonDogru(2); const [x0, y0] = merkez(e.querySelector('.isaret') || e); kivilcim(x0, y0, 12); }
+    await bekle(BUL_TURU ? 450 : (r ? 350 : 250)); if (!canli()) return;
     // 2) söyle: seçili nesnenin adını çocuk söyler (önce kendisi, olmazsa BiscoMom söyler, çocuk tekrar eder)
+    // 17 Aralık 2026, kullanıcı onayı ("İkisini de yap"): örnekle başlama. İlk ORNEK_TUR turda soru sorulmaz; BiscoMom kelimeyi söyler, çocuk tekrar eder
+    // ("Listen and repeat.": yönerge sesi cihazda bir kez, yazısı ana dilde turlar boyunca altta). Sonra "Now it's your turn! What is this?" ile sorular başlar.
+    // Tekrar edilen kelimeler %50 hesabında sayılır (söyledi = kendi + yardım); görünmez kelime kutusuna işlenmez (cevabı duyarak söyledi).
+    const ornek = !BUL_TURU && r < ORNEK_TUR;
+    if (ornek && r === 0) { ornekYazi.hidden = false; if (!GOSTERI && !konusmasiz) { await yonergeBirKez('rehber-konus'); if (!canli()) return; } }
+    if (!ornek && r === ORNEK_TUR) ornekYazi.hidden = true;
     let durum = 'bilinmez';
-    if (GOSTERI) { mom.hidden = false; mom.classList.add('uzat'); await bekle(600); gos(.8); await cal(kelimeSesi(w, 'Puck') || kelimeSesi(w, 'Heart')); gos(0); indir(); durum = 'kendi'; }
+    if (GOSTERI) { mom.hidden = false; if (ornek) { await soyle(w); if (!canli()) return; } else if (!BUL_TURU) { await soruSor(); if (!canli()) return; } mom.classList.add('uzat'); await bekle(600); gos(.8); await cal(kelimeSesi(w, 'Puck') || kelimeSesi(w, 'Heart')); gos(0); indir(); durum = 'kendi'; }
+    else if (!konusmasiz && ornek) {                                              // örnek tur: BiscoMom söyler, çocuk tekrar eder (iki deneme)
+      if (mikVar && !Tanima.model && modelP) { mom.classList.add('bekliyor'); await Promise.race([modelP, bekle(12000)]); mom.classList.remove('bekliyor'); if (!canli()) return; }
+      let elle = false;
+      const elleP = new Promise(res => {
+        oyun.dokun = (t, tw, i) => { if (i === h) { elle = true; res(false); } };
+        oyun.atla = () => { elle = true; res(false); };
+      });
+      oyun.tekrar = () => soyle(w);                                               // hoparlör: kelimeyi yineler
+      const tani = mikVar && tanimaBagla(sozler);
+      if (tani) {
+        const hedef = tanimaSoz(w); let oldu = false;
+        for (let deneme = 0; deneme < 2 && !oldu && !elle && canli(); deneme++) {
+          indir(); await soyle(w); if (!canli()) return;
+          mom.classList.add('uzat');
+          oldu = await Promise.race([taniDinle(6000, oturum, hedef, gos), elleP]);
+        }
+        durum = oldu ? 'kendi' : 'gecti';
+        if (!elle) ornekSonuc[w.s] = durum;
+      } else {                                                                    // tanıma yok: söylenir, tekrar için kısa süre
+        await soyle(w); if (!canli()) return;
+        mom.classList.add('uzat');
+        const taban = mikVar ? await tabanOlc(200) : null;
+        await Promise.race(mikVar ? [dinle(6000, oturum, gos, taban), elleP] : [bekle(3000), elleP]);
+      }
+      if (elle) durum = konusmasiz ? 'bilinmez' : 'gecti';
+      indir(); oyun.atla = null; oyun.dokun = () => { };
+      if (!canli()) return;
+    }
     else if (!konusmasiz) {
-      if (sirayaSoz) { sirayaSoz = false; await soz('konus-sira'); if (!canli()) return; }   // "Now it's your turn! What is this?" (oyunun ilk turunda)
+      if (!BUL_TURU || sirayaSoz) { await soruSor(); if (!canli()) return; }        // "Now it's your turn! What is this?" ilk turda, sonra "What is this?" (bul turunda yalnızca ilk turda)
       if (mikVar && !Tanima.model && modelP) { mom.classList.add('bekliyor'); await Promise.race([modelP, bekle(12000)]); mom.classList.remove('bekliyor'); if (!canli()) return; }
       let elle = false;
       const elleP = new Promise(res => {
         oyun.dokun = (t, tw, i) => { if (i === h) { elle = true; res(false); } };   // seçili nesneye dokunmak geçirir
         oyun.atla = () => { elle = true; res(false); };
       });
-      oyun.tekrar = () => soyle(w);
+      oyun.tekrar = () => BUL_TURU ? soyle(w) : soruSor();                       // hoparlör: soruyu yineler (cevabı söylemez)
       const tani = mikVar && tanimaBagla(sozler);
       mom.classList.add('uzat');
       if (tani) {
@@ -2988,7 +3063,18 @@ async function telaffuzAc(b) {
       if (elle) durum = konusmasiz ? 'bilinmez' : 'gecti';
       indir(); oyun.atla = null; oyun.dokun = () => { };
       if (!canli()) return;
-    } else { oyun.tekrar = () => soyle(w); await soyle(w); if (!canli()) return; }   // konuşmasız: bulunan kelime bir kez daha söylenir
+    } else if (BUL_TURU) { oyun.tekrar = () => soyle(w); await soyle(w); if (!canli()) return; }   // konuşmasız: bulunan kelime bir kez daha söylenir
+    else if (ornek) {                                                             // konuşmasız örnek tur: söylenir, kısa ara
+      oyun.tekrar = () => soyle(w);
+      await soyle(w); if (!canli()) return;
+      await bekle(2200); if (!canli()) return;
+    }
+    else {                                                                        // konuşmasız (17 Aralık): sorulur, kısa düşünme süresi, sonra adı söylenir
+      oyun.tekrar = () => soyle(w);
+      await soruSor(); if (!canli()) return;
+      await bekle(2500); if (!canli()) return;
+      await soyle(w); if (!canli()) return;
+    }
     e.classList.remove('secili'); c.classList.remove('secimli'); e.classList.add('s-' + durum);
     durumlar[r] = durum === 'kendi' ? 'yesil' : durum === 'yardim' ? 'sari' : durum === 'gecti' ? 'gri' : 'dolu';
     if (durum === 'kendi') { kendi++; tonEs(); const [x0, y0] = merkez(e.querySelector('.isaret') || e); kivilcim(x0, y0, 16); }
@@ -3007,11 +3093,20 @@ async function telaffuzAc(b) {
   // model inmedi, tanıma kurulamadı, "Şimdi konuşamam") ölçülemez; çocuk suçlanmaz, parça verilir.
   // 11 Aralık 2026, kullanıcı ("Şimdi konuşamam"a basan çocuk parçayı almasın mı? → "Evet, almasın"): çocuk kendisi atladıysa ölçülemedi sayılmaz;
   // parça için turların (sira) en az yarısında kelimeyi söylemiş olmalı. Sonda atlayan ama çoğunu söyleyen yine alır. Sistem kaynaklı sorunda kural değişmedi.
-  const sinanan = Object.keys(sonuc).length, soyledi = kendi + yardim;
-  const basarili = kendiAtladi ? soyledi / sira.length >= .5 : (!sinanan || soyledi / sinanan >= .5);
+  // 17 Aralık 2026, kullanıcı: "resimli sayfadaki ödülü konuşma durağına, konuşmadaki ödülü de radioya taşıyalım" ve konuşmanın yeni ödülü için
+  // "picturebooktaki stickerlardan ve sticker defterinden ekle": yapboz parçası artık Bisco Radio'da (radyo/, ortak/bonus.js); bu durak temanın
+  // altın sticker'ını verir (kayıt sticker[bölge]; haritaya dönünce sticker duraktan kalkıp defterine yapışır: ortak/sticker.js). %50 kuralı sticker için sürer.
+  // 17 Aralık 2026, kullanıcı: "şimdi konuşamam ile geçerse sticker kazanmasın". "Şimdi konuşamam" ile ya da mikrofon/tanıma olmadan (ölçülemedi)
+  // geçilen durak bitmiş sayılır (konus[bölge]) ama sticker verilmez; haritada sticker soluk kalır, durak konuşarak (%50) bitirilince kazanılır.
+  // Ceza gibi hissettirmesin: bu durumda "Try again!" söylenmez, bitiş sesi çalar; tekrar düğmesi yalnızca hafifçe parlar.
+  // 11 Aralık kuralı sürer: sonda atlayan ama turların en az yarısında söyleyen yine kazanır. Gösteri modunda sticker kazanılır (tanıtım akışı).
+  ornekYazi.hidden = true;
+  const sinanan = Object.keys(sonuc).length + Object.keys(ornekSonuc).length, soyledi = kendi + yardim;   // örnek turlar (dinle ve tekrar et) da sayılır
+  const basarili = GOSTERI ? true : kendiAtladi ? soyledi / Math.max(1, sira.length) >= .5 : (sinanan > 0 && soyledi / sinanan >= .5);
+  const konusmadan = !GOSTERI && (kendiAtladi || !sinanan);                   // konuşmadan geçti: sticker yoksa bile "Try again!" yok
   const k = kayitOku(); const bugun = new Date().toLocaleDateString('sv');
-  k.konus = k.konus || {}; k.konus[b] = { t: bugun, n: sira.length, kendi, yardim, bulIlk, sinanan, mik: !!mikVar, atla: !!konusmasiz && !GOSTERI, tur: 'bul' };
-  k.parca = k.parca || {}; const ilkParca = !k.parca[b] && basarili; if (ilkParca) k.parca[b] = bugun;
+  k.konus = k.konus || {}; k.konus[b] = { t: bugun, n: sira.length, kendi, yardim, bulIlk, sinanan, mik: !!mikVar, atla: !!konusmasiz && !GOSTERI, tur: BUL_TURU ? 'bul' : 'sor' };
+  k.sticker = k.sticker || {}; const ilkSticker = !k.sticker[b] && basarili; if (ilkSticker) k.sticker[b] = bugun;
   if (Object.keys(sonuc).length) {
     k.kelimeler = k.kelimeler || {}; k.dersSayac = (k.dersSayac || 0) + 1;
     for (const s in sonuc) { const ek = k.kelimeler[s] || { d: 0, y: 0 }, iyi = sonuc[s] === 'kendi';
@@ -3019,21 +3114,12 @@ async function telaffuzAc(b) {
   }
   sonBitenYaz(k, b, 6);
   kayitYaz(k);
-  const parcaYok = !k.parca[b];                                                  // oran tutmadı, bu bölgenin parçası henüz yok: "Try again!", tekrar düğmesi parlar
-  if (parcaYok) await soz('try-again');
-  else { tonBitis(); const [x0, y0] = merkez(c); kivilcim(x0, y0, 30); await soz('well-done'); }
+  const parcaYok = !k.sticker[b];                                                // oran tutmadı, bu bölgenin sticker'ı henüz yok: "Try again!", tekrar düğmesi parlar
+  if (parcaYok && !konusmadan) await soz('try-again');
+  else if (parcaYok) { tonBitis(); await soz('well-done'); }
+  else { tonBitis(); const [x0, y0] = merkez(c); kivilcim(x0, y0, 30); if (ilkSticker) konfetiYagdir(40); await soz('well-done'); }
   if (!canli()) return;
-  // ödül: yapboz parça(lar)ı tahtaya uçar (yalnızca bölgenin ilk başarılı bitişinde)
-  if (ilkParca) {
-    const ortu = $('#ortu'); ortu.innerHTML = ''; ortu.hidden = false; ortu.classList.remove('saydam');
-    const isik = el('div', 'isik'); ortu.appendChild(isik); isik.classList.add('var');
-    sihirSesi(); konfetiYagdir(60);
-    const yb = hediyeYapboz(ortu, b);
-    await bekle(HIZLI ? 50 : 700);
-    if (yb) await yb.yerlestir();
-    ortu.hidden = true; ortu.innerHTML = '';
-    if (!canli()) return;
-  }
+  // ödül: sticker haritaya dönünce durağın üstünden kalkar ve defterine yapışır (ortak/sticker.js ucur). Haritasız açılışta (doğrudan ders) uçuş yok, kayıt yine yazılır.
   // alt sıra: tekrar · ileri (ileri: harita ya da bölge dersi)
   const tk = el('button', 'tekrar-resim', `<img src="${TEKRAR_RESIM}" alt="" draggable="false">`); tk.setAttribute('aria-label', 'Play again');
   tk.addEventListener('click', () => telaffuzAc(b)); if (parcaYok) tk.classList.add('parla');
@@ -3163,6 +3249,8 @@ function tamSurumEkrani() {
 }
 
 function basla() {
+  // 16 Aralık 2026: Ders 3 artık Bisco Radio (ders verisinde radyo: true, soru dizisi yok). Bu sayfa onu açmaz, radyo sayfasına geçer (aynı kayıt anahtarı '<bölge>-3').
+  if (DERS && DERS.radyo) { sesDur(); location.href = `../radyo/?bolge=${BOLGE_NO}&ders=${DERS_NO}` + (HARITA ? '&harita=' + ADRES.get('harita') : ''); return; }
   ton([[1, 0, .01]]);                                                        // ilk dokunuşta ses bağlamını aç
   $('#sahne').innerHTML = ''; $('#ust').hidden = false; veriyiHazirla(); dersiKur();
   // resimleri önceden yükle

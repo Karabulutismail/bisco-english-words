@@ -99,6 +99,11 @@ window.BiscoHareket = (function () {
     return c ? BiscoKarakter.resim(c) : /^bisco/.test(k) ? KAR_KOK + k + '.png' : BURASI + 'gorseller/arkadaslar/' + k + '.webp';
   }
   const resim = (k, p) => p && pozVar(k, p) ? yol(POZ[k][p][0]) : taban(k);
+  // 17 Aralık 2026 (kullanıcı onayı: "Evet, gönder"): altın hallerin gerçek resmi (Flow; saydam, uzun kenar 640; gorseller/altin-karakterler/<anahtar>.webp).
+  // Yalnızca duruş resmi altın çizildi: pozlarda (yürüme, zıplama …) ve kliplerde CSS altın filtresi sürer. BiscoKid'in altın hali yok.
+  const ALTIN_KOK = BURASI + 'gorseller/altin-karakterler/';
+  const altinResim = k => k ? ALTIN_KOK + k + '.webp' : null;                          // 17 Aralık 2026: altın BiscoKid de (oyunun son ödülü)
+  const kapAltin = kap => !!kap && kap.dataset.bhAltin === '1';
   const katsayi = (k, p) => p && pozVar(k, p) ? POZ[k][p][1] || 1 : 1;
   // hareket → [poz, süre ms]
   const HAREKET = { zipla: ['jump', 650], sevin: ['jump', 1200], dusun: ['think', 1300], uzgun: ['sad', 1600], alkis: ['clap', 1600], hayir: ['no', 1400] };   // hayir: 13 Aralık 2026, kullanıcı: "hayır anlamında yana kafa sallayan hareket de üret bazen onu yapar"
@@ -128,11 +133,14 @@ window.BiscoHareket = (function () {
   }
   const img = kap => kap && kap.querySelector('img');
   // poz resmini koyar; boy katsayısı img'nin yüksekliğine yansır (kap yüksekliğe göre boylanıyorsa). Resim yüklenmezse duruş resmine döner.
+  // Altın kapta (dataset.bhAltin = '1') duruşta altın resim konur ve img'ye bh-ag sınıfı eklenir (filtre yerine yalnızca parıltı); pozda filtre sürer.
   function pozKoy(kap, p) {
     const i = img(kap), k = kap.dataset.bhK; if (!i || !k) return;
-    const src = resim(k, p);
+    const ag = kapAltin(kap) && !(p && pozVar(k, p)) && altinResim(k);
+    const src = ag || resim(k, p);
+    i.classList.toggle('bh-ag', !!ag);
     if (i.getAttribute('src') !== src) {
-      i.onerror = () => { i.onerror = null; if (p) { i.src = taban(k); i.style.height = ''; } };
+      i.onerror = () => { i.onerror = null; i.classList.remove('bh-ag'); if (p || ag) { i.src = taban(k); i.style.height = ''; } };
       i.src = src;
     }
     const c = katsayi(k, p); i.style.height = kap.classList.contains('bh-boy') ? (c * 100).toFixed(1) + '%' : '';
@@ -141,18 +149,20 @@ window.BiscoHareket = (function () {
   const yuklu = new Set();
   function onYukle(k) { if (!POZ[k] || yuklu.has(k)) return; yuklu.add(k); Object.keys(POZ[k]).forEach(p => { const i = new Image(); i.src = resim(k, p); }); }
 
-  // secenek: { bekle: true, boy: true (kap yüksekliğe göre boylanır; img height:100%, poz katsayısı uygulanır) }
+  // secenek: { bekle: true, boy: true (kap yüksekliğe göre boylanır; img height:100%, poz katsayısı uygulanır),
+  //            altin: true/false (17 Aralık 2026: altın hal; duruşta altın resim, pozda altın filtre) }
   function kur(kap, k, secenek) {
     if (!kap) return kap; secenek = secenek || {}; stil();
     kap.classList.add('bh'); kap.dataset.bhK = k;
     if (secenek.boy) kap.classList.add('bh-boy');
     kap.classList.toggle('bh-bekle', secenek.bekle !== false);   // bekle: false → yalnızca dokununca ya da çağrılınca hareket eder
     kap.style.setProperty('--bh-gecikme', (-Math.random() * 3).toFixed(2) + 's');   // yan yana duranlar aynı anda nefes almasın
+    if (secenek.altin != null) { kap.dataset.bhAltin = secenek.altin && altinResim(k) ? '1' : ''; pozKoy(kap, null); }
     onYukle(k);
     return kap;
   }
-  // anahtarı değiştirir (ör. haritada yürüyen karakter değişince); duruş resmi konur
-  function degistir(kap, k) { if (!kap) return; kap.dataset.bhK = k; onYukle(k); pozKoy(kap, null); }
+  // anahtarı değiştirir (ör. haritada yürüyen karakter değişince); duruş resmi konur. altin verilirse kabın altın hali de değişir.
+  function degistir(kap, k, altin) { if (!kap) return; kap.dataset.bhK = k; if (altin != null) kap.dataset.bhAltin = altin && altinResim(k) ? '1' : ''; onYukle(k); pozKoy(kap, null); }
   function ayna(kap, acik) { if (kap) kap.classList.toggle('bh-ayna', !!acik); }
   function temizle(kap) { ['bh-yuru', 'bh-zipla', 'bh-sevin', 'bh-dusun', 'bh-uzgun', 'bh-alkis', 'bh-hayir'].forEach(c => kap.classList.remove(c)); }
   function yuru(kap, acik) {
@@ -189,6 +199,39 @@ window.BiscoHareket = (function () {
     } catch (e) {}
     return 'biscokid';
   }
+  // ---- altın hal (17 Aralık 2026) ----
+  // Kullanıcı: "o zaman 51-100 için de aynı karakterlerin parlayan altın hallerini kazansın". Tema 50+N, 1–50'deki N. karakterin altın halini açar.
+  // İlk gün yeni resim yoktu: altın ton (CSS filtresi) + parıltı. 17 Aralık 2026 akşamından beri duruşta gerçek altın resim (altinResim, bh-ag), pozlarda filtre. Karakter odasında altın hali açık karakterin kartındaki altın düğmeyle seçilir
+  // (kayıt: bisco-words-karakter → altin: kazanılanlar, altinda: altın görünümde seçilenler). Eşlikçi altındaysa <html class="es-altin">:
+  // haritada yürüyen (#kid), derste köşedeki ve bitişteki karakter (.bh-kose, .bh-yer) ve Flow klipleri (.kid-anim, .kid-yerinde) altın görünür.
+  const ALTIN_FILTRE = 'sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(1.1) contrast(1.05)';
+  const ALTIN_PARLA = 'drop-shadow(0 0 4px rgba(255,214,70,.95)) drop-shadow(0 0 10px rgba(255,190,40,.55))';
+  function esAltin() {
+    try {
+      const k = eslikci();                                                                   // BiscoKid de altın olabilir (oyun bitince, 17 Aralık 2026)
+      if (window.BISCO_GOSTERI) return false;                                                       // gösteri: yürüyen hep normal hal
+      const v = JSON.parse(localStorage.getItem(KAR_KAYIT)) || {};
+      return (v.altinda || []).includes(k) && ((v.altin || []).includes(k) || (!!window.BISCO_KILITSIZ && !window.BISCO_GOSTERI));
+    } catch (e) { return false; }
+  }
+  function altinStil() {
+    if (document.getElementById('bh-altin-stil')) return;
+    const s = document.createElement('style'); s.id = 'bh-altin-stil';
+    s.textContent = `
+.bisco-altin{filter:${ALTIN_FILTRE} ${ALTIN_PARLA}!important}
+html.es-altin #kid img,html.es-altin .bh-kose>img,html.es-altin .bh-yer>img,html.es-altin .kid-anim,html.es-altin .kid-yerinde{filter:${ALTIN_FILTRE} ${ALTIN_PARLA}}
+/* 17 Aralık 2026: altın resim (bh-ag) zaten altın; filtre yok, yalnızca parıltı */
+img.bh-ag,html.es-altin #kid img.bh-ag,html.es-altin .bh-kose>img.bh-ag,html.es-altin .bh-yer>img.bh-ag{filter:${ALTIN_PARLA}}
+.bisco-altin.bh-ag{filter:${ALTIN_PARLA}!important}
+html.es-altin #kid::after,html.es-altin .bh-kose::after,.bisco-isilti::after{content:'';position:absolute;left:50%;width:150%;min-width:70px;top:-12%;height:112%;transform:translateX(-50%);pointer-events:none;
+  background:radial-gradient(circle at 18% 28%,#fff 0 2px,rgba(255,255,255,0) 3.5px),radial-gradient(circle at 82% 18%,#FFF3B0 0 2.5px,rgba(255,243,176,0) 4px),radial-gradient(circle at 74% 66%,#fff 0 1.8px,rgba(255,255,255,0) 3px),radial-gradient(circle at 26% 74%,#FFE066 0 2px,rgba(255,224,102,0) 3.5px);
+  animation:bhIsilti 1.6s ease-in-out infinite}
+@keyframes bhIsilti{0%,100%{opacity:.25;transform:translateX(-50%) scale(.92)}50%{opacity:1;transform:translateX(-50%) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){html.es-altin #kid::after,html.es-altin .bh-kose::after,.bisco-isilti::after{animation:none;opacity:.8}}`;
+    document.head.appendChild(s);
+  }
+  function altinYenile() { altinStil(); document.documentElement.classList.toggle('es-altin', esAltin()); }
+  altinYenile();
   // görünen boy (KARAKTER KİTABI oranları; Kid 58). Arkadaşlar 70 sayılır. Köşede ve bitişte en çok Kid'in 1,3 katı.
   const BOY = { biscokid: 58, biscocousin: 60, biscobrother: 76, biscosister: 88, biscouncle: 90, biscograndma: 90, biscoaunt: 92, biscograndpa: 92, biscomom: 94, biscodad: 100 };
   const oran = k => Math.min(1.3, (BOY[k] || 70) / 58);
@@ -223,7 +266,7 @@ window.BiscoHareket = (function () {
     const e = document.createElement('div'); e.className = 'bh-kose';
     e.style.height = Math.round(boy * KLIP_DOLU * oran(k)) + 'px';
     const i = new Image(); i.alt = ''; i.src = taban(k); e.appendChild(i); document.body.appendChild(e);
-    kur(e, k, { boy: true, bekle: false });
+    kur(e, k, { boy: true, bekle: false, altin: esAltin() });
     requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('gir')));
     await new Promise(r => setTimeout(r, 260));
     if (no !== koseNo) return e.remove();
@@ -237,15 +280,15 @@ window.BiscoHareket = (function () {
     if (klipVar(klip, k)) { kap.querySelectorAll(':scope > .bh-yer, :scope > .kid-yerinde').forEach(e => e.remove()); return BiscoKidAnim.yerinde(klip, kap, boy, k); }   // klip her seferinde yeniden kurulur
     koseStilKur();
     let e = kap.querySelector(':scope > .bh-yer');
-    if (!e || e.dataset.bhK !== k) {
+    if (!e || e.dataset.bhK !== k || e.dataset.ag !== (esAltin() ? '1' : '')) {
       if (e) e.remove();
-      e = document.createElement('div'); e.className = 'bh-yer';
+      e = document.createElement('div'); e.className = 'bh-yer'; e.dataset.ag = esAltin() ? '1' : '';
       e.style.height = Math.round(boy * KLIP_DOLU * oran(k)) + 'px';
       const i = new Image(); i.alt = ''; i.draggable = false; i.src = taban(k); e.appendChild(i); kap.appendChild(e);
-      kur(e, k, { boy: true, bekle: true });
+      kur(e, k, { boy: true, bekle: true, altin: esAltin() });
     }
     oyna(e, KLIP_HAREKET[klip] || klip);
     return e;
   }
-  return { kok, kur, degistir, ayna, yuru, oyna, resim, pozVar, POZ, stil, eslikci, esTepki, esYerinde };
+  return { kok, kur, degistir, ayna, yuru, oyna, resim, pozVar, POZ, stil, eslikci, esTepki, esYerinde, esAltin, altinYenile, ALTIN_FILTRE, ALTIN_PARLA, altinResim };
 })();

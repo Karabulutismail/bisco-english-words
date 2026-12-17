@@ -62,14 +62,44 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .durak .yildizlar{position:absolute;left:50%;bottom:-30%;transform:translateX(-50%);display:flex;gap:1px;width:96%;justify-content:center}
 .durak .yildizlar svg{width:31%;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
 .durak.salla{animation:salla .45s}
-/* bonus durak (16 Aralık 2026): hediye kutusunun yanında, yolun dışında; oyun parkı oyunlarından biri (memory, Bisco Radio, balon). Simge oyuna göre. */
-.durak.bonus{--p2:calc(var(--p)*.86);width:var(--p2);height:calc(var(--p2)*1.3);transform:translate(-50%,calc(-100% + var(--p2)*.25))}
-.durak.bonus .platform{background:radial-gradient(ellipse at 50% 32%,#FFF2FB,#F6C7E6 60%,#C46FA8);border-color:#9C4C84;box-shadow:0 calc(var(--p2)*.085) 0 #6E2F5C,0 calc(var(--p2)*.13) calc(var(--p2)*.12) rgba(0,0,0,.38)}
-.durak.bonus.bitti .platform{border-color:var(--altin);background:radial-gradient(ellipse at 50% 32%,#FFFBE6,#FFE07A 60%,#E0A100);box-shadow:0 calc(var(--p2)*.085) 0 #A8730A,0 calc(var(--p2)*.13) calc(var(--p2)*.12) rgba(0,0,0,.38)}
-.durak.bonus.acik .ikon{animation:hop 1.4s ease-in-out infinite}
-.durak.bonus.acik .halka{position:absolute;left:-15%;bottom:-12%;width:130%;height:74%;border-radius:50%;border:4px solid rgba(255,214,240,.9);animation:halka 1.8s ease-out infinite}
-.durak.bonus img.ikon.dad{left:-4%;width:108%;height:112%;bottom:22%}
-.durak.bonus svg.ikon{left:-8%;width:116%;height:96%;bottom:26%}
+.durak img.ikon.dad{left:2%;width:96%;height:118%;bottom:24%;object-fit:contain}   /* Bisco Radio durağı: BiscoDad (16 Aralık 2026) */
+/* Memory anahtarı (17 Aralık 2026, kullanıcı: "3. durak (Ders 2)"): anahtar alınana kadar Ders 2 durağının üstünde kelime resmi yerine altın anahtar */
+.durak .ikon.anh-ikon{left:-6%;width:112%;height:112%;bottom:22%;display:none}
+.durak .ikon.anh-ikon svg,.durak .ikon.anh-ikon img{display:block;width:100%;height:100%;object-fit:contain;transform:rotate(-20deg)}
+.durak.anahtarli .ikon.anh-ikon{display:block}
+.durak.anahtarli>.ikon:not(.anh-ikon){display:none}
+.durak.anahtarli .ikon.anh-ikon{animation:anhParla 2s ease-in-out infinite}
+.durak.anahtarli.siradaki .ikon.anh-ikon{animation:hop 1.1s ease-in-out infinite,anhParla 2s ease-in-out infinite}
+/* Temanın karakteri (17 Aralık 2026, kullanıcı: "1.derste 3 yıldızı toplarsa da bir karakter açılsın"): kazanılana kadar Ders 1 durağının üstünde kelime resmi yerine gölgesi */
+.durak .ikon.kar-ikon,.durak.uzak .ikon.kar-ikon{left:0;width:100%;height:108%;bottom:24%;display:none;opacity:1;filter:brightness(0) opacity(.5) drop-shadow(0 0 2px rgba(255,255,255,.95))}
+.durak.karakterli .ikon.kar-ikon{display:block}
+.durak.karakterli>.ikon:not(.kar-ikon){display:none}
+/* Durak üstündeki ödül simgeleri (17 Aralık 2026, kullanıcı: "durak üzerindeki küçük resimleri de bu ödüllere göre düzenle"): ödül alınana kadar durağın kendi
+   resmi yerine ödülü görünür (Ders 1 karakter gölgesi, Ders 2 anahtar, Radio yapboz parçası, konuşma soluk sticker); alınınca durak kendi resmine döner */
+.durak .ikon.yb-ikon{left:0;width:100%;height:100%;bottom:26%;display:none}
+.durak .ikon.yb-ikon svg{width:100%;height:100%;transform:rotate(-10deg)}
+.durak.parcali .ikon.yb-ikon{display:block;animation:ybParla 2.2s ease-in-out infinite}
+.durak.parcali.siradaki .ikon.yb-ikon{animation:hop 1.1s ease-in-out infinite,ybParla 2.2s ease-in-out infinite}
+.durak.parcali>.ikon:not(.yb-ikon){display:none}
+@keyframes ybParla{0%,100%{filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}50%{filter:drop-shadow(0 0 8px #BFE6FF) drop-shadow(0 3px 2px rgba(0,0,0,.35)) brightness(1.1)}}
+.durak .ikon.stk-ikon{left:4%;width:92%;height:auto;aspect-ratio:1;bottom:28%;display:none}
+.durak .ikon.stk-ikon .bs-sticker{position:absolute;inset:0;width:100%;transform:rotate(-10deg);filter:saturate(.6) brightness(1.04) opacity(.82) drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.durak .ikon.stk-ikon .bs-parilti{display:none}
+.durak.stickerli .ikon.stk-ikon{display:block}
+.durak.stickerli.siradaki .ikon.stk-ikon{animation:hop 1.1s ease-in-out infinite}
+.durak.stickerli>.ikon:not(.stk-ikon){display:none}
+.durak.uzak .ikon.yb-ikon,.durak.uzak .ikon.stk-ikon{opacity:.85}
+/* 51–100: altın halin gölgesi altın renkli ve parıltılı (17 Aralık 2026, kullanıcı: "parlayan altın hallerini kazansın") */
+.durak .ikon.kar-ikon.altin,.durak.uzak .ikon.kar-ikon.altin{filter:brightness(0) invert(.66) sepia(1) saturate(3.6) hue-rotate(-12deg) opacity(.92) drop-shadow(0 0 3px rgba(255,214,70,.95)) drop-shadow(0 0 1px #fff)}
+.durak.karakterli .ikon.kar-ikon.altin{animation:karAltin 2.2s ease-in-out infinite}
+@keyframes karAltin{0%,100%{opacity:.85}50%{opacity:1;transform:scale(1.05)}}
+.durak.karakterli.altin-tema::after{content:'';position:absolute;left:-10%;right:-10%;bottom:30%;height:100%;pointer-events:none;
+  background:radial-gradient(circle at 15% 25%,#fff 0 2px,transparent 3.5px),radial-gradient(circle at 85% 15%,#FFF3B0 0 2.5px,transparent 4px),radial-gradient(circle at 80% 70%,#fff 0 1.8px,transparent 3px),radial-gradient(circle at 20% 75%,#FFE066 0 2px,transparent 3.5px);animation:bhIsiltiD 1.6s ease-in-out infinite}
+@keyframes bhIsiltiD{0%,100%{opacity:.2}50%{opacity:1}}
+.durak.kar-ipucu .ikon.kar-ikon{animation:karIpucu .6s ease-in-out 3}
+.durak.kar-ipucu .yildizlar{animation:karIpucu .6s ease-in-out 3}
+@keyframes karIpucu{0%,100%{transform:none}50%{transform:translateY(-10%) scale(1.12)}}
+@keyframes anhParla{0%,100%{filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}50%{filter:drop-shadow(0 0 8px #FFE066) drop-shadow(0 3px 2px rgba(0,0,0,.35)) brightness(1.12)}}
 @keyframes hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-14%)}60%{transform:translateY(-12%) scaleY(1.03)}}
 @keyframes halka{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.35);opacity:0}}
 @keyframes salla{0%,100%{margin-left:0}20%{margin-left:-7px}40%{margin-left:7px}60%{margin-left:-5px}80%{margin-left:4px}}
@@ -148,18 +178,94 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 @keyframes kemerParla{0%,100%{filter:none}50%{filter:drop-shadow(0 0 14px #FFE066) brightness(1.15)}}
 /* rehber (yardım) düğmesi: haritanın sağ alt köşesinde sabit */
 #veliD{position:fixed;left:max(12px,calc(50vw - 260px + 12px));bottom:max(20px,env(safe-area-inset-bottom));z-index:20000;padding:6px 14px;border-radius:14px;border:2px solid rgba(255,255,255,.8);background:rgba(40,25,10,.5);color:#fff;font:700 13px "Arial Rounded MT Bold","Nunito","Segoe UI",system-ui,sans-serif;cursor:pointer}
-#rehberD{position:fixed;right:max(12px,calc(50vw - 260px + 12px));bottom:max(16px,env(safe-area-inset-bottom));z-index:20000;--b:50px}
+/* 17 Aralık 2026, kullanıcı: "memory game ile Butonu yer değiştirsin Yardımcı el butonu": sağ alt köşede artık Memory, rehber eli üst çubukta Memory'nin eski yerinde */
+/* 17 Aralık 2026, kullanıcı: "Ödülleri sırasıyla sol tarafa toplayalım … En altta karakter butonu aynı kalsın. Onun üstüne memory … sırayla puzzle, sticker ve pul":
+   karakter odası düğmesinin (#karakterD, 62 px genişlik, ortak/karakterler.js) tam üstünde, ortalanmış dikey sütun; boy üst çubuktaki düğmelerle aynı ölçü */
+#odulSutun{--b:clamp(34px,calc((100vw - 120px)/6.6),44px);position:fixed;left:max(10px,calc(50vw - 260px + 10px));width:62px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 88px);
+  z-index:20000;display:flex;flex-direction:column;align-items:center;gap:13px;pointer-events:none}
+#odulSutun .ust-d{--b:inherit;position:relative;border-radius:14px}
+/* (16–17 Aralık 2026: Memory sağ alt köşedeydi: position:fixed; right:max(12px,…); bottom:…; --b:50px) */
+/* 17 Aralık 2026 (Memory kilidi): anahtarı olmayan temada düğme soluk ve asma kilitli; basınca sallanır, "hediye → anahtar" balonu çıkar */
+#memoryD .mem-kilit{display:none;position:absolute;right:-10px;bottom:-10px;width:30px;height:30px;pointer-events:none;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
+#memoryD .mem-kilit svg{width:100%;height:100%}
+#memoryD.kilitli .mem-kilit{display:block}
+#memoryD.kilitli{background:linear-gradient(#E8DCC2,#C8B58F);box-shadow:0 5px 0 #8C7A58,0 8px 10px rgba(0,0,0,.3)}
+#memoryD.kilitli>svg{filter:grayscale(.75) brightness(.9);opacity:.75}
+#memoryD.salla{animation:memSalla .5s}
+@keyframes memSalla{0%,100%{translate:0}20%{translate:-6px}40%{translate:6px}60%{translate:-4px}80%{translate:3px}}
+#memoryD.acildi{animation:memAcil .9s cubic-bezier(.3,1.5,.6,1)}
+@keyframes memAcil{0%{scale:1}35%{scale:1.35}100%{scale:1}}
+#memoryD.parla{animation:memParla 1s ease-in-out 3}
+@keyframes memParla{0%,100%{filter:none}50%{filter:drop-shadow(0 0 14px #FFE066) brightness(1.18)}}
+.mem-dusen{position:fixed;width:30px;height:30px;z-index:20002;pointer-events:none}
+.mem-dusen svg{width:100%;height:100%}
+.mem-ipucu{position:fixed;z-index:20001;display:flex;align-items:center;gap:4px;padding:6px 10px;border-radius:20px;background:#FFF8E6;border:3px solid #fff;box-shadow:0 5px 0 #D9B97A,0 8px 14px rgba(0,0,0,.25);pointer-events:none;animation:memBalon .35s cubic-bezier(.3,1.5,.6,1)}
+.mem-ipucu::after{content:"";position:absolute;left:var(--ok,calc(100% - 36px));bottom:-12px;border:9px solid transparent;border-top-color:#FFF8E6;border-bottom:0}
+/* Memory odası (17 Aralık 2026): karakter odası gibi alttan kayan pencere; 100 tema kartı (sahne kesiti), kilitli olan soluk ve asma kilitli */
+.mem-oda ~ .mem-ipucu,.mem-oda ~ .bp-tesvik{z-index:30001}
+.mem-oda .bo-kutu{height:86vh;box-sizing:border-box}
+.mo-ust{display:flex;align-items:center;gap:12px;padding:2px 2px 10px}
+.mo-sayac{flex:1;display:flex;align-items:center;gap:6px;font:800 22px/1 "Arial Rounded MT Bold","Nunito",system-ui,sans-serif;color:#5B2F1C}
+.mo-sayac .mo-simge{display:block;width:44px;height:44px;padding:4px;box-sizing:border-box;border-radius:13px;background:linear-gradient(#FFD36A,#F2A41E);border:2px solid #fff;box-shadow:0 3px 0 #C98A1C}
+.mo-sayac .mo-simge svg{display:block;width:100%;height:100%}
+.mo-sayac span:last-child{font-size:16px;opacity:.6}
+.mo-izgara{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:10px;padding:6px 4px 12px}
+.mo-b{position:relative;display:block;width:100%;aspect-ratio:1;border:3px solid #fff;border-radius:16px;background:#F6E3BD;box-shadow:0 4px 0 #E2CFA8;padding:0;cursor:pointer;overflow:hidden;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.mo-b .mo-r{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:filter .6s,opacity .6s}
+.mo-b .mo-r.simge{inset:12%;width:76%;height:76%;object-fit:contain}
+.mo-b.kilit{background:#E7DDC9;box-shadow:0 4px 0 #CDBE9E}
+.mo-b.kilit .mo-r{filter:grayscale(1) contrast(.8) brightness(1.08);opacity:.45}
+.mo-no{position:absolute;left:3px;top:3px;min-width:22px;height:20px;border-radius:10px;padding:0 5px;box-sizing:border-box;background:#5B2F1C;border:1.5px solid #fff;color:#fff;font:800 11px/17px "Arial Rounded MT Bold","Nunito",system-ui,sans-serif;text-align:center;pointer-events:none}
+.mo-b.kilit .mo-no{background:#9C8A6C}
+.mo-kl{position:absolute;left:50%;top:52%;width:44%;height:44%;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));pointer-events:none}
+.mo-kl svg{display:block;width:100%;height:100%}
+.mo-yil{position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:center;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
+.mo-yil svg{width:29%;max-width:24px}
+.mo-b.burada{border-color:#3FBF2A;box-shadow:0 4px 0 #2A8A1C,0 0 0 3px #3FBF2A}
+.mo-b.yeni{animation:moYeni 1s ease-in-out 3;z-index:1}
+@keyframes moYeni{0%,100%{transform:none}50%{transform:scale(1.1);box-shadow:0 4px 0 #E2CFA8,0 0 0 4px #FFD23F,0 0 20px 8px rgba(255,210,63,.95)}}
+.mo-b.salla{animation:memSalla .5s}
+.mo-b:not(.kilit):active,.mo-b.basildi{transform:translateY(3px)}
+@media (prefers-reduced-motion:reduce){.mo-b.yeni{animation:none;box-shadow:0 4px 0 #E2CFA8,0 0 0 4px #FFD23F}}
+.mem-ipucu img{width:46px;height:46px;object-fit:contain}
+.mem-ipucu .ok{width:22px;height:22px}
+.mem-ipucu .anh,.mem-ipucu .kart{display:block;width:40px;height:40px}
+.mem-ipucu .anh svg,.mem-ipucu .kart svg,.mem-ipucu .anh img{display:block;width:100%;height:100%;object-fit:contain}
+.mem-ipucu .kart{padding:3px;border-radius:10px;background:linear-gradient(#FFD36A,#F2A41E);border:2px solid #fff;box-sizing:border-box}
+@keyframes memBalon{from{transform:scale(.3) translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.mem-anahtar{position:fixed;z-index:20002;width:84px;height:84px;margin:-42px 0 0 -42px;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.3))}
+.mem-anahtar svg,.mem-anahtar img{display:block;width:100%;height:100%;object-fit:contain}
 #kidD svg{width:70%;height:70%}
 #kid.bul{animation:kidBul .5s cubic-bezier(.3,1.5,.5,1) 2}   /* margin ile zıplar: img'nin ayna dönüşü bozulmasın */
 @keyframes kidBul{0%,100%{margin-top:0}45%{margin-top:-28px}}
 /* pul durağı: altın sarısı pul hafifçe parlar; uzaktaki ve kilitli bölgelerde de parlar ki çocuk amacını görsün (kullanıcı, 30 Kasım 2026) */
 .durak .ikon.pul{animation:pulParla 2s ease-in-out infinite}
 .durak.siradaki .ikon.pul{animation:hop 1.1s ease-in-out infinite,pulParla 2s ease-in-out infinite}
+/* 17 Aralık 2026, kullanıcı: "hediye kutusu resimi yerine de pullar olsun son adımda": bölge dersi durağında temanın pulu (tırtıklı kenar, tema
+   renginde çerçeve, simge resmi); kazanılana kadar soluk ve parlar, kazanılınca renkli, damgalı, sakin; 3 yıldızla altın kenarlı */
+.durak .ikon.pul-ikon{left:17%;width:66%;height:auto;bottom:31%;display:block;animation:pulParla 2s ease-in-out infinite}
+.durak.siradaki .ikon.pul-ikon{animation:hop 1.1s ease-in-out infinite,pulParla 2s ease-in-out infinite}
+.dp-pul{--r:2.2px;--s:6.5px;position:relative;display:block;box-sizing:border-box;background:#fff;padding:4px;aspect-ratio:3/4;rotate:var(--a,0deg);
+  -webkit-mask:radial-gradient(circle,#0000 var(--r),#000 calc(var(--r) + .5px)) calc(var(--s)/-2) calc(var(--s)/-2)/var(--s) var(--s) round,linear-gradient(#000 0 0) 50% 50%/calc(100% - 2*var(--r) - 2px) calc(100% - 2*var(--r) - 2px) no-repeat;
+  mask:radial-gradient(circle,#0000 var(--r),#000 calc(var(--r) + .5px)) calc(var(--s)/-2) calc(var(--s)/-2)/var(--s) var(--s) round,linear-gradient(#000 0 0) 50% 50%/calc(100% - 2*var(--r) - 2px) calc(100% - 2*var(--r) - 2px) no-repeat}
+.dp-ic{display:grid;place-items:center;height:100%;box-sizing:border-box;border:2px solid var(--renk);background:color-mix(in srgb,var(--renk) 14%,#fff);padding:2px;overflow:hidden}
+.dp-ic img{width:100%;height:100%;object-fit:contain;min-height:0}
+.dp-damga{position:absolute;right:-16%;bottom:4%;width:84%;color:rgba(40,62,140,.55);transform:rotate(-14deg);display:none;pointer-events:none}
+.dp-damga svg{width:100%;height:auto;display:block}
+.durak:not(.pullu) .dp-pul{background:#F4E7CF}
+.durak:not(.pullu) .dp-ic{border-color:#E2CFAE;background:#FBF3E2}
+.durak:not(.pullu) .dp-ic img{filter:grayscale(1);opacity:.42}
+.durak.pullu .dp-damga{display:block}
+.durak.pullu .ikon.pul-ikon{animation:none}
+.durak.pul-altin .dp-pul{background:linear-gradient(135deg,#FFE7A0 0%,#F2BE3A 30%,#FFF4C8 48%,#E3A21A 68%,#FFE28A 100%)}
+.durak.pul-altin .dp-ic{box-shadow:0 0 0 1.5px #B87D0A}
 @keyframes pulParla{0%,100%{filter:drop-shadow(0 3px 2px rgba(0,0,0,.3)) drop-shadow(0 0 3px rgba(255,200,40,.55))}50%{filter:drop-shadow(0 3px 2px rgba(0,0,0,.3)) drop-shadow(0 0 12px rgba(255,205,40,1)) brightness(1.12)}}
 #yildizSay{margin-left:auto;pointer-events:auto;display:flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 8px;border-radius:22px;background:rgba(40,25,10,.55);border:2px solid rgba(255,255,255,.7);color:#fff;font-size:22px;font-weight:700}
 #yildizSay svg{width:30px;height:30px}
 /* 5 Aralık 2026: yapboz düğmesiyle üst çubukta yedi düğme var; dar telefonda (360 px) yıldız sayacı taşmasın */
-@media (max-width:400px){.ust-d{--b:30px;border-radius:12px}#ust{gap:4px;padding-left:8px;padding-right:8px}#yildizSay{height:36px;padding:0 9px 0 5px;font-size:17px;gap:3px}#yildizSay svg{width:22px;height:22px}}
+/* 17 Aralık 2026: sticker defteri düğmesiyle dokuz düğme; dar telefonda düğmeler biraz küçülür */
+/* 17 Aralık 2026: dört ödül düğmesi sol sütuna geçti; üst çubukta altı düğme kaldı, dar ekranda 29 px yerine ekrana göre 28–38 px */
+@media (max-width:400px){#ust .ust-d{--b:clamp(28px,calc((100vw - 120px)/6.6),38px);border-radius:12px}#ust{gap:3px;padding-left:6px;padding-right:6px}#yildizSay{height:36px;padding:0 9px 0 5px;font-size:17px;gap:3px}#yildizSay svg{width:22px;height:22px}}
 /* kelebekler ve bulut gölgeleri: canlı dünya hissi */
 .kelebek{position:absolute;width:26px;height:22px;z-index:9800;pointer-events:none}
 .kelebek .k1,.kelebek .k2{transform-origin:50% 50%;animation:kanat .18s ease-in-out infinite alternate}
@@ -305,7 +411,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 @keyframes mIsik{from{opacity:.55}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.mesale .alev,.mesale .isik,.mesale .kiv{animation:none}.mesale .kiv{display:none}}
 @media (prefers-reduced-motion:reduce){.kemer.bw2>img,.bw2-pirilti{animation:none}.bw2-pirilti{display:none}}
-@media (prefers-reduced-motion:reduce){.fig img,#golgeler i,.durak.siradaki .ikon,.durak .ikon.pul,#kid.bul img,.yp-kutu{animation:none}}
+@media (prefers-reduced-motion:reduce){.fig img,#golgeler i,.durak.siradaki .ikon,.durak .ikon.pul,.durak .ikon.pul-ikon,#kid.bul img,.yp-kutu{animation:none}}
 </style>
 </head>
 <body>
@@ -316,9 +422,6 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
   <button class="ust-d" id="kidD" aria-label="Go to my place"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="28" rx="6.5" ry="2" fill="#5B2F1C" opacity=".28"/><path d="M16 3.5c-5.4 0-9.5 4-9.5 9.3 0 6.6 7.6 13.4 8.6 14.3.5.4 1.3.4 1.8 0 1-.9 8.6-7.7 8.6-14.3 0-5.3-4.1-9.3-9.5-9.3z" fill="#E0392B" stroke="#5B2F1C" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="12.8" r="3.9" fill="#FFF3D6" stroke="#5B2F1C" stroke-width="1.8"/><path d="M11.2 9.2c.7-1.4 2-2.4 3.5-2.8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".75"/></svg></button>
   <!-- 2 Aralık 2026, kullanıcı: "üniteler içinde rahatça gezmek için bir harita butonu ekleyelim … kilitli de olsa o bölümü görsün, kilidi açmışsa da tekrar için gidebilir" -->
   <button class="ust-d" id="bolumD" aria-label="All sections"><svg viewBox="0 0 32 32"><path d="M4 8l7-3 10 3 7-3v19l-7 3-10-3-7 3z" fill="#9FD27A" stroke="#5B2F1C" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 5v19M21 8v19" stroke="#5B2F1C" stroke-width="1.8"/><circle cx="16" cy="14" r="3.2" fill="#E0392B" stroke="#5B2F1C" stroke-width="1.6"/><path d="M16 17.2v3.6" stroke="#5B2F1C" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-  <button class="ust-d" id="albumD" aria-label="Stamp album"><svg viewBox="0 0 32 32"><rect x="5" y="4" width="22" height="25" rx="3" fill="#3C8DDE" stroke="#5B2F1C" stroke-width="2.4"/><rect x="10" y="9" width="12" height="14" rx="1" fill="#FFF3D6" stroke="#5B2F1C" stroke-width="1.8" stroke-dasharray="2 1.6"/><circle cx="16" cy="16" r="3.4" fill="#F5B800" stroke="#5B2F1C" stroke-width="1.4"/></svg></button>
-  <!-- 5 Aralık 2026, kullanıcı: "100 lik puzzle için bir buton koyalım haritaya": yapboz ekranı (ücretsizde 20 parçalık, premiumda 100 parçalık) -->
-  <button class="ust-d" id="yapbozD" aria-label="Puzzle"><svg viewBox="0 0 32 32"><path d="M6 9h6c0-3 1.5-4.5 3.5-4.5S19 6 19 9h6v6c-3 0-4.5 1.5-4.5 3.5S22 22 25 22v5H6v-6c3 0 4.5-1.5 4.5-3.5S9 14 6 14z" fill="#7CC6F2" stroke="#5B2F1C" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.5 25h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".7"/></svg></button>
   <!-- 30 Kasım 2026: hikâye videosu (film) ve YouTube kanalımız (veli kapısının arkasında) -->
   <button class="ust-d" id="hikayeD" aria-label="Story video"><svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="18" rx="3" fill="#FFF3D6" stroke="#5B2F1C" stroke-width="2.4"/><path d="M13 11.5 L21 16 L13 20.5 Z" fill="#E0392B" stroke="#5B2F1C" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
   <button class="ust-d" id="ytD" aria-label="YouTube"><svg viewBox="0 0 32 32"><rect x="3" y="7" width="26" height="18" rx="6" fill="#E0392B" stroke="#5B2F1C" stroke-width="2.2"/><path d="M13.5 11.5 L21 16 L13.5 20.5 Z" fill="#fff"/></svg></button>
@@ -326,6 +429,16 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
        okuma (yazılış), ana dil, ses ve rehber (eski Veli düğmesi) tek pencerede (ortak/ayarlar.js) -->
   <button class="ust-d" id="ayarD" aria-label="Settings"></button>
   <div id="yildizSay"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFD23F" stroke="#B8730C" stroke-width="1.4" stroke-linejoin="round"/></svg><span id="yildizN">0</span></div>
+</div>
+<!-- 17 Aralık 2026, kullanıcı: "Ekranın üst kısmı çok kalabalık oldu. Ödülleri sırasıyla sol tarafa toplayalım. En altta karakter butonu aynı kalsın. Onun üstüne memory oyun butonunu koyalım.
+     Onun üstüne sırayla puzzle, sticker ve pul butonlarını yerleştirelim. Biraz daha küçültebiliriz. Yukarıdakiler gibi." Sol kenarda alttan yukarı: (karakter) Memory, yapboz, sticker, pul -->
+<div id="odulSutun">
+  <!-- (önceki yerleri üst çubuktu) sticker defteri 17 Aralık 2026: "picturebooktaki stickerlardan ve sticker defterinden ekle" (ortak/sticker.js; mor kapak = Picture Book'taki defter);
+       yapboz 5 Aralık 2026: "100 lik puzzle için bir buton koyalım haritaya"; Memory 16 Aralık 2026: "memory için bir buton koyalım harita ekranına" -->
+  <button class="ust-d" id="albumD" aria-label="Stamp album"><svg viewBox="0 0 32 32"><rect x="5" y="4" width="22" height="25" rx="3" fill="#3C8DDE" stroke="#5B2F1C" stroke-width="2.4"/><rect x="10" y="9" width="12" height="14" rx="1" fill="#FFF3D6" stroke="#5B2F1C" stroke-width="1.8" stroke-dasharray="2 1.6"/><circle cx="16" cy="16" r="3.4" fill="#F5B800" stroke="#5B2F1C" stroke-width="1.4"/></svg></button>
+  <button class="ust-d" id="stickerD" aria-label="My stickers"><svg viewBox="0 0 32 32"><rect x="5" y="4" width="22" height="25" rx="3" fill="#6A45B8" stroke="#5B2F1C" stroke-width="2.4"/><circle cx="16" cy="16.5" r="7.2" fill="#F7C93B" stroke="#B9800F" stroke-width="1.6"/><circle cx="16" cy="16.5" r="5" fill="#FAD55A" stroke="#fff" stroke-width="1" stroke-opacity=".8"/><path d="M16 12.6l1.2 2.5 2.7.3-2 1.9.6 2.7-2.5-1.4-2.5 1.4.6-2.7-2-1.9 2.7-.3z" fill="#C98A0C"/></svg></button>
+  <button class="ust-d" id="yapbozD" aria-label="Puzzle"><svg viewBox="0 0 32 32"><path d="M6 9h6c0-3 1.5-4.5 3.5-4.5S19 6 19 9h6v6c-3 0-4.5 1.5-4.5 3.5S22 22 25 22v5H6v-6c3 0 4.5-1.5 4.5-3.5S9 14 6 14z" fill="#7CC6F2" stroke="#5B2F1C" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.5 25h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".7"/></svg></button>
+  <button class="ust-d" id="memoryD" aria-label="Memory"><svg viewBox="0 0 32 32"><g stroke="#5B2F1C" stroke-width="2"><rect x="3.5" y="3.5" width="11.5" height="11.5" rx="2.6" fill="#E9A85C"/><rect x="17" y="3.5" width="11.5" height="11.5" rx="2.6" fill="#FFF3D6"/><rect x="3.5" y="17" width="11.5" height="11.5" rx="2.6" fill="#FFF3D6"/><rect x="17" y="17" width="11.5" height="11.5" rx="2.6" fill="#E9A85C"/></g><circle cx="22.75" cy="9.25" r="3" fill="#E0392B"/><circle cx="9.25" cy="22.75" r="3" fill="#E0392B"/><path d="M7.3 7.6c.3-1.6 3.6-1.6 3.6.3 0 1.3-1.7 1.4-1.7 2.6M9.2 12.3v.1M20.8 21.1c.3-1.6 3.6-1.6 3.6.3 0 1.3-1.7 1.4-1.7 2.6M22.7 25.8v.1" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg></button>
 </div>
 <canvas id="hava"></canvas>
 <div id="golgeler"><i style="top:20%;animation-duration:46s"></i><i style="top:62%;animation-duration:58s;animation-delay:-25s"></i></div>
@@ -360,6 +473,8 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 <script src="../ortak/karakterler.js"></script>
 <script src="../ortak/karakter-hareket.js"></script>
 <script src="../ortak/yapboz.js"></script>
+<script src="../ortak/sticker.js"></script>
+<script src="../ortak/hediye-kutusu.js"></script>
 <script src="../ortak/premium.js"></script>
 <script>
 'use strict';
@@ -431,7 +546,7 @@ const BOLGE_KARAKTER = {
 // (eşleme duruyor; açmak için true). 1. bölgenin aile figürleri ve yolun başındaki BiscoCousin kalır.
 const KAPI_KARSILAYICI = false;
 const KARAKTER_EN = { dad: .2, mom: .19, aunt: .185, uncle: .18, sister: .175, brother: .155 };
-const DURAK_KELIME = [0, 4, 7];
+const DURAK_KELIME = [0, 5, 7];   // ders 1 ve 2'nin ilk yeni kelimesi (16 Aralık 2026'dan beri 5 + 5; üçüncüsü kullanılmıyor, Ders 3 durağı Bisco Radio)
 // Bölgeye özel durak simgeleri (ders 1, 2, 3): kelime adı ya da SVG. 6 Aralık 2026, kullanıcı: "hello and thank you da yol üzerinde biscokid karakterinin
 // simgesi olmasın, başka bişey olsun" (Kid yolda zaten yürüyor). hello, yes, good-night resimlerinde Kid var; 2. ders kelimelerinin (yes, no, good-morning)
 // hepsinde Kid olduğu için orada yes/no tabelalarını anlatan karakter dışı bir simge (yeşil ✓ ve kırmızı ✗) kullanılır.
@@ -439,7 +554,7 @@ const DURAK_OZEL = {
   2: ['please', `<svg class="ikon ozel" viewBox="2 4 60 58" preserveAspectRatio="xMidYMax meet"><g transform="rotate(-10 22 30)"><rect x="20" y="34" width="4" height="26" rx="2" fill="#9A6B3A"/><circle cx="22" cy="24" r="16" fill="#3FB54A" stroke="#fff" stroke-width="3"/><path d="M14 24.5l5.5 5.5L30.5 18" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(10 43 32)"><rect x="41" y="36" width="4" height="24" rx="2" fill="#9A6B3A"/><circle cx="43" cy="27" r="15" fill="#E0413A" stroke="#fff" stroke-width="3"/><path d="M37 21l12 12M49 21L37 33" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></g></svg>`, 'sorry']
 };
 // tema adı numarasıyla (kullanıcı, 29 Kasım 2026: "tema isimlerinin başına sayı da ekleyelim: '1-Me and My Family' gibi")
-const temaAdi = b => `${b.no}-${b.baslik}`;   // ders 1–3'ün ilk yeni kelimesi (ders planı: 4 + 3 + 3)
+const temaAdi = b => `${b.no}-${b.baslik}`;
 
 // =====================================================================
 // 2. Kayıt (ders sayfasıyla ortak). Durak bitti = dersin kaydı var ya da pul kazanıldı.
@@ -510,6 +625,16 @@ const SVGS = {
   // 30 Kasım 2026: altın sarısı pul (kullanıcı: "pullar da biraz altın sarısı renginde parlasın ki öğrencinin amacı vurgulansın"); parıltısı CSS'te (pulParla)
   pul: '<svg class="ikon pul" viewBox="0 0 64 64"><path d="M10 8h44v48H10z" fill="#FFD64A" stroke="#A86F00" stroke-width="2.8" stroke-dasharray="4 3"/><rect x="15" y="13" width="34" height="38" rx="2" fill="#FFF1B8" stroke="#A86F00" stroke-width="2.4"/><circle cx="32" cy="27" r="7" fill="#FFB300" stroke="#8A5A00" stroke-width="2"/><path d="M15 44l10-9 7 6 6-5 11 8v7H15z" fill="#F2B705" stroke="#8A5A00" stroke-width="2"/><path d="M18 16l8 0-9 14z" fill="#fff" opacity=".55"/></svg>',
   kilit: '<svg class="kilit" viewBox="0 0 32 32"><rect x="6" y="14" width="20" height="15" rx="3" fill="#F2B21E" stroke="#5B2F1C" stroke-width="2.4"/><path d="M10 14v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#5B2F1C" stroke-width="3"/><circle cx="16" cy="21" r="2.4" fill="#5B2F1C"/></svg>',
+  // Memory anahtarı (17 Aralık 2026). Düz renk: sayfada 100 kopyası var, ortak gradyan kimliği gizli duraktakine bağlanıp dolguyu siliyordu
+  // 17 Aralık 2026, kullanıcı: "anahtarı beğenmedim daha güzel çiz flowu kullanabilirsin", seçim "2. anahtar": Flow resmi (saydam, 248x256; gorseller/anahtar/anahtar-2.webp).
+  // Durakta, uçuşta ve balonlarda bu resim kullanılır. Önceki düz renkli SVG aşağıda anahtarSvg adıyla duruyor (kullanılmıyor).
+  anahtar: '<img class="anh-r" alt="" draggable="false" src="../gorseller/anahtar/anahtar-2.webp">',
+  anahtarSvg: '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+    '<circle cx="20" cy="22" r="14" fill="#F5B800" stroke="#7A4B00" stroke-width="3"/><circle cx="20" cy="22" r="5.5" fill="#FFF6D8" stroke="#7A4B00" stroke-width="2.6"/>' +
+    '<path d="M30 31 L54 55" stroke="#7A4B00" stroke-width="11" stroke-linecap="round"/><path d="M30 31 L54 55" stroke="#F7C21A" stroke-width="6" stroke-linecap="round"/>' +
+    '<path d="M44 45l-6 6M50 51l-5 5" stroke="#7A4B00" stroke-width="5" stroke-linecap="round"/><path d="M13 15a9 9 0 0 1 8-3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/></svg>',
+  // yapboz parçası (17 Aralık 2026): Bisco Radio durağının ödülü; üst çubuktaki yapboz düğmesinin parçasıyla aynı biçim ve renk (düz renk, kimliksiz)
+  yapbozParca: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 9h6c0-3 1.5-4.5 3.5-4.5S19 6 19 9h6v6c-3 0-4.5 1.5-4.5 3.5S22 22 25 22v5H6v-6c3 0 4.5-1.5 4.5-3.5S9 14 6 14z" fill="#7CC6F2" stroke="#5B2F1C" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.5 25h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".75"/><path d="M8.5 12.5c.6-1.2 1.6-1.6 2.6-1.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".75"/></svg>',
   yildiz: d => `<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${d ? '#FFD23F' : '#FFF6DD'}" stroke="${d ? '#B8730C' : '#C9A56A'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
   ok: '<svg id="ok" viewBox="0 0 44 52"><path d="M14 3h16v22h11L22 49 3 25h11z" fill="#FFD23F" stroke="#B8730C" stroke-width="3" stroke-linejoin="round"/><path d="M18 7v20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>'
 };
@@ -605,6 +730,17 @@ function yolCiz() {
     (biten ? `<path d="${biten}" fill="none" stroke="#FFE27A" stroke-width="${w * .2}" stroke-linecap="round" stroke-dasharray="0.1 ${w * .55}"/>` : '');
 }
 // yarım (kesik) insan çocuk resmi olan durak kelimeleri: yuvarlak kart içinde gösterilir (tüm durak resimleri kenar taramasıyla bulundu, 4 Aralık 2026)
+// 16 Aralık 2026, kullanıcı: "dinle ve seç etkinliklerini çıkarıp radio yu bir adım olarak koyabiliriz dinleme etkinliği olarak adım sayısı artmaz,
+// diğer eski listen and tap etkinlikleri kalkınca kalanları da diğer adımlara sığdırırız" → "evet böyle yap". Ders 3 durağı artık Bisco Radio (radyo/?ders=3):
+// temanın 10 kelimesi Ders 1 ve 2'de (5 + 5) öğretilir, radyo dinleme adımıdır. Kayıt anahtarı yine '<bölge>-3' (eski Ders 3 kayıtları radyo bitmiş sayılır).
+const RADYO_DERS = 3;
+// bölge dersi durağındaki pul (17 Aralık 2026): renk ve eğim ders sayfasındaki pulEl ile aynı (KUTU_RENK[no % 6], ((no*37) % 7) - 3 derece)
+const PUL_RENK = ['#E8557A', '#4FA3E8', '#F29B38', '#3DB46D', '#9C6ADE', '#E8C33A'];
+const PUL_DAMGA = '<svg viewBox="0 0 64 40"><circle cx="19" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="19" cy="20" r="10.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m19 13 2 4.3 4.6.5-3.4 3.1.9 4.6-4.1-2.4-4.1 2.4.9-4.6-3.4-3.1 4.6-.5z" fill="currentColor"/><path d="M37 11q4.5-4 9 0t9 0 9 0M37 20q4.5-4 9 0t9 0 9 0M37 29q4.5-4 9 0t9 0 9 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+function pulIkonu(b) {
+  const src = SIMGE_RESIM[b.no] || resimYolu(b.simge.replace(/ /g, '-')) || resimYolu(b.kelimeler[0].s) || '';
+  return `<span class="ikon pul-ikon" style="--renk:${PUL_RENK[b.no % PUL_RENK.length]};--a:${((b.no * 37) % 7) - 3}deg"><span class="dp-pul"><span class="dp-ic">${src ? `<img alt="" loading="lazy" src="${src}">` : ''}</span><span class="dp-damga">${PUL_DAMGA}</span></span></span>`;
+}
 const DURAK_ROZET = new Set(['hand', 'leg', 'cheek', 'shoulder', 'wrist']);
 function duraklarKur() {
   durakEl.forEach(e => e.remove()); durakEl = [];
@@ -612,78 +748,280 @@ function duraklarKur() {
   DUGUM.forEach(d => {
     const b = BOLGELER[d.k], pt = YOL.P[d.g + 1], e = el('button', 'durak');
     e.style.cssText = `left:${pt.x}px;top:${pt.y}px;--p:${p}px;z-index:${5 + Math.round(pt.y / 10)}`;
-    e.setAttribute('aria-label', d.ders === 5 ? `${temaAdi(b)}, picture page` : d.ders === 4 ? `${temaAdi(b)}, region lesson` : d.ders === 6 ? `${temaAdi(b)}, say the words` : `${temaAdi(b)}, lesson ${d.ders}`);
+    e.setAttribute('aria-label', d.ders === 5 ? `${temaAdi(b)}, picture page` : d.ders === 4 ? `${temaAdi(b)}, region lesson` : d.ders === 6 ? `${temaAdi(b)}, say the words` : d.ders === RADYO_DERS ? `${temaAdi(b)}, Bisco Radio` : `${temaAdi(b)}, lesson ${d.ders}`);
     let ikon;
     const ozel = d.ders <= 3 && (DURAK_OZEL[b.no] || [])[d.ders - 1];
-    if (ozel && ozel.startsWith('<svg')) ikon = ozel;
+    if (d.ders === RADYO_DERS) ikon = `<img class="ikon dad" alt="" loading="lazy" src="${encodeURI(KAR_KOK + 'biscodad-point.png')}">`;   // Bisco Radio: sunucu BiscoDad
+    else if (ozel && ozel.startsWith('<svg')) ikon = ozel;
     else if (d.ders <= 3) { const w = ozel ? { s: ozel } : b.kelimeler[DURAK_KELIME[d.ders - 1]], src = resimYolu(w.s);
       ikon = !src ? SVGS.kupa : DURAK_ROZET.has(w.s) ? `<span class="ikon rozet"><img alt="" loading="lazy" src="${src}"></span>` : `<img class="ikon" alt="" loading="lazy" src="${src}">`; }
     else if (d.ders === 6) ikon = SVGS.mikrofon;                                   // konuşma durağı (2 Aralık 2026)
     // 30 Kasım 2026, kullanıcı: "son adımda kupa değil pul resmi kullanalım o adımda pul kazanacağı için"
     // 5 Aralık 2026, kullanıcı: "haritada da artık pul resmi değil hediye kutusu resmi olsun" (bölge sonunda kutudan pul ve yapboz parçası çıkar)
-    else if (d.ders === 4) { const h = resimYolu('present'); ikon = h ? `<img class="ikon pul" alt="" loading="lazy" src="${h}">` : SVGS.pul; }
+    // 17 Aralık 2026, kullanıcı: "hediye kutusu resimi yerine de pullar olsun son adımda": temanın kendi pulu (pul defterindekinin küçüğü);
+    // kazanılana kadar soluk, kazanılınca renkli ve damgalı (3 yıldızla altın kenarlı). Durum durumBoya'da (.pullu, .pul-altin).
+    else if (d.ders === 4) ikon = pulIkonu(b);
     else ikon = SVGS.sayfa;
     e.innerHTML = '<span class="halka"></span><span class="platform"></span>' + ikon;
+    if (d.ders === ANAHTAR_DERS) e.insertAdjacentHTML('beforeend', `<span class="ikon anh-ikon">${SVGS.anahtar}</span>`);   // Memory anahtarı (görünürlüğü durumBoya'da)
+    if (d.ders === RADYO_DERS) e.insertAdjacentHTML('beforeend', `<span class="ikon yb-ikon">${SVGS.yapbozParca}</span>`);   // yapboz parçası (17 Aralık 2026)
+    if (d.ders === 6 && window.BiscoSticker) { const s = el('span', 'ikon stk-ikon'); s.appendChild(BiscoSticker.sticker(b.no)); e.appendChild(s); }   // temanın sticker'ı (17 Aralık 2026)
+    { const kc = d.ders === KARAKTER_DERS && window.BiscoKarakter && BiscoKarakter.temaKarakteri && BiscoKarakter.temaKarakteri(b.no);   // temanın karakteri: gölgesi (durumBoya)
+      const al = kc && BiscoKarakter.temaAltin && BiscoKarakter.temaAltin(b.no);   // 51–100: altın hal
+      if (kc) { e.insertAdjacentHTML('beforeend', `<img class="ikon kar-ikon${al ? ' altin' : ''}" alt="" loading="lazy" src="${al && BiscoKarakter.altinResim ? BiscoKarakter.altinResim(kc) : BiscoKarakter.resim(kc)}">`); if (al) e.classList.add('altin-tema'); } }   // 17 Aralık 2026: 51–100 gölgesi altın resmin silüetinden
     const dk = (kay.dersler || {})[b.no + '-' + d.ders];
     if (d.ders <= 4 && dk && dk.yildiz) e.insertAdjacentHTML('beforeend', '<span class="yildizlar">' + [1, 2, 3].map(i => SVGS.yildiz(i <= dk.yildiz)).join('') + '</span>');
     if (b.no > sinir) e.insertAdjacentHTML('beforeend', SVGS.kilit);
     e.addEventListener('click', () => durakTik(d));
     dunya.appendChild(e); durakEl.push(e);
   });
-  bonuslarKur(kay, sinir, p);
   durumBoya();
 }
 // =====================================================================
-// Bonus durak (16 Aralık 2026). Kullanıcı: "bonus durak olarak uygulamaya ekleyelim, sırayla bir memory, bir radio ve bir balon şeklinde dağıtalım temalara,
-// durağın üzerinde ilgili etkinliğe göre kareler, biscoDad ve balonlar işareti olabilir".
-// - Yolun dışında, bölgenin hediye kutusu (bölge dersi) durağının yanında durur; DUGUM'a girmez: ilerlemeyi kesmez, kayıt düzeni (KAYIT_V) değişmez.
-// - Hediye kutusu (pul) alınınca açılır; önce gri, dokununca sallanır. Bitince altın ve yıldızlı.
-// - Oyun bölge sırasıyla: 1 memory (eslestirme), 2 Bisco Radio (radyo), 3 balon, 4 memory … Sayfa haritanın çerçevesinde açılır (dersAc), dönüşte harita yenilenir.
-// - Kayıt: oyun sayfası bitince bisco-words-ilerleme → dersler['<bölge>-7'] = { yildiz, puan, son } yazar; yıldızlar kavanoza (karakterler.js kazanilan) eklenir.
+// Memory düğmesi (16 Aralık 2026). Önce her temanın hediye kutusunun yanında bonus durak vardı (memory, Bisco Radio, balon sırayla).
+// Kullanıcı: "oyunda hem balon hem de radyo olmasın bence ikisi de benzer oyunlar", "alternatif sadece memory kalsın" ve
+// "memory için bir buton koyalım harita ekranına ve her tema sonundaki görüntü kirliliği gitsin". Bonus duraklar kalktı.
+// - Düğme 17 Aralık 2026'dan beri sol ödül sütununda (karakter odasının üstünde) ve Memory odasını açar (aşağıda memOda); oyun eslestirme/?bolge=N, haritanın çerçevesinde.
+// - Kid ücretsiz sınırın ötesindeyse açık son temayla açılır. Kayıt: dersler['<bölge>-7'] (ortak/bonus.js); yıldızlar kavanoza eklenir.
+// - Radyo ders yoluna girdi: Ders 3 durağı artık Bisco Radio (dinleme adımı; bkz. durakTik).
 // =====================================================================
-const BONUS_DERS = 7, BONUS_OYUN = ['eslestirme', 'radyo', 'balon'];
-const bonusOyun = no => BONUS_OYUN[(no - 1) % BONUS_OYUN.length];
-const BONUS_SVG = {
-  eslestirme: '<svg class="ikon" viewBox="0 0 64 56"><g stroke="#7A4524" stroke-width="2.4"><rect x="6" y="4" width="24" height="22" rx="5" fill="#E9A85C"/><rect x="34" y="4" width="24" height="22" rx="5" fill="#fff"/><rect x="6" y="30" width="24" height="22" rx="5" fill="#fff"/><rect x="34" y="30" width="24" height="22" rx="5" fill="#E9A85C"/></g><text x="18" y="21" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="15" fill="#fff">?</text><text x="46" y="47" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="15" fill="#fff">?</text><circle cx="46" cy="15" r="6" fill="#E53935"/><circle cx="18" cy="41" r="6" fill="#E53935"/></svg>',
-  balon: '<svg class="ikon" viewBox="0 0 64 64"><g stroke="#8A6A3A" stroke-width="1.4" fill="none"><path d="M18 34q4 12 14 26"/><path d="M32 30v30"/><path d="M46 34q-4 12-14 26"/></g><ellipse cx="18" cy="22" rx="11" ry="13" fill="#4FA3E8" stroke="#2C6FA8" stroke-width="2"/><ellipse cx="46" cy="22" rx="11" ry="13" fill="#FFC93C" stroke="#C79500" stroke-width="2"/><ellipse cx="32" cy="17" rx="12" ry="14" fill="#E8557A" stroke="#A8304F" stroke-width="2"/><ellipse cx="28" cy="11" rx="3" ry="4.5" fill="#fff" opacity=".6"/><ellipse cx="14" cy="17" rx="2.5" ry="4" fill="#fff" opacity=".55"/><ellipse cx="42" cy="17" rx="2.5" ry="4" fill="#fff" opacity=".55"/></svg>'
-};
-let bonusEl = [];
-function bonuslarKur(kay, sinir, p) {
-  bonusEl.forEach(e => e.remove()); bonusEl = [];
-  DUGUM.filter(d => d.ders === 4).forEach(d => {
-    const b = BOLGELER[d.k], pt = YOL.P[d.g + 1], oyun = bonusOyun(b.no), e = el('button', 'durak bonus');
-    const x = pt.x + p * 1.25 * (pt.x < S.W / 2 ? 1 : -1), y = pt.y + p * .22;
-    e.style.cssText = `left:${x}px;top:${y}px;--p:${p}px;z-index:${5 + Math.round(y / 10)}`;
-    e.setAttribute('aria-label', `${temaAdi(b)}, bonus game`);
-    const ikon = oyun === 'radyo' ? `<img class="ikon dad" alt="" loading="lazy" src="${encodeURI(KAR_KOK + 'biscodad-point.png')}">` : BONUS_SVG[oyun];
-    e.innerHTML = '<span class="halka"></span><span class="platform"></span>' + ikon;
-    const dk = (kay.dersler || {})[b.no + '-' + BONUS_DERS];
-    if (dk && dk.yildiz) e.insertAdjacentHTML('beforeend', '<span class="yildizlar">' + [1, 2, 3].map(i => SVGS.yildiz(i <= dk.yildiz)).join('') + '</span>');
-    if (b.no > sinir) e.insertAdjacentHTML('beforeend', SVGS.kilit);
-    const acik = KILITSIZ || (durakBitti(d, kay) && b.no <= sinir);
-    e.classList.toggle('bitti', !!dk); e.classList.toggle('acik', acik && !dk); e.classList.toggle('uzak', !acik);
-    e.addEventListener('click', () => bonusTik(d, e, acik));
-    dunya.appendChild(e); bonusEl.push(e);
-  });
+// Memory kilidi (17 Aralık 2026). Kullanıcı: "memory oyunu başta kilitli olsun, her hediye kutusunda 1 anahtar çıksın ve o bölümün memory oyununun
+// kilitli kapısını açsın". Aynı gün karar değişti (kullanıcı: "3. durak (Ders 2)"): anahtar hediye kutusundan değil, temanın 3. durağından (Ders 2) gelir;
+// Ders 1 ve 2 beşer kelime öğretir, Ders 2 bitince 10 kelimenin hepsi görülmüş olur.
+// - Anahtar alınana kadar Ders 2 durağının üstünde (Bisco Radio'daki BiscoDad gibi) kelime resmi yerine altın anahtar durur (durumBoya: .anahtarli).
+// - Ders 2 bitince ders sayfası anahtar[bölge] yazar (ders/index.html bitis). Haritaya dönünce anahtar duraktan kalkar, Memory düğmesine uçar,
+//   asma kilit düşer, düğme parlar; durakta kelime resmi görünür. Uçuşu görülen anahtarlar harita kaydında (ak).
+// - Düğme Kid'in durduğu temanın memory'sini açar; o temanın anahtarı yoksa kilitli (soluk + asma kilit): basınca sallanır, "anahtar → memory" balonu çıkar,
+//   harita o temanın anahtarlı durağına kayar ve durak kıpırdar (yazısız ipucu).
+// - Bu özellikten önce Ders 2'si bitmiş temalar da açık sayılır (dersler['<bölge>-2']): kimsenin oyunu kilitlenmez, onlar için anahtar uçmaz.
+// - Geliştirmede (BISCO_KILITSIZ) ve gösteri modunda (BISCO_GOSTERI, Memory Game Shorts) kilit yok. Kilidi geliştirmede denemek için: dunya/?kilitli
+const ANAHTAR_DERS = 2;
+// Temanın karakteri (17 Aralık 2026). Kullanıcı: "1.derste 3 yıldızı toplarsa da bir karakter açılsın. böylece her durağı bir ödüle bağlamış oluruz", "Kumbara kalksın".
+// Ders 1 durağının üstünde temanın karakterinin gölgesi durur (tema N → odadaki sırayla N. karakter).
+// 51–100: aynı sırayla karakterlerin altın hali (kullanıcı: "o zaman 51-100 için de aynı karakterlerin parlayan altın hallerini kazansın"); gölge altın parıltılı.
+// Ders 1 3 yıldızla bitince dönüşte gölge kalkar, renklenir, ortada kendi hareketini yapar, karakter düğmesine iner (karakterYenilikler → BiscoKarakter.karsila).
+// 3 yıldızdan azsa ceza yok: gölge ve durağın yıldızları kıpırdar, "Get three stars for a new friend!" (karakterIpucu); ders yeniden oynanabilir.
+// 17 Aralık 2026 (kullanıcı onayı): eşik 2 yıldız; ipucu "Get two stars for a new friend!" (iki-yildiz). 3 yıldız karaktere yıldız parıltısı katar (parlakYenilikler).
+const KARAKTER_DERS = 1;
+async function karakterYenilikler() {
+  const BK = window.BiscoKarakter; if (!BK || !BK.yeniler) return;
+  for (const no of BK.yeniler()) {
+    const c = BK.temaKarakteri(no), g = DUGUM.findIndex(d => BOLGELER[d.k].no === no && d.ders === KARAKTER_DERS), durak = durakEl[g];
+    let r = null;
+    if (durak) {
+      const er = durak.getBoundingClientRect(); if (er.top < 70 || er.bottom > innerHeight - 90) { odakla(YOL.P[g + 1].y, true); await bekle(550); }
+      const ki = durak.querySelector('.kar-ikon'); if (ki && ki.offsetParent) r = ki.getBoundingClientRect();
+      durak.classList.remove('karakterli');                                           // durakta kelime resmi görünür; gölge uçan resme geçer
+      if (window.BiscoHediye) kivilcim(YOL.P[g + 1].x, YOL.P[g + 1].y - durakBoy() * .5);   // 17 Aralık 2026: karakter ortadaki hediye kutusundan çıkar
+    }
+    await BK.karsila(c.k, r, !!(BK.temaAltin && BK.temaAltin(no)), BK.parlakTema && BK.parlakTema(no) ? no : 0);
+    durumBoya();
+  }
 }
-function bonusTik(d, e, acik) {
-  if (S.yuruyor || dersAciliyor || document.getElementById('dersCerceve')) return;
-  window.BiscoRehber && BiscoRehber.iptal();
-  const b = BOLGELER[d.k];
-  if (!acik) {
-    BiscoSes.bip(); e.classList.remove('salla'); void e.offsetWidth; e.classList.add('salla');
-    if (b.no > acikSinir() && window.BiscoPremium) { const kalan = N - acikSinir(); BiscoPremium.tesvik(e, { kalan, kelime: kalan * 10 }); }
+// 17 Aralık 2026, kullanıcı onayı: Ders 1 3 yıldızla biterse karakter yıldız parıltısıyla gelir; 2 yıldızla alıp sonra 3 yapan çocukta parıltı burada eklenir:
+// Ders 1 durağının yıldızlarından bir yıldız kalkar, ortada karakter belirir, üstünden ışık geçer ("Super star!"), karakter düğmesine iner (ortak/karakterler.js parlat).
+// 17 Aralık 2026, kullanıcı: "en sona biscokid altın koy 51 tane altın olsun. oyunu tamamlayınca son adımı da geçince o açılsın".
+// Oyunun son ödülü (51. altın karakter): 100 temanın hepsinin son adımı (bölge dersi, pul) geçilince haritaya dönüşte, o temanın pulundan ve diğer
+// ödüllerden hemen sonra altın BiscoKid hediye kutusundan çıkar, eşlikçi olur (ortak/karakterler.js kidAltinBekliyor). Temalar herhangi bir sırayla bitebilir.
+async function kidAltinYenilik() {
+  const BK = window.BiscoKarakter; if (!BK || !BK.kidAltinBekliyor || window.BISCO_GOSTERI || !BK.kidAltinBekliyor()) return;
+  await bekle(400); await BK.karsila('biscokid', null, true); durumBoya();
+}
+async function parlakYenilikler() {
+  const BK = window.BiscoKarakter; if (!BK || !BK.parlakYeniler) return;
+  for (const no of BK.parlakYeniler()) {
+    const g = DUGUM.findIndex(d => BOLGELER[d.k].no === no && d.ders === KARAKTER_DERS), durak = durakEl[g];
+    let r = null;
+    if (durak) {
+      const er = durak.getBoundingClientRect(); if (er.top < 70 || er.bottom > innerHeight - 90) { odakla(YOL.P[g + 1].y, true); await bekle(550); }
+      r = durak.getBoundingClientRect();
+    }
+    await BK.parlat(no, r);
+  }
+}
+async function karakterIpucu(g) {
+  const BK = window.BiscoKarakter, d = DUGUM[g]; if (!BK || !BK.temaKarakteri || !d || d.ders !== KARAKTER_DERS) return;
+  const c = BK.temaKarakteri(BOLGELER[d.k].no), e = durakEl[g]; if (!c || !e || (BK.temaKazanildi ? BK.temaKazanildi(BOLGELER[d.k].no) : BK.kazanildi(c.k))) return;
+  const er = e.getBoundingClientRect(); if (er.top < 70 || er.bottom > innerHeight - 90) { odakla(YOL.P[g + 1].y, true); await bekle(550); }
+  e.classList.remove('kar-ipucu'); void e.offsetWidth; e.classList.add('kar-ipucu'); setTimeout(() => e.classList.remove('kar-ipucu'), 2000);
+  await Promise.race([Promise.resolve(BiscoSes.soz && BiscoSes.soz('iki-yildiz')).catch(() => {}), bekle(3000)]);   // 17 Aralık 2026: eşik 2 yıldız
+}
+const memoryKilitsiz = () => (KILITSIZ && !ADRES.has('kilitli')) || !!window.BISCO_GOSTERI;
+const anahtarVar = (no, kay, haric) => !(haric && haric.has(no)) && !!((kay.anahtar || {})[no] || (kay.dersler || {})[no + '-' + ANAHTAR_DERS]);
+function memoryTema(haric) {                                                     // 0: Kid'in temasının memory'si kilitli
+  const k = DUGUM[Math.max(0, Math.min(S.kidG, DUGUM.length - 1))].k;
+  const no = Math.min(BOLGELER[k].no, KILITSIZ ? N : acikSinir());
+  if (memoryKilitsiz()) return no;
+  return anahtarVar(no, dersKaydi(), haric) ? no : 0;
+}
+// düğmenin görünümü: uçuşu henüz görülmemiş anahtarlar sayılmaz (anahtarYenilikler kilidi gözün önünde açar)
+const anahtarGorulmemis = () => new Set(Object.keys(dersKaydi().anahtar || {}).map(Number).filter(no => S.ak && !S.ak.has(no)));
+// Memory odası (17 Aralık 2026). Kullanıcı: "butonuna tıklayınca karakter odasına girer gibi giriş yapılsın ve içinde 100 tane memory oyunu kilitli şekilde görünsün",
+// "memory odasında oyun kartları tema resmiyle görünsün". Düğme artık hep odayı açar (karakter odası gibi alttan kayan pencere: .bo-ortu / .bo-kutu).
+// - 100 kart: temanın sesli sayfa sahnesinden kare kesit (gorseller/memory-kartlari/NN.webp, uret.ps1 yazar); resim yoksa tema simgesi.
+// - Anahtarı alınmış tema açık ve renkli: dokununca temanın memory'si açılır (eslestirme/?bolge=N). Oynanmışsa kazanılan yıldızlar (dersler['N-7']).
+// - Anahtarsız tema soluk ve asma kilitli: dokununca sallanır, üstünde "anahtar → memory" balonu çıkar; tema yolda ulaşılmışsa oda kapanır,
+//   harita temanın anahtarlı durağına (Ders 2) kayar ve durak kıpırdar (yazısız ipucu).
+// - Ücretsiz sürümün ötesindeki temalar (acikSinir) kilitli; dokununca duraklardaki gibi tam sürüm teşviki.
+// - Kid'in teması yeşil çerçeveli ve oda açılınca görünür yerdedir. Yeni anahtarla açılan kart (harita kaydı my) oda ilk açıldığında parlar.
+// - Oyundan çıkınca oda yeniden açılır (sessionStorage MEM_ODA); odadan çıkınca harita. Gösteri modu (Memory Game Shorts) oyunu doğrudan açar, odaya girmez.
+const MEM_ODA = 'bisco-memory-oda';
+const memKartResim = no => `../gorseller/memory-kartlari/${String(no).padStart(2, '0')}.webp`;
+const memAcikMi = (no, kay, haric) => no <= (KILITSIZ ? N : acikSinir()) && (memoryKilitsiz() || anahtarVar(no, kay, haric));
+const memoryHicAcikYok = haric => { const kay = dersKaydi(); return !BOLGELER.some(b => memAcikMi(b.no, kay, haric)); };
+// düğme: hiç açık oyun yoksa soluk ve asma kilitli (oda yine açılır; içinde 100 kilitli kart)
+function memoryBoya() {
+  const m = document.getElementById('memoryD'); if (!m) return;
+  if (!m.querySelector('.mem-kilit')) m.insertAdjacentHTML('beforeend', `<span class="mem-kilit">${SVGS.kilit}</span>`);
+  m.classList.toggle('kilitli', memoryHicAcikYok(anahtarGorulmemis()));
+}
+let memIpucuT = 0;
+// "anahtar → memory" balonu: kilitli kartın üstünde (yazısız)
+function memoryBalon(hedef) {
+  document.querySelectorAll('.mem-ipucu').forEach(x => x.remove()); clearTimeout(memIpucuT);
+  const r = hedef.getBoundingClientRect(), b = el('div', 'mem-ipucu');
+  const kartlar = (($('#memoryD') || document).querySelector('#memoryD>svg') || {}).outerHTML || '';   // Memory düğmesinin kart simgesi
+  b.innerHTML = `<span class="anh">${SVGS.anahtar}</span><svg class="ok" viewBox="0 0 24 24"><path d="M4 12h13M12 6l6 6-6 6" stroke="#B8730C" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="kart">${kartlar}</span>`;
+  document.body.appendChild(b);
+  const w = b.offsetWidth, x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+  b.style.left = x + 'px'; b.style.bottom = (innerHeight - r.top + 12) + 'px';
+  b.style.setProperty('--ok', Math.max(14, Math.min(w - 32, r.left + r.width / 2 - x - 9)) + 'px');   // balonun ucu kartı gösterir
+  memIpucuT = setTimeout(() => b.remove(), 2800);
+}
+// temanın anahtarlı durağı (Ders 2) görünür olur ve kıpırdar: anahtar oradan alınır
+function anahtarDuraginiGoster(g) {
+  const e = durakEl[g]; if (!e) return;
+  const er = e.getBoundingClientRect(); if (er.top < 70 || er.bottom > innerHeight - 90) odakla(YOL.P[g + 1].y, true);
+  [450, 1350].forEach(t => setTimeout(() => { e.classList.remove('salla'); void e.offsetWidth; e.classList.add('salla'); }, t));
+}
+const MEM_YILDIZ = (dolu) => `<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${dolu ? '#FFD23F' : '#FFF8EA'}" fill-opacity="${dolu ? 1 : .75}" stroke="${dolu ? '#B8730C' : '#B9A78A'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+function memOda(odakNo) {
+  if (document.querySelector('.mem-oda')) return;
+  window.BiscoRehber && BiscoRehber.iptal && BiscoRehber.iptal();
+  const kay = dersKaydi(), sinir = KILITSIZ ? N : acikSinir(), gor = anahtarGorulmemis(), kidK = DUGUM[Math.max(0, Math.min(S.kidG, DUGUM.length - 1))].k;
+  const o = el('div', 'bo-ortu mem-oda'), k = el('div', 'bo-kutu'); o.appendChild(k);
+  const simge = (($('#memoryD') || document).querySelector('#memoryD>svg') || {}).outerHTML || '';
+  const acikSay = BOLGELER.filter(b => memAcikMi(b.no, kay, gor)).length;
+  k.innerHTML = `<div class="mo-ust"><div class="mo-sayac"><span class="mo-simge">${simge}</span><b>${acikSay}</b><span>/ ${N}</span></div><button class="bo-kapat" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#5B2F1C" stroke-width="3" stroke-linecap="round"/></svg></button></div>`;
+  const iz = el('div', 'mo-izgara'); k.appendChild(iz);
+  let odakEl = null; const yeniler = [];
+  BOLGELER.forEach((b, bi) => {
+    const no = b.no, acik = memAcikMi(no, kay, gor), yil = acik ? (((kay.dersler || {})[no + '-7'] || {}).yildiz || 0) : 0;
+    const d = el('button', 'mo-b' + (acik ? '' : ' kilit') + (bi === kidK ? ' burada' : '')); d.type = 'button'; d.setAttribute('aria-label', temaAdi(b));
+    d.innerHTML = `<img class="mo-r" alt="" loading="lazy" decoding="async" src="${memKartResim(no)}"><span class="mo-no">${no}</span>`
+      + (acik ? (yil ? `<span class="mo-yil">${[1, 2, 3].map(i => MEM_YILDIZ(i <= yil)).join('')}</span>` : '') : `<span class="mo-kl">${SVGS.kilit}</span>`);
+    const im = d.querySelector('img'), yedek = SIMGE_RESIM[no] || resimYolu(b.simge.replace(/ /g, '-')) || resimYolu(b.kelimeler[0].s);
+    im.onerror = () => { im.onerror = null; if (yedek) { im.classList.add('simge'); im.src = yedek; } else im.remove(); };
+    d.addEventListener('click', () => memKartDokun(b, bi, d, acik, no > sinir, o));
+    iz.appendChild(d);
+    if (acik && S.my && S.my.has(no)) { d.classList.add('yeni'); yeniler.push(d); }
+    if (odakNo ? no === odakNo : bi === kidK) odakEl = d;
+  });
+  const kapat = () => { document.querySelectorAll('.mem-ipucu').forEach(x => x.remove()); o.remove(); };
+  k.querySelector('.bo-kapat').addEventListener('click', () => { BiscoSes.tik(); kapat(); });
+  o.addEventListener('click', e => { if (e.target === o) { BiscoSes.tik(); kapat(); } });
+  document.body.appendChild(o);
+  if (odakEl) requestAnimationFrame(() => odakEl.scrollIntoView({ block: 'center' }));
+  // yeni açılan oyun(lar): kartı parlar; görüldü sayılır
+  if (yeniler.length) { setTimeout(() => BiscoSes.parilti(), 350); S.my.clear(); kaydet(); }
+  return o;
+}
+function memKartDokun(b, bi, d, acik, ucretli, o) {
+  if (acik) {
+    if (dersAciliyor || document.getElementById('dersCerceve')) return;
+    BiscoSes.tik(); dersAciliyor = true; d.classList.add('basildi');
+    try { sessionStorage.setItem(MEM_ODA, String(b.no)); } catch (e) {}                // oyundan dönünce oda yeniden açılır
+    kaydet(); $('#perde').classList.remove('ac');
+    setTimeout(() => { o.remove(); dersAc(`../eslestirme/?bolge=${b.no}&harita=dunya`); }, 250);
     return;
   }
-  BiscoSes.tik(); dersAciliyor = true; kaydet(); $('#perde').classList.remove('ac');
-  setTimeout(() => dersAc(`../${bonusOyun(b.no)}/?bolge=${b.no}&harita=dunya`), 250);
+  BiscoSes.bip(); d.classList.remove('salla'); void d.offsetWidth; d.classList.add('salla');
+  if (ucretli && window.BiscoPremium) { const kalan = N - acikSinir(); BiscoPremium.tesvik(d, { kalan, kelime: kalan * 10 }); return; }
+  memoryBalon(d);
+  // tema yolda ulaşılmışsa (ilk durağına gelinmişse): oda kapanır, harita temanın anahtarlı durağını gösterir
+  const g = DUGUM.findIndex(x => x.k === bi && x.ders === ANAHTAR_DERS), ilk = DUGUM.findIndex(x => x.k === bi);
+  if (g >= 0 && ilk <= S.n) setTimeout(() => { if (!o.isConnected) return; document.querySelectorAll('.mem-ipucu').forEach(x => x.remove()); o.remove(); anahtarDuraginiGoster(g); }, 1500);
+}
+// oyundan dönüş: oda yeniden açılır, oynanan kart ortada (haritanın açılış gösterilerinden sonra)
+function memOdaDonus() {
+  let no = null; try { no = sessionStorage.getItem(MEM_ODA); sessionStorage.removeItem(MEM_ODA); } catch (e) {}
+  if (!no || window.BISCO_GOSTERI) return false;
+  memOda(parseInt(no, 10) || 0); return true;
+}
+// Ortak hediye kutusu (17 Aralık 2026). Kullanıcı: "anahtar, pul, puzzle parçası ve sticker hepsi hediye kutusundan çıksın animasyonla".
+// Ödül durağın üstünden kalkmaz: durakta kıvılcım çıkar, ekranın ortasında hediye kutusu açılır (ortak/hediye-kutusu.js; ders sayfasındaki pul
+// kutusunun aynısı), ödül kutudan fırlar, sözü söylenir ("You got a key!" …), sonra kendi yerine uçar. Karakter karşılaması değişmedi.
+async function hediyeKutusu() {
+  if (!window.BiscoHediye) return null;
+  try { return await BiscoHediye.ac({ resim: resimYolu('present'), ac: BiscoSes.ac, sessiz: !BiscoSes.ses }); } catch (e) { return null; }
+}
+// haritaya dönünce: yeni anahtar Ders 2 durağından kalkar, büyüyüp parlar ("You got a key!"), Memory düğmesine uçar, kilit düşer
+// (17 Aralık 2026'dan beri anahtar ortadaki hediye kutusundan çıkar)
+async function anahtarYenilikler() {
+  const kay = dersKaydi(), yeni = Object.keys(kay.anahtar || {}).map(Number).filter(no => !S.ak.has(no));
+  if (!yeni.length) { memoryBoya(); return; }
+  const m = $('#memoryD'); if (!m) return;
+  const kilitliydi = memoryHicAcikYok(new Set(yeni)); memoryBoya();
+  // anahtar Kid'in temasınınki (yoksa yenilerin sonuncusu) durağından kalkar; ötekiler (birden çok birikmişse) sessizce alınmış sayılır
+  const kidNo = BOLGELER[DUGUM[Math.max(0, Math.min(S.kidG, DUGUM.length - 1))].k].no, uc = yeni.includes(kidNo) ? kidNo : yeni[yeni.length - 1];
+  const g = DUGUM.findIndex(d => BOLGELER[d.k].no === uc && d.ders === ANAHTAR_DERS), durak = durakEl[g];
+  const anhEl = durak && durak.querySelector('.anh-ikon');
+  if (durak) { const er = durak.getBoundingClientRect(); if (er.top < 70 || er.bottom > innerHeight - 90) { odakla(YOL.P[g + 1].y, true); await bekle(500); } }
+  const ar = !window.BiscoHediye && anhEl && anhEl.offsetParent ? anhEl.getBoundingClientRect() : null;   // kutu varsa anahtar ortadaki kutudan çıkar
+  const x0 = ar ? ar.left + ar.width / 2 : innerWidth / 2, y0 = ar ? ar.top + ar.height / 2 : innerHeight * .42, b0 = ar ? Math.max(.35, ar.width / 84) : 1;
+  if (durak) { durak.classList.remove('anahtarli'); kivilcim(YOL.P[g + 1].x, YOL.P[g + 1].y - durakBoy() * .5); }   // durakta kelime resmi görünür (kıvılcım dünya koordinatında)
+  const hk = await hediyeKutusu();                                                // 17 Aralık 2026: ortadaki hediye kutusu açılır, anahtar içinden çıkar
+  const a = el('div', 'mem-anahtar'); a.innerHTML = SVGS.anahtar; a.style.left = x0 + 'px'; a.style.top = y0 + 'px'; document.body.appendChild(a);
+  BiscoSes.parilti();
+  // (kutusuz: duraktan kalkar, ekranın ortasına doğru yükselip büyür, parlar)
+  const cx = innerWidth / 2 - x0, cy = innerHeight * .42 - y0;
+  if (hk) await BiscoHediye.cik(a, 1.3);
+  else await a.animate([{ transform: `scale(${b0}) rotate(-20deg)` }, { transform: `translate(${cx * .5}px,${cy * .5 - 40}px) scale(1.1) rotate(160deg)`, offset: .55 }, { transform: `translate(${cx}px,${cy}px) scale(1.3) rotate(360deg)` }],
+    { duration: 900, easing: 'cubic-bezier(.3,1.2,.5,1)', fill: 'forwards' }).finished.catch(() => {});
+  const salla = a.animate([{ transform: `translate(${cx}px,${cy}px) scale(1.3) rotate(0)` }, { transform: `translate(${cx}px,${cy}px) scale(1.4) rotate(-14deg)` }, { transform: `translate(${cx}px,${cy}px) scale(1.4) rotate(10deg)` }, { transform: `translate(${cx}px,${cy}px) scale(1.3) rotate(0)` }], { duration: 700, iterations: 2, fill: 'forwards' });
+  await Promise.all([BiscoSes.soz ? Promise.resolve(BiscoSes.soz('you-got-a-key')).catch(() => {}) : null, bekle(1300)]);   // "You got a key!" (Brittney)
+  salla.cancel(); if (hk) hk.kapat();
+  const r = m.getBoundingClientRect(), dx = r.left + r.width / 2 - x0, dy = r.top + r.height / 2 - y0;
+  await a.animate([{ transform: `translate(${cx}px,${cy}px) scale(1.3)` }, { transform: `translate(${(cx + dx) / 2}px,${(cy + dy) / 2 - 60}px) scale(.9) rotate(180deg)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(.45) rotate(360deg)` }],
+    { duration: 1100, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards' }).finished.catch(() => {});
+  a.remove();
+  if (!S.my) S.my = new Set(); yeni.forEach(no => { S.ak.add(no); S.my.add(no); }); kaydet(); durumBoya();   // my: odada kartı parlayacak
+  // asma kilit (varsa) düşer, düğme zıplar ve parlar
+  const kilit = m.querySelector('.mem-kilit');
+  if (kilitliydi && kilit) {
+    const kr = kilit.getBoundingClientRect(), d = el('div', 'mem-dusen'); d.innerHTML = SVGS.kilit; d.style.left = kr.left + 'px'; d.style.top = kr.top + 'px'; document.body.appendChild(d);
+    d.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(-18px,-26px) rotate(-30deg)', opacity: 1, offset: .3 }, { transform: 'translate(-40px,90px) rotate(-120deg)', opacity: 0 }], { duration: 900, easing: 'ease-in', fill: 'forwards' }).finished.then(() => d.remove(), () => d.remove());
+  }
+  memoryBoya();
+  BiscoSes.parilti(); m.classList.remove('acildi', 'parla'); void m.offsetWidth; m.classList.add('acildi');
+  setTimeout(() => { m.classList.remove('acildi'); m.classList.add('parla'); }, 900);
+}
+function memoryAc() {
+  if (S.yuruyor || dersAciliyor || document.getElementById('dersCerceve') || document.querySelector('.bo-ortu')) return;
+  // 17 Aralık 2026: düğme Memory odasını açar (önce Kid'in temasının oyununu doğrudan açıyordu; kilitliyse balon çıkıyordu)
+  $('#memoryD').classList.remove('parla');
+  BiscoSes.tik(); memOda();
 }
 function durumBoya() {
   const sinir = acikSinir();
   const kayD = dersKaydi();
   DUGUM.forEach(d => { const e = durakEl[d.g]; e.classList.toggle('bitti', d.g < S.n && (!istegeBagli(d) || durakBitti(d, kayD))); e.classList.toggle('siradaki', d.g === S.n && BOLGELER[d.k].no <= sinir); e.classList.toggle('uzak', !ulasilir(d.g) || BOLGELER[d.k].no > sinir); });
   if (okEl) okEl.remove(); okEl = null;
-  // 4 Aralık 2026: karakter odası (ortak/karakterler.js) varsa sayı eldeki yıldızdır (kazanılan − karakterlere harcanan); kumbara da güncellenir
+  // Memory anahtarı: alınmamış (ya da uçuşu henüz görülmemiş) temada Ders 2 durağının üstünde anahtar durur (17 Aralık 2026)
+  { const gor = anahtarGorulmemis(); DUGUM.forEach(d => { if (d.ders === ANAHTAR_DERS) durakEl[d.g].classList.toggle('anahtarli', !anahtarVar(BOLGELER[d.k].no, kayD, gor)); }); }
+  memoryBoya();                                                                   // Memory kilidi Kid'in temasına göre (17 Aralık 2026)
+  // yapboz parçası (Radio) ve sticker (konuşma): alınmamış ya da uçuşu henüz görülmemiş temada durağın üstünde ödül simgesi (17 Aralık 2026)
+  { const parca = kayD.parca || {}, st = kayD.sticker || {};
+    DUGUM.forEach(d => { const no = BOLGELER[d.k].no;
+      if (d.ders === RADYO_DERS) durakEl[d.g].classList.toggle('parcali', !parca[no] || !!(S.yp && !S.yp.has(d.k)));
+      else if (d.ders === 6) durakEl[d.g].classList.toggle('stickerli', !!window.BiscoSticker && (!st[no] || !!(S.st && !S.st.has(no))));
+      // bölge dersinin pulu (17 Aralık 2026): kazanılınca renkli ve damgalı; bölge dersi 3 yıldızsa altın kenarlı (ders sayfasındaki altinPul ile aynı)
+      else if (d.ders === 4) { const var_ = !!(kayD.sayfalar || {})[no]; durakEl[d.g].classList.toggle('pullu', var_);
+        durakEl[d.g].classList.toggle('pul-altin', var_ && ((kayD.dersler || {})[no + '-4'] || {}).yildiz === 3); } }); }
+  // temanın karakteri: kazanılmamış (ya da karşılanmamış) temada Ders 1 durağının üstünde gölgesi durur (17 Aralık 2026)
+  if (window.BiscoKarakter && BiscoKarakter.kazanildi) DUGUM.forEach(d => { if (d.ders !== KARAKTER_DERS) return; const c = BiscoKarakter.temaKarakteri(BOLGELER[d.k].no);
+    durakEl[d.g].classList.toggle('karakterli', !!c && !(BiscoKarakter.temaKazanildi ? BiscoKarakter.temaKazanildi(BOLGELER[d.k].no, kayD) : BiscoKarakter.kazanildi(c.k, kayD))); });
+  // 4 Aralık 2026: karakter odası (ortak/karakterler.js) varsa sayıyı o yazar (17 Aralık 2026'dan beri kazanılan bütün yıldızlar; kumbara kalktı)
   if (window.BiscoKarakter) BiscoKarakter.guncelle();
   else { let y = 0; const kay = dersKaydi(); Object.values(kay.dersler || {}).forEach(v => y += v.yildiz || 0); $('#yildizN').textContent = y; }
   yolCiz();
@@ -840,10 +1178,75 @@ async function hediyeAc(yeniK) {
   k.insertAdjacentHTML('afterbegin', `<button class="bo-kapat" aria-label="Close">${KAPAT_SVG}</button>`);
   return ypKapanis(o, k);
 }
-// haritaya dönünce: yeni pul(lar) için hediye kutusu. Görülenler kayıtta (yp). Premium'un 20 hediye parçası 5 Aralık 2026 akşam kalktı (yph artık kullanılmıyor).
+// haritaya dönünce: yeni parça(lar). Görülenler kayıtta (yp). Premium'un 20 hediye parçası 5 Aralık 2026 akşam kalktı (yph artık kullanılmıyor).
+// 17 Aralık 2026, kullanıcı: "resimli sayfadaki ödülü konuşma durağına, konuşmadaki ödülü de radioya taşıyalım". Parça Bisco Radio bitince kazanılır
+// (ortak/bonus.js parca[bölge]). Hediye kutusu ve pul yok (pul bölge dersinde): parça Radio durağının üstünden kalkar, ortada büyür ("You got a puzzle
+// piece!"), tahta(lar) belirir, parça yuvasına uçar, yapboz bittiyse kutlama; kart kendiliğinden kapanır, yapboz düğmesi zıplar. (hediyeAc kodda duruyor.)
+// 17 Aralık 2026'dan beri parça (anahtar ve sticker da) ortadaki hediye kutusundan çıkar (hediyeKutusu; pul yine bölge dersinde).
 async function ypYenilikler() {
   const bit = ypBitenler(), yeniK = bit.filter(k => !S.yp.has(k));
-  if (yeniK.length) { await hediyeAc(yeniK); yeniK.forEach(k => S.yp.add(k)); kaydet(); }
+  if (yeniK.length) { await parcaKarsila(yeniK); yeniK.forEach(k => S.yp.add(k)); kaydet(); durumBoya(); }
+}
+// konuşma durağının ödülü (17 Aralık 2026, kullanıcı: "picturebooktaki stickerlardan ve sticker defterinden ekle"): yeni sticker durağın üstünden kalkar,
+// ortada büyür ("You got a sticker!"), sticker defteri açılır, sticker yerine yapışır, defter kapanır (ortak/sticker.js ucur). Birden çok birikmişse
+// Kid'in temasınınki (yoksa sonuncusu) uçar, ötekiler defterde yerinde durur.
+async function stickerYenilikler() {
+  if (!window.BiscoSticker || !S.st) return;
+  const st = dersKaydi().sticker || {}, yeni = Object.keys(st).map(Number).filter(no => !S.st.has(no) && BOLGELER.some(b => b.no === no)).sort((a, b) => a - b);
+  if (!yeni.length) return;
+  const kidNo = BOLGELER[DUGUM[Math.max(0, Math.min(S.kidG, DUGUM.length - 1))].k].no, uc = yeni.includes(kidNo) ? kidNo : yeni[yeni.length - 1];
+  yeni.filter(no => no !== uc).forEach(no => S.st.add(no));
+  const g = DUGUM.findIndex(d => BOLGELER[d.k].no === uc && d.ders === 6), durak = durakEl[g];
+  if (durak) { const er = durak.getBoundingClientRect(); if (er.top < 70 || er.bottom > innerHeight - 90) { odakla(YOL.P[g + 1].y, true); await bekle(550); } }
+  const ik = durak && durak.querySelector('.stk-ikon'), r = ik && ik.offsetParent ? ik.getBoundingClientRect() : null;
+  if (durak) { durak.classList.remove('stickerli'); kivilcim(YOL.P[g + 1].x, YOL.P[g + 1].y - durakBoy() * .5); }   // durakta yine mikrofon görünür
+  const hk = await hediyeKutusu();                                                // 17 Aralık 2026: sticker ortadaki hediye kutusundan çıkar
+  await BiscoSticker.ucur(uc, hk ? null : r, $('#stickerD'), hk ? { kutudan: true, kapat: hk.kapat } : null);
+  if (hk) hk.kapat();
+  S.st.add(uc); kaydet(); durumBoya();
+}
+async function parcaKarsila(yeniK) {
+  const prem = ypPremium();
+  // uçan parça Kid'in temasınınki (yoksa yenilerin sonuncusu); ötekiler (birden çok birikmişse) tahtada yerinde belirir
+  const kidK = DUGUM[Math.max(0, Math.min(S.kidG, DUGUM.length - 1))].k, uc = yeniK.includes(kidK) ? kidK : yeniK[yeniK.length - 1];
+  const g = DUGUM.findIndex(d => d.k === uc && d.ders === RADYO_DERS), durak = durakEl[g];
+  if (durak) { const er = durak.getBoundingClientRect(); if (er.top < 70 || er.bottom > innerHeight - 90) { odakla(YOL.P[g + 1].y, true); await bekle(550); } }
+  const ik = durak && durak.querySelector('.yb-ikon'), ar = !window.BiscoHediye && ik && ik.offsetParent ? ik.getBoundingClientRect() : null;
+  if (durak) { durak.classList.remove('parcali'); kivilcim(YOL.P[g + 1].x, YOL.P[g + 1].y - durakBoy() * .5); }   // durakta yine BiscoDad görünür
+  // 1) ortadaki hediye kutusu açılır, parça içinden fırlar (17 Aralık 2026; kutusuz: durağın üstündeki parça ortaya yükselir, büyür, döner)
+  const hk = await hediyeKutusu();
+  const x0 = ar ? ar.left + ar.width / 2 : innerWidth / 2, y0 = ar ? ar.top + ar.height / 2 : innerHeight * .42, b0 = ar ? Math.max(.35, ar.width / 84) : 1;
+  const a = el('div', 'mem-anahtar yb-ucan'); a.innerHTML = SVGS.yapbozParca; a.style.left = x0 + 'px'; a.style.top = y0 + 'px'; document.body.appendChild(a);
+  BiscoSes.parilti();
+  const cx = innerWidth / 2 - x0, cy = innerHeight * .42 - y0;
+  if (hk) await BiscoHediye.cik(a, 1.4);
+  else await a.animate([{ transform: `scale(${b0}) rotate(-12deg)` }, { transform: `translate(${cx * .5}px,${cy * .5 - 40}px) scale(1.1) rotate(160deg)`, offset: .55 }, { transform: `translate(${cx}px,${cy}px) scale(1.4) rotate(360deg)` }],
+    { duration: 900, easing: 'cubic-bezier(.3,1.2,.5,1)', fill: 'forwards' }).finished.catch(() => {});
+  const salla = a.animate([{ transform: `translate(${cx}px,${cy}px) scale(1.4) rotate(0)` }, { transform: `translate(${cx}px,${cy}px) scale(1.5) rotate(-12deg)` }, { transform: `translate(${cx}px,${cy}px) scale(1.5) rotate(9deg)` }, { transform: `translate(${cx}px,${cy}px) scale(1.4) rotate(0)` }], { duration: 700, iterations: 2, fill: 'forwards' });
+  await Promise.all([BiscoSes.soz ? Promise.race([Promise.resolve(BiscoSes.soz('you-got-a-puzzle-piece')).catch(() => {}), bekle(3000)]) : null, bekle(1300)]);   // "You got a puzzle piece!" (Brittney)
+  salla.cancel(); a.remove(); if (hk) hk.kapat();
+  // 2) kart: gerçek parça(lar) ve tahta(lar); parça yuvasına uçar (hediye kutusundaki akışın aynısı, kutusuz ve pulsuz)
+  const o = el('div', 'yp-ortu yb-ortu'), k = el('div', 'yp-kart'); o.appendChild(k); document.body.appendChild(o);
+  ypIsiklar(k);
+  const tum = yeniK.flatMap(ypParcalarOf), sonParca = ypParcalarOf(uc), turler = [20, 100].filter(t => tum.some(p => p.tur === t));
+  const cik = el('div', 'yp-cikan'); const ucanEl = sonParca.map(p => { const d = el('div'); d.innerHTML = ypParcaSvg(p.tur, p.i); cik.appendChild(d); return d; }); k.appendChild(cik);
+  await bekle(900);
+  const sira = el('div', 'yp-tahtalar'); k.appendChild(sira); const tahtaOf = {};
+  turler.forEach(t => {
+    const yeni = new Set(tum.filter(p => p.tur === t).map(p => p.i)), tahta = ypTahtaEl(t, ypDolu(t), yeni);
+    if (t === 100 && !prem) { const kap = el('div', 'yp-teaser'); kap.appendChild(tahta); kap.insertAdjacentHTML('beforeend', SVGS.kilit); sira.appendChild(kap); }
+    else sira.appendChild(tahta);
+    tahtaOf[t] = { tahta, yeni };
+  });
+  await bekle(450);
+  turler.forEach(t => { const { tahta, yeni } = tahtaOf[t]; [...yeni].filter(i => !sonParca.some(p => p.tur === t && p.i === i)).forEach((i, n) => setTimeout(() => { const p = tahta.parca(i); p.classList.remove('gri'); p.classList.add('yeni'); }, n * 70)); });
+  for (let n = 0; n < sonParca.length; n++) { const p = sonParca[n]; if (!tahtaOf[p.tur]) continue;
+    await window.BiscoYapboz.parcaUcur(ucanEl[n], tahtaOf[p.tur].tahta, p.i, 1300); BiscoSes.parilti(); await bekle(400); }
+  for (const t of turler) if (ypDolu(t).size === YP[t].sut * YP[t].sat && window.BiscoYapboz.tamamla) { BiscoSes.parilti(); await window.BiscoYapboz.tamamla(tahtaOf[t].tahta); await bekle(700); }
+  // 3) kart kendiliğinden kapanır (dokununca hemen), yapboz düğmesi zıplar
+  await Promise.race([bekle(1600), new Promise(r => o.addEventListener('click', r, { once: true }))]);
+  await o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).finished.catch(() => {}); o.remove();
+  const yd = $('#yapbozD'); if (yd) { yd.classList.remove('kr-yut'); void yd.offsetWidth; yd.classList.add('kr-yut'); BiscoSes.parilti(); }
 }
 let bw2El = null, bwEl = null, spotEl = null, bw1El = null, startEl = null, mesEl = null;
 // 13 Aralık 2026, kullanıcı: "yolun iki yanlarına meşaleler dikelim": kaleye çıkan düz yolun iki yanında meşale çiftleri (alev titrer, etrafı ışır)
@@ -983,10 +1386,10 @@ function kidBoyla() {
 }
 function kidAvatarYenile() {
   if (!kidEl) return;
-  BiscoHareket.degistir(kidEl, kidAnahtar()); kidBoyla();
+  BiscoHareket.degistir(kidEl, kidAnahtar(), BiscoHareket.esAltin()); kidBoyla();   // 17 Aralık 2026: altın eşlikçi duruşta altın resimle yürür (pozda filtre)
 }
 function kidKur() {
-  if (!kidEl) { kidEl = el('div'); kidEl.id = 'kid'; kidEl.innerHTML = `<img alt="" src="${kidResim()}">`; dunya.appendChild(kidEl); BiscoHareket.kur(kidEl, kidAnahtar(), { boy: true }); if (avatar()) kidAvatarYenile(); }
+  if (!kidEl) { kidEl = el('div'); kidEl.id = 'kid'; kidEl.innerHTML = `<img alt="" src="${kidResim()}">`; dunya.appendChild(kidEl); BiscoHareket.kur(kidEl, kidAnahtar(), { boy: true }); if (avatar() || BiscoHareket.esAltin()) kidAvatarYenile(); }
   kidBoyla();
   kidKoy(kidYeri(S.kidG));
 }
@@ -1028,7 +1431,7 @@ function yuru(hedef) {   // hedef: durak sırası; yol parçaları boyunca yür�
     // 3 Aralık 2026, kullanıcı: "kidin durağa yürümesi ... o olsun ama eğer başka bölüme geçecekse oraya yürümesin" → "ya da eğer 5 adımdan fazla
     // gidecekse animasyon olmasın". En çok 5 durak yürür; daha uzaktaki durağa (ör. uzak bir durağa dokununca) Kid doğrudan konur, kamera atlar.
     if (Math.abs(b - a) > 5) {
-      const p = kidYeri(b); S.kidG = b; BiscoHareket.ayna(kidEl, false); kidKoy(p); odakla(p.y, false); return res();
+      const p = kidYeri(b); S.kidG = b; BiscoHareket.ayna(kidEl, false); kidKoy(p); odakla(p.y, false); memoryBoya(); return res();
     }
     const ileri = b > a, parcalar = [];
     for (let i = ileri ? a + 1 : a; ileri ? i <= b : i > b; i += ileri ? 1 : -1) parcalar.push({ c: YOL[i], ters: !ileri });
@@ -1048,7 +1451,7 @@ function yuru(hedef) {   // hedef: durak sırası; yol parçaları boyunca yür�
       onceX = x; kidKoy({ x, y }); kidEl.style.zIndex = 9500;
       odakla(y, false);
       if (u < 1) requestAnimationFrame(kare);
-      else { S.kidG = b; S.yuruyor = false; BiscoHareket.yuru(kidEl, false); res(); }
+      else { S.kidG = b; S.yuruyor = false; BiscoHareket.yuru(kidEl, false); memoryBoya(); res(); }
     })(t0);
   });
 }
@@ -1076,7 +1479,7 @@ async function durakTik(d) {
   await yuru(d.g);
   BiscoHareket.oyna(kidEl, 'zipla');                                            // durağa varınca zıplar (ders 450 ms sonra açılır)
   kaydet(d.g); $('#perde').classList.remove('ac');                             // son: oynanmaya gidilen durak (dönüşte Kid bir üstünde bekler)
-  setTimeout(() => dersAc(`../ders/?bolge=${b.no}&ders=${d.ders}&harita=dunya`), 450);
+  setTimeout(() => dersAc(d.ders === RADYO_DERS ? `../radyo/?bolge=${b.no}&ders=${RADYO_DERS}&harita=dunya` : `../ders/?bolge=${b.no}&ders=${d.ders}&harita=dunya`), 450);
 }
 // 4 Aralık 2026, kullanıcı: "Her oyun girişinde tıklanacak bir hoparlör simgesi çıkıyor o çıkmasın."
 // Neden: ders ayrı bir sayfa olarak açılıyordu; tarayıcı yeni sayfada dokunuş olmadan ses çaldırmıyor, ders de "dokun ve dinle" hoparlörünü gösteriyordu.
@@ -1089,7 +1492,7 @@ function dersAc(url) {
   if (BiscoSes.videoModu) BiscoSes.videoModu(true);                             // harita müziği susar
   try { history.pushState({ ders: 1 }, ''); } catch (e) {}
 }
-const haritayaGeriYukle = () => location.replace(location.pathname);           // ?giris=1 gibi açılış ekleri düşer
+const haritayaGeriYukle = () => location.replace(location.pathname + (ADRES.has('kilitli') ? '?kilitli' : ''));   // ?giris=1 gibi açılış ekleri düşer (Memory kilidi denemesi ?kilitli kalır)
 addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data || e.data.bisco !== 'harita') return;
   if (history.state && history.state.ders) history.back(); else haritayaGeriYukle();
@@ -1100,7 +1503,9 @@ addEventListener('popstate', () => { if (document.getElementById('dersCerceve'))
 // ys: kavanoza uçtuğu görülmüş yıldız (6 Aralık 2026). Ders sayfası hediye kutusunu açınca yp'ye kendisi ekler (ortak/yapboz.js goruldu); harita kayıttakini korur.
 function kaydet(son) { try { const ek = (() => { try { return JSON.parse(localStorage.getItem(ANAHTAR) || 'null') || {}; } catch (e) { return {}; } })();
   if (S.yp && Array.isArray(ek.yp)) ek.yp.forEach(k => S.yp.add(k));
-  const v = { v: KAYIT_V, gorulen: S.n, kid: S.kidG, yp: S.yp ? [...S.yp] : undefined, yph: S.yph ? 1 : 0, ys: typeof S.ys === 'number' ? S.ys : undefined }; if (typeof son === 'number') { v.son = son; v.sonT = Date.now(); } localStorage.setItem(ANAHTAR, JSON.stringify(v)); } catch (e) {} }
+  if (S.ak && Array.isArray(ek.ak)) ek.ak.forEach(k => S.ak.add(k));             // ak: haritada uçuşu görülmüş Memory anahtarları (17 Aralık 2026)
+  if (S.st && Array.isArray(ek.st)) ek.st.forEach(k => S.st.add(k));             // st: haritada uçuşu görülmüş sticker'lar (17 Aralık 2026)
+  const v = { v: KAYIT_V, gorulen: S.n, kid: S.kidG, yp: S.yp ? [...S.yp] : undefined, ak: S.ak ? [...S.ak] : undefined, st: S.st ? [...S.st] : undefined, my: S.my && S.my.size ? [...S.my] : undefined, yph: S.yph ? 1 : 0, ys: typeof S.ys === 'number' ? S.ys : undefined }; if (typeof son === 'number') { v.son = son; v.sonT = Date.now(); } localStorage.setItem(ANAHTAR, JSON.stringify(v)); } catch (e) {} }
 function kivilcim(x, y) {
   const R = ['#FDD835', '#FFFFFF', '#E53935', '#43A047', '#1E88E5', '#FB8C00'];
   for (let i = 0; i < 24; i++) { const s = el('i', 'kivilcim'), a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 90;
@@ -1314,7 +1719,7 @@ function bolgeyeGit(bi) {
   let y = ys.reduce((a, b) => a + b, 0) / ys.length;
   if (!kilitli && kidEl && !S.yuruyor) {
     S.kidG = S.n >= ilk && S.n <= son ? S.n : ilk;
-    const p = kidYeri(S.kidG); BiscoHareket.ayna(kidEl, false); kidKoy(p); kaydet();
+    const p = kidYeri(S.kidG); BiscoHareket.ayna(kidEl, false); kidKoy(p); kaydet(); memoryBoya();
     y = Math.max(y, p.y - kaydir.clientHeight * 0.2);                              // Kid ekranın alt kenarında kalmasın
   }
   odakla(y, false);                                                              // doğrudan atlar (uzak bölgeye yumuşak kaydırma çok uzun sürüyordu)
@@ -1322,6 +1727,13 @@ function bolgeyeGit(bi) {
 }
 $('#bolumD').addEventListener('click', bolumHaritasi);
 $('#yapbozD').addEventListener('click', () => { BiscoSes.tik(); ypEkran(); });
+// sticker defteri (17 Aralık 2026): sticker'lar temanın haritadaki simgesiyle (kapı tabelasındakiyle aynı) altın rozet olarak çizilir
+if (window.BiscoSticker) {
+  BiscoSticker.kur({ karKok: KAR_KOK, ses: BiscoSes, temalar: BOLGELER.map(b => b.no).sort((a, b) => a - b), simge: no => { const b = BOLGELER.find(x => x.no === no);
+    return b ? (SIMGE_RESIM[b.no] || resimYolu(b.simge.replace(/ /g, '-')) || resimYolu(b.kelimeler[0].s) || '') : ''; } });
+  $('#stickerD').addEventListener('click', () => { if (S.yuruyor || document.getElementById('dersCerceve')) return; BiscoSes.tik(); BiscoSticker.ac(); });
+} else { const sd = $('#stickerD'); if (sd) sd.remove(); }
+$('#memoryD').addEventListener('click', memoryAc);
 $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').classList.remove('ac'); setTimeout(() => dersAc('../ders/?album=1&harita=dunya'), 400); });
 (async function basla() {
   if (ADRES.has('sifirla')) try { localStorage.removeItem(ANAHTAR); } catch (e) {}
@@ -1335,9 +1747,11 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
     if (k && typeof k.son === 'number' && k.son >= 0 && k.son < DUGUM.length) { son = k.son; if (typeof k.sonT === 'number') sonT = k.sonT; }
     if (k && typeof k.kid === 'number' && k.kid >= 0 && k.kid < DUGUM.length) kidKayit = k.kid;
     if (k && Array.isArray(k.yp)) S.yp = new Set(k.yp);
+    if (k && Array.isArray(k.ak)) S.ak = new Set(k.ak);
+    S.my = new Set(k && Array.isArray(k.my) ? k.my : []);                         // my: Memory odasında henüz görülmemiş yeni açılan oyunlar (17 Aralık 2026)
     S.yph = !!(k && k.yph);
     if (k && typeof k.ys === 'number') S.ys = k.ys; } catch (e) {}
-  // 6 Aralık 2026: kavanoz yıldızları. ys = kavanoza uçtuğu görülmüş toplam kazanılan yıldız; fazlası haritada kavanoza uçarak eklenir.
+  // 6 Aralık 2026: kavanoz yıldızları (17 Aralık 2026'dan beri kavanoz yerine üst çubuktaki yıldız sayacı). ys = sayaca uçtuğu görülmüş toplam kazanılan yıldız; fazlası uçarak eklenir.
   // Kaydında ys olmayan (bu özellikten önceki) oyuncunun yıldızları uçmaz, kavanozda hazır durur.
   const kazY = window.BiscoKarakter ? BiscoKarakter.kazanilan() : 0;
   if (typeof S.ys !== 'number' || S.ys > kazY) S.ys = kazY;
@@ -1345,6 +1759,12 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
   if (yeniYildiz > 0 && window.BiscoKarakter) BiscoKarakter.bekletYildiz(yeniYildiz);
   // yapboz: kaydında yp olmayan (bu özellikten önceki) oyuncunun şimdiye kadarki pulları için kutu açılmaz; yalnızca bundan sonraki pullar için açılır
   if (!S.yp) S.yp = new Set(ypBitenler());
+  if (!S.my) S.my = new Set();
+  if (!S.ak) S.ak = new Set();                                                 // Memory anahtarı: kayıtta ak yoksa (yeni özellik) bütün anahtarlar yeni sayılır
+  // sticker (17 Aralık 2026): st = haritada uçuşu görülmüş sticker'lar. Kayıtta st yoksa (yeni özellik) şimdiye kadarkiler (eski konuşmalardan geçenler) uçmaz.
+  { let st = null; try { const k = JSON.parse(localStorage.getItem(ANAHTAR) || 'null'); if (k && Array.isArray(k.st)) st = k.st; } catch (e) {}
+    S.st = new Set(st || Object.keys(dersKaydi().sticker || {}).map(Number));
+    if (window.BiscoSticker) BiscoSticker.eskiler().forEach(no => S.st.add(no)); }
   const yeniBiten = S.n - g;
   // 2 Aralık 2026 (yorum: "biscokid bi adım geride kalıyor hep"): Kid artık son bitirilen durağın değil, sıradaki (parlayan) durağın yanında durur.
   // Ders bitince oynanan duraktan sıradakine yürür.
@@ -1362,6 +1782,7 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
   // BISCO_DOLU_BASLANGIC). Haritada kaydı olmayan ilk girişte karakter başlangıç halkasında bekler; yürüdükten sonra yeri hatırlanır.
   if (window.BISCO_DOLU_BASLANGIC && kidKayit == null && son == null) S.kidG = -1;
   const gercekN = S.n; if (yeniBiten > 0) S.n = g;   // kutlamaya kadar yeni duraklar bitmemiş görünür
+  S.acilis = true;
   kur();
   let resizeT = 0; addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { const o = kaydir.scrollTop / dunya.offsetHeight; kur(); kaydir.scrollTop = o * dunya.offsetHeight; }, 150); });
   const kp = kidYeri(S.kidG);
@@ -1381,12 +1802,21 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
   }
   S.ys = kazY;
   kaydet();
-  await ypYenilikler();   // yeni pul: hediye kutusundan pul ve yapboz parça(lar)ı (1–20. bölge: 20'lik + 100'lük; sonra 100'lük)
+  // 17 Aralık 2026: ödüller durak sırasıyla karşılanır (Ders 1 karakter → Ders 2 anahtar → Radio yapboz parçası → konuşma sticker'ı; pul bölge dersinin kendi sayfasında)
+  await karakterYenilikler();  // Ders 1 2+ yıldız: temanın karakteri (51–100: altın hali) gölgeden çıkıp karakter düğmesine iner (17 Aralık 2026; 3 yıldızsa parıltısıyla)
+  await parlakYenilikler();    // 2 yıldızla alınmış karakterin Ders 1'i 3 yıldıza çıktı: yıldız parıltısı eklenir
+  if (son != null && sonT != null && buGiriste(DUGUM[son])) await karakterIpucu(son);   // Ders 1 2 yıldızdan az bitti: gölge kıpırdar, "Get two stars for a new friend!"
+  await anahtarYenilikler();   // yeni Memory anahtarı: düğmeye uçar, kilit düşer (17 Aralık 2026)
+  await ypYenilikler();        // Bisco Radio: yapboz parçası duraktan kalkıp yapboza oturur (17 Aralık 2026'ya kadar telaffuz durağında)
+  await stickerYenilikler();   // konuşma durağı: temanın altın sticker'ı duraktan kalkıp sticker defterine yapışır (17 Aralık 2026)
+  await kidAltinYenilik();     // oyunun son ödülü: 100 temanın son adımı da geçildiyse altın BiscoKid kutudan çıkar (17 Aralık 2026)
+  S.acilis = false;            // gösteri sürücüsü açılış gösterileri bitene kadar dokunmaz (ortak/gosteri.js)
+  const memDonus = memOdaDonus();   // Memory oyunundan dönüldüyse oda yeniden açılır (17 Aralık 2026); o zaman rehber eli çıkmaz
   // ilk açılış: video bitip harita göründükten sonra "okuyabiliyor mu?" bir kez sorulur (okuyorsa ana dil de seçilir). Sonra yalnızca kitap düğmesiyle değişir.
   if (window.BiscoDil && !BiscoDil.secildi()) { await bekle(600); BiscoDil.okumaSor(null); }
   // rehber (30 Kasım 2026, kullanıcı: "ilk başta oyunu tarif etmek için parmak işareti ilk basamağı göstersin"): okuma sorusu kapanınca
   // el sıradaki parlayan durağa dokunur (ilk temalarda); bekleyince yeniden; sağ alttaki el düğmesi gösterimi her zaman yineler
-  if (window.BiscoRehber && S.n < DUGUM.length) {
+  if (window.BiscoRehber && S.n < DUGUM.length && !memDonus) {
     while (document.querySelector('.bd-ortu')) await bekle(400);
     const adim = [{ hedef: () => { const e = durakEl[S.n]; if (e) { const r = e.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 20) odakla(kidYeri(S.kidG).y, false); } return e; },
       yazi: { tr: 'Parlayan durağa dokun.', en: 'Tap the glowing stop.', ses: 'rehber-harita' } }];   // ses: Frankie söyler (2 Aralık 2026)
@@ -1399,11 +1829,18 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
     window.__rehberHarita = () => BiscoRehber.goster(adim);
   }
 })();
-// sağ altta sabit yardım düğmesi (her ekranda aynı el simgesi)
-if (window.BiscoRehber) { const rd = BiscoRehber.dugme('ust-d', () => { if (window.__rehberHarita) window.__rehberHarita(); }); rd.id = 'rehberD'; document.body.appendChild(rd); }
+// yardım düğmesi (her ekranda aynı el simgesi; haritada 17 Aralık 2026'dan beri üst çubukta)
+if (window.BiscoRehber) { const rd = BiscoRehber.dugme('ust-d', () => { if (window.__rehberHarita) window.__rehberHarita(); }); rd.id = 'rehberD';
+  // 17 Aralık 2026 (kullanıcı: "memory game ile Butonu yer değiştirsin Yardımcı el butonu"): rehber eli üst çubukta Memory'nin yerine geçer, Memory sağ alt köşeye iner (CSS #memoryD)
+  // 17 Aralık 2026 (ödüller sol sütuna taşındı): rehber eli üst çubukta bölüm haritasının sağında (hikâye videosundan önce)
+  const hd = $('#hikayeD'); if (hd) hd.before(rd); else $('#ust').appendChild(rd); }
 // sol alttaki Veli düğmesi (30 Kasım 2026) 2 Aralık 2026'da kaldırıldı: rehber ayarları artık Ayarlar penceresinde (veli kapısı yok)
-// 4 Aralık 2026: sol altta yıldız kumbarası (saydam kavanoz); dokununca karakter odası açılır (50 karakter, 20 yıldızla bir kilit; ortak/karakterler.js)
-if (window.BiscoKarakter) BiscoKarakter.kur({ karKok: KAR_KOK, ses: BiscoSes });
+// 4 Aralık 2026: sol altta yıldız kumbarası; 17 Aralık 2026'dan beri yerinde karakter odası düğmesi (kumbara kalktı; karakterler temalarda Ders 1'in 3 yıldızıyla açılır).
+// temaResim: kilitli kartta hangi temada açılacağını gösteren tema simgesi (kapı tabelasındakiyle aynı)
+if (window.BiscoKarakter) BiscoKarakter.kur({ karKok: KAR_KOK, ses: BiscoSes,
+  hediye: () => ({ resim: resimYolu('present'), ac: BiscoSes.ac, sessiz: !BiscoSes.ses }),   // 17 Aralık 2026: karakter de hediye kutusundan çıkar
+  temaResim: no => { const b = BOLGELER.find(x => x.no === no);
+  return b ? (SIMGE_RESIM[b.no] || resimYolu(b.simge.replace(/ /g, '-')) || resimYolu(b.kelimeler[0].s) || '') : ''; } });
 </script>
 </body>
 </html>

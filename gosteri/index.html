@@ -66,7 +66,7 @@ button.yesil{background:var(--yesil);color:#fff;box-shadow:0 3px 0 #2A8A50}
     <div class="kutu">
       <b>1. Ne kaydedilsin?</b>
       <!-- 11 Aralık 2026, kullanıcı: tema başına 2 farklı video ("1 interactive picture book + 1 app theme walkthrough") -->
-      <label>Video türü<select id="tur"><option value="uygulama">App Theme Walkthrough (harita ve dersler)</option><option value="kitap">Interactive Picture Book (sayfa ve oyun)</option><option value="diorama">Diorama Shorts (haritada diorama turu)</option></select></label>
+      <label>Video türü<select id="tur"><option value="uygulama">App Theme Walkthrough (harita ve dersler)</option><option value="kitap">Interactive Picture Book (sayfa ve oyun)</option><option value="diorama">Diorama Shorts (haritada diorama turu)</option><option value="memory">Memory Game Shorts (eşleştirme oyunu, her tema bir video)</option></select></label>
       <!-- 11 Aralık 2026, kullanıcı: "kısa olacağı içiin 1 videoda 5 ya da 10 tema olabilir" -->
       <label id="adetKutu" hidden>Bir videoda kaç tema<select id="adet"><option value="1">1 tema</option><option value="5" selected>5 tema (yaklaşık 9 dk)</option><option value="10">10 tema (yaklaşık 18 dk)</option></select></label>
       <div class="satir">
@@ -114,6 +114,7 @@ button.yesil{background:var(--yesil);color:#fff;box-shadow:0 3px 0 #2A8A50}
       <p class="not">• App Theme Walkthrough: video haritada, temanın ilk durağında başlar; pul kazanılıp Kid sonraki bölgeye yürüyünce biter.</p>
       <p class="not">• Interactive Picture Book: video kitabın o sayfasında başlar; 10 kelime dinlenir, sonra bul ve söyle oyunu (5 tur) oynanır, "You did it!" ile biter. Dosya adında "kitap" yazar.</p>
       <p class="not">• Videolar WebM olarak kaydedilir (en çok 1920×1080). Yayına hazır MP4 (başta BiscoEnglish intro'su, 2,5 sn): gosteri\donustur.ps1 -Klasor "…" → klasörün yayin\ alt klasörü (ffmpeg).</p>
+      <p class="not">• Memory Game Shorts: tema başına bir video (20 kartlık eşleştirme oyunu, ~1 dk). Dosya adı 005-Yummy-Fruit-memory.webm. Yayına hazırlık: donustur.ps1 → yayin\ (intro eklenir); onaylanan MP4'ler PAYLAŞIMA HAZIR\9 Memory Games\ klasörüne kopyalanır, paylaşım takvimi oradan okur.</p>
       <p class="not">• Takılan tema listede kırmızı görünür; o temanın videosu yine kaydedilir, sonra yeniden denenebilir.</p>
     </div>
   </aside>
@@ -134,6 +135,7 @@ const iki = n => String(n).padStart(3, '0');
 const ad = no => (VERI.find(v => v.no === no) || {}).baslik || ('Tema ' + no);
 const adParca = no => ad(no).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const dosyaAdi = (no, mod, uzanti) => {
+  if (memoryMi()) return `${iki(no)}-${adParca(no)}-memory.${uzanti}`;   // 17 Aralık 2026: 005-Yummy-Fruit-memory.webm
   if ($('#tur').value === 'diorama') return `${iki(no)}-${iki(isSon(no))}-Bisco-English-diorama.${uzanti}`;
   if ($('#tur').value !== 'kitap') return `${iki(no)}-${adParca(no)}-${mod}.${uzanti}`;
   const s = isSon(no);                                                          // kitap: 006-010-Bisco-English-yazisiz.webm (tek temada adıyla)
@@ -157,6 +159,9 @@ for (const a of AYAR_ALANLARI) $('#' + a).addEventListener('change', ayarSakla);
 const kitapMi = () => $('#tur').value === 'kitap';
 // 13 Aralık 2026: Diorama Shorts tek videodur: ilk … son tema arasındaki dioramalar haritada gezilir (ders oynanmaz)
 const dioramaMi = () => $('#tur').value === 'diorama';
+// 17 Aralık 2026, kullanıcı: "her tema için bir memory games sayfası oluşturacağız. Onun stüdyosunu da oluşturalım": eşleştirme oyunu (eslestirme/?bolge=N)
+// gösteri modunda kendi kendine oynanır (eslestirme/gosteri.js), her tema bir video. Kol ve ana dil yok (kartlarda İngilizce yazı); biçim 9:16.
+const memoryMi = () => $('#tur').value === 'memory';
 const temaBasina = () => kitapMi() ? Math.max(1, +$('#adet').value | 0) : 1;
 function isler() {
   const a = Math.max(1, +$('#ilk').value | 0), b = Math.min(VERI.length, +$('#son').value | 0), n = temaBasina(), l = [];
@@ -172,10 +177,11 @@ function temaYaz() {
   // başlangıç durumu: tema 1 sıfırdan; sonrakiler önceki temanın bitişinden (varsa)
   const bd = $('#baslangic'); if (!bd) return;
   if (dioramaMi()) { $('#temaAd').textContent = a && b >= a ? `${a}. ${ad(a)} … ${b}. ${ad(b)}: ${b - a + 1} diorama, tek video` : ''; bd.textContent = (a === 1 ? 'Uygulamanın ilk açılışı: gökyüzü kapağı, hikâye videosu başlar ve geçilir, Oyna; ana dil ve yazılış soruları; karakter kavanozu, yapboz ve pul defteri ~2 sn açılıp kapanır, sonra' : `Oyun girişi yok: video doğrudan ${a}. dioramada açılır,`) + ' parmak haritayı yavaşça kaydırıp dioramaları gezer. Ders oynanmaz. Yürüyen hep BiscoKid. Shorts için Biçim: 9:16.'; return; }
+  if (memoryMi()) { bd.textContent = 'Memory: eşleştirme oyunu kendi kendine oynanır (20 kart; parmak oynat düğmesine, sonra kartlara dokunur). En çok 4 yanlış, hep 3 yıldızla biter; bir video yaklaşık 45–60 sn. Kol ve ana dil ayarı kullanılmaz. Shorts için Biçim: 9:16.'; return; }
   if (kitapMi() || !a) { bd.textContent = ''; return; }
   if (a === 1) { bd.textContent = 'Başlangıç: sıfırdan (0 yıldız, 0 pul, yalnızca BiscoKid); ilk açılışta dil ve yazılış soruları.'; return; }
   const d = (devamOku()[devamAnahtar()] || {})[a - 1] || {}, s = d.kayit || d.onizleme, o = s && devamOzet(s.kayit);
-  bd.textContent = o ? `Başlangıç: ${a - 1}. temanın ${d.kayit ? 'kaydedilen videosunun' : 'önizlemesinin'} bitişinden: ${o.pul} pul, kavanozda ${o.yildiz} yıldız, ${o.karakter} karakter (yürüyen: ${o.son}).`
+  bd.textContent = o ? `Başlangıç: ${a - 1}. temanın ${d.kayit ? 'kaydedilen videosunun' : 'önizlemesinin'} bitişinden: ${o.pul} pul, ${o.yildiz} yıldız, ${o.karakter} karakter (yürüyen: ${o.son}).`
     : `Başlangıç: ${a - 1}. temanın bitiş kaydı yok (bu kol ve dilde); hazır başlangıç: önceki her bölge 3 yıldızlı sayılır.`;
 }
 $('#ilk').addEventListener('input', () => { if (+$('#son').value < +$('#ilk').value) $('#son').value = $('#ilk').value; temaYaz(); });
@@ -204,6 +210,8 @@ function sahneKur() {
   telefon.style.transform = `translate(-50%,-50%) scale(${olcek})`;
 }
 addEventListener('resize', sahneKur); $('#bicim').addEventListener('change', sahneKur); sahneKur();
+// Memory Game seçilince biçim 9:16 olur (oyun dik ekran için; Shorts / Reels)
+$('#tur').addEventListener('change', () => { if (memoryMi() && $('#bicim').value !== 'dikey') { $('#bicim').value = 'dikey'; sahneKur(); ayarSakla(); } });
 
 // ---- ders sayfasından gelen iletiler (ortak/gosteri.js) ----
 let bekleyen = null;
@@ -229,14 +237,17 @@ function devamSakla(no, kaynak) {
 function devamOzet(s) {   // { yildiz, pul, karakter } (panelde gösterilir)
   try {
     const k = JSON.parse(s['bisco-words-ilerleme']) || {}, kr = JSON.parse(s['bisco-words-karakter'] || '{}') || {};
-    const kaz = Object.values(k.dersler || {}).reduce((t, v) => t + (v.yildiz || 0), 0), acik = (kr.acik || ['biscokid']).length;
-    return { yildiz: kaz - 20 * (acik - 1), pul: Object.keys(k.sayfalar || {}).length, karakter: acik, son: (kr.acik || ['biscokid']).slice(-1)[0] };
+    // 17 Aralık 2026: kumbara kalktı (yıldız harcanmaz); karakter temada Ders 1'in 3 yıldızıyla açılır (1–50. temalar; ortak/karakterler.js)
+    const kaz = Object.values(k.dersler || {}).reduce((t, v) => t + (v.yildiz || 0), 0);
+    const ucYildiz = Object.keys(k.dersler || {}).filter(a => /^\d+-1$/.test(a) && +a.split('-')[0] <= 50 && (k.dersler[a].yildiz || 0) >= 3).length;
+    const acik = Math.max((kr.acik || ['biscokid']).length, 1 + ucYildiz);
+    return { yildiz: kaz, pul: Object.keys(k.sayfalar || {}).length, karakter: acik, son: kr.secili || 'biscokid' };
   } catch (e) { return null; }
 }
 let kayitSurecek = false;   // bitiş kaydının kaynağı: gerçek kayıt mı, önizleme mi
 addEventListener('message', e => {
   const m = e.data; if (!m || m.bisco !== 'gosteri' || e.source !== ekran.contentWindow) return;
-  if (m.durum === 'bitti' && !kitapMi() && !dioramaMi() && m.bolge) devamSakla(m.bolge, kayitSurecek ? 'kayit' : 'onizleme');   // temizlenmeden önce
+  if (m.durum === 'bitti' && !kitapMi() && !dioramaMi() && !memoryMi() && m.bolge) devamSakla(m.bolge, kayitSurecek ? 'kayit' : 'onizleme');   // temizlenmeden önce
   if (bekleyen && bekleyen.durumlar.includes(m.durum)) { const b = bekleyen; bekleyen = null; b.coz(m); }
 });
 const iletiBekle = (durumlar, ms) => new Promise(coz => {
@@ -251,6 +262,7 @@ function gosteriTemizle() {
 }
 function temaAc(no) {
   gosteriTemizle();
+  if (memoryMi()) { ekran.src = '../eslestirme/?' + new URLSearchParams({ gosteri: 1, bolge: no, tohum: no }).toString(); return; }   // tohum: aynı tema her kayıtta aynı diziliş
   // 11 Aralık 2026: Interactive Picture Book videosu kitabın kendi gösterisiyle (PICTURE BOOK APP\UYGULAMA\gosteri.js): sayfa, 10 kelime, bul ve söyle oyunu
   if ($('#tur').value === 'kitap') {
     const k = new URLSearchParams({ gosteri: 1, sayfa: no, adet: isSon(no) - no + 1, mod: $('#mod').value, dil: dilSec.value, yanlis: $('#yanlis').value });

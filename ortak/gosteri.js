@@ -96,30 +96,18 @@
     try { const k = JSON.parse(sahte.getItem('bisco-words-ilerleme') || 'null'); if (k && !k.tamSurum) { k.tamSurum = true; sahte.setItem('bisco-words-ilerleme', JSON.stringify(k)); } } catch (e) { }
   }
 
-  // ---- 1b) karakterler (5 Aralık 2026) ----
-  // Kullanıcı: "gösteri modunda her 20 yıldız birikiminde sırayla yeni karakterleri aç ve açılan son yeni karakterle devam et".
-  // Haritada eldeki yıldız 20 olunca parmak kumbaraya dokunur, karakter odasında sıradaki kilitli karakteri (odadaki sırayla: Cousin, Mom, Dad …) açar,
-  // odayı kapatır; haritada artık o karakter yürür (dunya: kidResim). Karakter kilitleri gösteride geliştirme anahtarına (BISCO_KILITSIZ) bakmaz.
-  // Baştan açılışta önceki bölgelerin yıldızına düşen karakterler (her 20 yıldıza bir) aynı sırayla açılmış sayılır: temalar ayrı ayrı kaydedilse de
-  // sayım videodan videoya sürer, her video bir önceki videonun son karakteriyle başlar.
+  // ---- 1b) karakterler (5 Aralık 2026; 17 Aralık 2026'da yeni akışa uyarlandı) ----
+  // 17 Aralık 2026, kullanıcı: "1.derste 3 yıldızı toplarsa da bir karakter açılsın" ve "Kumbara kalksın". Kumbara (20 yıldızla açma) ve parmağın kumbaraya
+  // dokunup karakter açtığı adım kalktı (eski hali: gosteri.js.20261217-kumbara.eski). Tema N'nin karakteri Ders 1 3 yıldızla bitince haritaya dönüşte
+  // kendiliğinden açılır: gölgeden çıkar, ortada hareketini yapar, karakter düğmesine iner (dunya karakterYenilikler). Parmak bu sırada dokunmaz (S.acilis).
+  // Baştan açılışta önceki bölgelerin Ders 1'i 3 yıldızlı yazıldığı için onların karakterleri açık sayılır (karakterler.js kazanildi); devam eden temada önceki videonun kaydı.
+  // Karakter kilitleri gösteride geliştirme anahtarına (BISCO_KILITSIZ) bakmaz.
   const KAR_KAYIT = 'bisco-words-karakter';
-  const acikListe = () => { try { return (JSON.parse(sahte.getItem(KAR_KAYIT)) || {}).acik || []; } catch (e) { return []; } };
   // 15 Aralık 2026, kullanıcı: "yıldız kazandıkça yeni karakter açılsın ama biscokid tekrar seçilsin ve oyuna onunla devam edilsin hep".
-  // Yürüyen karakter artık odada seçili olan (eşlikçi, karakterler.js 'secili'); karakterAc yeni karakteri açtıktan sonra BiscoKid'e dokunup onu yeniden seçer.
+  // Gösteride yeni açılan karakter eşlikçi yapılmaz (karakterler.js karsila), yürüyen hep odada seçili olan (başta BiscoKid).
   window.BISCO_AVATAR = () => { try { const k = JSON.parse(sahte.getItem(KAR_KAYIT)) || {}; return k.secili && (k.acik || []).includes(k.secili) ? k.secili : 'biscokid'; } catch (e) { return 'biscokid'; } };
   // 13 Aralık 2026, kullanıcı: "tüm diorama çekimleri biscokid ile" (karakter Shorts'larına benzemesin): Diorama Shorts'ta yürüyen hep BiscoKid
   if (ayar.diorama) window.BISCO_AVATAR = () => 'biscokid';
-  if (BAS && !DEVAM) {   // devam eden temada karakterler önceki videonun kaydından gelir
-    // karakterler.js bu dosyadan sonra yüklenir; window.BiscoKarakter atanınca (harita kurulmadan önce) önceden açılacaklar yazılır
-    let bk;
-    Object.defineProperty(window, 'BiscoKarakter', { configurable: true, enumerable: true, get: () => bk, set: v => {
-      bk = v;
-      try {
-        const n = Math.floor(v.kazanilan() / v.BEDEL);
-        sahte.setItem(KAR_KAYIT, JSON.stringify({ acik: ['biscokid'].concat(v.LISTE.filter(c => c.k !== 'biscokid').slice(0, n).map(c => c.k)) }));
-      } catch (e) { }
-    } });
-  }
 
   const YANLIS = ayar.yanlis || 0;
   const HIZ = ayar.hiz || 1;   // düşünme ve parmak hızları (sesler değişmez)
@@ -297,43 +285,9 @@
     const t = Date.now(); let dv; while (!gorunur(dv = kok.querySelector('.sayfa-devam')) && Date.now() - t < 4000) await w(60);
     await w(900); await dokun(dv, 400);
   }
-  // haritada 20 yıldız birikti mi (ve açılacak karakter kaldı mı)
-  let karakterDeneme = 0;
-  const karakterSirada = () => {
-    const K = window.BiscoKarakter; if (!K || karakterDeneme >= 3) return false;
-    const a = acikListe(); return K.elde() >= K.BEDEL && K.LISTE.some(c => !a.includes(c.k));
-  };
-  async function karakterAc() {
-    karakterDeneme++;
-    const kum = $('#kumbaraD'); if (!kum) return;
-    await duraksa(900, 1300);
-    if (!await dokun(kum, 1900)) return;                                        // oda açılır, Lila: "Who will be your new friend?"
-    const oda = $('.bo-ortu'), kapat = () => dokun(oda && oda.querySelector('.bo-kapat'), 500);
-    if (!oda) return;
-    const kart = $$('.kr-izgara .kr-b.kilit', oda).find(b => !b.classList.contains('yok'));   // odadaki sırayla ilk kilitli karakter
-    if (!kart) { karakterDeneme = 3; await kapat(); return; }
-    kart.scrollIntoView({ block: 'center', behavior: 'smooth' }); await w(900);
-    await dokun(kart, 700);
-    let t = Date.now(), evet; while (!gorunur(evet = $('.kr-sec .kr-evet')) && Date.now() - t < 4000) await w(60);
-    if (!gorunur(evet)) { await kapat(); return; }
-    await duraksa(500, 800); await dokun(evet, 200);
-    t = Date.now(); while ($('.kr-sec') && Date.now() - t < 20000) await w(100);   // yıldızlar uçar, karakter renklenir, "Yay! You have a new friend!" ve adı
-    await w(1400);
-    // yeni karakter kendiliğinden seçili olur; parmak BiscoKid'in kartına dokunur, BiscoKid yeniden seçilir (kendi özel hareketini yapar)
-    const kid = $$('.kr-izgara .kr-b', oda).find(b => b.getAttribute('aria-label') === 'BiscoKid');
-    if (kid) {
-      kid.scrollIntoView({ block: 'center', behavior: 'smooth' }); await w(900);
-      await dokun(kid, 400);
-      t = Date.now(); while (!$('.bz-ortu') && Date.now() - t < 1500) await w(60);                       // özel hareket başladı mı
-      t = Date.now(); while ($('.bz-ortu') && Date.now() - t < 9000) await w(100);                       // bitti mi
-      await w(900);
-    }
-    await kapat();
-    karakterDeneme = 0;
-    // haritada yürüyen seçili karakter (BiscoKid): kamera ona kayar, bir kez zıplar
-    try { kidAvatarYenile(); odakla(kidYeri(S.kidG).y, true); kidEl.classList.remove('bul'); void kidEl.offsetWidth; kidEl.classList.add('bul'); } catch (e) { }
-    await w(1600);
-  }
+  // (17 Aralık 2026: kumbaradan karakter açan karakterSirada / karakterAc adımı kalktı; karakter Ders 1'in 3 yıldızıyla haritada kendiliğinden açılır, bkz. 1b)
+  // haritanın açılış gösterileri (yıldız uçuşu, hediye kutusu, yeni karakter, Memory anahtarı) sürüyor mu: sürerken parmak dokunmaz
+  const haritaMesgul = () => { try { if (S.acilis) return true; } catch (e) { } return !!document.querySelector('.bz-ortu,.kr-gelen,.mem-anahtar,.yb-ortu,.bs-kat,.bs-ucan,.bs-kapak,.hk-sahne'); };   // 17 Aralık 2026: yapboz parçası (Radio) ve sticker (konuşma) gösterileri de beklenir; ortak hediye kutusu da (.hk-sahne)
   // ---- Diorama Shorts (13 Aralık 2026) ----
   // Kullanıcı: "bir diorama shorts da yapmak isterim, kullanıcılar dioramanın zenginliğini görsünler diye önce oyun başlangıcı, pul videosunu atla, sonra da
   // gerekirse anadil seç, yazı seç, ve bizim saydam elimizle yavaş yavaş kaydırarak yukarı doğru çıkıp dioramaları göstereceğiz".
@@ -425,7 +379,7 @@
     if (!yapilan.includes('kavanoz')) {
       vitrinIsaretle('kavanoz');
       await duraksa(700, 1000);
-      if (await dokun($('#kumbaraD'), 300)) {
+      if (await dokun($('#karakterD') || $('#kumbaraD'), 300)) {                // 17 Aralık 2026: kumbaranın yerinde karakter odası düğmesi
         const t = Date.now(); while (!$('.bo-ortu') && Date.now() - t < 3000) await w(60);
         await w(VITRIN_BEKLE);
         const oda = $('.bo-ortu'); if (oda) await dokun(oda.querySelector('.bo-kapat'), 700);
@@ -509,9 +463,9 @@
       // ders haritanın üstünde bir çerçevede (#dersCerceve) oynar: o sürerken harita bekler (dersin kendi sürücüsü var; takılırsa iletisi aşağıda stüdyoya geçer)
       { const dc = document.getElementById('dersCerceve'); if (dc) { aboneZamani(dc.src); imzaZaman = Date.now(); continue; } }
       if (yuruyor || document.querySelector('.bo-ortu')) continue;
+      if (haritaMesgul()) continue;                                               // yeni karakter ya da anahtar gösterisi bitsin (17 Aralık 2026; 60 sn takılma sınırı sürer)
       // 12 Aralık 2026: tema 1'in başında karakter yolun başındaki START noktasında bekler (kidG −1, 5 Aralık'tan beri); ilk durağa dokununca yürür
       if (kidG !== Math.min(n, DUGUM.length - 1) && !(kidG < 0 && n === 0)) continue;
-      if (karakterSirada()) { await karakterAc(); imzaZaman = Date.now(); continue; }   // bölgenin sonunda da (pul kazanıldıktan sonra) açılır, sonra video biter
       if (pulVar) { await w(3200); if (parmak) parmak.style.opacity = '0'; await w(500); ilet('bitti', { sn: Math.round((Date.now() - t0) / 1000) }); return; }
       const e = durakEl[n]; if (!e) continue;
       await duraksa(900, 1300);

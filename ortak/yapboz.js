@@ -14,6 +14,18 @@ window.BiscoYapboz = (function () {
     try { const A = 'bisco-words-ilerleme', k = JSON.parse(localStorage.getItem(A) || 'null'); if (!k || k.parcaV) return;
       k.parca = Object.assign({}, k.sayfalar || {}, k.parca || {}); k.parcaV = 1; localStorage.setItem(A, JSON.stringify(k)); } catch (e) {}
   })();
+  // 17 Aralık 2026, kullanıcı: "resimli sayfadaki ödülü konuşma durağına, konuşmadaki ödülü de radioya taşıyalım". Parça artık Bisco Radio'da
+  // (Ders 3 durağı; ortak/bonus.js). Bu özellikten önce radyosu bitmiş temaların parçası bir kez açık sayılır (parcaV2) ve haritanın hediye
+  // kaydına görüldü diye yazılır: uçuş olmaz. Daha önce kazanılmış parçalar (parca) olduğu gibi kalır.
+  (function gecis2() {
+    try { const A = 'bisco-words-ilerleme', k = JSON.parse(localStorage.getItem(A) || 'null'); if (!k || k.parcaV2) return;
+      k.parca = k.parca || {}; const yeni = [];
+      Object.keys(k.dersler || {}).forEach(a => { const m = /^(\d+)-3$/.exec(a); if (m && !k.parca[m[1]]) { k.parca[m[1]] = k.dersler[a].son || new Date().toLocaleDateString('sv'); yeni.push(+m[1] - 1); } });
+      k.parcaV = 1; k.parcaV2 = 1; localStorage.setItem(A, JSON.stringify(k));
+      const v = JSON.parse(localStorage.getItem('bisco-words-dunya') || 'null');
+      if (v && Array.isArray(v.yp) && yeni.length) { yeni.forEach(i => { if (!v.yp.includes(i)) v.yp.push(i); }); localStorage.setItem('bisco-words-dunya', JSON.stringify(v)); }
+    } catch (e) {}
+  })();
   const YP = { 20: { r: '../gorseller/yapboz/yapboz-20.jpg', sut: 4, sat: 5 }, 100: { r: '../gorseller/yapboz/yapboz-100.jpg', sut: 10, sat: 10 } };
   const UCRETSIZ = 20;   // ücretsiz bölge sayısı = küçük yapbozun parça sayısı (bu bölgeler 20'lik + 100'lük parça verir)
   const HARITA_KAYIT = 'bisco-words-dunya';
