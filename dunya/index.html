@@ -63,6 +63,15 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .durak .yildizlar svg{width:31%;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
 .durak.salla{animation:salla .45s}
 .durak img.ikon.dad{left:2%;width:96%;height:118%;bottom:24%;object-fit:contain}   /* Bisco Radio durağı: BiscoDad (16 Aralık 2026) */
+/* tekrar durağı (20 Aralık 2026): 5 temada bir, yol dışında kupa; oynanmamışken parıldar, ortaya çıkışta zıplayarak belirir, ilk bitişte sevinir */
+.durak.tekrar-durak[hidden]{display:none}
+.durak.tekrar-durak svg.ikon{left:-4%;width:108%;height:96%;bottom:22%}
+.durak.tekrar-durak:not(.bitti) svg.ikon{animation:tkParla 1.8s ease-in-out infinite}
+.durak.tekrar-durak.gelis{animation:tkGelis .8s cubic-bezier(.3,1.5,.5,1)}
+.durak.tekrar-durak.sevin svg.ikon{animation:tkSevin .5s ease-in-out 3}
+@keyframes tkParla{0%,100%{transform:rotate(-5deg);filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}50%{transform:rotate(5deg) translateY(-6%);filter:drop-shadow(0 3px 2px rgba(0,0,0,.35)) drop-shadow(0 0 9px rgba(255,214,70,.95))}}
+@keyframes tkGelis{0%{transform:translate(-50%,calc(-100% + var(--p)*.25)) scale(0)}100%{transform:translate(-50%,calc(-100% + var(--p)*.25)) scale(1)}}
+@keyframes tkSevin{0%,100%{transform:none}50%{transform:translateY(-18%) scale(1.14)}}
 /* Memory anahtarı (17 Aralık 2026, kullanıcı: "3. durak (Ders 2)"): anahtar alınana kadar Ders 2 durağının üstünde kelime resmi yerine altın anahtar */
 .durak .ikon.anh-ikon{left:-6%;width:112%;height:112%;bottom:22%;display:none}
 .durak .ikon.anh-ikon svg,.durak .ikon.anh-ikon img{display:block;width:100%;height:100%;object-fit:contain;transform:rotate(-20deg)}
@@ -119,6 +128,8 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 /* 5 Aralık 2026: yürüyen karakterin hareketleri ortak/karakter-hareket.js'te (bekle, yuru, zipla, sevin, dusun; aynalama --bh-sx).
    Kap yüksekliğe göre boylanır, eni 0: resim ayak noktasının ortasında durur; poz resmi daha uzunsa (kollar havada) yukarı taşar. */
 #kid{position:absolute;width:0;transform:translateY(-100%);display:flex;justify-content:center;align-items:flex-end;pointer-events:none;z-index:9500}
+/* 17 Aralık 2026 gece: ilk girişte BiscoKid hediye kutusundan verilene kadar haritada ve karakter düğmesinde görünmez (kidHediye) */
+html.kid-hediye #kid,html.kid-hediye #karakterD>img{visibility:hidden}
 #kid img{display:block;flex:none;height:100%;width:auto;max-width:none}
 #kid::after{content:'';position:absolute;left:50%;width:calc(var(--kh,70px) * .55);transform:translateX(-50%);bottom:-4%;height:10%;border-radius:50%;background:radial-gradient(rgba(20,40,0,.5),rgba(20,40,0,0) 70%);z-index:-1}
 /* BiscoCousin başlangıçta bekler ve tezahürat eder (kullanıcı, 30 Kasım 2026: "biscocousin oyunun giriş sahnesinde olsun ve giriş kısmında beklesin tüm oyun boyunca … arada zıplayıp alkışlasın, tezahürat hareketleri etsin") */
@@ -289,6 +300,10 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .yp-sayfa{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 12px 16px;border-radius:18px;background:#fff;box-shadow:0 4px 0 #E3D2AE,0 8px 18px rgba(90,60,20,.12)}
 .yp-sayfa .yp-tahta{width:92%}
 .yp-sayfa .yp-tahta.t20{width:72%}
+/* 19 Aralık 2026: küçük yapbozlar 4 (2×2), 6 (3×2), 10 (5×2) */
+.yp-sayfa .yp-tahta.t4{width:56%}
+.yp-sayfa .yp-tahta.t6{width:76%}
+.yp-sayfa .yp-tahta.t10{width:92%}
 .yp-sayac{display:flex;align-items:center;gap:8px;font:800 22px/1 system-ui,sans-serif;color:#5B2F1C}
 .yp-parca.kucuk{width:40px;height:40px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 .yp-sayfa.kilitli .yp-tahta{opacity:.75}
@@ -323,6 +338,16 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .yp-kart .yp-tahtalar .yp-tahta.t20{width:66%}
 .yp-kart .yp-tahtalar:has(> :nth-child(2)) > .yp-tahta.t20{width:40%}
 .yp-kart .yp-tahtalar:has(> :nth-child(2)) > .yp-tahta.t100{width:50%}
+/* 19 Aralık 2026: küçük yapbozlar (4, 6, 10); 100'lükle yan yanayken daralır */
+.yp-kart .yp-tahta.t4,.yp-kart .yp-tahtalar .yp-tahta.t4{width:60%}
+.yp-kart .yp-tahta.t6,.yp-kart .yp-tahtalar .yp-tahta.t6{width:76%}
+.yp-kart .yp-tahta.t10,.yp-kart .yp-tahtalar .yp-tahta.t10{width:90%}
+.yp-kart .yp-tahtalar:has(> :nth-child(2)) > .yp-tahta.t4{width:44%}
+.yp-kart .yp-tahtalar:has(> :nth-child(2)) > .yp-tahta.t6{width:52%}
+.yp-kart .yp-tahtalar:has(> .yp-tahta.t10){flex-direction:column;gap:10px}   /* geniş 10'luk yan yana küçülüyordu: alt alta */
+.yp-kart .yp-tahtalar:has(> :nth-child(2)) > .yp-tahta.t10{width:94%}
+.yp-kart .yp-tahtalar:has(> .yp-tahta.t10) > .yp-tahta.t100{width:46%}
+.yp-kart .yp-tahtalar:has(> .yp-tahta.t10) > .yp-teaser{width:34%}
 .yp-kart .yp-tahtalar .yp-teaser{width:44%}
 .yp-kart .yp-tahtalar .yp-teaser .yp-tahta{width:100%}
 .yp-cikan svg.ikon.pul{width:100%;height:100%}
@@ -411,7 +436,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 @keyframes mIsik{from{opacity:.55}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.mesale .alev,.mesale .isik,.mesale .kiv{animation:none}.mesale .kiv{display:none}}
 @media (prefers-reduced-motion:reduce){.kemer.bw2>img,.bw2-pirilti{animation:none}.bw2-pirilti{display:none}}
-@media (prefers-reduced-motion:reduce){.fig img,#golgeler i,.durak.siradaki .ikon,.durak .ikon.pul,.durak .ikon.pul-ikon,#kid.bul img,.yp-kutu{animation:none}}
+@media (prefers-reduced-motion:reduce){.durak.tekrar-durak svg.ikon,.fig img,#golgeler i,.durak.siradaki .ikon,.durak .ikon.pul,.durak .ikon.pul-ikon,#kid.bul img,.yp-kutu{animation:none}}
 </style>
 </head>
 <body>
@@ -465,6 +490,7 @@ svg#yol{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 <script src="../ortak/muzik.js"></script>
 <script src="../ortak/gelistirme.js"></script>
 <script src="../ortak/hikaye.js"></script>
+<script src="../ortak/pul-ara-sahne.js"></script>
 <script src="../ortak/arayuz-yazilari.js"></script>
 <script src="../ortak/dil.js"></script>
 <script src="../ortak/veli-yazilari.js"></script>
@@ -689,7 +715,7 @@ function kur() {
     dunya.insertBefore(a, yolSvg); alanEl.push(a);
   });
   bulutlar(); gecisKur();
-  yolKur(); duraklarKur(); kemerlerKur(); figurlerKur(); kidKur(); sonKur();
+  yolKur(); duraklarKur(); tekrarKur(); kemerlerKur(); figurlerKur(); kidKur(); sonKur();
   // kuzenKur(): 5 Aralık 2026'da kaldırıldı (kullanıcı: "1.bölgede görünen … cousini de kaldır"); kuzenEl yokken kuzenOyna hiçbir şey yapmaz.
 }
 const bolgeOf = g => g >= DUGUM.length ? N - 1 : Math.max(0, DUGUM[Math.max(0, g)].k);
@@ -727,7 +753,11 @@ function yolCiz() {
     `<path d="${tum}" fill="none" stroke="#EAD2A0" stroke-width="${w * .92}" stroke-linecap="round"/>` +
     `<path d="${tum}" fill="none" stroke="#D8B983" stroke-width="${w * .56}" stroke-linecap="round" stroke-dasharray="${w * .55} ${w * .5}"/>` +
     `<path d="${tum}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="${w * .14}" stroke-linecap="round" stroke-dasharray="${w * .3} ${w * .75}" transform="translate(-${w * .18} -${w * .1})"/>` +
-    (biten ? `<path d="${biten}" fill="none" stroke="#FFE27A" stroke-width="${w * .2}" stroke-linecap="round" stroke-dasharray="0.1 ${w * .55}"/>` : '');
+    (biten ? `<path d="${biten}" fill="none" stroke="#FFE27A" stroke-width="${w * .2}" stroke-linecap="round" stroke-dasharray="0.1 ${w * .55}"/>` : '') +
+    // tekrar durağına giden noktalı patika (20 Aralık 2026): yalnızca görünen kupalara
+    (tekrarEl.length ? tekrarEl.filter(t => !t.e.hidden).map(t => { const a = t.y.pul, b = t.y, cx = (a.x + b.x) / 2, cy = Math.max(a.y, b.y) + S.H * .05;
+      const d = `M${a.x.toFixed(1)} ${a.y.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+      return `<path d="${d}" fill="none" stroke="#9A6B3A" stroke-width="${w * .42}" stroke-linecap="round" stroke-dasharray="0.1 ${w * .62}"/><path d="${d}" fill="none" stroke="#F3DFB0" stroke-width="${w * .28}" stroke-linecap="round" stroke-dasharray="0.1 ${w * .62}"/>`; }).join('') : '');
 }
 // yarım (kesik) insan çocuk resmi olan durak kelimeleri: yuvarlak kart içinde gösterilir (tüm durak resimleri kenar taramasıyla bulundu, 4 Aralık 2026)
 // 16 Aralık 2026, kullanıcı: "dinle ve seç etkinliklerini çıkarıp radio yu bir adım olarak koyabiliriz dinleme etkinliği olarak adım sayısı artmaz,
@@ -778,6 +808,71 @@ function duraklarKur() {
   durumBoya();
 }
 // =====================================================================
+// Tekrar durakları (20 Aralık 2026). Oyun değerlendirmesi G: "10. temadan sonra tekdüzelik riski … Her 5 temada bir sürpriz durak olsun (… 'patron' turu:
+// temanın kelimeleriyle hızlı radyo)". Kullanıcı seçimi: "Tekrar radyosu", ödül "Yıldız ve kupa". 16 Aralık'ta her tema sonundaki bonus duraklar
+// "görüntü kirliliği" diye kalkmıştı; bu yüzden yalnızca 5 temada bir ve yolun dışında.
+// - 5, 10, 15 … 100. temanın pul durağının yanında, ince noktalı bir patikanın ucunda kupa durağı. Yol sırasına girmez (DUGUM değişmez, kayıtlı durak
+//   numaraları kaymaz); Kid yürümez, isteğe bağlıdır, yolu kesmez.
+// - Temanın pulu alınınca ortaya çıkar (açılışta kamera kayar, kupa zıplayarak belirir, kıvılcım). Önce gizli: sürpriz.
+// - Dokununca Bisco Radio tekrar kipinde açılır (radyo/?bolge=N&ders=8): son 5 temanın her birinden 2 kelime, 10 soru. Kayıt dersler['N-8'];
+//   yıldızlar sayaca eklenir, rekor radyoda görünür. Oynanmamış kupa parıldar; oynanınca platform altın olur, altında yıldızlar durur.
+// - Geliştirmede (BISCO_KILITSIZ) hepsi görünür. Gösteri modu sürücüsü bu duraklara dokunmaz.
+// =====================================================================
+const TEKRAR_DERS = 8, TEKRAR_ARA = 5;
+const TEKRAR_NO = BOLGELER.map(b => b.no).filter(no => no % TEKRAR_ARA === 0);
+const tekrarAcik = (no, kay) => KILITSIZ || !!(kay.sayfalar || {})[no];
+const tekrarYildiz = (no, kay) => (((kay.dersler || {})[no + '-' + TEKRAR_DERS]) || {}).yildiz || 0;
+let tekrarEl = [];
+function tekrarYer(no) {
+  const k = BOLGELER.findIndex(b => b.no === no), g = DUGUM.findIndex(d => d.k === k && d.ders === 4);
+  if (k < 0 || g < 0) return null; const p = YOL.P[g + 1];
+  return { pul: p, x: S.W * .8, y: p.y + S.H * .1 };
+}
+function tekrarKur() {
+  tekrarEl.forEach(t => t.e.remove()); tekrarEl = [];
+  const p = durakBoy();
+  TEKRAR_NO.forEach(no => {
+    const y = tekrarYer(no); if (!y) return;
+    const e = el('button', 'durak tekrar-durak'), bas = Math.max(1, no - TEKRAR_ARA + 1);
+    e.style.cssText = `left:${y.x}px;top:${y.y}px;--p:${p}px;z-index:${5 + Math.round(y.y / 10)}`;
+    e.setAttribute('aria-label', `Review ${bas}–${no}, Bisco Radio`);
+    e.innerHTML = '<span class="halka"></span><span class="platform"></span>' + SVGS.kupa + '<span class="yildizlar"></span>';
+    e.addEventListener('click', () => tekrarTik(no));
+    dunya.appendChild(e); tekrarEl.push({ no, e, y });
+  });
+  tekrarBoya();
+}
+function tekrarBoya() {
+  const kay = dersKaydi();
+  tekrarEl.forEach(t => {
+    const gor = tekrarAcik(t.no, kay) && (!S.tg || S.tg.has(t.no)), n = tekrarYildiz(t.no, kay);
+    t.e.hidden = !gor; t.e.classList.toggle('bitti', n > 0);
+    t.e.querySelector('.yildizlar').innerHTML = n ? [1, 2, 3].map(i => SVGS.yildiz(i <= n)).join('') : '';
+  });
+  yolCiz();
+}
+async function tekrarTik(no) {
+  if (S.yuruyor || dersAciliyor || document.getElementById('dersCerceve')) return;
+  if (S.acilis || (window.BiscoDil && !BiscoDil.secildi()) || document.querySelector('.bd-ortu') || Date.now() < (S.kameraKadar || 0)) return;
+  window.BiscoRehber && BiscoRehber.iptal();
+  BiscoSes.tik(); dersAciliyor = true;
+  if (kidEl) BiscoHareket.oyna(kidEl, 'zipla');
+  kaydet(); $('#perde').classList.remove('ac');
+  setTimeout(() => dersAc(`../radyo/?bolge=${no}&ders=${TEKRAR_DERS}&harita=dunya`), 450);
+}
+// açılışta: yeni açılan tekrar durağı ortaya çıkar; ilk kez oynanmış olanın kupası sevinir
+async function tekrarYenilikler() {
+  const kay = dersKaydi();
+  for (const t of tekrarEl) {
+    const yeni = tekrarAcik(t.no, kay) && !S.tg.has(t.no), ilk = tekrarYildiz(t.no, kay) > 0 && !S.tb.has(t.no);
+    if (!yeni && !ilk) continue;
+    const r = t.e.getBoundingClientRect(); if (yeni || r.top < 80 || r.bottom > innerHeight - 110) { odakla(t.y.y, true); await bekle(700); }
+    if (yeni) { S.tg.add(t.no); tekrarBoya(); t.e.classList.remove('gelis'); void t.e.offsetWidth; t.e.classList.add('gelis'); BiscoSes.parilti(); await bekle(350); kivilcim(t.y.x, t.y.y - 30); await bekle(900); }
+    if (ilk) { S.tb.add(t.no); t.e.classList.remove('sevin'); void t.e.offsetWidth; t.e.classList.add('sevin'); kivilcim(t.y.x, t.y.y - 30); BiscoSes.parilti(); await bekle(1000); }
+    kaydet();
+  }
+}
+// =====================================================================
 // Memory düğmesi (16 Aralık 2026). Önce her temanın hediye kutusunun yanında bonus durak vardı (memory, Bisco Radio, balon sırayla).
 // Kullanıcı: "oyunda hem balon hem de radyo olmasın bence ikisi de benzer oyunlar", "alternatif sadece memory kalsın" ve
 // "memory için bir buton koyalım harita ekranına ve her tema sonundaki görüntü kirliliği gitsin". Bonus duraklar kalktı.
@@ -823,6 +918,20 @@ async function karakterYenilikler() {
 // 17 Aralık 2026, kullanıcı: "en sona biscokid altın koy 51 tane altın olsun. oyunu tamamlayınca son adımı da geçince o açılsın".
 // Oyunun son ödülü (51. altın karakter): 100 temanın hepsinin son adımı (bölge dersi, pul) geçilince haritaya dönüşte, o temanın pulundan ve diğer
 // ödüllerden hemen sonra altın BiscoKid hediye kutusundan çıkar, eşlikçi olur (ortak/karakterler.js kidAltinBekliyor). Temalar herhangi bir sırayla bitebilir.
+// 17 Aralık 2026 gece, kullanıcı: "oyuna girer girmez hediye paketiyle biscokid'in normal hali açılsın ve verilsin, sonra kazandıkça açılır, altın kid 100 tema bitince verilecek".
+// Haritaya ilk girişte (pul hikâyesi açılış sayfasında oynadıktan sonra; okuma sorusundan ve rehber elinden önce) BiscoKid'in normal hali hediye kutusundan
+// çıkar, öteki karakterlerdeki gibi sesle karşılanır ve karakter düğmesine iner (ortak/karakterler.js kidVer). O ana kadar haritada ve düğmede görünmez
+// (html.kid-hediye); düğmeye indiği an haritadaki yerinde belirir. Bir kez oynar (kayıt kv); bu özellikten önce haritaya girmiş oyuncuda oynamaz. Yazı yok.
+async function kidHediye() {
+  const BK = window.BiscoKarakter, H = document.documentElement;
+  if (!BK || !BK.kidVer || !BK.kidHediyeBekliyor()) { H.classList.remove('kid-hediye'); return; }
+  await bekle(500);
+  const goster = () => { if (!H.classList.contains('kid-hediye')) return; H.classList.remove('kid-hediye');
+    if (kidEl) kidEl.animate([{ transform: 'translateY(-100%) scale(.2)', transformOrigin: '50% 100%', opacity: 0 }, { transform: 'translateY(-100%) scale(1.15)', transformOrigin: '50% 100%', opacity: 1, offset: .6 },
+      { transform: 'translateY(-100%) scale(1)', transformOrigin: '50% 100%', opacity: 1 }], { duration: 550, easing: 'ease-out' }); };
+  await BK.kidVer({ acilinca: goster });
+  goster(); durumBoya();
+}
 async function kidAltinYenilik() {
   const BK = window.BiscoKarakter; if (!BK || !BK.kidAltinBekliyor || window.BISCO_GOSTERI || !BK.kidAltinBekliyor()) return;
   await bekle(400); await BK.karsila('biscokid', null, true); durumBoya();
@@ -951,9 +1060,9 @@ function memOdaDonus() {
 // Ortak hediye kutusu (17 Aralık 2026). Kullanıcı: "anahtar, pul, puzzle parçası ve sticker hepsi hediye kutusundan çıksın animasyonla".
 // Ödül durağın üstünden kalkmaz: durakta kıvılcım çıkar, ekranın ortasında hediye kutusu açılır (ortak/hediye-kutusu.js; ders sayfasındaki pul
 // kutusunun aynısı), ödül kutudan fırlar, sözü söylenir ("You got a key!" …), sonra kendi yerine uçar. Karakter karşılaması değişmedi.
-async function hediyeKutusu() {
+async function hediyeKutusu(tur) {   // tur: ödül türü; o türün kutusu ilk kez tam, sonra kısa açılır (ortak/hediye-kutusu.js, 19 Aralık 2026)
   if (!window.BiscoHediye) return null;
-  try { return await BiscoHediye.ac({ resim: resimYolu('present'), ac: BiscoSes.ac, sessiz: !BiscoSes.ses }); } catch (e) { return null; }
+  try { return await BiscoHediye.ac({ resim: resimYolu('present'), ac: BiscoSes.ac, sessiz: !BiscoSes.ses, tur }); } catch (e) { return null; }
 }
 // haritaya dönünce: yeni anahtar Ders 2 durağından kalkar, büyüyüp parlar ("You got a key!"), Memory düğmesine uçar, kilit düşer
 // (17 Aralık 2026'dan beri anahtar ortadaki hediye kutusundan çıkar)
@@ -970,7 +1079,7 @@ async function anahtarYenilikler() {
   const ar = !window.BiscoHediye && anhEl && anhEl.offsetParent ? anhEl.getBoundingClientRect() : null;   // kutu varsa anahtar ortadaki kutudan çıkar
   const x0 = ar ? ar.left + ar.width / 2 : innerWidth / 2, y0 = ar ? ar.top + ar.height / 2 : innerHeight * .42, b0 = ar ? Math.max(.35, ar.width / 84) : 1;
   if (durak) { durak.classList.remove('anahtarli'); kivilcim(YOL.P[g + 1].x, YOL.P[g + 1].y - durakBoy() * .5); }   // durakta kelime resmi görünür (kıvılcım dünya koordinatında)
-  const hk = await hediyeKutusu();                                                // 17 Aralık 2026: ortadaki hediye kutusu açılır, anahtar içinden çıkar
+  const hk = await hediyeKutusu('anahtar');                                       // 17 Aralık 2026: ortadaki hediye kutusu açılır, anahtar içinden çıkar
   const a = el('div', 'mem-anahtar'); a.innerHTML = SVGS.anahtar; a.style.left = x0 + 'px'; a.style.top = y0 + 'px'; document.body.appendChild(a);
   BiscoSes.parilti();
   // (kutusuz: duraktan kalkar, ekranın ortasına doğru yükselip büyür, parlar)
@@ -1024,7 +1133,7 @@ function durumBoya() {
   // 4 Aralık 2026: karakter odası (ortak/karakterler.js) varsa sayıyı o yazar (17 Aralık 2026'dan beri kazanılan bütün yıldızlar; kumbara kalktı)
   if (window.BiscoKarakter) BiscoKarakter.guncelle();
   else { let y = 0; const kay = dersKaydi(); Object.values(kay.dersler || {}).forEach(v => y += v.yildiz || 0); $('#yildizN').textContent = y; }
-  yolCiz();
+  if (tekrarEl.length) tekrarBoya(); else yolCiz();   // tekrarBoya yolu da çizer (20 Aralık 2026)
 }
 function kemerlerKur() {
   kemerEl.forEach(e => e.remove()); kemerEl = [];
@@ -1138,7 +1247,8 @@ function ypEkran() {
     return s;
   };
   // 5 Aralık 2026, kullanıcı: "20 lik puzzle üstte olsun ilk girince ona bakılır çünkü, 100lük altta dursun" (premiumda da sıra aynı)
-  [sayfa(20), sayfa(100, !prem)].forEach(s => k.appendChild(s));
+  // 19 Aralık 2026: 20'liğin yerinde üç küçük yapboz (4, 6, 10; ortak/yapboz.js KUCUK_TUR), altında 100'lük
+  window.BiscoYapboz.KUCUK_TUR.map(t => sayfa(t)).concat([sayfa(100, !prem)]).forEach(s => k.appendChild(s));
   o.appendChild(k); document.body.appendChild(o);
   return ypKapanis(o, k);
 }
@@ -1154,7 +1264,7 @@ async function hediyeAc(yeniK) {
   kutu.classList.add('acil'); BiscoSes.parilti(); ypIsiklar(k);
   await bekle(430); kutu.remove();
   const tum = yeniK.flatMap(ypParcalarOf), sonParca = yeniK.length ? ypParcalarOf(yeniK[yeniK.length - 1]) : [];
-  const turler = [20, 100].filter(t => tum.some(p => p.tur === t));
+  const turler = window.BiscoYapboz.TURLER.filter(t => tum.some(p => p.tur === t));
   const cik = el('div', 'yp-cikan' + (sonParca.length > 1 ? ' uc' : ''));
   if (yeniK.length) cik.insertAdjacentHTML('beforeend', `<div>${SVGS.pul}</div>`);
   const ucanEl = sonParca.map(p => { const d = el('div'); d.innerHTML = ypParcaSvg(p.tur, p.i); cik.appendChild(d); return d; });
@@ -1200,7 +1310,7 @@ async function stickerYenilikler() {
   if (durak) { const er = durak.getBoundingClientRect(); if (er.top < 70 || er.bottom > innerHeight - 90) { odakla(YOL.P[g + 1].y, true); await bekle(550); } }
   const ik = durak && durak.querySelector('.stk-ikon'), r = ik && ik.offsetParent ? ik.getBoundingClientRect() : null;
   if (durak) { durak.classList.remove('stickerli'); kivilcim(YOL.P[g + 1].x, YOL.P[g + 1].y - durakBoy() * .5); }   // durakta yine mikrofon görünür
-  const hk = await hediyeKutusu();                                                // 17 Aralık 2026: sticker ortadaki hediye kutusundan çıkar
+  const hk = await hediyeKutusu('sticker');                                       // 17 Aralık 2026: sticker ortadaki hediye kutusundan çıkar
   await BiscoSticker.ucur(uc, hk ? null : r, $('#stickerD'), hk ? { kutudan: true, kapat: hk.kapat } : null);
   if (hk) hk.kapat();
   S.st.add(uc); kaydet(); durumBoya();
@@ -1214,7 +1324,7 @@ async function parcaKarsila(yeniK) {
   const ik = durak && durak.querySelector('.yb-ikon'), ar = !window.BiscoHediye && ik && ik.offsetParent ? ik.getBoundingClientRect() : null;
   if (durak) { durak.classList.remove('parcali'); kivilcim(YOL.P[g + 1].x, YOL.P[g + 1].y - durakBoy() * .5); }   // durakta yine BiscoDad görünür
   // 1) ortadaki hediye kutusu açılır, parça içinden fırlar (17 Aralık 2026; kutusuz: durağın üstündeki parça ortaya yükselir, büyür, döner)
-  const hk = await hediyeKutusu();
+  const hk = await hediyeKutusu('parca');
   const x0 = ar ? ar.left + ar.width / 2 : innerWidth / 2, y0 = ar ? ar.top + ar.height / 2 : innerHeight * .42, b0 = ar ? Math.max(.35, ar.width / 84) : 1;
   const a = el('div', 'mem-anahtar yb-ucan'); a.innerHTML = SVGS.yapbozParca; a.style.left = x0 + 'px'; a.style.top = y0 + 'px'; document.body.appendChild(a);
   BiscoSes.parilti();
@@ -1228,7 +1338,7 @@ async function parcaKarsila(yeniK) {
   // 2) kart: gerçek parça(lar) ve tahta(lar); parça yuvasına uçar (hediye kutusundaki akışın aynısı, kutusuz ve pulsuz)
   const o = el('div', 'yp-ortu yb-ortu'), k = el('div', 'yp-kart'); o.appendChild(k); document.body.appendChild(o);
   ypIsiklar(k);
-  const tum = yeniK.flatMap(ypParcalarOf), sonParca = ypParcalarOf(uc), turler = [20, 100].filter(t => tum.some(p => p.tur === t));
+  const tum = yeniK.flatMap(ypParcalarOf), sonParca = ypParcalarOf(uc), turler = window.BiscoYapboz.TURLER.filter(t => tum.some(p => p.tur === t));
   const cik = el('div', 'yp-cikan'); const ucanEl = sonParca.map(p => { const d = el('div'); d.innerHTML = ypParcaSvg(p.tur, p.i); cik.appendChild(d); return d; }); k.appendChild(cik);
   await bekle(900);
   const sira = el('div', 'yp-tahtalar'); k.appendChild(sira); const tahtaOf = {};
@@ -1388,6 +1498,33 @@ function kidAvatarYenile() {
   if (!kidEl) return;
   BiscoHareket.degistir(kidEl, kidAnahtar(), BiscoHareket.esAltin()); kidBoyla();   // 17 Aralık 2026: altın eşlikçi duruşta altın resimle yürür (pozda filtre)
 }
+// 19 Aralık 2026 (oyun değerlendirmesi E16: "Karakterlerin oyunda işlevi yok … haritada hep BiscoKid yürüyor"). Eşlikçi 5 Aralık'tan beri vardı ama
+// görünmüyordu: yeni arkadaş karakter düğmesine uçuyor, yürüyen sessizce değişiyordu. Kullanıcı seçimi: "Yol arkadaşını görünür kıl".
+// Artık yeni arkadaş haritadaki yürüyenin yerine iner (ortak/karakterler.js karsila → yuruyen), eski eşlikçi el sallayıp kenara çekilir;
+// karakter odasında başka biri seçilip oda kapanınca da aynısı olur. Kamera önce yürüyene kayar.
+const yolArkadasi = {
+  el: () => kidEl,
+  async odakla() { if (!kidEl) return; const r = kidEl.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 110) { odakla(kidYeri(S.kidG).y, true); await bekle(650); } },
+  indi(eskiK, yeniK) {
+    if (!kidEl) return; const p = kidYeri(S.kidG), h = kidEl.offsetHeight || 70;
+    kidEl.animate([{ transform: 'translateY(-100%) scale(.3)', transformOrigin: '50% 100%' }, { transform: 'translateY(-100%) scale(1.25,.85)', transformOrigin: '50% 100%', offset: .5 },
+      { transform: 'translateY(-100%) scale(.92,1.1)', transformOrigin: '50% 100%', offset: .75 }, { transform: 'translateY(-100%) scale(1)', transformOrigin: '50% 100%' }], { duration: 650, easing: 'ease-out' });
+    kivilcim(p.x, p.y - h * .5); setTimeout(() => kivilcim(p.x, p.y - h * .8), 180);
+    if (!eskiK || eskiK === yeniK) return;
+    // eski eşlikçi: yürüyenin yanında belirir, el sallar gibi sallanır, kenara seker ve kaybolur
+    const ec = window.BiscoKarakter && BiscoKarakter.LISTE.find(c => c.k === eskiK);
+    const src = eskiK === 'biscokid' || !ec ? KAR_KOK + 'biscokid.png' : BiscoKarakter.resim(ec);
+    const eh = h * (eskiK === 'biscokid' ? 1 : Math.min(1.45, (AVATAR_BOY[eskiK] || 70) / 58)) / (avatar() ? Math.min(1.45, (AVATAR_BOY[avatar().k] || 70) / 58) : 1);
+    const yon = p.x > S.W / 2 ? -1 : 1, e = el('img'); e.alt = ''; e.src = src;
+    e.style.cssText = `position:absolute;left:${p.x}px;top:${p.y}px;height:${eh.toFixed(1)}px;width:auto;transform:translate(-50%,-100%);z-index:9499;pointer-events:none`;
+    dunya.appendChild(e);
+    const d = h * .9 * yon;
+    e.animate([{ transform: 'translate(-50%,-100%)', opacity: 1 }, { transform: `translate(calc(-50% + ${d * .5}px),-100%) rotate(${8 * yon}deg)`, opacity: 1, offset: .2 },
+      { transform: `translate(calc(-50% + ${d * .5}px),-100%) rotate(${-8 * yon}deg)`, opacity: 1, offset: .35 }, { transform: `translate(calc(-50% + ${d * .5}px),-100%) rotate(${8 * yon}deg)`, opacity: 1, offset: .5 },
+      { transform: `translate(calc(-50% + ${d * 1.1}px),-118%) rotate(0)`, opacity: 1, offset: .7 }, { transform: `translate(calc(-50% + ${d * 1.8}px),-100%) scale(.9)`, opacity: 0 }],
+      { duration: 1900, easing: 'ease-in-out', fill: 'forwards' }).finished.then(() => e.remove(), () => e.remove());
+  }
+};
 function kidKur() {
   if (!kidEl) { kidEl = el('div'); kidEl.id = 'kid'; kidEl.innerHTML = `<img alt="" src="${kidResim()}">`; dunya.appendChild(kidEl); BiscoHareket.kur(kidEl, kidAnahtar(), { boy: true }); if (avatar() || BiscoHareket.esAltin()) kidAvatarYenile(); }
   kidBoyla();
@@ -1455,7 +1592,9 @@ function yuru(hedef) {   // hedef: durak sırası; yol parçaları boyunca yür�
     })(t0);
   });
 }
-function odakla(y, yumusak) { const hedef = y - kaydir.clientHeight * 0.6; if (yumusak) kaydir.scrollTo({ top: hedef, behavior: 'smooth' }); else kaydir.scrollTop = hedef; }
+// 18 Aralık 2026 (oyun değerlendirmesi: "dokunmak üzereyken durak yer değiştiriyor"): kamera kendiliğinden kayınca kısa bir süre durak dokunuşu yok sayılır (durakTik)
+function odakla(y, yumusak) { const hedef = y - kaydir.clientHeight * 0.6; if (Math.abs(kaydir.scrollTop - hedef) > 4) S.kameraKadar = Date.now() + (yumusak ? 700 : 250);
+  if (yumusak) kaydir.scrollTo({ top: hedef, behavior: 'smooth' }); else kaydir.scrollTop = hedef; }
 
 // =====================================================================
 // 5. Dokunma: durak açılır (bitmiş ya da sıradaki), ilerideki durak sallanır
@@ -1466,6 +1605,9 @@ function odakla(y, yumusak) { const hedef = y - kaydir.clientHeight * 0.6; if (y
 let dersAciliyor = false;
 async function durakTik(d) {
   if (S.yuruyor || dersAciliyor || document.getElementById('dersCerceve')) return;
+  // 18 Aralık 2026 (oyun değerlendirmesi): ilk açılışta hediye kutusuna yapılan dokunuş durağa geçip ilk dersi dil sorusundan önce açıyordu.
+  // Açılış gösterileri (ödüller) sürerken, okuma ve dil sorusu cevaplanmadan ya da açıkken ve kamera kendiliğinden kayarken durak açılmaz.
+  if (S.acilis || (window.BiscoDil && !BiscoDil.secildi()) || document.querySelector('.bd-ortu') || Date.now() < (S.kameraKadar || 0)) return;
   window.BiscoRehber && BiscoRehber.iptal();
   const e = durakEl[d.g], b = BOLGELER[d.k];
   if (!KILITSIZ && (!ulasilir(d.g) || b.no > acikSinir())) {
@@ -1505,7 +1647,9 @@ function kaydet(son) { try { const ek = (() => { try { return JSON.parse(localSt
   if (S.yp && Array.isArray(ek.yp)) ek.yp.forEach(k => S.yp.add(k));
   if (S.ak && Array.isArray(ek.ak)) ek.ak.forEach(k => S.ak.add(k));             // ak: haritada uçuşu görülmüş Memory anahtarları (17 Aralık 2026)
   if (S.st && Array.isArray(ek.st)) ek.st.forEach(k => S.st.add(k));             // st: haritada uçuşu görülmüş sticker'lar (17 Aralık 2026)
-  const v = { v: KAYIT_V, gorulen: S.n, kid: S.kidG, yp: S.yp ? [...S.yp] : undefined, ak: S.ak ? [...S.ak] : undefined, st: S.st ? [...S.st] : undefined, my: S.my && S.my.size ? [...S.my] : undefined, yph: S.yph ? 1 : 0, ys: typeof S.ys === 'number' ? S.ys : undefined }; if (typeof son === 'number') { v.son = son; v.sonT = Date.now(); } localStorage.setItem(ANAHTAR, JSON.stringify(v)); } catch (e) {} }
+  if (S.tg && Array.isArray(ek.tg)) ek.tg.forEach(k => S.tg.add(k));             // tg/tb: tekrar durakları (20 Aralık 2026)
+  if (S.tb && Array.isArray(ek.tb)) ek.tb.forEach(k => S.tb.add(k));
+  const v = { v: KAYIT_V, gorulen: S.n, kid: S.kidG, yp: S.yp ? [...S.yp] : undefined, ak: S.ak ? [...S.ak] : undefined, tg: S.tg ? [...S.tg] : undefined, tb: S.tb ? [...S.tb] : undefined, st: S.st ? [...S.st] : undefined, my: S.my && S.my.size ? [...S.my] : undefined, yph: S.yph ? 1 : 0, ys: typeof S.ys === 'number' ? S.ys : undefined }; if (typeof son === 'number') { v.son = son; v.sonT = Date.now(); } localStorage.setItem(ANAHTAR, JSON.stringify(v)); } catch (e) {} }
 function kivilcim(x, y) {
   const R = ['#FDD835', '#FFFFFF', '#E53935', '#43A047', '#1E88E5', '#FB8C00'];
   for (let i = 0; i < 24; i++) { const s = el('i', 'kivilcim'), a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 90;
@@ -1748,7 +1892,9 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
     if (k && typeof k.kid === 'number' && k.kid >= 0 && k.kid < DUGUM.length) kidKayit = k.kid;
     if (k && Array.isArray(k.yp)) S.yp = new Set(k.yp);
     if (k && Array.isArray(k.ak)) S.ak = new Set(k.ak);
-    S.my = new Set(k && Array.isArray(k.my) ? k.my : []);                         // my: Memory odasında henüz görülmemiş yeni açılan oyunlar (17 Aralık 2026)
+    if (k && Array.isArray(k.tg)) S.tg = new Set(k.tg);                           // tg/tb: tekrar duraklarından ortaya çıkışı / ilk bitişi görülmüşler (20 Aralık 2026)
+    if (k && Array.isArray(k.tb)) S.tb = new Set(k.tb);
+    S.my =new Set(k && Array.isArray(k.my) ? k.my : []);                         // my: Memory odasında henüz görülmemiş yeni açılan oyunlar (17 Aralık 2026)
     S.yph = !!(k && k.yph);
     if (k && typeof k.ys === 'number') S.ys = k.ys; } catch (e) {}
   // 6 Aralık 2026: kavanoz yıldızları (17 Aralık 2026'dan beri kavanoz yerine üst çubuktaki yıldız sayacı). ys = sayaca uçtuğu görülmüş toplam kazanılan yıldız; fazlası uçarak eklenir.
@@ -1761,6 +1907,9 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
   if (!S.yp) S.yp = new Set(ypBitenler());
   if (!S.my) S.my = new Set();
   if (!S.ak) S.ak = new Set();                                                 // Memory anahtarı: kayıtta ak yoksa (yeni özellik) bütün anahtarlar yeni sayılır
+  // tekrar durakları (20 Aralık 2026): kayıtta tg/tb yoksa (bu özellikten önceki oyuncu) şimdiye kadar açılmışlar sessizce görünür, gösteri yalnızca yenilerde
+  { const kay = dersKaydi(); if (!S.tg) S.tg = new Set(TEKRAR_NO.filter(no => tekrarAcik(no, kay)));
+    if (!S.tb) S.tb = new Set(TEKRAR_NO.filter(no => tekrarYildiz(no, kay) > 0)); }
   // sticker (17 Aralık 2026): st = haritada uçuşu görülmüş sticker'lar. Kayıtta st yoksa (yeni özellik) şimdiye kadarkiler (eski konuşmalardan geçenler) uçmaz.
   { let st = null; try { const k = JSON.parse(localStorage.getItem(ANAHTAR) || 'null'); if (k && Array.isArray(k.st)) st = k.st; } catch (e) {}
     S.st = new Set(st || Object.keys(dersKaydi().sticker || {}).map(Number));
@@ -1803,14 +1952,22 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
   S.ys = kazY;
   kaydet();
   // 17 Aralık 2026: ödüller durak sırasıyla karşılanır (Ders 1 karakter → Ders 2 anahtar → Radio yapboz parçası → konuşma sticker'ı; pul bölge dersinin kendi sayfasında)
+  await kidHediye();           // ilk giriş: BiscoKid hediye kutusundan verilir (17 Aralık 2026 gece; bir kez)
   await karakterYenilikler();  // Ders 1 2+ yıldız: temanın karakteri (51–100: altın hali) gölgeden çıkıp karakter düğmesine iner (17 Aralık 2026; 3 yıldızsa parıltısıyla)
   await parlakYenilikler();    // 2 yıldızla alınmış karakterin Ders 1'i 3 yıldıza çıktı: yıldız parıltısı eklenir
   if (son != null && sonT != null && buGiriste(DUGUM[son])) await karakterIpucu(son);   // Ders 1 2 yıldızdan az bitti: gölge kıpırdar, "Get two stars for a new friend!"
   await anahtarYenilikler();   // yeni Memory anahtarı: düğmeye uçar, kilit düşer (17 Aralık 2026)
   await ypYenilikler();        // Bisco Radio: yapboz parçası duraktan kalkıp yapboza oturur (17 Aralık 2026'ya kadar telaffuz durağında)
   await stickerYenilikler();   // konuşma durağı: temanın altın sticker'ı duraktan kalkıp sticker defterine yapışır (17 Aralık 2026)
+  await tekrarYenilikler();    // her 5 temada bir: tekrar radyosu durağı ortaya çıkar; ilk bitişte kupa sevinir (20 Aralık 2026)
+  // pul ara sahnesi (20 Aralık 2026; oyun değerlendirmesi G, kullanıcı: "Resimli canlı sahne"): 10, 25 ve 50. pulda Kid ile Cousin'in yolculuğundan kısa sahne
+  if (window.BiscoAraSahne && !window.BISCO_GOSTERI) { const n = BiscoAraSahne.bekleyen(dersKaydi()); if (n) { await bekle(400); await BiscoAraSahne.oynat(n, { kok: '../' }); } }
   await kidAltinYenilik();     // oyunun son ödülü: 100 temanın son adımı da geçildiyse altın BiscoKid kutudan çıkar (17 Aralık 2026)
-  S.acilis = false;            // gösteri sürücüsü açılış gösterileri bitene kadar dokunmaz (ortak/gosteri.js)
+  // 18 Aralık 2026 (oyun değerlendirmesi): ödül gösterileri kamerayı ödül durağına götürüyordu; sonra rehber eli kamerayı birden Kid'e zıplatıyordu.
+  // Açılış bitmeden kamera yavaşça Kid'in (parlayan durağın) yanına döner; dokunuş ancak kamera durunca açılır.
+  { const ky = kidYeri(S.kidG).y, ust = kaydir.scrollTop, alt = ust + kaydir.clientHeight;
+    if (ky < ust + 90 || ky > alt - 120) { odakla(ky, true); await bekle(700); } }
+  S.acilis = false;           // gösteri sürücüsü açılış gösterileri bitene kadar dokunmaz (ortak/gosteri.js)
   const memDonus = memOdaDonus();   // Memory oyunundan dönüldüyse oda yeniden açılır (17 Aralık 2026); o zaman rehber eli çıkmaz
   // ilk açılış: video bitip harita göründükten sonra "okuyabiliyor mu?" bir kez sorulur (okuyorsa ana dil de seçilir). Sonra yalnızca kitap düğmesiyle değişir.
   if (window.BiscoDil && !BiscoDil.secildi()) { await bekle(600); BiscoDil.okumaSor(null); }
@@ -1837,8 +1994,10 @@ if (window.BiscoRehber) { const rd = BiscoRehber.dugme('ust-d', () => { if (wind
 // sol alttaki Veli düğmesi (30 Kasım 2026) 2 Aralık 2026'da kaldırıldı: rehber ayarları artık Ayarlar penceresinde (veli kapısı yok)
 // 4 Aralık 2026: sol altta yıldız kumbarası; 17 Aralık 2026'dan beri yerinde karakter odası düğmesi (kumbara kalktı; karakterler temalarda Ders 1'in 3 yıldızıyla açılır).
 // temaResim: kilitli kartta hangi temada açılacağını gösteren tema simgesi (kapı tabelasındakiyle aynı)
+if (window.BiscoKarakter && BiscoKarakter.kidHediyeBekliyor && BiscoKarakter.kidHediyeBekliyor()) document.documentElement.classList.add('kid-hediye');   // ilk giriş: Kid kutudan çıkana kadar gizli
 if (window.BiscoKarakter) BiscoKarakter.kur({ karKok: KAR_KOK, ses: BiscoSes,
   hediye: () => ({ resim: resimYolu('present'), ac: BiscoSes.ac, sessiz: !BiscoSes.ses }),   // 17 Aralık 2026: karakter de hediye kutusundan çıkar
+  yuruyen: yolArkadasi,   // 19 Aralık 2026: yeni arkadaş yürüyenin yerine iner
   temaResim: no => { const b = BOLGELER.find(x => x.no === no);
   return b ? (SIMGE_RESIM[b.no] || resimYolu(b.simge.replace(/ /g, '-')) || resimYolu(b.kelimeler[0].s) || '') : ''; } });
 </script>

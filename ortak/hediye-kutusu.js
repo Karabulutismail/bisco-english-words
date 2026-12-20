@@ -2,7 +2,7 @@
 // hepsi hediye kutusundan çıksın animasyonla". Bölge dersinin sonundaki kutu açılışı (11 Aralık 2026 vitrini "A · Sallan, patla") buraya taşındı:
 // "present" kelime resmi gelir, her seferinde daha çok olmak üzere üç kez sallanır (trampet), parlar, ezilir ve patlar (sihir sesi, beyaz parlama,
 // iki şok halkası, kıvılcım, konfeti). Pul ders sayfasında (odul), anahtar, yapboz parçası ve sticker haritada aynı kutudan çıkar; karakter değişmedi.
-//   ac({ resim, kap, hizli, sessiz, ac, efekt }) → { x, y, kapat }: kutunun patladığı yer; ödül orada belirir (cik). kap verilmezse kutu ekranın
+//   ac({ resim, kap, hizli, sessiz, ac, efekt, tur, kisa }) → { x, y, kapat }: kutunun patladığı yer; ödül orada belirir (cik). kap verilmezse kutu ekranın
 //   ortasında (yükseklik %42) koyu bir örtünün üstünde açılır; kapat() örtüyü kaldırır. ac: ses bağlamı veren işlev (sayfanınki, kilidi açık olsun diye).
 //   cik(el, olcek): ortadaki (left/top = kutunun yeri) ödül kutudan fırlar, büyür, döner; sonunda transform translate(0,0) scale(olcek).
 window.BiscoHediye = (() => {
@@ -91,26 +91,47 @@ window.BiscoHediye = (() => {
     }
   }
   const merkez = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  // 19 Aralık 2026 (oyun değerlendirmesi E13: tema başına 4–5 kutu, her biri ~8–10 sn; 100 temada 400'ü aşkın kutu). Kullanıcı: "Ödül ve yapboz".
+  // o.tur ('karakter', 'anahtar', 'parca', 'sticker', 'pul'): o ödül türünün kutusu ilk kez tam açılır (üç sallanma); sonrakilerde kısa açılır
+  // (tek sallanma, ~1 sn). Her zaman: kutu patlamadan önce ekrana dokunmak kutuyu hemen patlatır (dokunuş alttaki düğmelere geçmez).
+  // Görülen türler cihazda: bisco-words-hediye-gorulen = { tur: kaç kez }. o.kisa ile zorlanabilir.
+  const GORULEN = 'bisco-words-hediye-gorulen';
+  const gorulen = () => { try { return JSON.parse(localStorage.getItem(GORULEN) || '{}') || {}; } catch (e) { return {}; } };
+  function gordu(tur) { if (!tur) return; try { const g = gorulen(); g[tur] = (g[tur] || 0) + 1; localStorage.setItem(GORULEN, JSON.stringify(g)); } catch (e) { } }
   async function ac(o) {
     o = o || {}; stil();
     const H = !!o.hizli || azHareket(), a = sesBag(o), sus = !!o.sessiz;
+    const kisa = o.kisa != null ? !!o.kisa : !!(o.tur && gorulen()[o.tur]);
+    let atla = false, simdiki = null;
+    const hiz = () => H || atla;
+    // dokununca atla: tam ekran saydam yakalayıcı (kutu patlayana dek; parmak kalkarken gelen click de burada kalsın diye 450 ms sonra kalkar)
+    const yakala = document.createElement('div'); yakala.style.cssText = 'position:fixed;inset:0;z-index:20006;background:transparent';
+    const dur = e => { e.preventDefault(); e.stopPropagation(); };
+    yakala.addEventListener('pointerdown', e => { dur(e); atla = true; if (simdiki) try { simdiki.finish(); } catch (er) { } });
+    yakala.addEventListener('click', dur);
+    document.body.appendChild(yakala);
     let sahne = null;
     if (!o.kap) { sahne = document.createElement('div'); sahne.className = 'hk-sahne'; document.body.appendChild(sahne); void sahne.offsetWidth; sahne.classList.add('koyu'); }
     const kutu = document.createElement('div'); kutu.className = 'hk-kutu';
     kutu.innerHTML = o.resim ? `<img alt="" src="${o.resim}">` : KUTU_SVG;
     (o.kap || sahne).appendChild(kutu);
-    await bekle(H ? 50 : 520); davul(a, 1.6, sus);
-    for (const g of [4, 8, 13]) {
-      await kutu.animate([0, 1, 2, 3, 4, 5].map(i => ({ transform: `rotate(${(i % 2 ? 1 : -1) * g * (1 - i / 7)}deg) scale(${1 + g / 200})` })).concat([{ transform: 'none' }]), { duration: H ? 40 : 380 }).finished.catch(() => { });
-      await bekle(H ? 10 : 160);
+    for (let t = 0, son = kisa ? 300 : 520; t < son && !hiz(); t += 20) await bekle(20);
+    if (H) await bekle(50);
+    if (!atla) davul(a, kisa ? .7 : 1.6, sus);
+    for (const g of kisa ? [13] : [4, 8, 13]) {
+      if (atla) break;
+      simdiki = kutu.animate([0, 1, 2, 3, 4, 5].map(i => ({ transform: `rotate(${(i % 2 ? 1 : -1) * g * (1 - i / 7)}deg) scale(${1 + g / 200})` })).concat([{ transform: 'none' }]), { duration: hiz() ? 40 : 380 });
+      await simdiki.finished.catch(() => { }); simdiki = null;
+      await bekle(hiz() ? 10 : 160);
     }
     kutu.classList.add('parliyor');
-    await kutu.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25,.85)' }], { duration: H ? 40 : 170, fill: 'forwards' }).finished.catch(() => { });
+    await kutu.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25,.85)' }], { duration: hiz() ? 40 : 170, fill: 'forwards' }).finished.catch(() => { });
     sihir(a, sus); { const f = document.createElement('i'); f.className = 'hk-flas'; document.body.appendChild(f); setTimeout(() => f.remove(), 500); }
     const [x, y] = merkez(kutu);
     if (o.efekt) o.efekt(x, y); else { kivilcim(x, y, 30); sok(x, y, '#FFFFFF'); setTimeout(() => sok(x, y, '#FFD23F'), 130); konfeti(60); }
-    await kutu.animate([{ transform: 'scale(1.25,.85)', opacity: 1 }, { transform: 'scale(1.8)', opacity: 0 }], { duration: H ? 40 : 300, fill: 'forwards' }).finished.catch(() => { });
-    kutu.remove();
+    await kutu.animate([{ transform: 'scale(1.25,.85)', opacity: 1 }, { transform: 'scale(1.8)', opacity: 0 }], { duration: hiz() ? 40 : 300, fill: 'forwards' }).finished.catch(() => { });
+    kutu.remove(); gordu(o.tur);
+    setTimeout(() => yakala.remove(), 450);
     let kapandi = false;
     const kapat = () => { if (kapandi || !sahne) return; kapandi = true; sahne.classList.remove('koyu'); setTimeout(() => sahne.remove(), 380); };
     return { x, y, kapat };

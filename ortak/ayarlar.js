@@ -1,7 +1,10 @@
 // Bisco English Words · Ayarlar penceresi (2 Aralık 2026).
 // Kullanıcı: "anadili başta yanlış seçenler için haritada düzeltme olması gerek, çok ayarımız oldu, onları ayarlar butonu koyup içinde toplayalım,
 // veli işlemine gerek yok ayarları açarken."
-// Tek pencerede: yazılış (yazisiz / yazili), ana dil, ses, rehber eli (Otomatik / Hep açık / Kapalı) ve veli yazıları. Veli kapısı yok.
+// Tek pencerede: yazılış (yazisiz / yazili), ana dil, ses, rehber eli (Otomatik / Hep açık / Kapalı) ve veli yazıları. Pencere kapısız açılır.
+// 19 Aralık 2026 (oyun değerlendirmesi F18: çocuk ana dili ya da yazılış modunu kazara değiştirebiliyordu). Kullanıcı seçimi: "Yalnızca mod ve dil".
+// Yazılışı değiştirmek ya da ana dil seçicisini açmak veli sorusuna (BiscoVeli.kapi, ortak/hikaye.js; çarpma) bağlı; pencere açıkken bir kez doğru
+// cevap yeter. Ses, müzik, rehber eli ve veli yazıları serbest. BiscoVeli yüklü olmayan sayfada soru sorulmaz.
 // "Baştan başla" satırı (2 Aralık 2026, veli açıklaması + çarpma sorusuyla) aynı gün kaldırıldı. Kullanıcı: "sıfırla menüsü kötü bir fikirdi,
 // öğrenci yanlışlıkla oraya basıp sonra da yanlışlıkla doğru şıkkı seçer ve tüm ilerlemesini kaybederse çok üzülür". İlerleme silen düğme konmaz.
 // Kayıtlar eskisi gibi: bisco-words-ilerleme (mod, anaDil, rehber, rehberYazi), bisco-ses (BiscoSes.sesAc). Yazılar veli içindir: İngilizce başlık + seçilen ana dilde küçük yazı (3 Aralık 2026'dan beri; önce hep Türkçeydi).
@@ -39,7 +42,10 @@ window.BiscoAyarlar = (function () {
 .ay-sec button:active,.ay-dil:active{transform:translateY(2px)}
 .ay-dil{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#F4FAFF;color:#2F5F8A;box-shadow:0 3px 0 #BFD9EE;text-align:left}
 .ay-dil span{opacity:.7;font-size:12px;font-weight:600}
-.ay-not{font-size:12px;opacity:.65;margin:0}`;
+.ay-not{font-size:12px;opacity:.65;margin:0}
+.ay-mik{font-weight:800;font-size:14px;border-radius:12px;padding:8px 10px;background:#F4FAFF;color:#2F5F8A}
+.ay-mik.granted{background:#E7F6EC;color:#23794A}
+.ay-mik.denied{background:#FFF1EE;color:#B5281C}`;
     document.head.appendChild(s);
   }
   const X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#5B2F1C" stroke-width="3" stroke-linecap="round"/></svg>';
@@ -55,7 +61,8 @@ window.BiscoAyarlar = (function () {
   const S_ABC ='<svg viewBox="0 0 48 48"><rect x="3" y="9" width="42" height="30" rx="7" fill="#fff" stroke="#5B2F1C" stroke-width="2.6"/><text x="24" y="31" text-anchor="middle" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="17" fill="#3C8DDE">Abc</text></svg>';
   const S_YAZI_RESIM = '<svg viewBox="0 0 64 40"><rect x="2" y="5" width="30" height="30" rx="6" fill="#fff" stroke="#5B2F1C" stroke-width="2.4"/><text x="17" y="25" text-anchor="middle" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="12" fill="#3C8DDE">Abc</text><rect x="35" y="5" width="27" height="30" rx="6" fill="#fff" stroke="#5B2F1C" stroke-width="2.4"/><circle cx="44" cy="14" r="3.4" fill="#FFD23F"/><path d="M37 32l8-8 6 6 3-3 7 6" fill="#7BC86C" stroke="#5B2F1C" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   const S_KURE = '<svg viewBox="0 0 48 48"><circle cx="22" cy="26" r="17" fill="#7CC6F2" stroke="#5B2F1C" stroke-width="2.6"/><path d="M11 17c5 2 6 6 4 9s1 6 4 7M27 10c-2 4 0 7 4 8s4 6 2 10M20 42c1-3 4-4 7-3" fill="none" stroke="#3FA24A" stroke-width="3.6" stroke-linecap="round"/><path d="M30 4h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 4v-4h-2a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" fill="#fff" stroke="#5B2F1C" stroke-width="2.2" stroke-linejoin="round"/><path d="M33 9h8M33 13h5" stroke="#5B2F1C" stroke-width="2" stroke-linecap="round"/></svg>';
-  const S_EL = `<img src="${KOK}gorseller/rehber/eldiven.png" alt="" draggable="false">`;
+  const S_MIK = '<svg viewBox="0 0 48 48"><rect x="17" y="5" width="14" height="22" rx="7" fill="#F4F4F8" stroke="#5B2F1C" stroke-width="2.6"/><path d="M11 21q0 11 13 11t13-11M24 32v7M17 40h14" fill="none" stroke="#5B2F1C" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  const S_EL =`<img src="${KOK}gorseller/rehber/eldiven.png" alt="" draggable="false">`;
   const S_VELI = '<svg viewBox="0 0 48 48"><circle cx="15" cy="12" r="6" fill="#F2C08A" stroke="#5B2F1C" stroke-width="2.2"/><path d="M9 11c0-6 12-7 12 0" fill="#8B4A22" stroke="#5B2F1C" stroke-width="2"/><path d="M5 42c0-12 4-20 10-20s10 8 10 20z" fill="#E8557A" stroke="#5B2F1C" stroke-width="2.4" stroke-linejoin="round"/><circle cx="33" cy="11" r="6" fill="#E9B27C" stroke="#5B2F1C" stroke-width="2.2"/><path d="M27 9c1-4 11-4 12 0" fill="#3B2A1A" stroke="#5B2F1C" stroke-width="2"/><path d="M23 42c0-12 4-20 10-20s10 8 10 20z" fill="#3C8DDE" stroke="#5B2F1C" stroke-width="2.4" stroke-linejoin="round"/><rect x="29" y="29" width="14" height="16" rx="2" fill="#fff" stroke="#5B2F1C" stroke-width="2" transform="rotate(8 36 37)"/><path d="M32 34h8M32 38h6" stroke="#5B2F1C" stroke-width="1.8" stroke-linecap="round" transform="rotate(8 36 37)"/></svg>';
   // ac({kapaninca}) → pencereyi açar; kapanınca kapaninca() çağrılır (sayfa ses simgesini vb. yeniler)
   function ac(secenek) {
@@ -71,13 +78,16 @@ window.BiscoAyarlar = (function () {
     const dilOku = () => { dil = window.BiscoDil && BiscoDil.arayuzDili ? BiscoDil.arayuzDili() : 'tr'; yon = window.BiscoDil && BiscoDil.yaziYonu ? BiscoDil.yaziYonu() : 'ltr'; };
     const alt = a => (dil === 'en' ? '' : Y(a));
     const baslik = (simge, ad, altYazi) => `<div class="ay-ad"><span class="ay-simge">${simge}</span><span class="ay-ad-yazi">${ad}<small dir="${yon}">${altYazi}</small></span></div>`;
-    function secim(simge, ad, altYazi, secenekler, simdiki, fn) {
+    // veli kapısı (19 Aralık 2026): pencere açıkken bir kez geçilir
+    let veliGecti = false;
+    const veliOnay = async () => { if (veliGecti || !window.BiscoVeli || !BiscoVeli.kapi) return true; veliGecti = !!(await BiscoVeli.kapi()); return veliGecti; };
+    function secim(simge, ad, altYazi, secenekler, simdiki, fn, onay) {   // onay: değer değişmeden önce sorulur (async → true/false)
       const s = document.createElement('div'); s.className = 'ay-satir';
       s.innerHTML = baslik(simge, ad, altYazi) + '<div class="ay-sec"></div>';
       const sec = s.querySelector('.ay-sec');
       for (const [deger, yazi, ikon] of secenekler) {
         const b = document.createElement('button'); b.type = 'button'; b.dir = yon; b.innerHTML = ikon || ''; b.appendChild(document.createTextNode(yazi)); if (deger === simdiki) b.className = 'secili';
-        b.addEventListener('click', () => { tik(); fn(deger); ciz(); }); sec.appendChild(b);
+        b.addEventListener('click', async () => { tik(); if (onay && deger !== simdiki && !(await onay())) return; fn(deger); ciz(); }); sec.appendChild(b);
       }
       return s;
     }
@@ -91,14 +101,14 @@ window.BiscoAyarlar = (function () {
         const yaziSatir = (secim(S_YAZI_RESIM, 'Spelling', alt('yazilisSoru'), [['yazisiz', Y('resimSes'), S_RESIM + S_HOPARLOR], ['yazili', Y('yazilisiyla'), S_ABC]], kay.mod, m => {
           const y = oku(); y.mod = m; yaz(y);
           if (m === 'yazili' && !y.anaDil) BiscoDil.dilSec(() => { ciz(); try { BiscoDil.ceviriYukle(); } catch (e) {} }, true);
-        }));
+        }, veliOnay));
         // 2. ana dil: yanlış seçen buradan düzeltir (kullanıcı, 2 Aralık 2026)
         const s = document.createElement('div'); s.className = 'ay-satir';
         s.innerHTML = baslik(S_KURE, 'Your language', alt('anaDil'));
         const d = document.createElement('button'); d.type = 'button'; d.className = 'ay-dil';
         d.innerHTML = `<b></b><span dir="${yon}"></span>`; d.querySelector('b').textContent = kay.anaDil ? BiscoDil.ad(kay.anaDil) : '—';
         d.querySelector('span').textContent = (dil === 'en' ? 'Change' : Y('degistir') + ' / Change') + ' ›';
-        d.addEventListener('click', () => { tik(); BiscoDil.dilSec(() => { ciz(); try { BiscoDil.ceviriYukle(); } catch (e) {} }, true); });
+        d.addEventListener('click', async () => { tik(); if (!(await veliOnay())) return; BiscoDil.dilSec(() => { ciz(); try { BiscoDil.ceviriYukle(); } catch (e) {} }, true); });
         s.appendChild(d);
         const n = document.createElement('p'); n.className = 'ay-not'; n.dir = yon; n.textContent = Y('anaDilNot'); s.appendChild(n);
         k.appendChild(s); k.appendChild(yaziSatir);
@@ -118,6 +128,19 @@ window.BiscoAyarlar = (function () {
         const n = document.createElement('p'); n.className = 'ay-not'; n.dir = yon; n.textContent = Y('rehberNot'); r.appendChild(n);
         k.appendChild(r);
         k.appendChild(secim(S_VELI, 'Parent notes', alt('veliYazilari'), [[true, Y('acik')], [false, Y('kapali')]], a.yazi, v => { const y = oku(); y.rehberYazi = v; yaz(y); }));
+      }
+      // 5. mikrofon durumu (18 Aralık 2026, oyun değerlendirmesi: izin verilmezse konuşma durağında sticker gelmiyor, veli nedenini bilmiyordu).
+      // Yalnızca bilgi: izin durumu tarayıcıdan okunur (Permissions API); izin konuşma etkinliğinde istenir, burada mikrofon açılmaz.
+      if (navigator.permissions && navigator.permissions.query && navigator.mediaDevices) {
+        const s = document.createElement('div'); s.className = 'ay-satir';
+        s.innerHTML = baslik(S_MIK, 'Microphone', alt('mikrofon')) + `<div class="ay-mik" dir="${yon}"></div><p class="ay-not" dir="${yon}"></p>`;
+        s.querySelector('.ay-not').textContent = Y('mikrofonNot');
+        const durum = s.querySelector('.ay-mik');
+        navigator.permissions.query({ name: 'microphone' }).then(p => {
+          const goster = () => { durum.className = 'ay-mik ' + p.state; durum.textContent = p.state === 'granted' ? Y('izinVar') : p.state === 'denied' ? Y('izinYok') : Y('izinSorulacak'); };
+          goster(); p.onchange = goster;
+        }).catch(() => s.remove());
+        k.appendChild(s);
       }
     }
     ciz();

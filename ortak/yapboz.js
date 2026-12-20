@@ -2,7 +2,7 @@
 // Harita (yapboz defteri, yedek hediye kutusu) ile ders sayfası (bölge dersi sonundaki hediye kutusu) aynı tahtayı ve parçaları çizer.
 // Kullanıcı (6 Aralık 2026): "aynı hediye kutusundan hem pul hem de puzzle çıksın ve bunlar aynı animasyonun içinde olsun, şu anda 2 hediye kutusu
 // açılıyor gibi oluyor", "puzzle parçaları da sırayla uçarak yerlerine gitsinler çok da hızlı olmadan".
-//  - Küçük yapboz (4 × 5 = 20): ilk 20 bölgenin her biri bir parça verir. Büyük yapboz (10 × 10 = 100): her bölge bir parça (premiumda açılır).
+//  - Küçük yapbozlar (19 Aralık 2026'dan beri 4 + 6 + 10; önceden tek 4 × 5 = 20): ilk 20 bölgenin her biri bir parça verir. Büyük yapboz (10 × 10 = 100): her bölge bir parça (premiumda açılır).
 //  - k: bölgenin sırası (0'dan; bölge no − 1 sırasıyla). Parçaların resimdeki yeri sabit bir karışık sırayla.
 //  - Hediye görüldü kaydı haritanın kaydındadır (bisco-words-dunya → yp). Ders sayfası kutuyu açınca oraya ekler; harita aynı kutuyu ikinci kez açmaz.
 window.BiscoYapboz = (function () {
@@ -26,24 +26,38 @@ window.BiscoYapboz = (function () {
       if (v && Array.isArray(v.yp) && yeni.length) { yeni.forEach(i => { if (!v.yp.includes(i)) v.yp.push(i); }); localStorage.setItem('bisco-words-dunya', JSON.stringify(v)); }
     } catch (e) {}
   })();
-  const YP = { 20: { r: '../gorseller/yapboz/yapboz-20.jpg', sut: 4, sat: 5 }, 100: { r: '../gorseller/yapboz/yapboz-100.jpg', sut: 10, sat: 10 } };
-  const UCRETSIZ = 20;   // ücretsiz bölge sayısı = küçük yapbozun parça sayısı (bu bölgeler 20'lik + 100'lük parça verir)
+  // 19 Aralık 2026 (oyun değerlendirmesi E14: ilk yapboz 20 parçaydı, ilk resim 20. temada, ~5–6 saatlik oyundan sonra bitiyordu).
+  // Kullanıcı seçimi: "4 + 6 + 10 merdiveni". Ücretsiz 20 tema üç küçük yapboza bölündü: 1–4. tema 4 parça (2 × 2), 5–10. tema 6 parça (3 × 2),
+  // 11–20. tema 10 parça (5 × 2). İlk resim 4. temada biter. 100'lük aynen. Dolu yuvalar bitirilen bölgelerden hesaplandığı için eski kayıtlar
+  // kendiliğinden yeni tahtalara düşer. 20'lik tahta (yapboz-20.jpg) YP'de duruyor (ödül vitrini kullanır) ama artık parça vermiyor.
+  const YP = {
+    4: { r: '../gorseller/yapboz/yapboz-4.jpg', sut: 2, sat: 2 },
+    6: { r: '../gorseller/yapboz/yapboz-6.jpg', sut: 3, sat: 2 },
+    10: { r: '../gorseller/yapboz/yapboz-10.jpg', sut: 5, sat: 2 },
+    20: { r: '../gorseller/yapboz/yapboz-20.jpg', sut: 4, sat: 5 },
+    100: { r: '../gorseller/yapboz/yapboz-100.jpg', sut: 10, sat: 10 } };
+  const KUCUK = [{ tur: 4, bas: 0 }, { tur: 6, bas: 4 }, { tur: 10, bas: 10 }];   // bas: yapbozun ilk bölgesi (k, 0'dan)
+  const KUCUK_TUR = KUCUK.map(x => x.tur), TURLER = KUCUK_TUR.concat([100]);
+  const kucukOf = k => KUCUK.find(x => k >= x.bas && k < x.bas + x.tur) || null;
+  const UCRETSIZ = 20;   // ücretsiz bölge sayısı = küçük yapbozların toplam parçası (bu bölgeler küçük + 100'lük parça verir)
   const HARITA_KAYIT = 'bisco-words-dunya';
   const rastgele = tohum => () => (tohum = (tohum * 16807) % 2147483647) / 2147483647;
   let siraOnbellek = null;
   function sira() {
     if (!siraOnbellek) {
       const kar = (n, t) => { const a = [...Array(n).keys()], r = rastgele(t); for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-      siraOnbellek = { 20: kar(20, 20261205), 100: kar(100, 5122026) };
+      siraOnbellek = { 4: kar(4, 19122026), 6: kar(6, 19122027), 10: kar(10, 19122028), 20: kar(20, 20261205), 100: kar(100, 5122026) };
     }
     return siraOnbellek;
   }
-  // k. bölgenin hediye kutusundaki parçalar: 1–20. bölgede [20'lik, 100'lük], 21. bölgeden sonra [100'lük]
-  const parcalarOf = k => (k < UCRETSIZ ? [{ tur: 20, i: sira()[20][k] }] : []).concat(k < 100 ? [{ tur: 100, i: sira()[100][k] }] : []);
-  // bitenK: pulu alınmış bölgelerin k listesi → o yapbozun dolu yuvaları
+  // k. bölgenin parçaları: 1–20. bölgede [küçük yapbozun parçası, 100'lük], 21. bölgeden sonra [100'lük]
+  const parcalarOf = k => { const ky = kucukOf(k);
+    return (ky ? [{ tur: ky.tur, i: sira()[ky.tur][k - ky.bas] }] : []).concat(k < 100 ? [{ tur: 100, i: sira()[100][k] }] : []); };
+  // bitenK: parçası alınmış bölgelerin k listesi → o yapbozun dolu yuvaları
   function dolu(tur, bitenK) {
-    const s = new Set();
-    if (tur === 20) bitenK.filter(k => k < UCRETSIZ).forEach(k => s.add(sira()[20][k]));
+    const s = new Set(), ky = KUCUK.find(x => x.tur === tur);
+    if (ky) bitenK.filter(k => k >= ky.bas && k < ky.bas + ky.tur).forEach(k => s.add(sira()[tur][k - ky.bas]));
+    else if (tur === 20) bitenK.filter(k => k < 20).forEach(k => s.add(sira()[20][k]));
     else bitenK.filter(k => k < 100).forEach(k => s.add(sira()[100][k]));
     return s;
   }
@@ -52,7 +66,7 @@ window.BiscoYapboz = (function () {
   let kenarOnbellek = {}, kimlik = 0;
   function kenarlar(tur) {   // y[r][c]: r. ve r+1. satır arasındaki kenarda çıkıntı aşağı mı (+1) yukarı mı (-1); x[r][c]: c. ve c+1. sütun arası, sağa mı (+1)
     if (!kenarOnbellek[tur]) {
-      const t = YP[tur], r = rastgele(tur === 20 ? 7712 : 9100), s = () => r() < .5 ? 1 : -1;
+      const t = YP[tur], r = rastgele({ 4: 4404, 6: 6606, 10: 1010, 20: 7712 }[tur] || 9100), s = () => r() < .5 ? 1 : -1;
       kenarOnbellek[tur] = { y: [...Array(t.sat - 1)].map(() => [...Array(t.sut)].map(s)), x: [...Array(t.sat)].map(() => [...Array(t.sut - 1)].map(s)) };
     }
     return kenarOnbellek[tur];
@@ -167,5 +181,5 @@ window.BiscoYapboz = (function () {
     document.head.appendChild(s);
   }
   stil();
-  return { YP, UCRETSIZ, sira, parcalarOf, dolu, yol, tahta, parcaSvg, parcaUcur, tamamla, goruldu };
+  return { YP, UCRETSIZ, KUCUK, KUCUK_TUR, TURLER, kucukOf, sira, parcalarOf, dolu, yol, tahta, parcaSvg, parcaUcur, tamamla, goruldu };
 })();

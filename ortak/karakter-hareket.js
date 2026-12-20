@@ -100,10 +100,74 @@ window.BiscoHareket = (function () {
   }
   const resim = (k, p) => p && pozVar(k, p) ? yol(POZ[k][p][0]) : taban(k);
   // 17 Aralık 2026 (kullanıcı onayı: "Evet, gönder"): altın hallerin gerçek resmi (Flow; saydam, uzun kenar 640; gorseller/altin-karakterler/<anahtar>.webp).
-  // Yalnızca duruş resmi altın çizildi: pozlarda (yürüme, zıplama …) ve kliplerde CSS altın filtresi sürer. BiscoKid'in altın hali yok.
+  // Önce yalnızca duruş resmi altın çizildi; 17 Aralık 2026 gecesinden beri 6 poz da altın (ALTIN_POZ). Kliplerde ve ek pozlarda (wave, cheer …) CSS altın filtresi sürer.
   const ALTIN_KOK = BURASI + 'gorseller/altin-karakterler/';
   const altinResim = k => k ? ALTIN_KOK + k + '.webp' : null;                          // 17 Aralık 2026: altın BiscoKid de (oyunun son ödülü)
   const kapAltin = kap => !!kap && kap.dataset.bhAltin === '1';
+  // 17 Aralık 2026 (kullanıcı: "pozları memory oturumuna gönder"): altın hallerin 6 pozu (walk, jump, think, sad, clap, no; Flow, kahverengi pozun altın boyanmışı;
+  // saydam, uzun kenar 640; gorseller/altin-karakterler/poz/<anahtar>-<poz>.webp). Altın halde poz varsa filtresiz bu resim konur, yoksa kahverengi poz altın filtreyle.
+  // anahtar → { poz: [boy katsayısı, gövde ortası farkı (karakter-ozel.js), 1 = dosya henüz yok (katsayı tahmini; dosya gelince kendiliğinden kullanılır)] }.
+  // Katsayı, aynı pozun kahverengi katsayısından ölçümle çevrilir (gövde kutusu, parıltı noktaları hariç). Blok gorseller\altin-karakterler\altin-poz-hazirla.ps1
+  // tarafından yazılır; elle düzeltilmez. Yeni poz dosyası gelince betik yeniden çalıştırılırsa tahmin ölçümle değişir.
+  // @ALTIN-POZ-BAS
+  const ALTIN_POZ = {
+    'alien': { walk: [1, -0.049], jump: [1, -0.016], think: [0.89, 0.03], sad: [0.87, 0], clap: [0.93, 0.014], no: [0.86, -0.069] },
+    'apple': { walk: [0.81, -0.006], jump: [0.8, -0.001], think: [0.86, -0.026], sad: [0.89, -0.002], clap: [0.94, -0.001], no: [0.88, -0.085] },
+    'astronaut': { walk: [0.86, -0.056], jump: [0.98, 0.035], think: [0.86, 0.009], sad: [0.84, -0.027], clap: [0.89, 0.102], no: [0.89, 0.025] },
+    'baker': { walk: [0.8, -0.019], jump: [0.81, 0.005], think: [0.94, 0.017], sad: [0.94, -0.001], clap: [0.94, -0.002], no: [0.95, 0.015] },
+    'bear': { walk: [0.8, -0.016], jump: [0.81, 0.002], think: [0.9, -0.001], sad: [0.86, 0], clap: [0.95, -0.028], no: [0.86, 0.008] },
+    'bee': { walk: [1.02, 0.065], jump: [0.88, 0.018], think: [0.95, 0.021], sad: [0.95, -0.001], clap: [0.97, 0], no: [0.94, -0.018] },
+    'biscoaunt': { walk: [1, -0.003], jump: [1.1, 0], think: [0.84, 0.026], sad: [0.82, 0.011], clap: [0.88, 0.01], no: [0.88, -0.028] },
+    'biscobrother': { walk: [1, 0.017], jump: [1.14, -0.011], think: [0.88, -0.001], sad: [0.87, -0.019], clap: [0.86, -0.018], no: [0.88, 0.007] },
+    'biscocousin': { walk: [0.98, 0.009], jump: [1.06, 0.028], think: [0.77, 0.032], sad: [0.77, 0.017], clap: [0.79, 0.021], no: [0.78, -0.047] },
+    'biscodad': { walk: [1, -0.033], jump: [1.14, 0.003], think: [0.85, 0.03], sad: [0.82, 0.007], clap: [0.91, 0.03], no: [0.82, -0.081] },
+    'biscograndma': { walk: [1, -0.035], jump: [1.1, 0.006], think: [0.89, 0.032], sad: [0.89, 0.004], clap: [0.9, 0.01], no: [0.9, 0.044] },
+    'biscograndpa': { walk: [1, -0.004], jump: [1.18, 0.021], think: [0.97, -0.033], sad: [0.93, 0.016], clap: [1, 0.056], no: [0.96, -0.028] },
+    'biscokid': { walk: [1, 0.001], jump: [1.15, 0.002], think: [1, 0.025], sad: [1, 0.012], clap: [0.82, 0.017], no: [0.82, 0.042] },
+    'biscomom': { walk: [1, -0.005], jump: [1.12, 0.001], think: [0.93, -0.002], sad: [0.86, 0.014], clap: [0.93, 0.017], no: [0.93, 0.044] },
+    'biscosister': { walk: [1, 0.013], jump: [1.1, -0.003], think: [0.82, 0.028], sad: [0.82, 0.022], clap: [0.82, 0.036], no: [0.82, -0.042] },
+    'biscouncle': { walk: [1, -0.007], jump: [1.1, 0.015], think: [0.92, 0.009], sad: [0.86, -0.009], clap: [0.86, 0.016], no: [0.9, -0.029] },
+    'builder': { walk: [0.89, -0.023], jump: [0.81, 0.01], think: [0.94, -0.028], sad: [0.93, -0.011], clap: [0.92, -0.006], no: [0.93, 0.009] },
+    'butterfly': { walk: [0.97, 0.018], jump: [0.85, 0.003], think: [0.94, -0.001], sad: [0.85, -0.001], clap: [0.85, -0.003], no: [1.02, 0] },
+    'cat': { walk: [0.86, 0.006], jump: [0.8, 0], think: [0.92, 0.013], sad: [0.98, -0.006], clap: [0.92, -0.004], no: [0.94, 0.014] },
+    'cloud': { walk: [0.89, -0.148], jump: [0.82, -0.06], think: [0.97, -0.139], sad: [0.86, -0.159], clap: [0.87, 0.003], no: [0.8, -0.114] },
+    'cook': { walk: [0.88, -0.04], jump: [1.01, 0.059], think: [0.87, 0.029], sad: [0.94, 0.049], clap: [0.98, -0.01], no: [0.97, 0.017] },
+    'cupcake': { walk: [0.95, 0.005], jump: [0.81, -0.006], think: [0.9, -0.016], sad: [0.9, 0.004], clap: [0.93, 0.003], no: [0.91, -0.016] },
+    'doctor': { walk: [0.94, -0.02], jump: [0.81, 0.004], think: [0.9, 0.022], sad: [0.9, 0], clap: [0.98, 0.004], no: [0.91, -0.007] },
+    'dog': { walk: [0.8, 0.016], jump: [0.81, 0.011], think: [0.86, 0.015], sad: [0.89, -0.003], clap: [0.94, -0.003], no: [0.91, 0.017] },
+    'dragon': { walk: [1, -0.01], jump: [1, 0.023], think: [0.92, 0.033], sad: [0.87, 0.018], clap: [0.88, 0.021], no: [0.9, 0.02] },
+    'farmer': { walk: [0.89, -0.059], jump: [0.96, -0.001], think: [0.97, -0.066], sad: [0.96, -0.093], clap: [0.89, -0.023], no: [0.89, -0.029] },
+    'firefighter': { walk: [0.81, 0.055], jump: [0.81, -0.108], think: [0.91, 0.042], sad: [0.88, -0.02], clap: [0.91, -0.005], no: [0.98, 0.013] },
+    'flower': { walk: [0.81, -0.015], jump: [0.8, 0.004], think: [0.88, 0.019], sad: [0.92, 0.005], clap: [0.92, 0.005], no: [0.88, 0.026] },
+    'heart': { walk: [0.86, -0.015], jump: [0.82, 0.038], think: [1.02, 0.033], sad: [0.8, -0.004], clap: [1.02, -0.007], no: [0.99, 0.043] },
+    'hero': { walk: [0.8, -0.093], jump: [0.8, 0.021], think: [1.01, -0.009], sad: [0.83, -0.004], clap: [0.92, -0.001], no: [0.93, -0.02] },
+    'king': { walk: [1, -0.047], jump: [0.92, 0.024], think: [0.87, 0.013], sad: [0.92, 0.012], clap: [0.89, 0.012], no: [0.92, 0.034] },
+    'moon': { walk: [0.91, -0.003], jump: [0.81, -0.006], think: [0.97, 0.031], sad: [0.92, 0.009], clap: [0.97, -0.003], no: [0.99, 0.032] },
+    'octopus': { walk: [0.86, -0.012], jump: [0.87, -0.005], think: [0.81, 0], sad: [0.96, 0.001], clap: [0.99, 0], no: [0.98, -0.001] },
+    'owl': { walk: [0.99, 0.001], jump: [0.96, -0.001], think: [0.86, 0.011], sad: [0.91, -0.001], clap: [0.96, 0.003], no: [0.81, -0.06] },
+    'painter': { walk: [0.9, -0.045], jump: [0.8, 0.045], think: [1, -0.038], sad: [1.01, -0.003], clap: [1.01, 0.022], no: [0.98, -0.04] },
+    'penguin': { walk: [0.93, 0], jump: [0.94, 0.001], think: [0.97, 0.006], sad: [0.94, -0.001], clap: [0.91, -0.011], no: [0.95, -0.025] },
+    'pilot': { walk: [0.81, -0.033], jump: [0.89, 0.001], think: [0.9, 0.01], sad: [0.96, 0.004], clap: [1.01, -0.009], no: [1, 0.026] },
+    'police-officer': { walk: [0.89, -0.03], jump: [0.81, 0.017], think: [0.9, 0.034], sad: [0.96, 0.009], clap: [0.97, 0.019], no: [0.9, -0.054] },
+    'queen': { walk: [1, -0.02], jump: [1, -0.002], think: [0.95, -0.007], sad: [0.96, -0.007], clap: [0.93, 0.002], no: [0.89, -0.023] },
+    'rabbit': { walk: [0.82, -0.006], jump: [0.8, -0.017], think: [0.92, 0.021], sad: [0.89, 0.007], clap: [0.92, 0.001], no: [0.94, 0.014] },
+    'robot': { walk: [1, -0.02], jump: [0.96, 0.011], think: [0.9, 0.026], sad: [0.89, -0.005], clap: [0.98, -0.001], no: [0.89, 0.072] },
+    'scientist': { walk: [0.8, -0.081], jump: [0.8, -0.034], think: [0.94, -0.041], sad: [0.82, -0.053], clap: [0.85, -0.01], no: [0.84, -0.01] },
+    'shell': { walk: [0.95, -0.067], jump: [0.8, -0.03], think: [0.94, 0.068], sad: [0.88, 0.051], clap: [0.87, -0.064], no: [0.86, 0.097] },
+    'singer': { walk: [0.8, 0.031], jump: [0.8, 0.046], think: [0.81, -0.058], sad: [0.8, -0.025], clap: [0.92, 0.003], no: [0.96, -0.004] },
+    'snowflake': { walk: [1, -0.057], jump: [0.8, 0.008], think: [0.95, 0.038], sad: [0.94, 0.003], clap: [1, 0.021], no: [1.03, 0.058] },
+    'snowman': { walk: [0.99, -0.023], jump: [1, -0.001], think: [0.94, 0.022], sad: [0.96, -0.001], clap: [0.94, 0.015], no: [0.99, 0.034] },
+    'star': { walk: [1.01, 0.021], jump: [0.8, 0.029], think: [0.89, 0.025], sad: [0.87, 0.013], clap: [0.93, -0.001], no: [0.88, 0.035] },
+    'sun': { walk: [0.8, -0.013], jump: [0.8, -0.014], think: [0.94, 0.002], sad: [0.87, -0.002], clap: [0.91, 0], no: [0.86, 0.025] },
+    'teacher': { walk: [0.8, -0.005], jump: [0.8, 0.054], think: [1.1, 0.066], sad: [1.11, 0.082], clap: [1.13, 0.013], no: [1.04, 0.016] },
+    'turtle': { walk: [0.82, -0.007], jump: [0.81, -0.007], think: [0.91, 0.001], sad: [0.85, 0], clap: [0.94, 0.007], no: [0.92, 0.01] },
+    'vet': { walk: [0.81, 0], jump: [0.8, 0.012], think: [0.97, -0.007], sad: [0.91, 0], clap: [0.94, 0.003], no: [0.97, 0.001] },
+  };
+  // @ALTIN-POZ-SON
+  const altinBozuk = new Set();                                                          // yüklenemeyen altın pozlar (o sayfa açıkken bir daha denenmez)
+  const altinPozVar = (k, p) => !!(p && ALTIN_POZ[k] && ALTIN_POZ[k][p]) && !altinBozuk.has(k + '-' + p);
+  const altinPozResim = (k, p) => ALTIN_KOK + 'poz/' + k + '-' + p + '.webp';
+  const altinPozBozuk = (k, p) => { altinBozuk.add(k + '-' + p); };
   const katsayi = (k, p) => p && pozVar(k, p) ? POZ[k][p][1] || 1 : 1;
   // hareket → [poz, süre ms]
   const HAREKET = { zipla: ['jump', 650], sevin: ['jump', 1200], dusun: ['think', 1300], uzgun: ['sad', 1600], alkis: ['clap', 1600], hayir: ['no', 1400] };   // hayir: 13 Aralık 2026, kullanıcı: "hayır anlamında yana kafa sallayan hareket de üret bazen onu yapar"
@@ -133,21 +197,29 @@ window.BiscoHareket = (function () {
   }
   const img = kap => kap && kap.querySelector('img');
   // poz resmini koyar; boy katsayısı img'nin yüksekliğine yansır (kap yüksekliğe göre boylanıyorsa). Resim yüklenmezse duruş resmine döner.
-  // Altın kapta (dataset.bhAltin = '1') duruşta altın resim konur ve img'ye bh-ag sınıfı eklenir (filtre yerine yalnızca parıltı); pozda filtre sürer.
+  // Altın kapta (dataset.bhAltin = '1') duruşta altın resim konur ve img'ye bh-ag sınıfı eklenir (filtre yerine yalnızca parıltı).
+  // 17 Aralık 2026: pozun altın resmi varsa o da bh-ag ile (filtresiz) konur; yoksa ya da yüklenemezse kahverengi poz altın filtreyle.
   function pozKoy(kap, p) {
     const i = img(kap), k = kap.dataset.bhK; if (!i || !k) return;
-    const ag = kapAltin(kap) && !(p && pozVar(k, p)) && altinResim(k);
-    const src = ag || resim(k, p);
-    i.classList.toggle('bh-ag', !!ag);
+    kap.dataset.bhP = p || '';
+    const al = kapAltin(kap) && !!altinResim(k);
+    const ap = al && altinPozVar(k, p);
+    const ag = al && !ap && !(p && pozVar(k, p)) && altinResim(k);
+    const src = ap ? altinPozResim(k, p) : ag || resim(k, p);
+    i.classList.toggle('bh-ag', !!(ap || ag));
     if (i.getAttribute('src') !== src) {
-      i.onerror = () => { i.onerror = null; i.classList.remove('bh-ag'); if (p || ag) { i.src = taban(k); i.style.height = ''; } };
+      i.onerror = () => { i.onerror = null;
+        if (ap) { altinPozBozuk(k, p); pozKoy(kap, kap.dataset.bhP || null); return; }   // altın poz yok: kahverengi poz (filtreli) ya da duruş
+        i.classList.remove('bh-ag'); if (p || ag) { i.src = taban(k); i.style.height = ''; } };
       i.src = src;
     }
-    const c = katsayi(k, p); i.style.height = kap.classList.contains('bh-boy') ? (c * 100).toFixed(1) + '%' : '';
+    const c = ap ? ALTIN_POZ[k][p][0] || 1 : katsayi(k, p); i.style.height = kap.classList.contains('bh-boy') ? (c * 100).toFixed(1) + '%' : '';
   }
   // önceden yükle: ilk harekette boş kare görünmesin
   const yuklu = new Set();
   function onYukle(k) { if (!POZ[k] || yuklu.has(k)) return; yuklu.add(k); Object.keys(POZ[k]).forEach(p => { const i = new Image(); i.src = resim(k, p); }); }
+  // altın pozlar yalnızca altın kap kurulunca iner (dosyası henüz olmayanlar önceden istenmez)
+  function onYukleAltin(k) { if (!ALTIN_POZ[k] || yuklu.has('@' + k)) return; yuklu.add('@' + k); Object.keys(ALTIN_POZ[k]).forEach(p => { if (ALTIN_POZ[k][p][2] !== 1) { const i = new Image(); i.src = altinPozResim(k, p); } }); }
 
   // secenek: { bekle: true, boy: true (kap yüksekliğe göre boylanır; img height:100%, poz katsayısı uygulanır),
   //            altin: true/false (17 Aralık 2026: altın hal; duruşta altın resim, pozda altın filtre) }
@@ -158,11 +230,11 @@ window.BiscoHareket = (function () {
     kap.classList.toggle('bh-bekle', secenek.bekle !== false);   // bekle: false → yalnızca dokununca ya da çağrılınca hareket eder
     kap.style.setProperty('--bh-gecikme', (-Math.random() * 3).toFixed(2) + 's');   // yan yana duranlar aynı anda nefes almasın
     if (secenek.altin != null) { kap.dataset.bhAltin = secenek.altin && altinResim(k) ? '1' : ''; pozKoy(kap, null); }
-    onYukle(k);
+    onYukle(k); if (kapAltin(kap)) onYukleAltin(k);
     return kap;
   }
   // anahtarı değiştirir (ör. haritada yürüyen karakter değişince); duruş resmi konur. altin verilirse kabın altın hali de değişir.
-  function degistir(kap, k, altin) { if (!kap) return; kap.dataset.bhK = k; if (altin != null) kap.dataset.bhAltin = altin && altinResim(k) ? '1' : ''; onYukle(k); pozKoy(kap, null); }
+  function degistir(kap, k, altin) { if (!kap) return; kap.dataset.bhK = k; if (altin != null) kap.dataset.bhAltin = altin && altinResim(k) ? '1' : ''; onYukle(k); if (kapAltin(kap)) onYukleAltin(k); pozKoy(kap, null); }
   function ayna(kap, acik) { if (kap) kap.classList.toggle('bh-ayna', !!acik); }
   function temizle(kap) { ['bh-yuru', 'bh-zipla', 'bh-sevin', 'bh-dusun', 'bh-uzgun', 'bh-alkis', 'bh-hayir'].forEach(c => kap.classList.remove(c)); }
   function yuru(kap, acik) {
@@ -201,7 +273,7 @@ window.BiscoHareket = (function () {
   }
   // ---- altın hal (17 Aralık 2026) ----
   // Kullanıcı: "o zaman 51-100 için de aynı karakterlerin parlayan altın hallerini kazansın". Tema 50+N, 1–50'deki N. karakterin altın halini açar.
-  // İlk gün yeni resim yoktu: altın ton (CSS filtresi) + parıltı. 17 Aralık 2026 akşamından beri duruşta gerçek altın resim (altinResim, bh-ag), pozlarda filtre. Karakter odasında altın hali açık karakterin kartındaki altın düğmeyle seçilir
+  // İlk gün yeni resim yoktu: altın ton (CSS filtresi) + parıltı. 17 Aralık 2026 akşamından beri duruşta gerçek altın resim (altinResim, bh-ag); gece 6 poz da altın resimle (ALTIN_POZ), kliplerde filtre. Karakter odasında altın hali açık karakterin kartındaki altın düğmeyle seçilir
   // (kayıt: bisco-words-karakter → altin: kazanılanlar, altinda: altın görünümde seçilenler). Eşlikçi altındaysa <html class="es-altin">:
   // haritada yürüyen (#kid), derste köşedeki ve bitişteki karakter (.bh-kose, .bh-yer) ve Flow klipleri (.kid-anim, .kid-yerinde) altın görünür.
   const ALTIN_FILTRE = 'sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(1.1) contrast(1.05)';
@@ -290,5 +362,6 @@ html.es-altin #kid::after,html.es-altin .bh-kose::after,.bisco-isilti::after{con
     oyna(e, KLIP_HAREKET[klip] || klip);
     return e;
   }
-  return { kok, kur, degistir, ayna, yuru, oyna, resim, pozVar, POZ, stil, eslikci, esTepki, esYerinde, esAltin, altinYenile, ALTIN_FILTRE, ALTIN_PARLA, altinResim };
+  return { kok, kur, degistir, ayna, yuru, oyna, resim, pozVar, POZ, stil, eslikci, esTepki, esYerinde, esAltin, altinYenile, ALTIN_FILTRE, ALTIN_PARLA, altinResim,
+    ALTIN_POZ, altinPozVar, altinPozResim, altinPozBozuk };
 })();

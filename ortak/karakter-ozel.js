@@ -16,7 +16,7 @@ window.BiscoOzel = (function () {
   const H_ = () => window.BiscoHareket;
   const BURASI = ((document.currentScript && document.currentScript.src) || '').replace(/ortak\/karakter-ozel\.js.*$/, '');
   // ---- hareketli klipler (13 Aralık 2026, kullanıcı: "evet, klipleri short stüdyosuna bağla") ----
-  // BiscoKid, BiscoCousin, BiscoMom, BiscoDad ve BiscoSister'ın (16 Aralık 2026) Flow klipleri (kollar ve yüz gerçekten hareket eder). Sayfa gorseller/karakter-klip/hd/klipler.js'i
+  // BiscoKid, BiscoCousin, BiscoMom, BiscoDad, BiscoSister (16 Aralık 2026), BiscoBrother, BiscoUncle (17 Aralık 2026) BiscoAunt (18 Aralık 2026) ve BiscoGrandma'nın (20 Aralık 2026) Flow klipleri (kollar ve yüz gerçekten hareket eder). Sayfa gorseller/karakter-klip/hd/klipler.js'i
   // yüklediyse (window.BISCO_KLIP_HD; gosteri\klip-hd.ps1 yazar, 720 piksel, 24 kare/sn) bu hareketler poz yerine klip kareleriyle çizilir.
   const KLIP_ESLE = { zipla: 'zipla', sevin: 'hopla', alkis: 'alkis', dusun: 'dusun', guldur: 'hopla', silk: 'silk' };
   // Klibi olan karakterde poz hareketi hiç kullanılmaz (13 Aralık 2026, kullanıcı: "hello super olanlarda karakter hareketi yok ve basit görünüyor
@@ -191,7 +191,8 @@ window.BiscoOzel = (function () {
   }
   function hazirla(k, hareketler, altin) {
     const B = H_(); if (!B) return Promise.resolve();
-    const urller = [B.resim(k, null)].concat(altin && B.altinResim && B.altinResim(k) ? [B.altinResim(k)] : []).concat(POZLAR.filter(p => B.pozVar(k, p)).map(p => B.resim(k, p)));
+    const urller = [B.resim(k, null)].concat(altin && B.altinResim && B.altinResim(k) ? [B.altinResim(k)] : []).concat(POZLAR.filter(p => B.pozVar(k, p)).map(p => B.resim(k, p)))
+      .concat(altin && B.ALTIN_POZ && B.ALTIN_POZ[k] ? POZLAR.filter(p => B.altinPozVar(k, p) && B.ALTIN_POZ[k][p][2] !== 1).map(p => B.altinPozResim(k, p)) : []);   // altın pozlar (17 Aralık 2026)
     const klipler = (hareketler || Object.keys(KLIP_ESLE)).map(a => klip(k, a)).filter(Boolean);
     return Promise.all(urller.map(u => img(u)._hazir).concat(klipler.map(klipOlc)));
   }
@@ -226,12 +227,16 @@ window.BiscoOzel = (function () {
     let p = pozSec(k, d.h.poz ? d.h.poz(d.t, o.ms || 0) : null);
     // duruş resmindeyken ara sıra göz kırpar (blink karesi varsa; 2,8 sn'de bir 130 ms)
     if (!p && o.kirp !== false && ((o.saat != null ? o.saat : o.ms || 0) + 900) % 2800 < 130) p = pozSec(k, ['blink']);
-    // 17 Aralık 2026: altın halde duruş karesi gerçek altın resimdir (filtresiz); poz karelerine altın filtre uygulanır
+    // 17 Aralık 2026: altın halde duruş karesi gerçek altın resimdir (filtresiz). Gece: pozun altın resmi varsa (ALTIN_POZ) o da filtresiz çizilir;
+    // yoksa, henüz inmediyse ya da yüklenemediyse kahverengi poza altın filtre uygulanır.
     const agUrl = o.altin && !p && B && B.altinResim ? B.altinResim(k) : null;
-    const url = agUrl || (B ? B.resim(k, p) : null); if (!url) return v;
-    let im = img(url), filtre = o.altin && !agUrl;
-    if (!im.complete || !im.naturalWidth || im._bozuk) { im = img(B.resim(k, null)); filtre = !!o.altin; if (!im.complete || !im.naturalWidth) return v; }
-    const kat = p && B.POZ[k] && B.POZ[k][p] ? B.POZ[k][p][1] || 1 : 1, fark = p && B.POZ[k] && B.POZ[k][p] ? B.POZ[k][p][2] || 0 : 0;   // fark: gövde ortasının kutu ortasından kayması (poz-hazirla.ps1)
+    let apUrl = null;
+    if (o.altin && p && B && B.altinPozVar && B.altinPozVar(k, p)) { const u = B.altinPozResim(k, p), gi = img(u); if (gi._bozuk) B.altinPozBozuk(k, p); else if (gi.complete && gi.naturalWidth) apUrl = u; }
+    const url = agUrl || apUrl || (B ? B.resim(k, p) : null); if (!url) return v;
+    let im = img(url), filtre = o.altin && !agUrl && !apUrl;
+    if (!im.complete || !im.naturalWidth || im._bozuk) { im = img(B.resim(k, null)); filtre = !!o.altin; apUrl = null; p = null; if (!im.complete || !im.naturalWidth) return v; }
+    const kat = apUrl ? B.ALTIN_POZ[k][p][0] || 1 : p && B.POZ[k] && B.POZ[k][p] ? B.POZ[k][p][1] || 1 : 1,
+      fark = apUrl ? B.ALTIN_POZ[k][p][1] || 0 : p && B.POZ[k] && B.POZ[k][p] ? B.POZ[k][p][2] || 0 : 0;   // fark: gövde ortasının kutu ortasından kayması (poz-hazirla.ps1; altında altin-poz-hazirla.ps1)
     const h = H * v.s * kat, w = h * im.naturalWidth / im.naturalHeight;
     const ax = o.cx + v.x * H, ay = o.by + v.y * H;
     if (o.golge !== false) {   // yerdeki gölge: karakter yükseldikçe küçülür ve solar

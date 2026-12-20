@@ -30,7 +30,22 @@ window.BiscoKidAnim = (function () {
     biscodad: { kok: TABAN + 'gorseller/karakter-klip/biscodad-', w: 292, olcek: 1.26, parca: { zipla: { n: 24 }, alkis: { n: 21 }, hopla: { n: 30 }, dusun: { n: 28 }, silk: { n: 24 } } },
     // BiscoSister (16 Aralık 2026; kullanıcı: "flow benim günlük limitimi 60 a çıkarıyor her gün, o yüzden karakterlerin hareketlerine devam edebiliriz"; 60 kredinin 48'i):
     // sister-dogru.mp4 zipla 1,0–2,6, alkis 3,0–4,4, hopla 1,0–3,0; sister-yanlis.mp4 dusun 1,0–2,8, silk 5,0–6,6. Kesim X 0, Gen 720 (kare 292×300). Karede ~%78 dolu → olcek 1.21.
-    biscosister: { kok: TABAN + 'gorseller/karakter-klip/biscosister-', w: 292, olcek: 1.21, parca: { zipla: { n: 24 }, alkis: { n: 21 }, hopla: { n: 30 }, dusun: { n: 28 }, silk: { n: 24 } } }
+    biscosister: { kok: TABAN + 'gorseller/karakter-klip/biscosister-', w: 292, olcek: 1.21, parca: { zipla: { n: 24 }, alkis: { n: 21 }, hopla: { n: 30 }, dusun: { n: 28 }, silk: { n: 24 } } },
+    // BiscoBrother (17 Aralık 2026; kullanıcı: "flowdaki karakter animasyonu için gereken kısa videolarımıza devam et kaldığın yerden kredi yettiği kadar"):
+    // brother-dogru.mp4 zipla 1,0–2,6, alkis 3,0–4,4, hopla 1,0–3,0; brother-yanlis.mp4 dusun 1,0–2,8, silk 5,0–6,6. Kesim X 0, Gen 720 (kare 292×300). Karede ~%78 dolu → olcek 1.21.
+    biscobrother: { kok: TABAN + 'gorseller/karakter-klip/biscobrother-', w: 292, olcek: 1.21, parca: { zipla: { n: 24 }, alkis: { n: 21 }, hopla: { n: 30 }, dusun: { n: 28 }, silk: { n: 24 } } },
+    // BiscoUncle (17 Aralık 2026 gece; kullanıcı: "flow video kredilerim azalmamış, karakter animasyonlarında nerede kaldıysan üretmeye devam et"; 60 kredinin 48'i):
+    // uncle-dogru.mp4 zipla 1,0–2,6, alkis 3,0–4,4, hopla 1,0–3,0; uncle-yanlis.mp4 dusun 1,0–2,8, silk 5,0–6,6. Kesim X 0, Gen 720 (kare 292×300), -KenarArindir
+    // (yeşil bere, gözlük ve ayakkabı griye dönmesin). Karede ~%78 dolu → olcek 1.21. Fırçası elinde; omuz silkerken fırça el değiştiriyor.
+    biscouncle: { kok: TABAN + 'gorseller/karakter-klip/biscouncle-', w: 292, olcek: 1.21, parca: { zipla: { n: 24 }, alkis: { n: 21 }, hopla: { n: 30 }, dusun: { n: 28 }, silk: { n: 24 } } },
+    // BiscoAunt (18 Aralık 2026; kullanıcı: "flowda 52 kredimiz var. Oyun içi animasyon hareketlerini üretmeye devam edebilirsin kaldığın yerden"; Omni 1.2 Flash, 48 kredi;
+    // Veo 3.1 Lite denemesi kullanılmadı): aunt-dogru.mp4 zipla 1,0–2,6, alkis 3,0–4,4, hopla 1,0–3,0; aunt-yanlis.mp4 dusun 1,0–2,8, silk 5,0–6,6.
+    // Kesim X 0, Gen 720 (kare 292×300), -KenarArindir (sarı şapka, gözlük, atkı ve çizme turuncuya dönmesin). Karede ~%77 dolu → olcek 1.21.
+    biscoaunt: { kok: TABAN + 'gorseller/karakter-klip/biscoaunt-', w: 292, olcek: 1.21, parca: { zipla: { n: 24 }, alkis: { n: 21 }, hopla: { n: 30 }, dusun: { n: 28 }, silk: { n: 24 } } },
+    // BiscoGrandma (20 Aralık 2026; kullanıcı: "flowda 52 kredimiz var. Oyun içi animasyon hareketlerini üretmeye devam edebilirsin kaldığın yerden"; Omni 1.2 Flash, 48 kredi):
+    // grandma-dogru.mp4 zipla 1,0–2,6, alkis 3,0–4,4, hopla 1,0–3,0; grandma-yanlis.mp4 dusun 1,0–2,8, silk 5,0–6,6. Kesim X 0, Gen 720 (kare 292×300),
+    // -KenarArindir -Esik 0.10:0.04 (0.13'te turkuaz hırka ve terlik yarı saydam kalıp soluk mavi-gri görünüyordu). Karede ~%77 dolu → olcek 1.21.
+    biscograndma: { kok: TABAN + 'gorseller/karakter-klip/biscograndma-', w: 292, olcek: 1.21, parca: { zipla: { n: 24 }, alkis: { n: 21 }, hopla: { n: 30 }, dusun: { n: 28 }, silk: { n: 24 } } }
   };
   // olcek: karede karakter Kid'den daha dolu (Kid ~%72, Cousin ve Mom ~%77); görünen boy KARAKTER KİTABI oranına göre ayarlanır (en çok Kid'in 1,3 katı, karakter-hareket.js ile aynı)
   const olcekOf = k => kar(k).olcek || 1;

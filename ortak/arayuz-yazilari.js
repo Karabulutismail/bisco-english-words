@@ -249,6 +249,79 @@ window.BISCO_ARAYUZ = (function () {
   // 4 Aralık 2026, kullanıcı: "'Learn The spelling too' da, anadilde yazsın ve çok güzel bir açıklama olsun orada". Yazılış sorusunun iki seçeneğinin
   // açıklaması ve alttaki not (ortak/dil.js yazilisSor). Biçim: anahtar → dil → metin; dil yoksa İngilizcesi. tr asıl, ötekiler Claude taslağı (denetlenmedi).
   const EK = {
+    // 18 Aralık 2026 (oyun değerlendirmesi): konuşma durağında mikrofon açılamayınca çıkan uyarı ve Ayarlar'daki Microphone satırı. tr asıl, ötekiler Claude taslağı.
+    mikrofonKapali: {
+      tr: "Mikrofon kapalı. İzin için dokun.", en: "Microphone is off. Tap to allow.", de: "Mikrofon ist aus. Zum Erlauben tippen.",
+      fr: "Micro désactivé. Touche pour autoriser.", es: "Micrófono apagado. Toca para permitir.", pt: "Microfone desligado. Toque para permitir.",
+      it: "Microfono spento. Tocca per consentire.", nl: "Microfoon staat uit. Tik om toe te staan.", pl: "Mikrofon wyłączony. Dotknij, aby zezwolić.",
+      ru: "Микрофон выключен. Нажми, чтобы разрешить.", uk: "Мікрофон вимкнено. Торкнися, щоб дозволити.", az: "Mikrofon bağlıdır. İcazə üçün toxun.",
+      kk: "Микрофон өшірулі. Рұқсат беру үшін басыңыз.", uz: "Mikrofon oʻchiq. Ruxsat berish uchun bosing.", ar: "الميكروفون مغلق. المس للسماح.",
+      fa: "میکروفون خاموش است. برای اجازه لمس کنید.", ur: "مائیکروفون بند ہے۔ اجازت کے لیے چھوئیں۔", hi: "माइक्रोफ़ोन बंद है। अनुमति के लिए छुएँ।",
+      bn: "মাইক্রোফোন বন্ধ। অনুমতি দিতে ছোঁও।", id: "Mikrofon mati. Ketuk untuk mengizinkan.", ms: "Mikrofon dimatikan. Ketik untuk membenarkan.",
+      vi: "Micrô đang tắt. Chạm để cho phép.", th: "ไมโครโฟนปิดอยู่ แตะเพื่ออนุญาต", zh: "麦克风已关闭。点按以允许。",
+      ja: "マイクがオフです。タップして許可。", ko: "마이크가 꺼져 있어요. 눌러서 허용하세요."
+    },
+    mikrofon: {
+      tr: "Mikrofon", en: "Microphone", de: "Mikrofon", fr: "Micro", es: "Micrófono", pt: "Microfone", it: "Microfono", nl: "Microfoon", pl: "Mikrofon",
+      ru: "Микрофон", uk: "Мікрофон", az: "Mikrofon", kk: "Микрофон", uz: "Mikrofon", ar: "الميكروفون", fa: "میکروفون", ur: "مائیکروفون", hi: "माइक्रोफ़ोन",
+      bn: "মাইক্রোফোন", id: "Mikrofon", ms: "Mikrofon", vi: "Micrô", th: "ไมโครโฟน", zh: "麦克风", ja: "マイク", ko: "마이크"
+    },
+    izinVar: {
+      tr: "İzin verildi", en: "Allowed", de: "Erlaubt", fr: "Autorisé", es: "Permitido", pt: "Permitido", it: "Consentito", nl: "Toegestaan", pl: "Zezwolono",
+      ru: "Разрешено", uk: "Дозволено", az: "İcazə verilib", kk: "Рұқсат берілді", uz: "Ruxsat berilgan", ar: "مسموح", fa: "مجاز است", ur: "اجازت دی گئی", hi: "अनुमति है",
+      bn: "অনুমতি আছে", id: "Diizinkan", ms: "Dibenarkan", vi: "Đã cho phép", th: "อนุญาตแล้ว", zh: "已允许", ja: "許可済み", ko: "허용됨"
+    },
+    izinYok: {
+      tr: "İzin verilmedi. Tarayıcının ya da telefonun ayarlarından açabilirsiniz.", en: "Not allowed. You can turn it on in the browser or phone settings.",
+      de: "Nicht erlaubt. Sie können es in den Browser- oder Telefoneinstellungen einschalten.", fr: "Non autorisé. Vous pouvez l'activer dans les réglages du navigateur ou du téléphone.",
+      es: "No permitido. Puede activarlo en los ajustes del navegador o del teléfono.", pt: "Não permitido. Você pode ativar nas configurações do navegador ou do telefone.",
+      it: "Non consentito. Puoi attivarlo nelle impostazioni del browser o del telefono.", nl: "Niet toegestaan. U kunt het inschakelen in de instellingen van de browser of telefoon.",
+      pl: "Brak zgody. Możesz ją włączyć w ustawieniach przeglądarki lub telefonu.", ru: "Не разрешено. Включить можно в настройках браузера или телефона.",
+      uk: "Не дозволено. Увімкнути можна в налаштуваннях браузера або телефона.", az: "İcazə verilməyib. Brauzerin və ya telefonun ayarlarından aça bilərsiniz.",
+      kk: "Рұқсат жоқ. Браузердің немесе телефонның баптауларынан қосуға болады.", uz: "Ruxsat berilmagan. Brauzer yoki telefon sozlamalaridan yoqishingiz mumkin.",
+      ar: "غير مسموح. يمكنك تفعيله من إعدادات المتصفح أو الهاتف.", fa: "مجاز نیست. می‌توانید آن را در تنظیمات مرورگر یا گوشی روشن کنید.",
+      ur: "اجازت نہیں دی گئی۔ آپ اسے براؤزر یا فون کی ترتیبات سے آن کر سکتے ہیں۔", hi: "अनुमति नहीं है। आप इसे ब्राउज़र या फ़ोन की सेटिंग में चालू कर सकते हैं।",
+      bn: "অনুমতি নেই। ব্রাউজার বা ফোনের সেটিংস থেকে চালু করতে পারেন।", id: "Tidak diizinkan. Anda bisa mengaktifkannya di pengaturan browser atau ponsel.",
+      ms: "Tidak dibenarkan. Anda boleh menghidupkannya dalam tetapan pelayar atau telefon.", vi: "Chưa cho phép. Bạn có thể bật trong cài đặt trình duyệt hoặc điện thoại.",
+      th: "ยังไม่อนุญาต เปิดได้ในการตั้งค่าเบราว์เซอร์หรือโทรศัพท์", zh: "未允许。可在浏览器或手机设置中开启。",
+      ja: "許可されていません。ブラウザーまたはスマートフォンの設定でオンにできます。", ko: "허용되지 않았어요. 브라우저나 휴대폰 설정에서 켤 수 있어요."
+    },
+    izinSorulacak: {
+      tr: "Konuşma etkinliğinde sorulur", en: "Asked in the speaking activity", de: "Wird bei der Sprechübung gefragt", fr: "Demandé pendant l'activité orale",
+      es: "Se pide en la actividad de hablar", pt: "Pedido na atividade de fala", it: "Richiesto nell'attività di parlato", nl: "Wordt gevraagd bij de spreekoefening",
+      pl: "Pytanie pojawi się w ćwiczeniu mówienia", ru: "Спросим в упражнении на говорение", uk: "Запитаємо у вправі на говоріння", az: "Danışıq fəaliyyətində soruşulur",
+      kk: "Сөйлеу жаттығуында сұралады", uz: "Gapirish mashgʻulotida soʻraladi", ar: "يُطلب في نشاط التحدث", fa: "در فعالیت صحبت کردن پرسیده می‌شود",
+      ur: "بولنے کی سرگرمی میں پوچھا جائے گا", hi: "बोलने वाली गतिविधि में पूछा जाएगा", bn: "কথা বলার কাজে জিজ্ঞেস করা হবে", id: "Diminta saat kegiatan berbicara",
+      ms: "Diminta semasa aktiviti bertutur", vi: "Sẽ hỏi trong hoạt động nói", th: "จะถามในกิจกรรมพูด", zh: "在口语活动中询问", ja: "スピーキングで確認します", ko: "말하기 활동에서 물어봐요"
+    },
+    mikrofonNot: {
+      tr: "Konuşma etkinliğinde sticker kazanmak için mikrofon gerekir. Ses kaydedilmez, hiçbir yere gönderilmez; tanıma cihazda yapılır.",
+      en: "The microphone is needed to win stickers in the speaking activity. Nothing is recorded or sent anywhere; recognition happens on the device.",
+      de: "Für Sticker in der Sprechübung wird das Mikrofon benötigt. Nichts wird aufgenommen oder gesendet; die Erkennung läuft auf dem Gerät.",
+      fr: "Le micro est nécessaire pour gagner des autocollants dans l'activité orale. Rien n'est enregistré ni envoyé ; la reconnaissance se fait sur l'appareil.",
+      es: "El micrófono es necesario para ganar pegatinas en la actividad de hablar. No se graba ni se envía nada; el reconocimiento se hace en el dispositivo.",
+      pt: "O microfone é necessário para ganhar figurinhas na atividade de fala. Nada é gravado nem enviado; o reconhecimento acontece no aparelho.",
+      it: "Il microfono serve per vincere gli adesivi nell'attività di parlato. Non viene registrato né inviato nulla; il riconoscimento avviene sul dispositivo.",
+      nl: "De microfoon is nodig om stickers te verdienen bij de spreekoefening. Er wordt niets opgenomen of verstuurd; de herkenning gebeurt op het apparaat.",
+      pl: "Mikrofon jest potrzebny, by zdobywać naklejki w ćwiczeniu mówienia. Nic nie jest nagrywane ani wysyłane; rozpoznawanie odbywa się na urządzeniu.",
+      ru: "Микрофон нужен, чтобы получать наклейки в упражнении на говорение. Ничего не записывается и не отправляется; распознавание идёт на устройстве.",
+      uk: "Мікрофон потрібен, щоб отримувати наліпки у вправі на говоріння. Нічого не записується й не надсилається; розпізнавання відбувається на пристрої.",
+      az: "Danışıq fəaliyyətində stiker qazanmaq üçün mikrofon lazımdır. Səs yazılmır, heç yerə göndərilmir; tanıma cihazda olur.",
+      kk: "Сөйлеу жаттығуында стикер алу үшін микрофон керек. Дыбыс жазылмайды, ешқайда жіберілмейді; тану құрылғыда жүреді.",
+      uz: "Gapirish mashgʻulotida stiker yutish uchun mikrofon kerak. Ovoz yozilmaydi, hech qayerga yuborilmaydi; tanish qurilmada boʻladi.",
+      ar: "الميكروفون مطلوب للفوز بالملصقات في نشاط التحدث. لا يُسجَّل شيء ولا يُرسَل؛ يتم التعرّف على الجهاز نفسه.",
+      fa: "برای گرفتن برچسب در فعالیت صحبت کردن به میکروفون نیاز است. چیزی ضبط یا فرستاده نمی‌شود؛ تشخیص روی خود دستگاه انجام می‌شود.",
+      ur: "بولنے کی سرگرمی میں اسٹیکر جیتنے کے لیے مائیکروفون ضروری ہے۔ کچھ ریکارڈ یا کہیں بھیجا نہیں جاتا؛ پہچان آلے پر ہی ہوتی ہے۔",
+      hi: "बोलने वाली गतिविधि में स्टिकर जीतने के लिए माइक्रोफ़ोन चाहिए। कुछ भी रिकॉर्ड या कहीं भेजा नहीं जाता; पहचान डिवाइस पर ही होती है।",
+      bn: "কথা বলার কাজে স্টিকার পেতে মাইক্রোফোন লাগে। কিছুই রেকর্ড বা কোথাও পাঠানো হয় না; চেনার কাজ ডিভাইসেই হয়।",
+      id: "Mikrofon diperlukan untuk mendapat stiker di kegiatan berbicara. Tidak ada yang direkam atau dikirim; pengenalan dilakukan di perangkat.",
+      ms: "Mikrofon diperlukan untuk memenangi pelekat dalam aktiviti bertutur. Tiada apa yang dirakam atau dihantar; pengecaman berlaku pada peranti.",
+      vi: "Cần micrô để nhận nhãn dán trong hoạt động nói. Không có gì được ghi âm hay gửi đi; việc nhận dạng diễn ra trên thiết bị.",
+      th: "ต้องใช้ไมโครโฟนเพื่อรับสติกเกอร์ในกิจกรรมพูด ไม่มีการบันทึกหรือส่งเสียงไปที่ใด การจดจำทำบนอุปกรณ์",
+      zh: "在口语活动中获得贴纸需要麦克风。不会录音，也不会发送到任何地方；识别在设备上完成。",
+      ja: "スピーキングでシールをもらうにはマイクが必要です。録音も送信もされません。認識は端末の中で行われます。",
+      ko: "말하기 활동에서 스티커를 받으려면 마이크가 필요해요. 녹음하거나 어디로도 보내지 않으며, 인식은 기기 안에서 이루어져요."
+    },
     // 12 Aralık 2026, kullanıcı: "müziği ayrı kapatma seçeneği ekle" (Ayarlar'daki Music satırı). tr asıl, ötekiler Claude taslağı.
     muzik: {
       tr: "Müzik", en: "Music", de: "Musik", fr: "Musique", es: "Música", pt: "Música", it: "Musica", nl: "Muziek", pl: "Muzyka",

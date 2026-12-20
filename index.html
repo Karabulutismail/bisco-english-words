@@ -214,7 +214,10 @@ $('#oyna').addEventListener('click', async () => {
 // Bir kez izlenince (ya da geçilince) Oyna doğrudan haritaya gider; yeniden izlemek için haritadaki film düğmesi.
 // ?poster: LF karesini çekmek için (video yok, animasyonsuz son hâl, köşe düğmeleri gizli).
 if (new URLSearchParams(location.search).has('poster')) document.body.classList.add('videodan', 'poster');
-else if (window.BiscoHikaye && !BiscoHikaye.izlendi()) { document.body.classList.add('videodan'); BiscoHikaye.oynat('', null, { kapak: true, tabela: 'Words' }); }
+// 19 Aralık 2026 (oyun değerlendirmesi F19: "Açılışta Play'e iki kez basılıyor"; kullanıcı: "Pul hikâyesi iki kez"). Çocuk kapaktaki Play'e basıyordu, video bu ekranla
+// bitince bir kez daha Oyna'ya basması gerekiyordu. Artık video bitince ya da geçilince ekran 0,8 sn görünür ve Oyna kendiliğinden çalışır (Let's go, perde, harita).
+// Hikâye yine yalnızca ilk açılışta çıkar (bisco-words-hikaye); sonra yalnızca haritadaki film düğmesiyle.
+else if (window.BiscoHikaye && !BiscoHikaye.izlendi()) { document.body.classList.add('videodan'); BiscoHikaye.oynat('', () => setTimeout(() => { if (!gidiyor) $('#oyna').click(); }, 800), { kapak: true, tabela: 'Words' }); }
 // geri tuşuyla dönülünce sayfa önbellekten gelir: düğme yeniden çalışsın
 addEventListener('pageshow', e => { if (e.persisted) { gidiyor = false; $('#perde').classList.remove('kapa'); $('#arka').classList.remove('dal'); } });
 </script>
