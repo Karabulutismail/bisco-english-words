@@ -1,9 +1,9 @@
 {
   "name": "Bisco English Words",
   "short_name": "Bisco Words",
-  "description": "BiscoEnglish: 100 tematik bölge, 1000 İngilizce kelime; dinle, oyna, söyle, pul ve yapboz topla. A bite of English.",
+  "description": "BiscoEnglish: 100 themes and 1000 English words. Listen, play, speak, and collect stamps and puzzles. A bite of English.",
   "id": "./",
-  "lang": "tr",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

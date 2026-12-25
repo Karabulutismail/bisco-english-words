@@ -212,6 +212,10 @@ img{-webkit-user-drag:none;user-select:none}
 .es.ses svg{width:46px;height:46px;fill:#fff}
 .es.ses.secili{border-color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.22),0 0 0 4px var(--renk)}
 .es.ses.calar{animation:nabiz .8s infinite}
+/* 22 Aralık 2026 (bot denemesi): renk kelimesi olan soruda hoparlörler renksiz (krem, kahve simge). Mavi hoparlörün cevabı siyah boya olabiliyordu; okumayan çocuk rengi renkle eşler. */
+.es.ses.renksiz,.ses-secenek.renksiz{background:var(--kart)}
+.es.ses.renksiz svg,.ses-secenek.renksiz svg{fill:#5B2F1C}
+.es.ses.renksiz svg [stroke],.ses-secenek.renksiz svg [stroke]{stroke:#5B2F1C}
 /* bölge seçici */
 .bolge-sec{display:flex;align-items:center;gap:10px}
 .bolge-ad{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:150px;font-weight:900;font-size:17px;text-align:center}
@@ -670,6 +674,7 @@ button.serit.ipucu{background:var(--ipucu);box-shadow:0 5px 0 var(--sari-koyu),0
 <script src="../ortak/dil.js"></script>
 <script src="../ortak/gelistirme.js"></script>
 <script src="../ortak/veli-yazilari.js"></script>
+<script src="../ortak/yarim.js"></script><!-- yarım bırakılan ders kaldığı sorudan sürer (22 Aralık 2026) -->
 <script src="../ortak/rehber.js"></script>
 <script src="../ortak/kid-animasyon.js"></script>
 <script src="../ortak/karakter-hareket.js"></script>
@@ -693,6 +698,17 @@ const CERCEVEDE = (() => { try { return window.parent !== window && parent.locat
 const haritayaDon = () => { sesDur(); if (CERCEVEDE && ADRES.get('harita') === 'dunya') { parent.postMessage({ bisco: 'harita' }, location.origin); return; } location.href = ADRES.get('harita') === 'dunya' ? '../dunya/' : '../harita/'; };     // yalnızca otomatik sınama için: ses çalınmaz, beklemeler 20 kat kısalır
 const SOZ_KOK = '../arsiv/ses/soz/';
 const SES_RENK = ['#9C6ADE', '#4FA3E8', '#F29B38', '#E8557A', '#3DB46D'];
+// hoparlörlere rengini verir; seçeneklerden biri renk kelimesiyse (red, blue…) hepsi renksiz kalır (22 Aralık 2026)
+const sesRenkle = (dugmeler, kelimeler) => {
+  const renkVar = kelimeler.some(w => ((window.BiscoSahne || {}).KELIME_RENGI || {})[(w.en || '').toLowerCase()]);
+  dugmeler.forEach((b, i) => { b.classList.toggle('renksiz', renkVar); b.style.setProperty('--renk', renkVar ? '#5B2F1C' : SES_RENK[i % SES_RENK.length]); });
+};
+// eşleştirme kartındaki uzun kelime (photographer, thermometer…) dar ekranda taşıyordu: en uzunu sığacak kadar hepsi birlikte küçülür (22 Aralık 2026)
+const kelimeSigdir = kartlar => {
+  let o = 1;
+  for (const b of kartlar) { const a = document.createRange(); a.selectNodeContents(b); const g = a.getBoundingClientRect().width; if (g > 0) o = Math.min(o, (b.clientWidth - 16) / g); }
+  if (o < 1) kartlar.forEach(b => { b.style.fontSize = Math.max(14, Math.floor(26 * o * 2) / 2) + 'px'; });
+};
 // sesli sayfada renk kelimelerinin işareti: ortak/sahne-sayfa.js (KELIME_RENGI, 10 Aralık 2026'dan beri orada)
 const SES_KOK = '../arsiv/ses/kelime/';
 const RESIM_KOK = '../app/kelime/';
@@ -731,12 +747,12 @@ const PUL_ESIK = 2;
 function siradakiDers(b) { const k = kayitOku().dersler || {}; if (!sayfaGoruldu(b)) return 5; for (let d = 1; d <= 3; d++) if (!k[b + '-' + d]) return d; return sayfaVar(b) ? 5 : 4; }
 // sesli sayfa (ödül): bölge dersi bitince kazanılır, Kitabım rafına girer (kullanıcı: "her tema sonunda 1 sesli sayfa … 1/50 … henüz ulaşılmayan sayfalar silik görünür")
 // 30 Kasım 2026, kullanıcı: "ilk 1000 kelimenin 200ü ücretsiz olacak (ilk 20 tema), ödeme yapınca kalan 800 de açılacak (kalan 80 tema). ödeme yapmayan maksimum 20 pul toplayabilecek."
-const UCRETSIZ_SAYFA = 20;
-// tam sürüm: satın alma Google Play sürümünde gelecek; şimdilik veli bölümünden açılan "deneme" (yalnızca bu cihazda)
+// 22 Aralık 2026, kullanıcı: "uygulamamız ücretli olmayacak, tamamen ücretsiz olacak tamamı" → 20 tema sınırı kalktı; 100 tema herkese açık (sıra yine yolda ilerleyerek açılır).
+// tamSurum ve acikSinir yerinde kaldı ki çağıran yerler değişmesin: ikisi de artık her zaman açık
 // geliştirme: ortak/gelistirme.js (BISCO_KILITSIZ) bütün kilitleri açar; yayından önce kapatılır
 const KILITSIZ = !!window.BISCO_KILITSIZ;
-const tamSurum = () => !!kayitOku().tamSurum || ADRES.has('hepsi') || KILITSIZ;
-const acikSinir = () => tamSurum() ? VERI.length : Math.min(UCRETSIZ_SAYFA, VERI.length);
+const tamSurum = () => true;
+const acikSinir = () => VERI.length;
 const sayfaVar = b => !!((kayitOku().sayfalar || {})[b]);
 const sayfaSayisi = () => Object.keys(kayitOku().sayfalar || {}).length;
 const bolgeKelimeleri = b => { const x = VERI.find(v => v.no === b); return x ? x.dersler.slice(0, 3).flatMap(d => d.yeni) : []; };
@@ -1313,17 +1329,51 @@ async function rehberSoru(tur, hedef, zorla) {
   if (document.querySelector('.soru') === soruEl) BiscoRehber.bosta(adim, k.sn);
 }
 
+// ---------- yarım bırakılan ders (22 Aralık 2026, bot denemesi; kullanıcı: "Üçünü de ekle") ----------
+// Her soru ekrana gelirken dersin hali yazılır (ortak/yarim.js); ders yeniden açılınca aynı sorudan, aynı yıldızlarla sürer. Bitince silinir (bitis).
+// cumleIdler: cümle bölümündeyken seçilmiş cümleler. İlk soruda yazılmaz (kaydedilecek bir şey yok).
+const yarimAn = () => `${BOLGE_NO}-${DERS_NO}-${D.mod}`;
+const YARIM_SAYI = ['toplam', 'yapilan', 'ilkDogru', 'ilkToplam', 'seri', 'enIyiSeri', 'gosterilenIlerleme', 'ovguSay', 'cumleYapilan', 'cumleEk',
+  'dySoylendi', 'esSoylendi', 'sonHedef', 'dogruSay', 'yanlisSay', 'soruSay', 'tekrarKullanilan'];
+function yarimYaz(cumleIdler) {
+  if (!window.BiscoYarim || (!D.yapilan && !cumleIdler)) return;
+  const y = { kuyruk: D.kuyruk.map(q => Object.assign({}, q, { sabit: q.sabit ? q.sabit.s : null })), tanitilan: D.tanitilan.map(w => w.s), kart: [...D.kartTekrar],
+    yuva: [...$('#yuvalar').children].map(i => i.className), cumleler: cumleIdler || null };
+  YARIM_SAYI.forEach(a => { y[a] = D[a]; });
+  BiscoYarim.yaz(yarimAn(), y);
+}
+// dersiKur'dan sonra çağrılır. Ders verisi değiştiyse (kelime, soru ya da cümle sayısı) kayıt atılır, ders baştan başlar.
+function yarimAc() {
+  D.yarimCumle = null;
+  const y = window.BiscoYarim && BiscoYarim.oku(yarimAn()); if (!y) return false;
+  const hepsi = VERI.flatMap(b => b.dersler.slice(0, 3).flatMap(d => d.yeni)), bul = s => hepsi.find(w => w.s === s), yuvalar = [...$('#yuvalar').children];
+  let uygun = false;
+  try {
+    uygun = y.ilkToplam === D.ilkToplam && y.cumleEk === D.cumleEk && y.yuva.length === yuvalar.length && y.tanitilan.every(bul) &&
+      y.kuyruk.every(q => (q.yeni == null || yeniKelimeler[q.yeni]) && (!q.sabit || bul(q.sabit))) && (y.kuyruk.length > 0 || !!y.cumleler) &&
+      (!y.cumleler || y.cumleler.every(id => cumleAdaylari().some(c => c.id === id)));
+  } catch (e) { }
+  if (!uygun) { BiscoYarim.sil(yarimAn()); return false; }
+  YARIM_SAYI.forEach(a => { if (y[a] !== undefined) D[a] = y[a]; });
+  D.kuyruk = y.kuyruk.map(q => { const o = Object.assign({}, q); if (q.sabit) o.sabit = bul(q.sabit); else delete o.sabit; return o; });
+  D.tanitilan = y.tanitilan.map(bul); D.kartTekrar = new Set(y.kart); D.yarimCumle = y.cumleler;
+  yuvalar.forEach((i, n) => { i.className = y.yuva[n]; });
+  ilerlemeCiz(); seriCiz();
+  return true;
+}
+
 // ---------- akış ----------
 async function sonrakiSoru() {
+  const oturum = dersOturum;                                                  // ev düğmesine basılınca artar: yarıda kalan soru dersi bitirmez
   bostaDur(); sesDur();
   if (!D.kuyruk.length) return (D.cumleEk && !D.cumleBitti) ? cumleBolumu() : bitis();   // bölge dersinde kelime sorularından sonra cümleler, sonra bitiş ve pul
   const yuva = D.kuyruk[0];
-  const hedef = hedefSec(yuva); yuva.sabit = hedef;
+  const hedef = hedefSec(yuva); yuva.sabit = hedef; yarimYaz();
   // 30 Kasım 2026, kullanıcı: "açılan hediye kutusu ve içinden çıkan yeni kelimeyi de kaldıralım mı … süreci hantal hale getiriyor" → orta yol.
   // Yeni kelime artık kutu ve kartla tanıtılmaz (sesli sayfa bölgenin başında tanıtıyor); soruda söylenir, ilk temalarda rehber eli gösterir.
   // Kart yalnızca düzeltme için kalır: aynı kelime iki kez yanlışsa kutusuz, dokunuş beklemeden kısa gösterim (kartGoster).
   if (yuva.yeni != null && !D.tanitilan.some(w => w.s === hedef.s)) D.tanitilan.push(hedef);
-  else if (D.kartTekrar.has(hedef.s)) { D.kartTekrar.delete(hedef.s); await kartGoster(hedef, true); }
+  else if (D.kartTekrar.has(hedef.s)) { D.kartTekrar.delete(hedef.s); await kartGoster(hedef, true); if (oturum !== dersOturum) return; }
   D.sonHedef = hedef.s; D.soruSay[hedef.s] = (D.soruSay[hedef.s] || 0) + 1;   // eşit dağılım için (hedefSec)
   const sahne = $('#sahne'); sahne.innerHTML = '';
   let tur = yuva.tur;
@@ -1352,6 +1402,7 @@ async function sonrakiSoru() {
   if (![3, 4, 7, 8].includes(tur) && REHBER_YAZI[tur] && REHBER_YAZI[tur].ses) D.onSoz = yonergeBirKez(REHBER_YAZI[tur].ses);
   const soruSozu = soru(hedef, sahne); rehberSoru(tur, hedef);                 // rehber: el gösterimi (ortak/rehber.js)
   const sonuc = await soruSozu; window.BiscoRehber && BiscoRehber.iptal();                                  // {ilk: ilk denemede doğru mu, yanlislar: [kelime]}
+  if (oturum !== dersOturum) return;
   // sonuç
   D.kuyruk.shift(); D.yapilan++;
   // yıldız: ilk denemede doğru oranı; önceki bölgelerden gelen tekrar sorusundaki hata yıldızı düşürmez (eski kelime hatası cezalandırılmaz)
@@ -1367,7 +1418,7 @@ async function sonrakiSoru() {
   else if (yuva.donus >= 2) yuvaYak(yuva.yildiz, 'gec');
   ilerlemeCiz();
   await bekle(250);
-  sonrakiSoru();
+  if (oturum === dersOturum) sonrakiSoru();
 }
 
 function yuvalarKur(n) {
@@ -1521,9 +1572,9 @@ function eslestirme(hedef, sahne, sol, sag) {
     const alan = el('div', 'eslestir'); kok.appendChild(alan);
     const solS = el('div', 'sutun'), sagS = el('div', 'sutun'); alan.append(solS, sagS);
     let seciliSol = null, seciliSag = null, kalan = ciftler.length, hatasiz = true; const solHata = {};
-    const solar = karistir(ciftler).map((w, i) => {
+    const solar = karistir(ciftler).map(w => {
       const b = sol === 'ses' ? el('button', 'es ses', SVG.hoparlor) : el('button', 'es');
-      if (sol === 'ses') b.style.setProperty('--renk', SES_RENK[i % SES_RENK.length]); else b.appendChild(resimEl(w));
+      if (sol !== 'ses') b.appendChild(resimEl(w));
       b.dataset.s = w.s; b.setAttribute('aria-label', sol === 'ses' ? 'sound' : 'picture'); solS.appendChild(b); return b;
     });
     const saglar = karistir(ciftler).map(w => {
@@ -1531,6 +1582,8 @@ function eslestirme(hedef, sahne, sol, sag) {
       if (sag === 'yazi') b.textContent = w.en; else b.appendChild(resimEl(w));
       b.dataset.s = w.s; b.setAttribute('aria-label', 'answer'); sagS.appendChild(b); return b;
     });
+    if (sol === 'ses') sesRenkle(solar, ciftler);
+    if (sag === 'yazi') kelimeSigdir(saglar);
     const kelime = s => ciftler.find(w => w.s === s);
     async function dene() {
       if (!seciliSol || !seciliSag) return;
@@ -1605,8 +1658,8 @@ function tur2(hedef, sahne, yakin) {
     const sira = el('div', 'ses-secenekler'); kok.appendChild(sira);
     const onay = el('button', 'onay', SVG.evet); onay.setAttribute('aria-label', 'Check');
     let secili = null, hata = 0;
-    const dugmeler = secenekler.map((w, i) => {
-      const b = el('button', 'ses-secenek', SVG.hoparlor); b.style.setProperty('--renk', SES_RENK[i % SES_RENK.length]);
+    const dugmeler = secenekler.map(w => {
+      const b = el('button', 'ses-secenek', SVG.hoparlor);
       b.dataset.s = w.s; b.setAttribute('aria-label', 'sound'); sira.appendChild(b);
       b.addEventListener('click', async () => {
         if (D.kilit) return; bostaDur();
@@ -1616,6 +1669,7 @@ function tur2(hedef, sahne, yakin) {
       });
       return b;
     });
+    sesRenkle(dugmeler, secenekler);
     kok.appendChild(onay);
     onay.addEventListener('click', () => { if (!D.kilit && secili) cevapla(); });
     const resimKipir = async () => { kart.classList.remove('kipir'); void kart.offsetWidth; kart.classList.add('kipir'); };
@@ -1740,7 +1794,7 @@ function tur11(hedef, sahne) {
 
 // ---------- bitiş: yıldızı sistem verir (ilk denemede doğru oranı), en az 1 ----------
 async function bitis() {
-  bostaDur(); $('#ust').hidden = true; window.BiscoRehber && BiscoRehber.iptal();
+  bostaDur(); $('#ust').hidden = true; window.BiscoRehber && BiscoRehber.iptal(); window.BiscoYarim && BiscoYarim.sil(yarimAn());
   const oran = D.ilkToplam ? D.ilkDogru / D.ilkToplam : 1;
   const yildiz = oran >= .9 ? 3 : oran >= .6 ? 2 : 1;
   const k = kayitOku(); const anahtar = BOLGE_NO + '-' + DERS_NO;
@@ -2037,11 +2091,15 @@ function cumleDiz(c) {
 let dersOturum = 0;
 async function cumleBolumu() {
   D.cumleBitti = true; bostaDur(); sesDur(); window.BiscoRehber && BiscoRehber.iptal();
-  const L = cumleSec(); if (!L.length) { D.cumleEk = 0; return bitis(); }
+  // yarım kalan bölge dersi cümle bölümündeyse aynı cümlelerle ve kaldığı adımdan sürer (22 Aralık 2026); bas: biten adım (3 tanıtım + 3 soru)
+  const yarim = D.yarimCumle; D.yarimCumle = null; if (!yarim) D.cumleYapilan = 0;
+  const L = yarim ? yarim.map(id => cumleAdaylari().find(c => c.id === id)) : cumleSec(), bas = D.cumleYapilan, kaydet = () => yarimYaz(L.map(c => c.id));
+  if (!L.length) { D.cumleEk = 0; return bitis(); }
   const oturum = dersOturum, gecerli = () => oturum === dersOturum;
   const adim = async is => { const r = await is; if (!gecerli()) return null; window.BiscoRehber && BiscoRehber.iptal(); bostaDur(); D.cumleYapilan++; ilerlemeCiz(); await bekle(250); return gecerli() ? r : null; };
-  for (const c of L) { D.onSoz = yonergeBirKez('rehber-cumle-gor'); if (!await adim(cumleTanit(c))) return; }
-  for (let i = 0; i < L.length; i++) {
+  for (let i = bas; i < L.length; i++) { kaydet(); D.onSoz = yonergeBirKez('rehber-cumle-gor'); if (!await adim(cumleTanit(L[i]))) return; }
+  for (let i = Math.max(0, bas - L.length); i < L.length; i++) {
+    kaydet();
     const c = L[i], s = c.serit[c.h];
     const tip = D.mod === 'yazili' && i === L.length - 1 ? cumleDiz : (i % 2 ? cumleBosluk : cumleSeritSec);
     D.onSoz = yonergeBirKez(tip === cumleDiz ? 'rehber-cumle-diz' : tip === cumleBosluk ? 'rehber-cumle-bosluk' : 'rehber-cumle-sec');
@@ -2268,7 +2326,7 @@ function hediyeYapboz(ortu, bolge) {
   Y.goruldu(k);
   const sayfa = kayitOku().parca || {}, bitenK = sirali.map((v, i) => sayfa[v.no] ? i : -1).filter(i => i >= 0);
   if (!bitenK.includes(k)) bitenK.push(k);
-  const prem = tamSurum() && !ADRES.has('ucretsiz');
+  const prem = tamSurum();
   const kap = el('div', 'hd-yapboz'), sira = el('div', 'hd-parcalar'), tahtalar = el('div', 'hd-tahtalar');
   const ucanlar = parcalar.map(p => { const d = el('div', '', Y.parcaSvg(p.tur, p.i)); sira.appendChild(d); return d; });
   const tahtaOf = {};
@@ -3321,16 +3379,11 @@ function veliKapisi() {
   });
 }
 const veliIcin = fn => veliKapisi().then(ok => { if (ok) fn(); });
-// Tam sürüm ekranı (veli için, Türkçe). Satın alma Google Play sürümünde (Capacitor, freemium) gelecek; burada yalnızca cihazda açılan deneme var.
+// Veli ekranı: rehber ayarları. 22 Aralık 2026: tam sürüm bölümü ve deneme düğmesi kalktı (uygulama tamamen ücretsiz).
+// Mağaza sürümünde "reklamları kaldır" (tek seferlik) satırı buraya, veli kapısının arkasına gelecek.
 function tamSurumEkrani() {
   const ortu = $('#ortu'); ortu.innerHTML = ''; ortu.hidden = false;
   const kutu = el('div', 'veli-kutu'); kutu.dir = arayuzYonu(); ortu.appendChild(kutu);
-  kutu.appendChild(el('div', 'veli-baslik', AY('tamSurum', 'Tam sürüm')));
-  kutu.appendChild(el('p', '', AY('tamSurumMetin', `Ücretsiz sürümde ilk ${UCRETSIZ_SAYFA} bölge ve ${UCRETSIZ_SAYFA} sesli sayfa açıktır. Tam sürümde ${VERI.length} bölgenin ve ${VERI.length} sesli sayfanın hepsi açılır.`, { n: UCRETSIZ_SAYFA, m: VERI.length })));
-  kutu.appendChild(el('p', 'veli-not', AY('satinAlmaNot', 'Satın alma, uygulama Google Play\'e çıkınca eklenecek. Şimdilik deneme için bütün bölgeler bu cihazda açılabilir.')));
-  const acik = !!kayitOku().tamSurum;
-  const dugme = el('button', 'veli-ana', acik ? AY('denemeKapat', 'Denemeyi kapat') : AY('denemeAc', 'Deneme: bütün bölgeleri aç')); kutu.appendChild(dugme);
-  dugme.addEventListener('click', () => { const k = kayitOku(); k.tamSurum = !acik; kayitYaz(k); ortu.hidden = true; ortu.innerHTML = ''; acilis(); });
   // 30 Kasım 2026: rehber (yardım eli) ayarları. Otomatik: ilk temalarda ve her yeni etkinlikte gösterir, sonra azalır. Hep açık: her türün ilk sorusunda
   // gösterir, bekleyince el çıkar. Kapalı: yalnızca el düğmesine basınca. Yazılar veli içindir (ana dil Türkçeyse Türkçe, değilse İngilizce).
   if (window.BiscoRehber) {
@@ -3353,18 +3406,18 @@ function basla() {
   // 16 Aralık 2026: Ders 3 artık Bisco Radio (ders verisinde radyo: true, soru dizisi yok). Bu sayfa onu açmaz, radyo sayfasına geçer (aynı kayıt anahtarı '<bölge>-3').
   if (DERS && DERS.radyo) { sesDur(); location.href = `../radyo/?bolge=${BOLGE_NO}&ders=${DERS_NO}` + (HARITA ? '&harita=' + ADRES.get('harita') : ''); return; }
   ton([[1, 0, .01]]);                                                        // ilk dokunuşta ses bağlamını aç
-  $('#sahne').innerHTML = ''; $('#ust').hidden = false; veriyiHazirla(); dersiKur();
+  $('#sahne').innerHTML = ''; $('#ust').hidden = false; veriyiHazirla(); dersiKur(); yarimAc();   // yarım kalan ders kaldığı sorudan sürer
+  const oturum = dersOturum;
   // resimleri önceden yükle
   for (const w of bilinenler().concat(yeniKelimeler, VERI.filter(b => b.no < BOLGE_NO && b.no >= BOLGE_NO - 2).flatMap(b => b.dersler.slice(0, 3).flatMap(d => d.yeni)))) { const i = new Image(); i.src = resimYolu(w); }
   // "Let's go!" (dosyası yoksa hemen başlar). 2 Aralık 2026, kullanıcı: "yönerge olan yerlerde (ki sadece ilk kısımlarda kaldı) başta cesaretlendirme
   // ifadesi olmasın": ilk sorunun yönergesi bu cihazda ilk kez söylenecekse "Let's go!" atlanır, ders doğrudan yönergeyle başlar.
-  (yonergeGelecek(D.kuyruk[0]) ? Promise.resolve() : soz('lets-go')).then(() => sonrakiSoru());
+  (yonergeGelecek(D.kuyruk[0]) ? Promise.resolve() : soz('lets-go')).then(() => { if (oturum === dersOturum) sonrakiSoru(); });
 }
 // yardım düğmesi: üst çubuğun sağında el simgesi; o anki sorunun (ya da hızlı turun) gösterimini oynatır
 if (window.BiscoRehber) $('#ust').appendChild(BiscoRehber.dugme('ikon-dugme', () => rehberSimdi()));
-$('#evDugme').addEventListener('click', () => { window.BiscoRehber && BiscoRehber.iptal(); D.kuyruk = []; D.hizli = null; $('#ust').classList.remove('hizli'); $('#dolgu').style.transition = ''; if (HARITA) haritayaDon(); else acilis(); });
+$('#evDugme').addEventListener('click', () => { window.BiscoRehber && BiscoRehber.iptal(); dersOturum++; D.kuyruk = []; D.hizli = null; $('#ust').classList.remove('hizli'); $('#dolgu').style.transition = ''; if (HARITA) haritayaDon(); else acilis(); });
 { const b = +ADRES.get('bolge') || 1; dersAyarla(b, ADRES.has('ders') ? +ADRES.get('ders') : siradakiDers(b)); }
-if (window.BiscoDil) BiscoDil.ceviriYukle();   // ana dilin çeviri dosyası (Türkçe veride hazır; başka dil eklenince yüklenir)
 // okuma modu: adresteki mod, yoksa kayıttaki (ilk açılışta haritada sorulur)
 function modAyarla() {
   const k = kayitOku(); const kayitliMod = (k.mod === 'yazili' || k.mod === 'yazisiz') ? k.mod : 'yazisiz';
@@ -3373,10 +3426,16 @@ function modAyarla() {
 // 30 Kasım 2026, kullanıcı: "herhangi bir basamağa gelip tıklayınca ve o adıma girince tekrar adımı başlatmak için play tuşuna basmak gerekli mi" → "Evet, kaldır".
 // Haritadan gelindiyse ara Oyna ekranı atlanır, etkinlik doğrudan başlar. Tarayıcı sesi engellerse cal() "dokun ve dinle" düğmesiyle bekler.
 // Haritasız açılışta (ders/ adresi) bölge ve ders seçen açılış ekranı yerinde kalır.
-if (ADRES.has('album')) rafAc();
-else if (HARITA && BOLGE && DERS_NO === 6) { modAyarla(); telaffuzAc(BOLGE_NO); }   // telaffuz durağı (haritadan; 11 Aralık 2026'ya kadar konusmaAc)
-else if (HARITA && BOLGE && (DERS || DERS_NO === 5)) { modAyarla(); if (DERS_NO === 5) sayfaAc(BOLGE_NO); else basla(); }
-else acilis();
+function ilkEkran() {
+  if (ADRES.has('album')) rafAc();
+  else if (HARITA && BOLGE && DERS_NO === 6) { modAyarla(); telaffuzAc(BOLGE_NO); }   // telaffuz durağı (haritadan; 11 Aralık 2026'ya kadar konusmaAc)
+  else if (HARITA && BOLGE && (DERS || DERS_NO === 5)) { modAyarla(); if (DERS_NO === 5) sayfaAc(BOLGE_NO); else basla(); }
+  else acilis();
+}
+// Ana dilin çeviri dosyası (Türkçe veride hazırdır). 22 Aralık 2026 (yabancı veli denemesi): dosya beklenmeden açıldığı için Türkçe dışındaki dillerde
+// sesli sayfada ve konuşma durağında çeviri hiç görünmüyordu; etiketler sayfa kurulurken bir kez yazılır. Dosya gelmezse en çok 4 sn beklenir, sonra çevirisiz açılır.
+if (window.BiscoDil && BiscoDil.ceviriGerek()) Promise.race([BiscoDil.ceviriYukle(), new Promise(r => setTimeout(r, 4000))]).then(ilkEkran);
+else ilkEkran();
 // 3 Aralık 2026, kullanıcı: "Evet, çevrimdışı yap". Bir temanın herhangi bir durağı internetliyken açılınca temanın bütün resim ve sesleri
 // (sahne, 10 kelime resmi, kelime sesleri, cümle sesleri ve cümle şeridindeki resimler) arka planda cihaza saklanır; sonra tema internetsiz oynanır.
 // Saklamayı yayındaki sw.js yapar (github-yayini.ps1); geliştirme sunucusunda service worker yoktur, bu adım bir şey yapmaz.

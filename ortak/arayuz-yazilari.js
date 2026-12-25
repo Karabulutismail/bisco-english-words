@@ -249,6 +249,55 @@ window.BISCO_ARAYUZ = (function () {
   // 4 Aralık 2026, kullanıcı: "'Learn The spelling too' da, anadilde yazsın ve çok güzel bir açıklama olsun orada". Yazılış sorusunun iki seçeneğinin
   // açıklaması ve alttaki not (ortak/dil.js yazilisSor). Biçim: anahtar → dil → metin; dil yoksa İngilizcesi. tr asıl, ötekiler Claude taslağı (denetlenmedi).
   const EK = {
+    // 22 Aralık 2026 (bot denemesi: "ücretsiz" hiçbir yerde yazmıyordu, kilitli temalar paralı sanılabilir): Ayarlar'daki bilgi satırı. tr asıl, ötekiler Claude taslağı.
+    // 22 Aralık 2026 (yabancı veli denemesi): dil seçicinin açıklaması. Eskisi (anaDilAciklama) velinin henüz görmediği "yazılı mod"dan ve "ötekiler yakında"dan söz ediyordu.
+    dilSecNot: {
+      tr: "Kelimelerin anlamı ve veliye yazılan notlar bu dilde görünür.", en: "Word meanings and notes for parents appear in this language.",
+      de: "Wortbedeutungen und Hinweise für Eltern erscheinen in dieser Sprache.", fr: "Le sens des mots et les notes pour les parents s'affichent dans cette langue.",
+      es: "El significado de las palabras y las notas para los padres aparecen en este idioma.", pt: "O significado das palavras e as notas para os pais aparecem neste idioma.",
+      it: "Il significato delle parole e le note per i genitori compaiono in questa lingua.", nl: "De betekenis van woorden en uitleg voor ouders verschijnen in deze taal.",
+      pl: "Znaczenia słów i uwagi dla rodziców pojawiają się w tym języku.", ru: "Значения слов и пояснения для родителей показываются на этом языке.",
+      uk: "Значення слів і пояснення для батьків показуються цією мовою.", az: "Sözlərin mənası və valideyn üçün qeydlər bu dildə görünür.",
+      kk: "Сөздердің мағынасы мен ата-анаға арналған ескертпелер осы тілде көрсетіледі.", uz: "So‘zlarning ma’nosi va ota-onalar uchun izohlar shu tilda ko‘rinadi.",
+      ar: "تظهر معاني الكلمات وملاحظات الوالدين بهذه اللغة.", fa: "معنی واژه‌ها و یادداشت‌های والدین به این زبان نمایش داده می‌شود.",
+      ur: "الفاظ کے معنی اور والدین کے لیے نوٹس اسی زبان میں دکھائی دیتے ہیں۔", hi: "शब्दों के अर्थ और माता-पिता के लिए नोट इसी भाषा में दिखते हैं।",
+      bn: "শব্দের অর্থ আর অভিভাবকদের জন্য লেখা এই ভাষায় দেখা যায়।", id: "Arti kata dan catatan untuk orang tua muncul dalam bahasa ini.",
+      ms: "Maksud perkataan dan nota untuk ibu bapa dipaparkan dalam bahasa ini.", vi: "Nghĩa của từ và ghi chú cho phụ huynh hiện bằng ngôn ngữ này.",
+      th: "ความหมายของคำและคำอธิบายสำหรับผู้ปกครองจะแสดงเป็นภาษานี้", zh: "单词的意思和给家长的说明会用这种语言显示。",
+      ja: "単語の意味と保護者向けの説明は、この言語で表示されます。", ko: "단어 뜻과 부모님을 위한 안내가 이 언어로 표시됩니다."
+    },
+    ucretsiz: {
+      tr: "Hepsi ücretsiz", en: "Everything is free", de: "Alles ist kostenlos", fr: "Tout est gratuit", es: "Todo es gratis", pt: "Tudo é gratuito",
+      it: "È tutto gratuito", nl: "Alles is gratis", pl: "Wszystko jest bezpłatne", ru: "Всё бесплатно", uk: "Усе безкоштовно", az: "Hamısı pulsuzdur",
+      kk: "Барлығы тегін", uz: "Hammasi bepul", ar: "كل شيء مجاني", fa: "همه چیز رایگان است", ur: "سب کچھ مفت ہے", hi: "सब कुछ मुफ़्त है",
+      bn: "সবকিছু বিনামূল্যে", id: "Semuanya gratis", ms: "Semuanya percuma", vi: "Tất cả đều miễn phí", th: "ทุกอย่างฟรี", zh: "全部免费",
+      ja: "すべて無料です", ko: "모두 무료입니다"
+    },
+    ucretsizNot: {
+      tr: "Kilitli konular paralı değildir; çocuk oynadıkça sırayla açılır.", en: "Locked topics are not paid. They open one by one as your child plays.",
+      de: "Gesperrte Themen kosten nichts. Sie öffnen sich nacheinander, während Ihr Kind spielt.", fr: "Les thèmes verrouillés ne sont pas payants. Ils s'ouvrent un par un quand votre enfant joue.",
+      es: "Los temas bloqueados no son de pago. Se abren uno a uno mientras su hijo juega.", pt: "Os temas bloqueados não são pagos. Eles se abrem um a um enquanto a criança joga.",
+      it: "Gli argomenti bloccati non sono a pagamento. Si aprono uno alla volta mentre il bambino gioca.", nl: "Vergrendelde thema's zijn niet betaald. Ze gaan één voor één open terwijl uw kind speelt.",
+      pl: "Zablokowane tematy nie są płatne. Otwierają się po kolei, gdy dziecko gra.", ru: "Закрытые темы не платные. Они открываются по очереди, пока ребёнок играет.",
+      uk: "Закриті теми не платні. Вони відкриваються по черзі, поки дитина грає.", az: "Kilidli mövzular ödənişli deyil; uşaq oynadıqca sıra ilə açılır.",
+      kk: "Құлыпталған тақырыптар ақылы емес; бала ойнаған сайын кезекпен ашылады.", uz: "Qulflangan mavzular pullik emas; bola oʻynagan sari navbat bilan ochiladi.",
+      ar: "المواضيع المقفلة ليست مدفوعة. تُفتح واحدًا تلو الآخر كلما لعب الطفل.", fa: "موضوع‌های قفل‌شده پولی نیستند. با بازی کودک، یکی‌یکی باز می‌شوند.",
+      ur: "بند موضوعات کے پیسے نہیں لگتے۔ بچہ جیسے جیسے کھیلتا ہے، یہ ایک ایک کر کے کھلتے ہیں۔", hi: "बंद विषयों के पैसे नहीं लगते। बच्चा जैसे-जैसे खेलता है, वे एक-एक करके खुलते हैं।",
+      bn: "তালাবদ্ধ বিষয়গুলোর জন্য টাকা লাগে না। শিশু খেলতে থাকলে একে একে খুলে যায়।", id: "Topik yang terkunci tidak berbayar. Topik terbuka satu per satu saat anak bermain.",
+      ms: "Topik yang berkunci tidak berbayar. Topik dibuka satu demi satu apabila anak bermain.", vi: "Các chủ đề bị khóa không mất phí. Chúng mở dần khi trẻ chơi.",
+      th: "หัวข้อที่ล็อกอยู่ไม่ต้องจ่ายเงิน จะเปิดทีละหัวข้อเมื่อเด็กเล่นไปเรื่อย ๆ", zh: "锁住的主题不收费，孩子玩着玩着就会依次开放。",
+      ja: "ロックされたテーマは有料ではありません。お子さまが遊ぶと順番に開きます。", ko: "잠긴 주제는 유료가 아닙니다. 아이가 놀이를 하면 차례로 열립니다."
+    },
+    // yalnızca reklam ağı bağlıyken (mağaza sürümü) eklenir
+    ucretsizReklam: {
+      tr: "Ara sıra kısa bir reklam çıkar.", en: "A short ad appears now and then.", de: "Ab und zu erscheint eine kurze Werbung.", fr: "Une courte publicité apparaît de temps en temps.",
+      es: "De vez en cuando aparece un anuncio corto.", pt: "De vez em quando aparece um anúncio curto.", it: "Ogni tanto compare una breve pubblicità.", nl: "Af en toe verschijnt een korte advertentie.",
+      pl: "Od czasu do czasu pojawia się krótka reklama.", ru: "Иногда появляется короткая реклама.", uk: "Іноді з'являється коротка реклама.", az: "Arada qısa bir reklam çıxır.",
+      kk: "Анда-санда қысқа жарнама шығады.", uz: "Ora-sira qisqa reklama chiqadi.", ar: "يظهر إعلان قصير من حين لآخر.", fa: "گاهی یک تبلیغ کوتاه نمایش داده می‌شود.",
+      ur: "کبھی کبھار ایک مختصر اشتہار آتا ہے۔", hi: "कभी-कभी एक छोटा विज्ञापन आता है।", bn: "মাঝে মাঝে ছোট একটি বিজ্ঞাপন আসে।", id: "Sesekali muncul iklan singkat.",
+      ms: "Sekali-sekala iklan pendek akan muncul.", vi: "Thỉnh thoảng có một quảng cáo ngắn.", th: "มีโฆษณาสั้น ๆ เป็นครั้งคราว", zh: "偶尔会出现一则短广告。",
+      ja: "ときどき短い広告が表示されます。", ko: "가끔 짧은 광고가 나옵니다."
+    },
     // 18 Aralık 2026 (oyun değerlendirmesi): konuşma durağında mikrofon açılamayınca çıkan uyarı ve Ayarlar'daki Microphone satırı. tr asıl, ötekiler Claude taslağı.
     mikrofonKapali: {
       tr: "Mikrofon kapalı. İzin için dokun.", en: "Microphone is off. Tap to allow.", de: "Mikrofon ist aus. Zum Erlauben tippen.",
@@ -364,32 +413,32 @@ window.BISCO_ARAYUZ = (function () {
       ko: "아직 글을 읽지 못하는 아이를 위한 방식입니다. 화면에 글자가 없고, 그림과 소리로 단어를 배웁니다."
     },
     yazilisAciklama: {
-      tr: "Okuyan çocuklar için. Kelimenin İngilizce yazılışı ve ana dildeki anlamı da görünür; harf ve yazı oyunları açılır.",
-      en: "For children who can read. The English spelling and the meaning in your language also appear, and letter games open.",
-      de: "Für Kinder, die lesen können. Die englische Schreibweise und die Bedeutung in Ihrer Sprache werden angezeigt, und Buchstabenspiele werden freigeschaltet.",
-      fr: "Pour les enfants qui savent lire. L'orthographe anglaise et le sens dans votre langue s'affichent aussi, et les jeux de lettres s'ouvrent.",
-      es: "Para niños que saben leer. También aparecen la escritura en inglés y el significado en su idioma, y se abren juegos de letras.",
-      pt: "Para crianças que sabem ler. A escrita em inglês e o significado no seu idioma também aparecem, e os jogos de letras são liberados.",
-      it: "Per i bambini che sanno leggere. Compaiono anche la scrittura in inglese e il significato nella tua lingua, e si sbloccano i giochi con le lettere.",
-      nl: "Voor kinderen die kunnen lezen. De Engelse spelling en de betekenis in uw taal worden ook getoond, en lettergames gaan open.",
-      pl: "Dla dzieci, które umieją czytać. Pojawia się też angielska pisownia i znaczenie w Twoim języku, a gry z literami zostają odblokowane.",
-      ru: "Для детей, которые умеют читать. Также показываются английское написание и перевод на ваш язык, открываются игры с буквами.",
-      uk: "Для дітей, які вміють читати. Також з'являються англійське написання та переклад вашою мовою, відкриваються ігри з літерами.",
-      az: "Oxuya bilən uşaqlar üçün. Sözün ingiliscə yazılışı və ana dilinizdəki mənası da görünür, hərf oyunları açılır.",
-      kk: "Оқи алатын балаларға арналған. Сөздің ағылшынша жазылуы мен ана тіліңіздегі мағынасы да көрсетіледі, әріп ойындары ашылады.",
-      uz: "O‘qiy oladigan bolalar uchun. So‘zning inglizcha yozilishi va ona tilingizdagi ma’nosi ham ko‘rinadi, harf o‘yinlari ochiladi.",
-      ar: "للأطفال الذين يقرؤون. تظهر أيضًا كتابة الكلمة بالإنجليزية ومعناها بلغتك، وتُفتح ألعاب الحروف.",
-      fa: "برای کودکانی که می‌توانند بخوانند. املای انگلیسی واژه و معنای آن به زبان شما هم نمایش داده می‌شود و بازی‌های حروف باز می‌شوند.",
-      ur: "ان بچوں کے لیے جو پڑھ سکتے ہیں۔ لفظ کا انگریزی املا اور آپ کی زبان میں معنی بھی دکھائی دیتا ہے، اور حروف کے کھیل کھل جاتے ہیں۔",
-      hi: "उन बच्चों के लिए जो पढ़ सकते हैं। शब्द की अंग्रेज़ी वर्तनी और आपकी भाषा में अर्थ भी दिखता है, और अक्षरों वाले खेल खुल जाते हैं।",
-      bn: "যে শিশুরা পড়তে পারে তাদের জন্য। শব্দের ইংরেজি বানান আর আপনার ভাষায় অর্থও দেখা যায়, আর অক্ষরের খেলাগুলো খুলে যায়।",
-      id: "Untuk anak yang sudah bisa membaca. Ejaan bahasa Inggris dan artinya dalam bahasa Anda juga muncul, dan permainan huruf terbuka.",
-      ms: "Untuk kanak-kanak yang boleh membaca. Ejaan bahasa Inggeris dan maksud dalam bahasa anda turut dipaparkan, dan permainan huruf dibuka.",
-      vi: "Dành cho trẻ đã biết đọc. Cách viết tiếng Anh và nghĩa bằng ngôn ngữ của bạn cũng hiện ra, và các trò chơi chữ cái được mở.",
-      th: "สำหรับเด็กที่อ่านได้แล้ว จะแสดงการสะกดภาษาอังกฤษและความหมายในภาษาของคุณด้วย และเปิดเกมตัวอักษร",
-      zh: "适合会阅读的孩子。还会显示英文拼写和你的语言中的意思，并开放字母游戏。",
-      ja: "字が読める子ども向け。英語のつづりと、あなたの言語での意味も表示され、文字のゲームが開きます。",
-      ko: "글을 읽을 수 있는 아이를 위한 방식입니다. 영어 철자와 모국어 뜻도 함께 보이고, 글자 놀이가 열립니다."
+      tr: "Okuyan çocuklar için. Kelimenin İngilizce yazılışı ve ana dildeki anlamı da görünür.",
+      en: "For children who can read. The English spelling and the meaning in your language also appear.",
+      de: "Für Kinder, die lesen können. Die englische Schreibweise und die Bedeutung in Ihrer Sprache werden angezeigt.",
+      fr: "Pour les enfants qui savent lire. L'orthographe anglaise et le sens dans votre langue s'affichent aussi.",
+      es: "Para niños que saben leer. También aparecen la escritura en inglés y el significado en su idioma.",
+      pt: "Para crianças que sabem ler. A escrita em inglês e o significado no seu idioma também aparecem.",
+      it: "Per i bambini che sanno leggere. Compaiono anche la scrittura in inglese e il significato nella tua lingua.",
+      nl: "Voor kinderen die kunnen lezen. De Engelse spelling en de betekenis in uw taal worden ook getoond.",
+      pl: "Dla dzieci, które umieją czytać. Pojawia się też angielska pisownia i znaczenie w Twoim języku.",
+      ru: "Для детей, которые умеют читать. Также показываются английское написание и перевод на ваш язык.",
+      uk: "Для дітей, які вміють читати. Також з'являються англійське написання та переклад вашою мовою.",
+      az: "Oxuya bilən uşaqlar üçün. Sözün ingiliscə yazılışı və ana dilinizdəki mənası da görünür.",
+      kk: "Оқи алатын балаларға арналған. Сөздің ағылшынша жазылуы мен ана тіліңіздегі мағынасы да көрсетіледі.",
+      uz: "O‘qiy oladigan bolalar uchun. So‘zning inglizcha yozilishi va ona tilingizdagi ma’nosi ham ko‘rinadi.",
+      ar: "للأطفال الذين يقرؤون. تظهر أيضًا كتابة الكلمة بالإنجليزية ومعناها بلغتك.",
+      fa: "برای کودکانی که می‌توانند بخوانند. املای انگلیسی واژه و معنای آن به زبان شما هم نمایش داده می‌شود.",
+      ur: "ان بچوں کے لیے جو پڑھ سکتے ہیں۔ لفظ کا انگریزی املا اور آپ کی زبان میں معنی بھی دکھائی دیتا ہے۔",
+      hi: "उन बच्चों के लिए जो पढ़ सकते हैं। शब्द की अंग्रेज़ी वर्तनी और आपकी भाषा में अर्थ भी दिखता है।",
+      bn: "যে শিশুরা পড়তে পারে তাদের জন্য। শব্দের ইংরেজি বানান আর আপনার ভাষায় অর্থও দেখা যায়।",
+      id: "Untuk anak yang sudah bisa membaca. Ejaan bahasa Inggris dan artinya dalam bahasa Anda juga muncul.",
+      ms: "Untuk kanak-kanak yang boleh membaca. Ejaan bahasa Inggeris dan maksud dalam bahasa anda turut dipaparkan.",
+      vi: "Dành cho trẻ đã biết đọc. Cách viết tiếng Anh và nghĩa bằng ngôn ngữ của bạn cũng hiện ra.",
+      th: "สำหรับเด็กที่อ่านได้แล้ว จะแสดงการสะกดภาษาอังกฤษและความหมายในภาษาของคุณด้วย",
+      zh: "适合会阅读的孩子。还会显示英文拼写和你的语言中的意思。",
+      ja: "字が読める子ども向け。英語のつづりと、あなたの言語での意味も表示されます。",
+      ko: "글을 읽을 수 있는 아이를 위한 방식입니다. 영어 철자와 모국어 뜻도 함께 보입니다."
     },
     yazilisSonradan: {
       tr: "Bu seçimi istediğiniz zaman Ayarlar'dan değiştirebilirsiniz.", en: "You can change this any time in Settings.",

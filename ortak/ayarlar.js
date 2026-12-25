@@ -64,6 +64,7 @@ window.BiscoAyarlar = (function () {
   const S_MIK = '<svg viewBox="0 0 48 48"><rect x="17" y="5" width="14" height="22" rx="7" fill="#F4F4F8" stroke="#5B2F1C" stroke-width="2.6"/><path d="M11 21q0 11 13 11t13-11M24 32v7M17 40h14" fill="none" stroke="#5B2F1C" stroke-width="2.6" stroke-linecap="round"/></svg>';
   const S_EL =`<img src="${KOK}gorseller/rehber/eldiven.png" alt="" draggable="false">`;
   const S_VELI = '<svg viewBox="0 0 48 48"><circle cx="15" cy="12" r="6" fill="#F2C08A" stroke="#5B2F1C" stroke-width="2.2"/><path d="M9 11c0-6 12-7 12 0" fill="#8B4A22" stroke="#5B2F1C" stroke-width="2"/><path d="M5 42c0-12 4-20 10-20s10 8 10 20z" fill="#E8557A" stroke="#5B2F1C" stroke-width="2.4" stroke-linejoin="round"/><circle cx="33" cy="11" r="6" fill="#E9B27C" stroke="#5B2F1C" stroke-width="2.2"/><path d="M27 9c1-4 11-4 12 0" fill="#3B2A1A" stroke="#5B2F1C" stroke-width="2"/><path d="M23 42c0-12 4-20 10-20s10 8 10 20z" fill="#3C8DDE" stroke="#5B2F1C" stroke-width="2.4" stroke-linejoin="round"/><rect x="29" y="29" width="14" height="16" rx="2" fill="#fff" stroke="#5B2F1C" stroke-width="2" transform="rotate(8 36 37)"/><path d="M32 34h8M32 38h6" stroke="#5B2F1C" stroke-width="1.8" stroke-linecap="round" transform="rotate(8 36 37)"/></svg>';
+  const S_HEDIYE = '<svg viewBox="0 0 48 48"><rect x="8" y="20" width="32" height="22" rx="3" fill="#FFC93C" stroke="#5B2F1C" stroke-width="2.6"/><rect x="5" y="13" width="38" height="9" rx="3" fill="#FFDf7A" stroke="#5B2F1C" stroke-width="2.6"/><path d="M24 13v29" stroke="#E8557A" stroke-width="5"/><path d="M24 13C14 13 12 4 18 4c4 0 6 5 6 9zM24 13c10 0 12-9 6-9-4 0-6 5-6 9z" fill="#E8557A" stroke="#5B2F1C" stroke-width="2.2" stroke-linejoin="round"/></svg>';
   // ac({kapaninca}) → pencereyi açar; kapanınca kapaninca() çağrılır (sayfa ses simgesini vb. yeniler)
   function ac(secenek) {
     secenek = secenek || {}; stil();
@@ -112,6 +113,15 @@ window.BiscoAyarlar = (function () {
         s.appendChild(d);
         const n = document.createElement('p'); n.className = 'ay-not'; n.dir = yon; n.textContent = Y('anaDilNot'); s.appendChild(n);
         k.appendChild(s); k.appendChild(yaziSatir);
+      }
+      // 2a. bilgi (22 Aralık 2026, bot denemesi): kilitli konular paralı sanılmasın. Reklam cümlesi yalnızca reklam ağı bağlıyken ve reklam kaldırılmamışken
+      // (ortak/reklam.js); sitede reklam yok, yazılmaz.
+      if (window.BiscoDil && BiscoDil.yazi) {
+        const s = document.createElement('div'); s.className = 'ay-satir ay-ucretsiz';
+        s.innerHTML = baslik(S_HEDIYE, 'Everything is free', alt('ucretsiz')) + `<p class="ay-not" dir="${yon}"></p>`;
+        const reklamli = window.BiscoReklamAg && !(window.BiscoReklam && BiscoReklam.kaldirildi());
+        s.querySelector('.ay-not').textContent = Y('ucretsizNot') + (reklamli ? ' ' + Y('ucretsizReklam') : '');
+        k.appendChild(s);
       }
       // 3. ses (müzik, kelime ve sözlerin hepsi)
       if (window.BiscoSes && BiscoSes.sesAc) k.appendChild(secim(S_HOPARLOR, 'Sound', alt('ses'), [[true, dil === 'en' ? 'On' : Y('acik') + ' / On', S_HOPARLOR], [false, dil === 'en' ? 'Off' : Y('kapali') + ' / Off', S_SUSKUN]], !!BiscoSes.ses, v => BiscoSes.sesAc(v)));

@@ -1,3 +1,5 @@
+// !!! 22 Aralık 2026'dan beri KULLANILMIYOR: uygulama tamamen ücretsiz, gelir reklamdan (kullanıcı). Kilitli bölge kalmadığı için teşvik ve kart açılmaz;
+// aşağıdaki aylık 0,99 $ geçersiz. Kart, mağaza sürümünde "reklamları kaldır" (1,92 $, tek seferlik) kartına çevrilecek. !!!
 // Bisco English Words · kilitli bölge teşviki ve tam sürüm kartı (6 Aralık 2026).
 // Kullanıcı: "kilitli alana tıklayınca get premium for 0,99/month gibi bir uyarı mı çıksa iyi olur", sonra "evet 0,99 dolar düşündüm şimdilik onu yaz
 // sonra tekrar fiyatı konuşuruz", "aylık".

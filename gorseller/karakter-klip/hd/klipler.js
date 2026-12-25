@@ -8,5 +8,6 @@ window.BISCO_KLIP_HD = { h: 720, fps: 24, kol: 6, k: {
   biscobrother: { zipla: { n: 38, w: 701 }, alkis: { n: 34, w: 701 }, hopla: { n: 48, w: 701 }, dusun: { n: 43, w: 701 }, silk: { n: 38, w: 701 } },
   biscouncle: { zipla: { n: 38, w: 701 }, alkis: { n: 34, w: 701 }, hopla: { n: 48, w: 701 }, dusun: { n: 43, w: 701 }, silk: { n: 38, w: 701 } },
   biscoaunt: { zipla: { n: 38, w: 701 }, alkis: { n: 34, w: 701 }, hopla: { n: 48, w: 701 }, dusun: { n: 43, w: 701 }, silk: { n: 38, w: 701 } },
-  biscograndma: { zipla: { n: 38, w: 701 }, alkis: { n: 34, w: 701 }, hopla: { n: 48, w: 701 }, dusun: { n: 43, w: 701 }, silk: { n: 38, w: 701 } }
+  biscograndma: { zipla: { n: 38, w: 701 }, alkis: { n: 34, w: 701 }, hopla: { n: 48, w: 701 }, dusun: { n: 43, w: 701 }, silk: { n: 38, w: 701 } },
+  biscograndpa: { zipla: { n: 38, w: 701 }, alkis: { n: 34, w: 701 }, hopla: { n: 48, w: 701 }, dusun: { n: 43, w: 701 }, silk: { n: 38, w: 701 } }
 } };

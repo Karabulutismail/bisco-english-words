@@ -294,7 +294,7 @@ html.kid-hediye #kid,html.kid-hediye #karakterD>img{visibility:hidden}
 /* Yapboz (5 Aralık 2026): her bölge sonunda hediye kutusundan bir pul ve bir yapboz parçası çıkar; kazanılmamış yuvalar boştur (resim görünmez), kazanılan parça yerine oturur */
 /* yapboz tahtası ve parçanın kendi stili (SVG, girintili-çıkıntılı parçalar; 5 Aralık 2026): ortak/yapboz.js (6 Aralık 2026) */
 /* yapboz defteri (üst çubuktaki düğme): tam ekran, kaydırılabilir; her yapboz bir sayfa */
-.yp-defter{align-items:flex-start;overflow-y:auto;background:#3C6FB0}
+.yp-ortu.yp-defter{align-items:flex-start;overflow-y:auto;background:#3C6FB0}   /* 22 Aralık 2026 (bot denemesi): aşağıdaki .yp-ortu ortalaması bunu eziyordu; ilk yapbozun üstü ekran dışında kalıyor, yukarı kaydırılamıyordu */
 .yp-defter .yp-kart{width:min(100vw,520px);min-height:100%;border-radius:0;padding:64px 18px 28px;gap:22px;box-shadow:none;background:#FFF8EA repeating-linear-gradient(transparent 0 31px,#F0E2C4 31px 32px)}
 .yp-defter .bo-kapat{position:fixed;right:max(12px,calc(50vw - 248px));top:12px}
 .yp-sayfa{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 12px 16px;border-radius:18px;background:#fff;box-shadow:0 4px 0 #E3D2AE,0 8px 18px rgba(90,60,20,.12)}
@@ -502,6 +502,7 @@ html.kid-hediye #kid,html.kid-hediye #karakterD>img{visibility:hidden}
 <script src="../ortak/sticker.js"></script>
 <script src="../ortak/hediye-kutusu.js"></script>
 <script src="../ortak/premium.js"></script>
+<script src="../ortak/reklam.js"></script>
 <script>
 'use strict';
 // =====================================================================
@@ -585,12 +586,12 @@ const temaAdi = b => `${b.no}-${b.baslik}`;
 // =====================================================================
 // 2. Kayıt (ders sayfasıyla ortak). Durak bitti = dersin kaydı var ya da pul kazanıldı.
 // =====================================================================
-// ücretsiz: ilk 20 tema (200 kelime, en çok 20 pul); ödeme yapınca kalan temalar açılır (kullanıcı, 30 Kasım 2026)
-const DERS_KAYIT = 'bisco-words-ilerleme', ANAHTAR = 'bisco-words-dunya', UCRETSIZ = 20;
+// 22 Aralık 2026, kullanıcı: "uygulamamız ücretli olmayacak, tamamen ücretsiz olacak tamamı" → 30 Kasım'daki 20 tema sınırı kalktı; 100 tema herkese açık.
+const DERS_KAYIT = 'bisco-words-ilerleme', ANAHTAR = 'bisco-words-dunya';
 function dersKaydi() { try { return JSON.parse(localStorage.getItem(DERS_KAYIT)) || {}; } catch (e) { return {}; } }
 // geliştirme: ortak/gelistirme.js (BISCO_KILITSIZ) bütün durakları ve bölgeleri açar; yayından önce kapatılır
 const KILITSIZ = !!window.BISCO_KILITSIZ;
-const acikSinir = () => (dersKaydi().tamSurum || ADRES.has('hepsi') || KILITSIZ) ? N : Math.min(UCRETSIZ, N);
+const acikSinir = () => N;
 // 29 Kasım 2026 (kullanıcı: "sesli sayfayı temanın başına taşıyalım bence öğretmek amacıyla"): bölgenin durak sırası
 // sesli sayfa (ders 5) → Ders 1 → 2 → 3 → bölge dersi (4). Pul bölge dersi bitince verilir; ayrı durağı yok. j: bölge içindeki sıra (DX/DY).
 const DURAK_SIRA = [5, 1, 2, 3, 4];
@@ -1212,8 +1213,8 @@ function figurlerKur() {
 // 6 Aralık 2026: tahta, parça çizimi ve parça sırası ortak/yapboz.js'e taşındı (ders sayfasındaki hediye kutusu da aynı yapbozu çizer).
 const { YP, UCRETSIZ: YP_UCRETSIZ, sira: ypSira, parcalarOf: ypParcalarOf, tahta: ypTahtaEl, parcaSvg: ypParcaSvg } = window.BiscoYapboz;
 const KAPAT_SVG = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#5B2F1C" stroke-width="3" stroke-linecap="round"/></svg>';
-// premium: tam sürüm. Geliştirmede (kilitsiz) premium sayılır; ücretsiz görünümü denemek için adrese ?ucretsiz eklenir.
-const ypPremium = () => !!(dersKaydi().tamSurum || ADRES.has('hepsi') || (KILITSIZ && !ADRES.has('ucretsiz')));
+// 22 Aralık 2026: 100'lük yapboz da herkese açık (uygulama tamamen ücretsiz; ?ucretsiz görünümü kalktı).
+const ypPremium = () => true;
 // 11 Aralık 2026: parçalar telaffuz durağında kazanılır (kayıt parca; eski pullar ortak/yapboz.js'te bir kez aktarıldı)
 const ypBitenler = () => { const p = dersKaydi().parca || {}; return BOLGELER.map((b, k) => p[b.no] ? k : -1).filter(k => k >= 0); };
 // k. bölgenin hediye kutusundaki parçalar (ypParcalarOf): 1–20. bölgede [20'lik, 100'lük], 21. bölgeden sonra [100'lük]; dolu yuvalar pulu alınmış bölgelerden
@@ -1526,7 +1527,7 @@ const yolArkadasi = {
   }
 };
 function kidKur() {
-  if (!kidEl) { kidEl = el('div'); kidEl.id = 'kid'; kidEl.innerHTML = `<img alt="" src="${kidResim()}">`; dunya.appendChild(kidEl); BiscoHareket.kur(kidEl, kidAnahtar(), { boy: true }); if (avatar() || BiscoHareket.esAltin()) kidAvatarYenile(); }
+  if (!kidEl) { kidEl = el('div'); kidEl.id = 'kid'; kidEl.innerHTML = `<img alt="" src="${kidResim()}">`; dunya.appendChild(kidEl); BiscoHareket.kur(kidEl, kidAnahtar(), { boy: true, klip: () => !document.getElementById('dersCerceve') }); /* 24 Aralık 2026: dururken bekleme klibi (ders açıkken durur) */ if (avatar() || BiscoHareket.esAltin()) kidAvatarYenile(); }
   kidBoyla();
   kidKoy(kidYeri(S.kidG));
 }
@@ -1961,12 +1962,16 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
   await stickerYenilikler();   // konuşma durağı: temanın altın sticker'ı duraktan kalkıp sticker defterine yapışır (17 Aralık 2026)
   await tekrarYenilikler();    // her 5 temada bir: tekrar radyosu durağı ortaya çıkar; ilk bitişte kupa sevinir (20 Aralık 2026)
   // pul ara sahnesi (20 Aralık 2026; oyun değerlendirmesi G, kullanıcı: "Resimli canlı sahne"): 10, 25 ve 50. pulda Kid ile Cousin'in yolculuğundan kısa sahne
-  if (window.BiscoAraSahne && !window.BISCO_GOSTERI) { const n = BiscoAraSahne.bekleyen(dersKaydi()); if (n) { await bekle(400); await BiscoAraSahne.oynat(n, { kok: '../' }); } }
+  let hikayeOynadi = false;
+  if (window.BiscoAraSahne && !window.BISCO_GOSTERI) { const n = BiscoAraSahne.bekleyen(dersKaydi()); if (n) { hikayeOynadi = true; await bekle(400); await BiscoAraSahne.oynat(n, { kok: '../' }); } }
   await kidAltinYenilik();     // oyunun son ödülü: 100 temanın son adımı da geçildiyse altın BiscoKid kutudan çıkar (17 Aralık 2026)
   // 18 Aralık 2026 (oyun değerlendirmesi): ödül gösterileri kamerayı ödül durağına götürüyordu; sonra rehber eli kamerayı birden Kid'e zıplatıyordu.
   // Açılış bitmeden kamera yavaşça Kid'in (parlayan durağın) yanına döner; dokunuş ancak kamera durunca açılır.
   { const ky = kidYeri(S.kidG).y, ust = kaydir.scrollTop, alt = ust + kaydir.clientHeight;
     if (ky < ust + 90 || ky > alt - 120) { odakla(ky, true); await bekle(700); } }
+  // reklam (22 Aralık 2026): bütün ödüller bitip kamera Kid'e döndükten sonra. Zamanı ortak/reklam.js belirler; ağ yoksa (site) hiçbir şey olmaz.
+  // Pul hikâyesi (10, 25, 50. pul) oynayan dönüşte reklam atlanır: kutu, hikâye ve reklam üst üste yaklaşık 34 sn sürüyordu (bot denemesi, 22 Aralık 2026)
+  if (window.BiscoReklam && yeniBiten > 0 && !hikayeOynadi) await BiscoReklam.belki(DUGUM.slice(g, gercekN).map(d => ({ no: BOLGELER[d.k].no, j: d.j })));
   S.acilis = false;           // gösteri sürücüsü açılış gösterileri bitene kadar dokunmaz (ortak/gosteri.js)
   const memDonus = memOdaDonus();   // Memory oyunundan dönüldüyse oda yeniden açılır (17 Aralık 2026); o zaman rehber eli çıkmaz
   // ilk açılış: video bitip harita göründükten sonra "okuyabiliyor mu?" bir kez sorulur (okuyorsa ana dil de seçilir). Sonra yalnızca kitap düğmesiyle değişir.
@@ -1975,6 +1980,9 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
   // el sıradaki parlayan durağa dokunur (ilk temalarda); bekleyince yeniden; sağ alttaki el düğmesi gösterimi her zaman yineler
   if (window.BiscoRehber && S.n < DUGUM.length && !memDonus) {
     while (document.querySelector('.bd-ortu')) await bekle(400);
+    // 22 Aralık 2026 (bot denemesi): bekleyince çıkan el açık konu listesinin üstünde kilitli bir temayı gösteriyordu. Haritanın üstünde pencere, defter ya da
+    // ders açıksa (ekranın ortasındaki öğe haritanın değilse) el çıkmaz; kapanınca bekleme yeniden başlar
+    const engel = () => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !!e && !e.closest('#sahne'); };
     const adim = [{ hedef: () => { const e = durakEl[S.n]; if (e) { const r = e.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 20) odakla(kidYeri(S.kidG).y, false); } return e; },
       yazi: { tr: 'Parlayan durağa dokun.', en: 'Tap the glowing stop.', ses: 'rehber-harita' } }];   // ses: Frankie söyler (2 Aralık 2026)
     if (BiscoRehber.sesAyarla) BiscoRehber.sesAyarla(a => BiscoSes.soz(a));
@@ -1982,7 +1990,7 @@ $('#albumD').addEventListener('click', () => { BiscoSes.tik(); $('#perde').class
     // sıradaki durak haritanın 1. ya da 2. durağıyken, her biri bir kez (rehber.js karar: 'harita-0', 'harita-1'); "Hep açık" ayarında her durakta
     const anahtar = S.n <= 1 ? 'harita-' + S.n : 'harita';
     const b = BOLGELER[DUGUM[S.n].k].no, k = BiscoRehber.karar(b, anahtar, true);
-    if (k) { await bekle(500); if (k.tur === 'goster') { await BiscoRehber.goster(adim); BiscoRehber.gordu(anahtar); } BiscoRehber.bosta(adim, k.sn + 2); }
+    if (k) { await bekle(500); while (engel()) await bekle(400); if (k.tur === 'goster') { await BiscoRehber.goster(adim); BiscoRehber.gordu(anahtar); } BiscoRehber.bosta(adim, k.sn + 2, engel); }
     window.__rehberHarita = () => BiscoRehber.goster(adim);
   }
 })();

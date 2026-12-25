@@ -209,6 +209,7 @@ img{-webkit-user-drag:none;user-select:none}
 <script src="../ortak/ses-secimi.js"></script>
 <script src="../ortak/muzik.js"></script>
 <script src="../ortak/bonus.js"></script>
+<script src="../ortak/yarim.js"></script>
 <script>
 (function () {
   'use strict';
@@ -332,6 +333,7 @@ img{-webkit-user-drag:none;user-select:none}
   async function soruBasla() {
     if (soru >= sira.length) return son();
     hedef = sira[soru]; hata = 0; kilit = true; sureBitti = false; sureBas = 0; durduKalan = null; clearTimeout(sureT); clearInterval(barT); barT = null; dadPoz('');
+    if (soru > 0) yarimYaz();
     // 19 Aralık 2026 (kullanıcı: "başka bir karakter ya da nesne koy seçenek olarak"): Mom, Aunt ve Grandma aynı soruda seçenek olmaz (görünüşleri yakın;
     // aynı liste ders/index.html KARISAN). Yetmezse kalanlardan tamamlanır.
     const KARISAN = [['mom', 'aunt', 'grandma'], ['go', 'come'], ['hear', 'listen'], ['wake-up', 'get-up'], ['go-to-bed', 'go-to-sleep'],
@@ -396,6 +398,19 @@ img{-webkit-user-drag:none;user-select:none}
     }
   }
 
+  // yarım bırakılan radyo (22 Aralık 2026, bot denemesi): kaldığı sorudan, aynı puan ve yıldızlarla sürer (ortak/yarim.js). Bitince silinir (son).
+  // Tekrar radyosunda kelimeler her açılışta rastgele seçildiği için kayıttaki kelimeler geri konur.
+  const Y = window.BiscoYarim, yarimAn = BOLGE + '-' + ((window.BiscoBonus && BiscoBonus.DERS) || 7);
+  const yarimYaz = () => { if (Y) Y.yaz(yarimAn, { sira: sira.map(w => w.s), soru, puan, ilkDogru, seri, yuva: [...yuvalar.children].map(i => i.className) }); };
+  function yarimAc() {
+    const y = Y && Y.oku(yarimAn); if (!y) return;
+    const havuz = TEKRAR ? VERI.filter(v => v.no >= TEKRAR_BAS && v.no <= BOLGE).flatMap(temaKelimeleri) : KELIMELER, L = (y.sira || []).map(s => havuz.find(w => w.s === s));
+    if (L.length !== KELIMELER.length || L.some(w => !w) || !(y.soru > 0 && y.soru < L.length) || (y.yuva || []).length !== L.length) { Y.sil(yarimAn); return; }
+    KELIMELER.splice(0, KELIMELER.length, ...L); L.forEach(w => { const i = new Image(); i.src = resimYolu(w); });
+    sira = L.slice(); soru = y.soru; puan = y.puan || 0; ilkDogru = y.ilkDogru || 0; seri = y.seri || 0; puanYaz();
+    y.yuva.forEach((c, i) => { if (!c) return; const e = yuvalar.children[i]; e.className = c; e.innerHTML = YILDIZ(c === 'dolu', false, c !== 'dolu'); });
+  }
+
   function kur() {
     sira = karistir(KELIMELER); soru = 0; ilkDogru = 0; puan = 0; bitti = false; seri = 0; puanYaz();
     yuvalar.innerHTML = KELIMELER.map(() => '<i>' + YILDIZ(false) + '</i>').join('');
@@ -434,7 +449,7 @@ img{-webkit-user-drag:none;user-select:none}
     }
   }
   async function son() {
-    bitti = true; hedef = null; dadPoz('clap'); konfeti();
+    bitti = true; hedef = null; if (Y) Y.sil(yarimAn); dadPoz('clap'); konfeti();
     if (S) S.soz('you-did-it');
     const n = yildizSayisi();
     document.getElementById('bitis-yildiz').innerHTML = [0, 1, 2].map(i => YILDIZ(i < n)).join('');
@@ -450,7 +465,7 @@ img{-webkit-user-drag:none;user-select:none}
   }
   document.getElementById('yeniden').addEventListener('click', () => { document.getElementById('bitis').hidden = true; kur(); soruBasla(); });
   document.getElementById('sonraki').addEventListener('click', () => { if (window.BiscoBonus && BiscoBonus.harita) return BiscoBonus.don(); const p = new URLSearchParams(location.search); p.set('bolge', TEKRAR ? (BOLGE + 5 > VERI.length ? 5 : BOLGE + 5) : BOLGE % VERI.length + 1); p.delete('tohum'); location.search = p.toString(); });
-  kur();
+  kur(); yarimAc();
 
   window.BiscoRadyo = {
     bolge: BOLGE, kelimeler: KELIMELER,

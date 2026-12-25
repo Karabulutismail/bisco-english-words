@@ -192,6 +192,11 @@ window.BiscoHareket = (function () {
 @keyframes bhYuru{0%,100%{transform:scaleX(var(--bh-sx)) translateY(0)}50%{transform:scaleX(var(--bh-sx)) translateY(-4%)}}
 @keyframes bhZipla{0%,100%{transform:scaleX(var(--bh-sx)) translateY(0) scale(1,1)}15%{transform:scaleX(var(--bh-sx)) translateY(0) scale(1.08,.9)}45%{transform:scaleX(var(--bh-sx)) translateY(-26%) scale(.96,1.05)}80%{transform:scaleX(var(--bh-sx)) translateY(0) scale(1.06,.92)}}
 @keyframes bhPoz{0%{transform:scaleX(var(--bh-sx)) scale(.96)}60%{transform:scaleX(var(--bh-sx)) scale(1.02)}100%{transform:scaleX(var(--bh-sx)) scale(1)}}
+/* 24 Aralık 2026: duruşta bekleme klibi (BEKLE_KLIP). Şerit duruş resminin tam üstünde; resim yalnızca gizlenir, poz gelince geri görünür */
+.bh.bh-klipli>img{visibility:hidden}
+.bh>.bh-klip{position:absolute;left:50%;pointer-events:none}
+.bh>.bh-klip>i{display:block;width:100%;height:100%;background-repeat:no-repeat;transform:scaleX(var(--bh-sx));animation:bhBekle 4s ease-in-out infinite;animation-delay:var(--bh-gecikme,0s)}
+.bh>.bh-klip[data-tur=yuru]>i{animation:none}   /* 25 Aralık 2026: yürüme klibi (YURU_KLIP); adım klibin kendisinde */
 @media (prefers-reduced-motion:reduce){.bh>img{animation:none!important}}`;
     document.head.appendChild(s);
   }
@@ -214,6 +219,69 @@ window.BiscoHareket = (function () {
       i.src = src;
     }
     const c = ap ? ALTIN_POZ[k][p][0] || 1 : katsayi(k, p); i.style.height = kap.classList.contains('bh-boy') ? (c * 100).toFixed(1) + '%' : '';
+    klipGuncelle(kap);
+  }
+  // ---- duruşta bekleme klibi (24 Aralık 2026) ----
+  // Kullanıcı: "Haritaya bağla". Haritada yürüyen karakter dururken Flow bekleme klibini oynar (<ad>-bekle.webp, 27 kare, 15 kare/sn, ileri ve geri): bir kez oynar,
+  // 1,5–4 sn ilk karede durur, yeniden oynar. İlk kare duruş resmiyle aynıdır; yürüme, zıplama ve öteki pozlarda şerit kalkar, resim görünür.
+  // kur(kap, k, {boy: true, klip: () => true/false}): klip verilen kapta çalışır; işlev false dönerse o tur oynamaz (ders açıkken harita arkada boşuna çalışmasın).
+  // Altın halde altın resim kalır (klibin altın çizimi yok). Hareket azaltma ayarında ve şerit inmediyse duruş resmi kalır.
+  // anahtar → [şerit boyu / resim boyu, alttan pay (resim boyunun %'si), karakterin ortası (şerit eninin %'si)]; duruş resmi ile şeridin ilk karesinden ölçüldü.
+  const BEKLE_KLIP = {
+    biscokid: [1.224, -8.3, 47.4], biscocousin: [1.384, -3.1, 50], biscomom: [1.213, -2.6, 46.8], biscodad: [1.213, -2.6, 49.7], biscosister: [1.208, -2.2, 50],
+    biscobrother: [1.213, -2.6, 49.8], biscouncle: [1.208, -2.2, 50.2], biscoaunt: [1.208, -2.2, 49.8], biscograndma: [1.213, -2.6, 50], biscograndpa: [1.208, -2.2, 50],
+    cook: [1.214, 0.6, 50], apple: [1.222, -2.8, 50], bear: [1.209, -2.2, 50], cat: [1.209, -2.2, 50], cupcake: [1.209, -2.2, 50], doctor: [1.202, -2, 50.2], star: [1.207, -2, 50],
+    heart: [1.282, -2.4, 50], hero: [1.204, 0.6, 50], pilot: [1.209, -2.2, 50.1], 'police-officer': [1.209, -2.2, 50], queen: [1.209, -2.2, 49.9], king: [1.209, -2.2, 49.8],
+    sun: [1.207, -2.2, 50], astronaut: [1.25, -2.3, 50], firefighter: [1.204, -1.8, 49.8], farmer: [1.271, -1.9, 49.8], builder: [1.204, -2.2, 49.9], scientist: [1.456, -3.1, 50],
+    vet: [1.199, -1.8, 50], teacher: [1.719, -2.6, 50], painter: [1.404, -2.7, 50], baker: [1.209, -2.2, 50], singer: [1.209, -2.2, 50], flower: [1.353, -3, 50.2],
+    moon: [1.209, -2, 50], cloud: [1.586, -2.9, 50], snowflake: [1.511, -2.4, 50], shell: [1.212, -2.4, 49.7], dog: [1.214, -0.6, 50], rabbit: [1.214, -0.6, 50],
+    owl: [1.305, -2.4, 50], turtle: [1.214, -2.6, 50], bee: [1.209, -2.2, 50], butterfly: [1.637, -2.6, 50.2], penguin: [1.212, -2.2, 50], octopus: [1.442, -2.1, 50],
+    robot: [1.209, -2.2, 50.2], dragon: [1.214, -2.6, 50], alien: [1.219, -2.6, 50.1], snowman: [1.209, -2.2, 49.8]
+  };
+  // ---- yürüme klibi (25 Aralık 2026) ----
+  // Kullanıcı: "öncelikle yürüme neden yok" → Kid'le deneme → "Evet, üret". Haritada yürürken yürüme pozu ve sallanma yerine Flow yürüme klibi döner (tam bir tur: iki adım).
+  // Klibi olmayan karakterler (22), altın hal ve şerit inmemişse eskisi gibi yürüme pozuyla sallanarak yürür. Şeritler karakter-klip\yuru-serit.ps1 ile kesildi.
+  // anahtar → [kare sayısı, şerit boyu / poz resmi boyu, alttan pay %, orta %]; son üçü verilmezse 1.15, -5, 50 (kare betiği pozu hep aynı yere koyar; ötekiler geniş pozlar ve yeniden kesilen resimler).
+  const YURU_KLIP = {
+    biscokid: [16], biscocousin: [17], biscomom: [18], biscodad: [17], biscosister: [17], biscobrother: [16], biscouncle: [17], biscoaunt: [17], biscograndma: [16], biscograndpa: [17],
+    cook: [17], astronaut: [17, 1.139, -4.5], doctor: [17, 1.142, -4.7], firefighter: [17], farmer: [14], pilot: [15], 'police-officer': [18], builder: [17], scientist: [16, 1.163, -4.5],
+    vet: [18], teacher: [18, 1.492, -6.5], painter: [18, 1.174, -5.1], baker: [18, 1.132, -4.1], singer: [17, 1.138, -4.4], flower: [12], star: [16], heart: [17], sun: [17], moon: [17]
+  };
+  const YURU_KARE = 45;   // ms; klibin kendi hızı 83 ms'dir, haritada yol hızlı alındığı için adımlar da sıklaşır (iki adım ~0,75 sn)
+  const BEKLE_N = 27, klipYuk = {};
+  const klipYol = (k, tur) => BURASI + 'gorseller/' + (k === 'biscokid' ? 'kid-animasyon/kid' : 'karakter-klip/' + k) + '-' + tur + '.webp';
+  // şerit bir kez iner; çözülünce { src, w: kare eni }, inmezse null
+  const klipIndir = (k, tur) => klipYuk[k + tur] || (klipYuk[k + tur] = (() => { const i = new Image(); i.src = klipYol(k, tur); return i.decode().then(() => ({ im: i, src: i.src, w: i.naturalWidth / 6 }), () => null); })());
+  function klipKaldir(kap) { kap._bhKlipNo = (kap._bhKlipNo || 0) + 1; kap.classList.remove('bh-klipli'); const e = kap.querySelector(':scope > .bh-klip'); if (e) e.remove(); }
+  function klipGuncelle(kap) {
+    if (!kap._bhKlip) return;
+    const k = kap.dataset.bhK, p = kap.dataset.bhP, tur = p === 'walk' ? 'yuru' : 'bekle', y = YURU_KLIP[k];
+    const o = tur === 'yuru' ? y && [y[1] || 1.15, y[2] || -5, y[3] || 50] : BEKLE_KLIP[k];
+    if (!o || (p && p !== 'walk') || kapAltin(kap) || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) return klipKaldir(kap);
+    const var_ = kap.querySelector(':scope > .bh-klip'); if (var_ && var_.dataset.k === k && var_.dataset.tur === tur) return;   // zaten oynuyor
+    klipKaldir(kap); const no = kap._bhKlipNo;
+    if (y && tur === 'bekle') klipIndir(k, 'yuru');   // ilk adımda hazır olsun
+    klipIndir(k, tur).then(s => {
+      if (!s || kap._bhKlipNo !== no || !kap.isConnected) return;
+      const e = document.createElement('div'), c = document.createElement('i'); e.className = 'bh-klip'; e.dataset.k = k; e.dataset.tur = tur;
+      const N = tur === 'yuru' ? y[0] : BEKLE_N, sat = Math.ceil(N / 6), kat = tur === 'yuru' ? katsayi(k, 'walk') : 1;   // poz resmi kaba göre kat kadar boylanır
+      e.style.cssText = `height:${o[0] * kat * 100}%;aspect-ratio:${s.w}/300;bottom:${o[1] * kat}%;transform:translateX(${-o[2]}%)`;
+      c.style.cssText = `background-image:url("${s.src}");background-size:600% ${sat * 100}%;transform-origin:${o[2]}% ${100 + o[1] / o[0]}%`;
+      const kare = n => { c.style.backgroundPosition = `${(n % 6) * 20}% ${Math.floor(n / 6) * 100 / (sat - 1)}%`; };
+      kare(0); e.appendChild(c); kap.appendChild(e); kap.classList.add('bh-klipli');
+      if (tur === 'yuru') {
+        const t0 = performance.now();
+        const adimla = () => { if (kap._bhKlipNo !== no || !kap.isConnected) return; kare(Math.floor((performance.now() - t0) / YURU_KARE) % N); setTimeout(adimla, YURU_KARE); };
+        return adimla();
+      }
+      let n = 0;
+      const adim = () => {
+        if (kap._bhKlipNo !== no || !kap.isConnected) return;
+        if (n === 0 && (document.hidden || !kap._bhKlip())) return void setTimeout(adim, 1500);
+        n = (n + 1) % BEKLE_N; kare(n); setTimeout(adim, n ? 1000 / 15 : 1500 + Math.random() * 2500);
+      };
+      setTimeout(adim, 700);
+    });
   }
   // önceden yükle: ilk harekette boş kare görünmesin
   const yuklu = new Set();
@@ -222,15 +290,18 @@ window.BiscoHareket = (function () {
   function onYukleAltin(k) { if (!ALTIN_POZ[k] || yuklu.has('@' + k)) return; yuklu.add('@' + k); Object.keys(ALTIN_POZ[k]).forEach(p => { if (ALTIN_POZ[k][p][2] !== 1) { const i = new Image(); i.src = altinPozResim(k, p); } }); }
 
   // secenek: { bekle: true, boy: true (kap yüksekliğe göre boylanır; img height:100%, poz katsayısı uygulanır),
-  //            altin: true/false (17 Aralık 2026: altın hal; duruşta altın resim, pozda altın filtre) }
+  //            altin: true/false (17 Aralık 2026: altın hal; duruşta altın resim, pozda altın filtre),
+  //            klip: işlev (24 Aralık 2026: duruşta bekleme klibi; true dönerken oynar) }
   function kur(kap, k, secenek) {
     if (!kap) return kap; secenek = secenek || {}; stil();
     kap.classList.add('bh'); kap.dataset.bhK = k;
     if (secenek.boy) kap.classList.add('bh-boy');
+    if (secenek.klip) kap._bhKlip = secenek.klip;
     kap.classList.toggle('bh-bekle', secenek.bekle !== false);   // bekle: false → yalnızca dokununca ya da çağrılınca hareket eder
     kap.style.setProperty('--bh-gecikme', (-Math.random() * 3).toFixed(2) + 's');   // yan yana duranlar aynı anda nefes almasın
     if (secenek.altin != null) { kap.dataset.bhAltin = secenek.altin && altinResim(k) ? '1' : ''; pozKoy(kap, null); }
     onYukle(k); if (kapAltin(kap)) onYukleAltin(k);
+    klipGuncelle(kap);
     return kap;
   }
   // anahtarı değiştirir (ör. haritada yürüyen karakter değişince); duruş resmi konur. altin verilirse kabın altın hali de değişir.
@@ -362,6 +433,6 @@ html.es-altin #kid::after,html.es-altin .bh-kose::after,.bisco-isilti::after{con
     oyna(e, KLIP_HAREKET[klip] || klip);
     return e;
   }
-  return { kok, kur, degistir, ayna, yuru, oyna, resim, pozVar, POZ, stil, eslikci, esTepki, esYerinde, esAltin, altinYenile, ALTIN_FILTRE, ALTIN_PARLA, altinResim,
+  return { YURU_KLIP, kok, kur, degistir, ayna, yuru, oyna, resim, pozVar, POZ, stil, eslikci, esTepki, esYerinde, esAltin, altinYenile, ALTIN_FILTRE, ALTIN_PARLA, altinResim,
     ALTIN_POZ, altinPozVar, altinPozResim, altinPozBozuk };
 })();

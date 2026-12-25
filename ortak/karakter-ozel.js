@@ -16,16 +16,15 @@ window.BiscoOzel = (function () {
   const H_ = () => window.BiscoHareket;
   const BURASI = ((document.currentScript && document.currentScript.src) || '').replace(/ortak\/karakter-ozel\.js.*$/, '');
   // ---- hareketli klipler (13 Aralık 2026, kullanıcı: "evet, klipleri short stüdyosuna bağla") ----
-  // BiscoKid, BiscoCousin, BiscoMom, BiscoDad, BiscoSister (16 Aralık 2026), BiscoBrother, BiscoUncle (17 Aralık 2026) BiscoAunt (18 Aralık 2026) ve BiscoGrandma'nın (20 Aralık 2026) Flow klipleri (kollar ve yüz gerçekten hareket eder). Sayfa gorseller/karakter-klip/hd/klipler.js'i
+  // BiscoKid, BiscoCousin, BiscoMom, BiscoDad, BiscoSister (16 Aralık 2026), BiscoBrother, BiscoUncle (17 Aralık 2026) BiscoAunt (18 Aralık 2026), BiscoGrandma (20 Aralık 2026) ve BiscoGrandpa'nın (22 Aralık 2026) Flow klipleri (kollar ve yüz gerçekten hareket eder). Sayfa gorseller/karakter-klip/hd/klipler.js'i
   // yüklediyse (window.BISCO_KLIP_HD; gosteri\klip-hd.ps1 yazar, 720 piksel, 24 kare/sn) bu hareketler poz yerine klip kareleriyle çizilir.
   const KLIP_ESLE = { zipla: 'zipla', sevin: 'hopla', alkis: 'alkis', dusun: 'dusun', guldur: 'hopla', silk: 'silk' };
   // Klibi olan karakterde poz hareketi hiç kullanılmaz (13 Aralık 2026, kullanıcı: "hello super olanlarda karakter hareketi yok ve basit görünüyor
   // o titreşim gibi olanlar"): klibi olmayan hareket en yakın klibe bağlanır.
   const KLIP_YEDEK = { salla: 'zipla', ozel: 'hopla', sasir: 'zipla', uzgun: 'silk', hayir: 'silk' };
-  // Klibi eski görünüşte kalan karakter klip yerine poz resimleriyle oynar (karakter odası ve hareket short stüdyosu). BiscoCousin: klipler örgülü,
-  // resimler kısa saçlı (13 Aralık 2026, kullanıcı: "Evet, resim oynasın", "cousin hareket shortsunu kısa saçla yeniden kaydet").
-  // Flow kredisi gelince (24 Aralık) klip kısa saçla yenilenir ve buradan çıkarılır.
-  const ESKI_KLIP = new Set(['biscocousin']);
+  // Klibi eski görünüşte kalan karakter klip yerine poz resimleriyle oynar (karakter odası ve hareket short stüdyosu). BiscoCousin 13–23 Aralık 2026'da
+  // buradaydı (klipler örgülü, resimler kısa saçlıydı; kullanıcı: "Evet, resim oynasın"); klipler kısa saçla yenilenince çıkarıldı. Liste şimdi boş.
+  const ESKI_KLIP = new Set([]);
   function klip(k, ad) {
     if (ESKI_KLIP.has(k)) return null;
     const K = window.BISCO_KLIP_HD, kad = KLIP_ESLE[ad] || KLIP_YEDEK[ad]; if (!K || !kad || !K.k[k] || !K.k[k][kad]) return null;
