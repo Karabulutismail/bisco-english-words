@@ -240,12 +240,14 @@ window.BiscoHareket = (function () {
   };
   // ---- yürüme klibi (25 Aralık 2026) ----
   // Kullanıcı: "öncelikle yürüme neden yok" → Kid'le deneme → "Evet, üret". Haritada yürürken yürüme pozu ve sallanma yerine Flow yürüme klibi döner (tam bir tur: iki adım).
-  // Klibi olmayan karakterler (22), altın hal ve şerit inmemişse eskisi gibi yürüme pozuyla sallanarak yürür. Şeritler karakter-klip\yuru-serit.ps1 ile kesildi.
+  // 51 karakterin hepsinin klibi var (28 Aralık 2026); altın halde ve şerit inmemişse eskisi gibi yürüme pozuyla sallanarak yürür. Şeritler karakter-klip\yuru-serit.ps1 ile kesildi.
   // anahtar → [kare sayısı, şerit boyu / poz resmi boyu, alttan pay %, orta %]; son üçü verilmezse 1.15, -5, 50 (kare betiği pozu hep aynı yere koyar; ötekiler geniş pozlar ve yeniden kesilen resimler).
   const YURU_KLIP = {
     biscokid: [16], biscocousin: [17], biscomom: [18], biscodad: [17], biscosister: [17], biscobrother: [16], biscouncle: [17], biscoaunt: [17], biscograndma: [16], biscograndpa: [17],
     cook: [17], astronaut: [17, 1.139, -4.5], doctor: [17, 1.142, -4.7], firefighter: [17], farmer: [14], pilot: [15], 'police-officer': [18], builder: [17], scientist: [16, 1.163, -4.5],
-    vet: [18], teacher: [18, 1.492, -6.5], painter: [18, 1.174, -5.1], baker: [18, 1.132, -4.1], singer: [17, 1.138, -4.4], flower: [12], star: [16], heart: [17], sun: [17], moon: [17]
+    vet: [18], teacher: [18, 1.492, -6.5], painter: [18, 1.174, -5.1], baker: [18, 1.132, -4.1], singer: [17, 1.138, -4.4], flower: [12], star: [16], heart: [17], sun: [17], moon: [17],
+    cat: [16], dog: [14], rabbit: [14], owl: [12], penguin: [12], robot: [17], dragon: [13], bee: [14], butterfly: [16, 1.3, -5.7], octopus: [18], snowman: [17], king: [13], queen: [17], hero: [14, 1.489, -6.5], alien: [17], shell: [16],
+    bear: [15], turtle: [16], cupcake: [17], apple: [17], cloud: [17, 1.329, -5.8], snowflake: [14, 1.341, -5.8]
   };
   const YURU_KARE = 45;   // ms; klibin kendi hızı 83 ms'dir, haritada yol hızlı alındığı için adımlar da sıklaşır (iki adım ~0,75 sn)
   const BEKLE_N = 27, klipYuk = {};
